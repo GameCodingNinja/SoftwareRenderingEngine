@@ -13,6 +13,7 @@
 // Game lib dependencies
 #include <sound/audiospec.h>
 #include <sound/sounddefs.h>
+#include <sound/istreamdecoder.h>
 
 // Standard lib dependencies
 #include <memory>
@@ -20,6 +21,8 @@
 #include <atomic>
 #include <array>
 #include <vector>
+#include <thread>
+#include <condition_variable>
 #include <cstdint>
 
 // Forward declaration(s)
@@ -48,6 +51,11 @@ public:
     // Play a sound on a bus. Returns a handle for per-channel control.
     // Caller must keep wavData alive for the duration of playback.
     SSoundHandle playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop = false, float volume = 1.0f );
+
+    // Stream a sound on a bus, decoding it a little at a time on the stream
+    // thread. Takes ownership of the decoder, which must be mono or stereo.
+    // Returns a handle for per-channel control.
+    SSoundHandle playStream( std::unique_ptr<IStreamDecoder> upDecoder, NDefs::EMixBus bus, bool loop = false, float volume = 1.0f );
 
     // Per-channel controls. A handle whose channel has since been given to
     // another sound is ignored.
@@ -98,6 +106,47 @@ private:
     // Instance mix callback — fills the output buffer
     void mixCallback( float * pBuffer, uint32_t frames );
 
+    // Stream ring buffer size in frames. A power of two, so positions wrap
+    // with a mask. 32768 frames is about 0.7 seconds at 44.1 kHz.
+    static constexpr uint32_t STREAM_RING_FRAMES = 1u << 15;
+    static constexpr uint32_t STREAM_RING_MASK   = STREAM_RING_FRAMES - 1;
+
+    // Frames decoded per read, and frames decoded up front when a stream starts
+    static constexpr uint32_t STREAM_DECODE_FRAMES  = 1024;
+    static constexpr uint32_t STREAM_PREFILL_FRAMES = 8192;
+
+    // Streams are mono or stereo
+    static constexpr uint16_t STREAM_MAX_CHANNELS = 2;
+
+    // State for one stream. Each mixer channel has its own slot, used while
+    // a stream plays on that channel.
+    struct SStreamSlot
+    {
+        // Guards the decoder and the decode state below. Held by the stream
+        // thread while decoding and by playStream() while starting a stream;
+        // never taken by the audio thread.
+        std::mutex mutex;
+        std::unique_ptr<IStreamDecoder> upDecoder;
+        uint16_t generation = 0;        // Channel generation of the playStream() call that set up this slot
+        bool loop          = false;
+        uint16_t channels  = 0;
+        double step        = 1.0;       // Source frames per output frame
+        double resamplePos = 0.0;       // Resample position, relative to the previous frame
+        bool havePrev      = false;     // decodeBuf starts with the last frame of the previous read
+        std::vector<float> decodeBuf;   // Previous frame followed by one read of decoded frames
+        std::vector<float> resampleBuf; // One read's worth of frames at the device rate
+
+        // Ring of decoded frames at the device rate. The stream thread writes
+        // and the audio thread reads; the counters only grow and are masked
+        // to index the ring.
+        std::vector<float> ring;
+        std::atomic<uint32_t> writeFrame{ 0 };
+        std::atomic<uint32_t> readFrame{ 0 };
+        std::atomic<bool> endOfStream{ false };
+        std::atomic<bool> active{ false };      // A channel is playing this stream
+        std::atomic<uint32_t> underruns{ 0 };   // Audio thread found the ring empty
+    };
+
     // Per-channel state
     struct SMixChannel
     {
@@ -118,11 +167,19 @@ private:
         float fadeVolume     = 1.0f;    // Current fade multiplier [0.0, 1.0]
         float fadeDelta      = 0.0f;    // Per-frame fade increment
 
+        // Stream this channel plays, or nullptr when it plays pData
+        SStreamSlot * pStream = nullptr;
+
         // Changes each time the channel is allocated; not cleared by reset()
         uint16_t generation  = 0;
 
         void reset()
         {
+            // Hand a stream back to the stream thread, which frees its decoder
+            if( pStream != nullptr )
+                pStream->active.store( false, std::memory_order_release );
+
+            pStream = nullptr;
             pData = nullptr; frameCount = 0; position = 0; srcChannels = 0;
             volume = 1.0f; loopCount = 0; bus = NDefs::EFFECT;
             playing = false; paused = false; pausedByGlobal = false;
@@ -152,6 +209,27 @@ private:
     // Mix a single channel into the output buffer (SSE + scalar paths)
     void mixChannel( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames );
 
+    // Mix a streaming channel from its ring buffer. Consumes frames even
+    // when nearly silent, and ends the channel when the stream runs out.
+    void mixStream( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames );
+
+    // Add frames of interleaved source samples to the output buffer
+    void mixFrames( float * pDst, const float * pSrc, uint16_t srcCh, uint32_t frames, float volume ) const;
+
+    // Stream thread: keeps every active stream's ring buffer topped up
+    void streamThreadLoop();
+
+    // Decode into a slot's ring until it is full, the stream ends, or
+    // maxFrames are written. Caller holds slot.mutex.
+    static void fillStream( SStreamSlot & slot, uint32_t maxFrames );
+
+    // Resample decoded frames from slot.decodeBuf into slot.resampleBuf.
+    // Returns the number of output frames.
+    static uint32_t resampleStream( SStreamSlot & slot, uint32_t decodedFrames );
+
+    // Append frames to a slot's ring buffer
+    static void writeRing( SStreamSlot & slot, const float * pSrc, uint32_t frames );
+
     // Validation helpers
     bool isValidBus( NDefs::EMixBus bus ) const { return bus < NDefs::MIX_BUS_MAX; }
 
@@ -171,6 +249,14 @@ private:
 
     // Round-robin counters per bus
     uint16_t m_nextChannel[NDefs::MIX_BUS_MAX];
+
+    // One stream slot per channel (slot i belongs to channel i), and the
+    // thread that decodes them
+    std::vector<std::unique_ptr<SStreamSlot>> m_streamSlots;
+    std::thread m_streamThread;
+    std::mutex m_streamThreadMutex;
+    std::condition_variable m_streamThreadCV;
+    bool m_streamThreadRunning;
 
     // Synchronization
     mutable std::mutex m_mutex;

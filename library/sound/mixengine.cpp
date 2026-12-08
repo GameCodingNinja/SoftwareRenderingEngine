@@ -31,6 +31,7 @@ CMixEngine::CMixEngine() :
     m_busCount{},
     m_masterVolume( 1.0f ),
     m_nextChannel{},
+    m_streamThreadRunning( false ),
     m_globalPaused( false )
 {
 }
@@ -145,6 +146,16 @@ void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFr
     m_globalPaused = false;
     std::memset( m_nextChannel, 0, sizeof(m_nextChannel) );
 
+    // One stream slot per channel. Ring buffers are allocated the first time
+    // a stream plays on the channel.
+    m_streamSlots.clear();
+    for( uint16_t i = 0; i < totalChannels; ++i )
+        m_streamSlots.push_back( std::make_unique<SStreamSlot>() );
+
+    // Start the thread that decodes streams
+    m_streamThreadRunning = true;
+    m_streamThread = std::thread( &CMixEngine::streamThreadLoop, this );
+
     // Create the platform audio device and open it with our callback
     m_pDevice = CreateAudioDevice();
     m_pDevice->open( m_spec, audioCallback, this );
@@ -168,6 +179,20 @@ void CMixEngine::shutdown()
         for( auto & ch : m_channels )
             ch.reset();
     }
+
+    // Stop the stream thread, then free the stream slots and their
+    // decoders. No channel refers to a slot any more.
+    if( m_streamThread.joinable() )
+    {
+        {
+            std::lock_guard<std::mutex> lock( m_streamThreadMutex );
+            m_streamThreadRunning = false;
+        }
+        m_streamThreadCV.notify_one();
+        m_streamThread.join();
+    }
+
+    m_streamSlots.clear();
 
     // Now safe to close the device and join the audio thread
     if( m_pDevice )
@@ -210,6 +235,83 @@ SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus
 
             handle.channel    = static_cast<int16_t>( channel );
             handle.generation = ch.generation;
+        }
+    }
+
+    return handle;
+}
+
+
+/************************************************************************
+*    DESC:  Stream a sound on a bus. Returns a handle for per-channel
+*           control; the handle's channel is -1 if no channel was free.
+************************************************************************/
+SSoundHandle CMixEngine::playStream( std::unique_ptr<IStreamDecoder> upDecoder, NDefs::EMixBus bus, bool loop, float volume )
+{
+    SSoundHandle handle;
+
+    if( (upDecoder == nullptr) || (upDecoder->getChannels() == 0) || (upDecoder->getChannels() > STREAM_MAX_CHANNELS) )
+        throw NExcept::CCriticalException( "Sound Stream Error!", "Streams must be mono or stereo." );
+
+    if( isValidBus( bus ) )
+    {
+        // Take a channel. Whatever played on it stops, which releases its stream slot.
+        int channel = -1;
+        uint16_t generation = 0;
+        {
+            std::lock_guard<std::mutex> lock( m_mutex );
+            channel = allocateChannel( bus );
+            if( channel >= 0 )
+                generation = m_channels[channel].generation;
+        }
+
+        if( channel >= 0 )
+        {
+            SStreamSlot & slot = *m_streamSlots[channel];
+
+            // Set up the slot and decode the start of the stream. The audio
+            // thread doesn't read this slot until the channel points to it.
+            std::lock_guard<std::mutex> slotLock( slot.mutex );
+
+            const uint16_t srcCh = upDecoder->getChannels();
+            slot.step        = static_cast<double>(upDecoder->getSampleRate()) / m_spec.sampleRate;
+            slot.upDecoder   = std::move( upDecoder );
+            slot.generation  = generation;
+            slot.loop        = loop;
+            slot.channels    = srcCh;
+            slot.resamplePos = 0.0;
+            slot.havePrev    = false;
+            slot.decodeBuf.resize( (STREAM_DECODE_FRAMES + 1) * srcCh );
+            slot.resampleBuf.resize( static_cast<size_t>((STREAM_DECODE_FRAMES + 1) / slot.step + 2.0) * srcCh );
+            slot.ring.resize( STREAM_RING_FRAMES * STREAM_MAX_CHANNELS );
+            slot.writeFrame.store( 0, std::memory_order_relaxed );
+            slot.readFrame.store( 0, std::memory_order_relaxed );
+            slot.endOfStream.store( false, std::memory_order_relaxed );
+            slot.underruns.store( 0, std::memory_order_relaxed );
+            slot.active.store( true, std::memory_order_release );
+
+            fillStream( slot, STREAM_PREFILL_FRAMES );
+
+            // Start the channel, unless another sound took it in the meantime
+            std::lock_guard<std::mutex> lock( m_mutex );
+
+            SMixChannel & ch = m_channels[channel];
+            if( ch.generation == generation )
+            {
+                ch.pStream     = &slot;
+                ch.srcChannels = srcCh;
+                ch.volume      = std::clamp( volume, 0.0f, 1.0f );
+                ch.bus         = bus;
+                ch.playing     = true;
+
+                handle.channel    = static_cast<int16_t>( channel );
+                handle.generation = generation;
+            }
+            // Release the slot if no newer stream has set it up
+            else if( slot.generation == generation )
+            {
+                slot.active.store( false, std::memory_order_release );
+            }
         }
     }
 
@@ -474,9 +576,67 @@ void CMixEngine::audioCallback( void * pUserData, float * pBuffer, uint32_t fram
 
 
 /************************************************************************
+*    DESC:  Add frames of interleaved source samples to the output
+*           buffer. Uses SSE when source and device channel counts
+*           match, scalar path with conversion otherwise.
+************************************************************************/
+void CMixEngine::mixFrames( float * pDst, const float * pSrc, uint16_t srcCh, uint32_t frames, float volume ) const
+{
+    const uint16_t deviceCh = m_spec.channels;
+
+    if( srcCh == deviceCh )
+    {
+        // SSE path — channel counts match, process 4 samples at a time
+        const uint32_t totalSamples = frames * deviceCh;
+        const __m128 vol4 = _mm_set1_ps( volume );
+
+        uint32_t i = 0;
+        for( ; i + 4 <= totalSamples; i += 4 )
+        {
+            __m128 src = _mm_loadu_ps( pSrc + i );
+            __m128 dst = _mm_loadu_ps( pDst + i );
+            dst = _mm_add_ps( dst, _mm_mul_ps( src, vol4 ) );
+            _mm_storeu_ps( pDst + i, dst );
+        }
+
+        // Remainder (0–3 samples)
+        for( ; i < totalSamples; ++i )
+            pDst[i] += pSrc[i] * volume;
+    }
+    else if( srcCh == 1 && deviceCh == 2 )
+    {
+        // Mono → stereo: duplicate
+        for( uint32_t i = 0; i < frames; ++i )
+        {
+            const float sample = pSrc[i] * volume;
+            pDst[i * 2]     += sample;
+            pDst[i * 2 + 1] += sample;
+        }
+    }
+    else if( srcCh == 2 && deviceCh == 1 )
+    {
+        // Stereo → mono: average
+        const float halfVol = 0.5f * volume;
+        for( uint32_t i = 0; i < frames; ++i )
+            pDst[i] += (pSrc[i * 2] + pSrc[i * 2 + 1]) * halfVol;
+    }
+    else
+    {
+        // General: copy available channels, duplicate last for extras
+        const uint16_t lastSrc = srcCh - 1;
+        for( uint32_t i = 0; i < frames; ++i )
+        {
+            const float * pSrcFrame = pSrc + i * srcCh;
+            float * pDstFrame       = pDst + i * deviceCh;
+            for( uint16_t ch = 0; ch < deviceCh; ++ch )
+                pDstFrame[ch] += pSrcFrame[(ch < lastSrc) ? ch : lastSrc] * volume;
+        }
+    }
+}
+
+
+/************************************************************************
 *    DESC:  Mix a single channel into the output buffer.
-*           Uses SSE when source and device channel counts match,
-*           scalar path with conversion otherwise.
 ************************************************************************/
 void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
 {
@@ -489,59 +649,8 @@ void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effec
         const uint32_t srcRemaining = channel.frameCount - channel.position;
         const uint32_t framesToMix  = std::min( frames - framesWritten, srcRemaining );
 
-        if( srcCh == deviceCh )
-        {
-            // SSE path — channel counts match, process 4 samples at a time
-            const float * srcPtr = channel.pData + channel.position * srcCh;
-            float * dstPtr       = pBuffer + framesWritten * deviceCh;
-            const uint32_t totalSamples = framesToMix * deviceCh;
-            const __m128 vol4 = _mm_set1_ps( effectiveVol );
-
-            uint32_t i = 0;
-            for( ; i + 4 <= totalSamples; i += 4 )
-            {
-                __m128 src = _mm_loadu_ps( srcPtr + i );
-                __m128 dst = _mm_loadu_ps( dstPtr + i );
-                dst = _mm_add_ps( dst, _mm_mul_ps( src, vol4 ) );
-                _mm_storeu_ps( dstPtr + i, dst );
-            }
-
-            // Remainder (0–3 samples)
-            for( ; i < totalSamples; ++i )
-                dstPtr[i] += srcPtr[i] * effectiveVol;
-        }
-        else
-        {
-            // Scalar path — channel conversion required
-            for( uint32_t i = 0; i < framesToMix; ++i )
-            {
-                const uint32_t srcOff = (channel.position + i) * srcCh;
-                const uint32_t dstOff = (framesWritten + i) * deviceCh;
-
-                if( srcCh == 1 && deviceCh == 2 )
-                {
-                    // Mono → stereo: duplicate
-                    const float sample = channel.pData[srcOff] * effectiveVol;
-                    pBuffer[dstOff]     += sample;
-                    pBuffer[dstOff + 1] += sample;
-                }
-                else if( srcCh == 2 && deviceCh == 1 )
-                {
-                    // Stereo → mono: average
-                    pBuffer[dstOff] += (channel.pData[srcOff] + channel.pData[srcOff + 1])
-                                      * 0.5f * effectiveVol;
-                }
-                else
-                {
-                    // General: copy available channels, duplicate last for extras
-                    for( uint16_t ch = 0; ch < deviceCh; ++ch )
-                    {
-                        const uint16_t srcIdx = std::min( ch, static_cast<uint16_t>(srcCh - 1) );
-                        pBuffer[dstOff + ch] += channel.pData[srcOff + srcIdx] * effectiveVol;
-                    }
-                }
-            }
-        }
+        mixFrames( pBuffer + framesWritten * deviceCh, channel.pData + channel.position * srcCh,
+                   srcCh, framesToMix, effectiveVol );
 
         framesWritten += framesToMix;
         channel.position += framesToMix;
@@ -568,6 +677,199 @@ void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effec
             }
         }
     }
+}
+
+
+/************************************************************************
+*    DESC:  Mix a streaming channel from its ring buffer. Nearly silent
+*           channels still consume their frames so the stream keeps time.
+*           Called on the audio thread; never blocks or allocates.
+************************************************************************/
+void CMixEngine::mixStream( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
+{
+    SStreamSlot & slot = *channel.pStream;
+    const uint16_t srcCh = slot.channels;
+
+    // Read the end flag before the write position, so a set flag means
+    // every decoded frame is already visible
+    const bool endOfStream = slot.endOfStream.load( std::memory_order_acquire );
+    const uint32_t readFrame  = slot.readFrame.load( std::memory_order_relaxed );
+    const uint32_t writeFrame = slot.writeFrame.load( std::memory_order_acquire );
+    const uint32_t framesToMix = std::min( frames, writeFrame - readFrame );
+
+    if( effectiveVol >= 0.0001f )
+    {
+        // The frames may wrap past the end of the ring
+        const uint32_t index = readFrame & STREAM_RING_MASK;
+        const uint32_t first = std::min( framesToMix, STREAM_RING_FRAMES - index );
+
+        mixFrames( pBuffer, slot.ring.data() + index * srcCh, srcCh, first, effectiveVol );
+        mixFrames( pBuffer + first * m_spec.channels, slot.ring.data(), srcCh, framesToMix - first, effectiveVol );
+    }
+
+    slot.readFrame.store( readFrame + framesToMix, std::memory_order_release );
+
+    if( framesToMix < frames )
+    {
+        if( endOfStream )
+            channel.reset();
+        else
+            slot.underruns.fetch_add( 1, std::memory_order_relaxed );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Stream thread. Tops up the ring buffer of every active stream
+*           and frees the decoders of streams that stopped, so the audio
+*           thread never decodes or frees.
+************************************************************************/
+void CMixEngine::streamThreadLoop()
+{
+    std::unique_lock<std::mutex> threadLock( m_streamThreadMutex );
+
+    while( m_streamThreadRunning )
+    {
+        threadLock.unlock();
+
+        for( auto & upSlot : m_streamSlots )
+        {
+            SStreamSlot & slot = *upSlot;
+            std::lock_guard<std::mutex> slotLock( slot.mutex );
+
+            if( slot.active.load( std::memory_order_acquire ) )
+            {
+                fillStream( slot, STREAM_RING_FRAMES );
+
+                const uint32_t underruns = slot.underruns.exchange( 0, std::memory_order_relaxed );
+                if( underruns > 0 )
+                    NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Sound stream ran dry %u time(s).", underruns ) );
+            }
+            else if( slot.upDecoder != nullptr )
+            {
+                slot.upDecoder.reset();
+            }
+        }
+
+        threadLock.lock();
+        m_streamThreadCV.wait_for( threadLock, std::chrono::milliseconds( 10 ), [this]{ return !m_streamThreadRunning; } );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Decode into a slot's ring until it is full, the stream ends,
+*           or at least maxFrames are written. Caller holds slot.mutex.
+************************************************************************/
+void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
+{
+    const uint16_t srcCh = slot.channels;
+    const bool resample  = (slot.step != 1.0);
+
+    // Most frames one read can add to the ring
+    const uint32_t maxOut = static_cast<uint32_t>( slot.resampleBuf.size() / srcCh );
+
+    uint32_t written = 0;
+    bool decoding = !slot.endOfStream.load( std::memory_order_relaxed );
+
+    while( decoding && (written < maxFrames) )
+    {
+        const uint32_t used = slot.writeFrame.load( std::memory_order_relaxed ) -
+                              slot.readFrame.load( std::memory_order_acquire );
+
+        if( STREAM_RING_FRAMES - used < maxOut )
+        {
+            decoding = false;
+        }
+        else
+        {
+            // Decode after the previous frame kept for resampling
+            float * pDecode = slot.decodeBuf.data() + (slot.havePrev ? srcCh : 0);
+            const uint32_t decoded = slot.upDecoder->read( pDecode, STREAM_DECODE_FRAMES );
+
+            if( decoded == 0 )
+            {
+                if( slot.loop )
+                {
+                    slot.upDecoder->rewind();
+                }
+                else
+                {
+                    slot.endOfStream.store( true, std::memory_order_release );
+                    decoding = false;
+                }
+            }
+            else if( resample )
+            {
+                const uint32_t outFrames = resampleStream( slot, decoded );
+                writeRing( slot, slot.resampleBuf.data(), outFrames );
+                written += outFrames;
+            }
+            else
+            {
+                writeRing( slot, pDecode, decoded );
+                written += decoded;
+            }
+        }
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Linear resample from slot.decodeBuf into slot.resampleBuf.
+*           The last source frame and the fractional position carry over
+*           to the next read so the output has no seams.
+************************************************************************/
+uint32_t CMixEngine::resampleStream( SStreamSlot & slot, uint32_t decodedFrames )
+{
+    const uint16_t srcCh  = slot.channels;
+    const float * pSrc    = slot.decodeBuf.data();
+    float * pOut          = slot.resampleBuf.data();
+    const uint32_t srcFrames = decodedFrames + (slot.havePrev ? 1 : 0);
+    const double lastPos  = static_cast<double>(srcFrames - 1);
+    const double step     = slot.step;
+    double pos            = slot.resamplePos;
+    uint32_t outFrames    = 0;
+
+    // Each output frame blends the two source frames around pos
+    while( pos < lastPos )
+    {
+        const uint32_t index = static_cast<uint32_t>( pos );
+        const float frac     = static_cast<float>( pos - index );
+        const float * pA     = pSrc + index * srcCh;
+
+        for( uint16_t ch = 0; ch < srcCh; ++ch )
+            pOut[ch] = pA[ch] + (pA[ch + srcCh] - pA[ch]) * frac;
+
+        pOut += srcCh;
+        ++outFrames;
+        pos += step;
+    }
+
+    // Keep the last source frame at the front for the next read
+    std::memcpy( slot.decodeBuf.data(), pSrc + (srcFrames - 1) * srcCh, srcCh * sizeof(float) );
+    slot.resamplePos = pos - lastPos;
+    slot.havePrev    = true;
+
+    return outFrames;
+}
+
+
+/************************************************************************
+*    DESC:  Append frames to a slot's ring buffer, wrapping at its end,
+*           then publish them to the audio thread
+************************************************************************/
+void CMixEngine::writeRing( SStreamSlot & slot, const float * pSrc, uint32_t frames )
+{
+    const uint16_t srcCh = slot.channels;
+    const uint32_t writeFrame = slot.writeFrame.load( std::memory_order_relaxed );
+    const uint32_t index = writeFrame & STREAM_RING_MASK;
+    const uint32_t first = std::min( frames, STREAM_RING_FRAMES - index );
+
+    std::memcpy( slot.ring.data() + index * srcCh, pSrc, first * srcCh * sizeof(float) );
+    std::memcpy( slot.ring.data(), pSrc + first * srcCh, (frames - first) * srcCh * sizeof(float) );
+
+    slot.writeFrame.store( writeFrame + frames, std::memory_order_release );
 }
 
 
@@ -613,9 +915,8 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
             channel.fadeVolume += channel.fadeDelta * frames;   // fadeDelta is negative
             if( channel.fadeVolume <= 0.0f )
             {
-                channel.fadeVolume = 0.0f;
-                channel.fadeState  = SMixChannel::FADE_NONE;
-                channel.playing    = false;
+                // reset() also hands a stream back to the stream thread
+                channel.reset();
                 continue;
             }
         }
@@ -624,7 +925,12 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
         const float effectiveVol = channel.volume * channel.fadeVolume
                                  * busState.volume * m_masterVolume;
 
-        if( effectiveVol < 0.0001f )
+        if( channel.pStream != nullptr )
+        {
+            // Streams handle near silence themselves
+            mixStream( pBuffer, channel, effectiveVol, frames );
+        }
+        else if( effectiveVol < 0.0001f )
         {
             // Nearly silent — advance position without mixing to save CPU
             uint32_t remaining = frames;
@@ -645,11 +951,12 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
                         channel.playing = false;
                 }
             }
-            continue;
         }
-
-        // Mix this channel into the output buffer
-        mixChannel( pBuffer, channel, effectiveVol, frames );
+        else
+        {
+            // Mix this channel into the output buffer
+            mixChannel( pBuffer, channel, effectiveVol, frames );
+        }
     }
 
     // Clamp output buffer to [-1.0, 1.0] with SSE

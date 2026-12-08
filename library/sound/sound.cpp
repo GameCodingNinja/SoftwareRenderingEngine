@@ -42,6 +42,8 @@ CSound::CSound( const CSound & sound ) :
     m_type( sound.m_type ),
     m_bus( sound.m_bus ),
     m_spWavData( sound.m_spWavData ),
+    m_spStreamData( sound.m_spStreamData ),
+    m_file( sound.m_file ),
     m_handle( sound.m_handle ),
     m_defaultVolume( sound.m_defaultVolume ),
     m_volume( sound.m_volume )
@@ -66,6 +68,7 @@ void CSound::free()
 {
     stop();
     m_spWavData.reset();
+    m_spStreamData.reset();
 }
 
 
@@ -103,7 +106,6 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
                     type, context, __FUNCTION__, __LINE__ ) );
     }
 
-    // Streams are still decoded up front until streaming is implemented
     m_type = NParseHelper::loadBool( node, "stream", false, context ) ? EST_STREAM : EST_LOADED;
 
     m_defaultVolume = NParseHelper::loadFloat( node, "defaultVolume", 1.0f, 0.0f, 1.0f, context );
@@ -112,12 +114,28 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
     const bool playOnLoad = NParseHelper::loadBool( node, "playOnLoad", false, context );
     const bool loop = NParseHelper::loadBool( node, "loop", false, context );
 
-    // Load via the codec factory (auto-detects WAV, OGG, MP3, FLAC)
-    const char * file = node.getAttribute( "file" );
-    m_spWavData = std::make_shared<SWavData>( NCodecFactory::load( file ) );
+    m_file = node.getAttribute( "file" );
 
-    // Resample to match the device sample rate if they differ
-    NAudioResample::resample( *m_spWavData, CMixEngine::Instance().getSpec().sampleRate );
+    if( m_type == EST_STREAM )
+    {
+        // Keep the compressed bytes; each play() decodes them a little at
+        // a time. Open a decoder now so a bad file fails at load time.
+        m_spStreamData = NCodecFactory::loadStreamData( m_file );
+        const uint16_t channels = NCodecFactory::openStream( m_spStreamData, m_file )->getChannels();
+
+        if( (channels == 0) || (channels > 2) )
+            throw NExcept::CCriticalException( "Sound Load Error!",
+                NGenFunc::FormatString( "Streamed sounds must be mono or stereo; %s has %d channels (%s).\n\n%s\nLine: %d",
+                    m_file.c_str(), channels, context, __FUNCTION__, __LINE__ ) );
+    }
+    else
+    {
+        // Load via the codec factory (auto-detects WAV, OGG, MP3, FLAC)
+        m_spWavData = std::make_shared<SWavData>( NCodecFactory::load( m_file ) );
+
+        // Resample to match the device sample rate if they differ
+        NAudioResample::resample( *m_spWavData, CMixEngine::Instance().getSpec().sampleRate );
+    }
 
     if( playOnLoad )
         play( loop );
@@ -129,9 +147,12 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 ************************************************************************/
 void CSound::play( bool loop )
 {
-    if( m_spWavData && isTypeEnabled() )
+    if( (m_spWavData || m_spStreamData) && isTypeEnabled() )
     {
-        m_handle = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loop, m_volume );
+        if( m_spStreamData )
+            m_handle = CMixEngine::Instance().playStream( NCodecFactory::openStream( m_spStreamData, m_file ), m_bus, loop, m_volume );
+        else
+            m_handle = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loop, m_volume );
 
         if( m_handle.channel < 0 )
         {
@@ -232,10 +253,10 @@ bool CSound::isPaused() const
 ************************************************************************/
 bool CSound::operator == ( const CSound & sound ) const
 {
-    return ( m_spWavData == sound.m_spWavData );
+    return ( (m_spWavData == sound.m_spWavData) && (m_spStreamData == sound.m_spStreamData) );
 }
 
 bool CSound::operator != ( const CSound & sound ) const
 {
-    return ( m_spWavData != sound.m_spWavData );
+    return !( *this == sound );
 }

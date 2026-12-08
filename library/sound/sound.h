@@ -10,6 +10,7 @@
 
 // Game lib dependencies
 #include <sound/sounddefs.h>
+#include <sound/istreamdecoder.h>
 
 // Standard lib dependencies
 #include <string>
@@ -88,6 +89,11 @@ private:
 
     // Shared ownership of PCM data (copies share the same data)
     std::shared_ptr<SWavData> m_spWavData;
+
+    // A stream's compressed file bytes, decoded as it plays (copies share
+    // the same data), and the file name for error messages
+    CStreamData m_spStreamData;
+    std::string m_file;
 
     // Mixer channel this sound last played on
     SSoundHandle m_handle;

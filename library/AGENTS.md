@@ -146,13 +146,23 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `_mm_mul_ps`, `_mm_add_ps`, `_mm_min_ps`, and `_mm_max_ps`.
 - WAV is built in; OGG uses stb_vorbis, MP3 uses minimp3, and FLAC uses dr_flac.
   These dependencies are bundled header-only. `NCodecFactory::load()` detects
-  formats by magic bytes.
+  formats by magic bytes and decodes the whole file.
 - `CSoundMgr` inherits `CManagerBase` and owns sound data loaded from XML groups.
   `CSound` wraps PCM/stream data, and `CPlayList` supports sequential and random
   playback with anti-repeat shuffle.
-- `CMixEngine::shutdown()` must clear play state under the mutex before closing
-  the device and joining its thread. Null sound-data pointers before their
-  owners can be destroyed.
+- `CMixEngine::shutdown()` must clear play state under the mutex, then stop
+  and join the stream thread and free the stream slots, then close the device
+  and join its thread. Null sound-data pointers before their owners can be
+  destroyed.
+- `stream="true"` sounds keep their compressed file bytes in memory
+  (`CStreamData`) and decode as they play through an `IStreamDecoder` from
+  `NCodecFactory::openStream()`. Only compressed formats (OGG, MP3, FLAC)
+  stream; WAV is uncompressed and throws. Streams are mono or stereo.
+- `CMixEngine` runs a stream thread that keeps a ring buffer per streaming
+  channel filled, resamples to the device rate as it decodes, rewinds looping
+  streams, and frees decoders of stopped streams. The audio thread only reads
+  ring buffers: it never decodes, allocates, frees, or takes a stream slot's
+  mutex. An empty ring plays silence and posts a debug message.
 - Every `SWavData` passed to `CMixEngine::playSound()` must outlive playback
   because the mix engine stores a raw pointer.
 - Final volume is

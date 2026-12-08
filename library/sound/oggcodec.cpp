@@ -60,3 +60,62 @@ SWavData NOggCodec::load( const std::string & filePath )
 
     return wavData;
 }
+
+
+namespace
+{
+    /************************************************************************
+    *    DESC:  Decodes OGG Vorbis from file bytes in memory
+    ************************************************************************/
+    class COggStreamDecoder : public IStreamDecoder
+    {
+    public:
+
+        COggStreamDecoder( const CStreamData & spData, const std::string & filePath ) :
+            m_spData( spData )
+        {
+            int error = 0;
+            m_pVorbis = stb_vorbis_open_memory(
+                m_spData->data(), static_cast<int>( m_spData->size() ), &error, nullptr );
+
+            if( m_pVorbis == nullptr )
+                throw NExcept::CCriticalException( "OGG Stream Error!",
+                    NGenFunc::FormatString( "Failed to open OGG file for streaming (%s), error code %d.\n\n%s\nLine: %d",
+                        filePath, error, __FUNCTION__, __LINE__ ) );
+
+            const stb_vorbis_info info = stb_vorbis_get_info( m_pVorbis );
+            m_sampleRate = info.sample_rate;
+            m_channels = static_cast<uint16_t>( info.channels );
+        }
+
+        ~COggStreamDecoder() override
+        {
+            stb_vorbis_close( m_pVorbis );
+        }
+
+        uint32_t read( float * pOut, uint32_t frames ) override
+        {
+            return static_cast<uint32_t>( stb_vorbis_get_samples_float_interleaved(
+                m_pVorbis, m_channels, pOut, static_cast<int>( frames * m_channels ) ) );
+        }
+
+        void rewind() override
+        {
+            stb_vorbis_seek_start( m_pVorbis );
+        }
+
+    private:
+
+        CStreamData m_spData;
+        stb_vorbis * m_pVorbis = nullptr;
+    };
+}
+
+
+/************************************************************************
+*    DESC:  Open a decoder over OGG file bytes in memory
+************************************************************************/
+std::unique_ptr<IStreamDecoder> NOggCodec::openStream( const CStreamData & spData, const std::string & filePath )
+{
+    return std::make_unique<COggStreamDecoder>( spData, filePath );
+}

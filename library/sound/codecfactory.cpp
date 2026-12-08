@@ -20,6 +20,8 @@
 // Standard lib dependencies
 #include <fstream>
 #include <cstring>
+#include <iterator>
+#include <algorithm>
 
 namespace
 {
@@ -37,18 +39,10 @@ namespace
 
 
     /************************************************************************
-    *    DESC:  Detect audio format from file magic bytes.
-    *           Reads the first 12 bytes and matches known signatures.
+    *    DESC:  Detect audio format from the first 12 bytes of a file
     ************************************************************************/
-    EAudioFormat detectFormat( const std::string & filePath )
+    EAudioFormat detectFormat( const uint8_t (&header)[12] )
     {
-        std::ifstream file( filePath, std::ios::binary );
-        if( !file.is_open() )
-            return FORMAT_UNKNOWN;
-
-        uint8_t header[12] = {};
-        file.read( reinterpret_cast<char*>(header), sizeof(header) );
-
         // RIFF....WAVE → WAV
         if( std::memcmp( header, "RIFF", 4 ) == 0 &&
             std::memcmp( header + 8, "WAVE", 4 ) == 0 )
@@ -80,9 +74,11 @@ namespace
 ************************************************************************/
 SWavData NCodecFactory::load( const std::string & filePath )
 {
-    const EAudioFormat format = detectFormat( filePath );
+    uint8_t header[12] = {};
+    std::ifstream file( filePath, std::ios::binary );
+    file.read( reinterpret_cast<char*>(header), sizeof(header) );
 
-    switch( format )
+    switch( detectFormat( header ) )
     {
         case FORMAT_WAV:
             return NWavCodec::load( filePath );
@@ -100,5 +96,53 @@ SWavData NCodecFactory::load( const std::string & filePath )
             throw NExcept::CCriticalException( "Audio Load Error!",
                 NGenFunc::FormatString( "Unrecognized audio format in file (%s).\n\n%s\nLine: %d",
                     filePath.c_str(), __FUNCTION__, __LINE__ ) );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Read a whole audio file into memory, still compressed
+************************************************************************/
+CStreamData NCodecFactory::loadStreamData( const std::string & filePath )
+{
+    std::ifstream file( filePath, std::ios::binary );
+    if( !file.is_open() )
+        throw NExcept::CCriticalException( "Audio Load Error!",
+            NGenFunc::FormatString( "Failed to open audio file (%s).\n\n%s\nLine: %d",
+                filePath, __FUNCTION__, __LINE__ ) );
+
+    return std::make_shared<const std::vector<uint8_t>>(
+        std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );
+}
+
+
+/************************************************************************
+*    DESC:  Open a decoder over file bytes in memory, auto-detecting format
+************************************************************************/
+std::unique_ptr<IStreamDecoder> NCodecFactory::openStream( const CStreamData & spData, const std::string & filePath )
+{
+    uint8_t header[12] = {};
+    std::memcpy( header, spData->data(), std::min<size_t>( sizeof(header), spData->size() ) );
+
+    switch( detectFormat( header ) )
+    {
+        case FORMAT_WAV:
+            throw NExcept::CCriticalException( "Audio Stream Error!",
+                NGenFunc::FormatString( "WAV files are uncompressed and can't be streamed; remove stream=\"true\" (%s).\n\n%s\nLine: %d",
+                    filePath, __FUNCTION__, __LINE__ ) );
+
+        case FORMAT_OGG:
+            return NOggCodec::openStream( spData, filePath );
+
+        case FORMAT_MP3:
+            return NMp3Codec::openStream( spData, filePath );
+
+        case FORMAT_FLAC:
+            return NFlacCodec::openStream( spData, filePath );
+
+        default:
+            throw NExcept::CCriticalException( "Audio Stream Error!",
+                NGenFunc::FormatString( "Unrecognized audio format in file (%s).\n\n%s\nLine: %d",
+                    filePath, __FUNCTION__, __LINE__ ) );
     }
 }

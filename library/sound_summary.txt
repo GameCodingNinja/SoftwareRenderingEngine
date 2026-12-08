@@ -117,6 +117,8 @@ Decisions already made
   starts on.
 - settings.cfg sets how many sounds of each type can play at once.
 - Streamed music is read from memory, not from disk while playing.
+- Only compressed files (OGG, MP3, FLAC) stream. WAV files are not compressed,
+  so marking one stream="true" is an error.
 - Audio pauses when the window loses focus.
 - Testing uses a separate sound test screen that is removed at the end.
 - The other engines are not edited.

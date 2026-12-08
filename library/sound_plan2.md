@@ -223,10 +223,13 @@ it from the same place, on X11 and Wayland (Windows build compiles).
 
 **Goal:** `stream="true"` sounds decode as they play.
 
-- Load the compressed file into memory once per sound; streaming interface on
-  each codec over that buffer (open, read F32 frames, seek to 0, close).
-- `CMixEngine` stream decoder thread, fixed-size per-stream ring buffers
-  allocated at init, refill thresholds, loop restarts by seek, on-the-fly resampling.
+- Load the compressed file into memory once per sound; streaming interface
+  (`IStreamDecoder` in `istreamdecoder.h`) on the OGG, MP3, and FLAC codecs
+  over that buffer (open, read F32 frames, rewind). WAV is uncompressed, so it
+  does not stream; `stream="true"` on a WAV throws.
+- `CMixEngine` stream decoder thread, fixed-size ring buffer per channel
+  (allocated the first time a stream plays on that channel, never on the audio
+  thread), refill every 10 ms, loop restarts by rewind, on-the-fly resampling.
 - Stream channels pause, resume, fade, and stop like loaded ones. Underrun
   plays silence and posts a debug message rather than glitching.
 - Shutdown order: stop channels under the mutex, stop and join the decoder
