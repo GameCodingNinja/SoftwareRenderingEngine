@@ -19,6 +19,7 @@
 
 // Standard lib dependencies
 #include <cstring>
+#include <cmath>
 #include <algorithm>
 #include <xmmintrin.h>
 
@@ -207,11 +208,12 @@ void CMixEngine::shutdown()
 *    DESC:  Play a sound on a bus. Returns a handle for per-channel
 *           control; the handle's channel is -1 if no channel was free.
 ************************************************************************/
-SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop, float volume )
+SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop, float volume, float rate )
 {
     SSoundHandle handle;
 
-    if( isValidBus( bus ) )
+    // An empty sound has nothing to play, and looping it would never advance
+    if( isValidBus( bus ) && (wavData.frameCount > 0) )
     {
         std::lock_guard<std::mutex> lock( m_mutex );
 
@@ -222,6 +224,8 @@ SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus
             ch.pData       = wavData.samples.data();
             ch.frameCount  = wavData.frameCount;
             ch.position    = 0;
+            ch.posFrac     = 0;
+            ch.rate        = std::max( 1u, static_cast<uint32_t>( std::lround( rate * RATE_ONE ) ) );
             ch.srcChannels = wavData.channels;
             ch.volume      = std::clamp( volume, 0.0f, 1.0f );
             ch.loopCount   = loop ? -1 : 0;
@@ -655,27 +659,165 @@ void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effec
         framesWritten += framesToMix;
         channel.position += framesToMix;
 
-        // Handle end-of-sound
         if( channel.position >= channel.frameCount )
+            endOfSound( channel );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Mix a channel whose rate isn't 1.0. Each output frame blends
+*           the two source frames around a 16.16 fixed-point position.
+************************************************************************/
+void CMixEngine::mixChannelPitched( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
+{
+    const uint16_t deviceCh = m_spec.channels;
+    const uint16_t srcCh    = channel.srcChannels;
+    const uint16_t lastSrc  = srcCh - 1;
+    const uint64_t rate     = channel.rate;
+    const float fracScale   = 1.0f / RATE_ONE;
+    const float halfVol     = 0.5f * effectiveVol;
+    uint32_t framesWritten  = 0;
+
+    while( framesWritten < frames && channel.playing )
+    {
+        const float * pData    = channel.pData;
+        const uint32_t lastIdx = channel.frameCount - 1;
+        const uint64_t end     = static_cast<uint64_t>( channel.frameCount ) << 16;
+        uint64_t pos = (static_cast<uint64_t>( channel.position ) << 16) | channel.posFrac;
+
+        // Output frames left before the end of the sound, rounded up
+        const uint32_t framesToMix = static_cast<uint32_t>(
+            std::min<uint64_t>( frames - framesWritten, (end - pos + rate - 1) / rate ) );
+
+        // The last frame blends into the first when the sound loops, else holds
+        const float * pEnd = (channel.loopCount != 0) ? pData : pData + lastIdx * srcCh;
+        float * pDst = pBuffer + framesWritten * deviceCh;
+
+        if( srcCh == deviceCh )
         {
-            if( channel.loopCount == -1 )
+            for( uint32_t i = 0; i < framesToMix; ++i )
             {
-                // Infinite loop — restart
-                channel.position = 0;
-            }
-            else if( channel.loopCount > 0 )
-            {
-                // Finite loop — decrement and restart
-                channel.loopCount--;
-                channel.position = 0;
-            }
-            else
-            {
-                // Done
-                channel.playing = false;
-                channel.position = 0;
+                const uint32_t idx = static_cast<uint32_t>( pos >> 16 );
+                const float frac   = static_cast<float>( pos & 0xFFFF ) * fracScale;
+                const float * pA   = pData + idx * srcCh;
+                const float * pB   = (idx < lastIdx) ? pA + srcCh : pEnd;
+
+                for( uint16_t ch = 0; ch < srcCh; ++ch )
+                    pDst[ch] += (pA[ch] + (pB[ch] - pA[ch]) * frac) * effectiveVol;
+
+                pDst += deviceCh;
+                pos += rate;
             }
         }
+        else if( srcCh == 1 && deviceCh == 2 )
+        {
+            // Mono → stereo: duplicate
+            for( uint32_t i = 0; i < framesToMix; ++i )
+            {
+                const uint32_t idx = static_cast<uint32_t>( pos >> 16 );
+                const float frac   = static_cast<float>( pos & 0xFFFF ) * fracScale;
+                const float * pA   = pData + idx;
+                const float * pB   = (idx < lastIdx) ? pA + 1 : pEnd;
+                const float sample = (pA[0] + (pB[0] - pA[0]) * frac) * effectiveVol;
+
+                pDst[0] += sample;
+                pDst[1] += sample;
+                pDst += 2;
+                pos += rate;
+            }
+        }
+        else if( srcCh == 2 && deviceCh == 1 )
+        {
+            // Stereo → mono: average
+            for( uint32_t i = 0; i < framesToMix; ++i )
+            {
+                const uint32_t idx = static_cast<uint32_t>( pos >> 16 );
+                const float frac   = static_cast<float>( pos & 0xFFFF ) * fracScale;
+                const float * pA   = pData + idx * 2;
+                const float * pB   = (idx < lastIdx) ? pA + 2 : pEnd;
+
+                pDst[0] += ((pA[0] + (pB[0] - pA[0]) * frac) + (pA[1] + (pB[1] - pA[1]) * frac)) * halfVol;
+                pDst += 1;
+                pos += rate;
+            }
+        }
+        else
+        {
+            // General: copy available channels, duplicate last for extras
+            for( uint32_t i = 0; i < framesToMix; ++i )
+            {
+                const uint32_t idx = static_cast<uint32_t>( pos >> 16 );
+                const float frac   = static_cast<float>( pos & 0xFFFF ) * fracScale;
+                const float * pA   = pData + idx * srcCh;
+                const float * pB   = (idx < lastIdx) ? pA + srcCh : pEnd;
+
+                for( uint16_t ch = 0; ch < deviceCh; ++ch )
+                {
+                    const uint16_t sc = (ch < lastSrc) ? ch : lastSrc;
+                    pDst[ch] += (pA[sc] + (pB[sc] - pA[sc]) * frac) * effectiveVol;
+                }
+
+                pDst += deviceCh;
+                pos += rate;
+            }
+        }
+
+        framesWritten += framesToMix;
+        channel.position = static_cast<uint32_t>( pos >> 16 );
+        channel.posFrac  = static_cast<uint32_t>( pos & 0xFFFF );
+
+        if( pos >= end )
+            endOfSound( channel );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Advance a channel's position by frames of output without
+*           mixing, looping or stopping at the end as playback would
+************************************************************************/
+void CMixEngine::advanceChannel( SMixChannel & channel, uint32_t frames )
+{
+    uint64_t remaining = static_cast<uint64_t>( frames ) * channel.rate;
+
+    while( remaining > 0 && channel.playing )
+    {
+        const uint64_t end = static_cast<uint64_t>( channel.frameCount ) << 16;
+        uint64_t pos = (static_cast<uint64_t>( channel.position ) << 16) | channel.posFrac;
+        const uint64_t step = std::min( remaining, end - pos );
+
+        pos += step;
+        remaining -= step;
+        channel.position = static_cast<uint32_t>( pos >> 16 );
+        channel.posFrac  = static_cast<uint32_t>( pos & 0xFFFF );
+
+        if( pos >= end )
+            endOfSound( channel );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Handle a channel reaching the end of its sound. A loop keeps
+*           any position past the end so pitched sounds stay in time.
+************************************************************************/
+void CMixEngine::endOfSound( SMixChannel & channel )
+{
+    if( channel.loopCount != 0 )
+    {
+        // -1 loops until stopped; a positive count loops that many more times
+        if( channel.loopCount > 0 )
+            channel.loopCount--;
+
+        channel.position %= channel.frameCount;
+    }
+    else
+    {
+        // Done
+        channel.playing  = false;
+        channel.position = 0;
+        channel.posFrac  = 0;
     }
 }
 
@@ -933,29 +1075,16 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
         else if( effectiveVol < 0.0001f )
         {
             // Nearly silent — advance position without mixing to save CPU
-            uint32_t remaining = frames;
-            while( remaining > 0 && channel.playing )
-            {
-                const uint32_t srcRemaining = channel.frameCount - channel.position;
-                const uint32_t toAdvance = std::min( remaining, srcRemaining );
-                channel.position += toAdvance;
-                remaining -= toAdvance;
-
-                if( channel.position >= channel.frameCount )
-                {
-                    if( channel.loopCount == -1 )
-                        channel.position = 0;
-                    else if( channel.loopCount > 0 )
-                    { channel.loopCount--; channel.position = 0; }
-                    else
-                        channel.playing = false;
-                }
-            }
+            advanceChannel( channel, frames );
         }
-        else
+        else if( channel.rate == RATE_ONE )
         {
             // Mix this channel into the output buffer
             mixChannel( pBuffer, channel, effectiveVol, frames );
+        }
+        else
+        {
+            mixChannelPitched( pBuffer, channel, effectiveVol, frames );
         }
     }
 

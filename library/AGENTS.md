@@ -174,8 +174,20 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   given to another sound; never control mixer channels by raw index.
 - Sound XML follows the JavaScript engine's format: `<load>` with `type`
   (`music`, `ambient`, `dialog`, `effect`), `stream`, `defaultVolume`,
-  `initVolume`, `playOnLoad`, and `loop`. Loading throws on unknown attributes
-  or bad values. `ambient` exists only in this engine. See `sound_plan2.md`.
+  `initVolume`, `playOnLoad`, `loop`, `maxVoices`, `pitchRange`, and
+  `volumeRange`. Loading throws on unknown attributes or bad values. `ambient`
+  exists only in this engine. See `sound_plan2.md`.
+- `CSound` keeps one mixer handle per voice (`maxVoices`, from 1 up to its
+  type's channel count in `settings.cfg` `<channels>`). `play()` uses
+  a free voice or replaces the oldest; a looping play, or a play while a voice
+  is paused or looping, stops every voice first. Each play picks its random
+  rate and volume once; the mixer channel keeps them through pause and resume,
+  and `setVolume()` multiplies the sound volume by each voice's random volume.
+- Mixer channels have a 16.16 fixed-point playback rate. Rate 1.0 must stay on
+  the original SSE path (`mixChannel`), bit-identical to unpitched playback;
+  other rates use `mixChannelPitched` with linear interpolation and no
+  division, allocation, or function calls in the per-frame loop. Streams always
+  play at rate 1.0.
 - `settings.cfg` holds only static settings the game reads at startup; never
   write player choices back to it. Game saves go in a separate file. Its
   `<sound>` tag holds the device values (`frequency`, `sound_channels`,

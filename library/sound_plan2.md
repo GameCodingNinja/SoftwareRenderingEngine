@@ -60,8 +60,8 @@ previous one and the open questions that affect it are answered.
 | Starting volume | `initVolume` (default = `defaultVolume`) | Volume the sound starts at. Music uses `0` so it fades in. |
 | Sound type | `type` = `effect` \| `music` \| `dialog` (default `effect`) | Volume category plus an on/off gate. When the type is disabled, `play()` and `resume()` do nothing. |
 | Auto-play | `playOnLoad`, `loop` | Plays the sound when it finishes loading; `loop` applies only to this auto-play. |
-| Voices | `maxVoices` (default 1) | How many plays of one sound can overlap. When all are busy, the oldest voice is stolen. Playing with loop stops all other voices of that sound first. |
-| Random pitch | `pitchRange` (cents, default 0) | Each play picks a rate in ±`pitchRange` cents (pitch and speed change together). |
+| Voices | `maxVoices` (default 1) | How many plays of one sound can overlap. When all are busy, the oldest voice is stolen. Playing with loop stops all other voices of that sound first. This engine allows up to the type's channel count in `settings.cfg` `<channels>`. |
+| Random pitch | `pitchRange` (cents, default 0) | Each play picks a rate in ±`pitchRange` cents (pitch and speed change together). This engine allows up to 4800 (4 octaves). |
 | Random volume | `volumeRange` (0–1, default 0) | Each play is quieter by a random fraction up to this value. |
 | Streaming | `stream="true"` | Decodes as it plays instead of decoding up front. Not allowed with `maxVoices`≠1, `pitchRange`, or `volumeRange`. |
 | Fades | `fadeTo(volume, ms, endAction)` with end `none` \| `pause` \| `stop` | Linear fade from the current volume. A new fade replaces the running one; `play()` and `stop()` cancel it. |
@@ -253,7 +253,10 @@ is under heavy load; clean shutdown under ASan.
 - Per-voice rate (`2^(cents/1200)`, random in ±`pitchRange`) and random volume
   picked per `play()`, kept on resume.
 - Mixer rate-stepping path as in design decision 6.
-- Throw on `stream="true"` combined with any of these attributes.
+- Throw on `stream="true"` combined with any of these attributes, checked by
+  value as in JavaScript (`maxVoices="1"` on a stream is allowed).
+- As in JavaScript, a play while the type is off still stops the voices it
+  would replace; it just doesn't start a new one.
 
 **Verify:** a scratch harness renders the mixer offline (a null audio device
 that captures buffers) to confirm voice stealing order, that rate 1.0 output is

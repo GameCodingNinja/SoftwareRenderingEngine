@@ -14,6 +14,7 @@
 
 // Standard lib dependencies
 #include <string>
+#include <vector>
 #include <memory>
 #include <cstdint>
 
@@ -40,17 +41,20 @@ public:
     // in load error messages. Plays the sound if playOnLoad is set.
     void loadFromNode( const XMLNode & node, const std::string & context );
 
-    // Play the sound, looping until stopped if loop is true.
-    // Does nothing while the sound's type, or all sound, is turned off.
+    // Play the sound on a free voice, or replace the oldest play when all
+    // voices are busy, looping until stopped if loop is true. A looping play
+    // plays alone, and any play first stops a paused or looping play. Each
+    // play picks its random pitch and volume. Nothing starts while the
+    // sound's type, or all sound, is turned off.
     void play( bool loop = false );
 
-    // Stop the sound
+    // Stop every voice
     void stop();
 
-    // Pause the sound
+    // Pause every voice
     void pause();
 
-    // Resume the sound. Does nothing while its type is turned off.
+    // Resume every paused voice. Does nothing while its type is turned off.
     void resume();
 
     // Are this sound's type and all sound switched on in CSoundMgr?
@@ -63,10 +67,10 @@ public:
     // Get the volume set by defaultVolume in XML (0.0–1.0)
     float getDefaultVolume() const;
 
-    // Is the sound playing?
+    // Is any voice playing?
     bool isPlaying() const;
 
-    // Is the sound paused?
+    // Is any voice paused?
     bool isPaused() const;
 
     // Free the sound data and stop playback
@@ -95,8 +99,25 @@ private:
     CStreamData m_spStreamData;
     std::string m_file;
 
-    // Mixer channel this sound last played on
-    SSoundHandle m_handle;
+    // One play of the sound. Plays overlap up to maxVoices.
+    struct SVoice
+    {
+        SSoundHandle handle;        // Mixer channel the play is on
+        float volume = 1.0f;        // Random volume picked for the play (0.0–1.0)
+        bool loop = false;          // The play loops until stopped
+        uint64_t playOrder = 0;     // Larger is newer; the oldest play is replaced first
+    };
+
+    // The voices that play the sound (maxVoices in XML, default 1)
+    std::vector<SVoice> m_voices;
+
+    // Counts plays, to order the voices
+    uint64_t m_playCount;
+
+    // Each play's random pitch, up or down by up to this many cents
+    // (100 cents = 1 semitone), and random volume, quieter by up to this fraction
+    float m_pitchRange;
+    float m_volumeRange;
 
     // Normal volume of the sound (0.0–1.0)
     float m_defaultVolume;

@@ -50,7 +50,8 @@ public:
 
     // Play a sound on a bus. Returns a handle for per-channel control.
     // Caller must keep wavData alive for the duration of playback.
-    SSoundHandle playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop = false, float volume = 1.0f );
+    // Rate is the playback speed: 2.0 plays an octave higher in half the time.
+    SSoundHandle playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop = false, float volume = 1.0f, float rate = 1.0f );
 
     // Stream a sound on a bus, decoding it a little at a time on the stream
     // thread. Takes ownership of the decoder, which must be mono or stereo.
@@ -94,6 +95,9 @@ public:
 
     // Get the active audio spec
     const SAudioSpec & getSpec() const { return m_spec; }
+
+    // Get how many channels a bus has, set by init() from settings.cfg
+    uint16_t getBusChannelCount( NDefs::EMixBus bus ) const { return isValidBus( bus ) ? m_busCount[bus] : 0; }
 
 private:
 
@@ -147,12 +151,17 @@ private:
         std::atomic<uint32_t> underruns{ 0 };   // Audio thread found the ring empty
     };
 
+    // Playback rate 1.0 in 16.16 fixed point
+    static constexpr uint32_t RATE_ONE = 1u << 16;
+
     // Per-channel state
     struct SMixChannel
     {
         const float * pData  = nullptr;
         uint32_t frameCount  = 0;
         uint32_t position    = 0;
+        uint32_t posFrac     = 0;           // Fraction of a frame past position (16 bits), used when rate isn't 1.0
+        uint32_t rate        = RATE_ONE;    // Source frames per output frame, 16.16 fixed point
         uint16_t srcChannels = 0;
         float volume         = 1.0f;
         int32_t loopCount    = 0;       // 0 = play once, -1 = loop until stopped
@@ -180,7 +189,7 @@ private:
                 pStream->active.store( false, std::memory_order_release );
 
             pStream = nullptr;
-            pData = nullptr; frameCount = 0; position = 0; srcChannels = 0;
+            pData = nullptr; frameCount = 0; position = 0; posFrac = 0; rate = RATE_ONE; srcChannels = 0;
             volume = 1.0f; loopCount = 0; bus = NDefs::EFFECT;
             playing = false; paused = false; pausedByGlobal = false;
             fadeState = FADE_NONE; fadeVolume = 1.0f; fadeDelta = 0.0f;
@@ -215,6 +224,15 @@ private:
 
     // Add frames of interleaved source samples to the output buffer
     void mixFrames( float * pDst, const float * pSrc, uint16_t srcCh, uint32_t frames, float volume ) const;
+
+    // Mix a channel whose rate isn't 1.0, blending neighboring source frames
+    void mixChannelPitched( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames );
+
+    // Advance a channel's position without mixing, for nearly silent channels
+    static void advanceChannel( SMixChannel & channel, uint32_t frames );
+
+    // Handle a channel reaching the end of its sound: loop back or stop
+    static void endOfSound( SMixChannel & channel );
 
     // Stream thread: keeps every active stream's ring buffer topped up
     void streamThreadLoop();

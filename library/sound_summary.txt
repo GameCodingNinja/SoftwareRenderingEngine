@@ -120,7 +120,10 @@ Decisions already made
 - Only compressed files (OGG, MP3, FLAC) stream. WAV files are not compressed,
   so marking one stream="true" is an error.
 - Audio pauses when the window loses focus.
+- A sound can overlap with itself at most as many times as its type has
+  channels in settings.cfg (16 for effects today). Its random pitch can go up
+  or down by up to 4 octaves (4800 cents).
 - Testing uses a separate sound test screen that is removed at the end.
 - The other engines are not edited.
 
-There are no open questions left. No code has been written yet.
+There are no open questions left. Steps 1 to 4 are done.

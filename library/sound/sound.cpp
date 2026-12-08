@@ -20,7 +20,20 @@
 
 // Standard lib dependencies
 #include <cstring>
+#include <cmath>
 #include <algorithm>
+#include <limits>
+#include <random>
+
+namespace
+{
+    // Random numbers for each play's pitch and volume
+    std::mt19937 & randomEngine()
+    {
+        static std::mt19937 engine( std::random_device{}() );
+        return engine;
+    }
+}
 
 
 /************************************************************************
@@ -29,6 +42,10 @@
 CSound::CSound() :
     m_type( EST_NULL ),
     m_bus( NDefs::EFFECT ),
+    m_voices( 1 ),
+    m_playCount( 0 ),
+    m_pitchRange( 0.0f ),
+    m_volumeRange( 0.0f ),
     m_defaultVolume( 1.0f ),
     m_volume( 1.0f )
 {
@@ -44,7 +61,10 @@ CSound::CSound( const CSound & sound ) :
     m_spWavData( sound.m_spWavData ),
     m_spStreamData( sound.m_spStreamData ),
     m_file( sound.m_file ),
-    m_handle( sound.m_handle ),
+    m_voices( sound.m_voices ),
+    m_playCount( sound.m_playCount ),
+    m_pitchRange( sound.m_pitchRange ),
+    m_volumeRange( sound.m_volumeRange ),
     m_defaultVolume( sound.m_defaultVolume ),
     m_volume( sound.m_volume )
 {
@@ -78,7 +98,8 @@ void CSound::free()
 void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 {
     NParseHelper::checkAttributes( node,
-        { "id", "file", "stream", "defaultVolume", "initVolume", "type", "playOnLoad", "loop" },
+        { "id", "file", "stream", "defaultVolume", "initVolume", "type", "playOnLoad", "loop",
+          "maxVoices", "pitchRange", "volumeRange" },
         context );
 
     if( !node.isAttributeSet( "file" ) )
@@ -114,6 +135,34 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
     const bool playOnLoad = NParseHelper::loadBool( node, "playOnLoad", false, context );
     const bool loop = NParseHelper::loadBool( node, "loop", false, context );
 
+    // How many plays of the sound can overlap. A sound can't use more mixer
+    // channels than its type has in settings.cfg <channels>.
+    const float maxVoices = NParseHelper::loadFloat( node, "maxVoices", 1.0f, 1.0f, std::numeric_limits<float>::max(), context );
+    if( maxVoices != std::floor( maxVoices ) )
+        throw NExcept::CCriticalException( "Sound Load Error!",
+            NGenFunc::FormatString( "maxVoices must be a whole number (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+
+    const uint16_t typeChannels = CMixEngine::Instance().getBusChannelCount( m_bus );
+    if( (maxVoices > 1.0f) && (maxVoices > typeChannels) )
+        throw NExcept::CCriticalException( "Sound Load Error!",
+            NGenFunc::FormatString( "maxVoices is %g, but this sound's type has only %d channels in settings.cfg <channels> (%s).\n\n%s\nLine: %d",
+                maxVoices, typeChannels, context, __FUNCTION__, __LINE__ ) );
+
+    m_voices.assign( static_cast<size_t>( maxVoices ), SVoice{} );
+    m_playCount = 0;
+
+    // Each play's pitch is random within +/- pitchRange cents, up to 4 octaves.
+    // Each play is quieter by a random fraction of up to volumeRange.
+    m_pitchRange = NParseHelper::loadFloat( node, "pitchRange", 0.0f, 0.0f, 4800.0f, context );
+    m_volumeRange = NParseHelper::loadFloat( node, "volumeRange", 0.0f, 0.0f, 1.0f, context );
+
+    // A stream plays one copy at the normal pitch
+    if( (m_type == EST_STREAM) && ((m_voices.size() != 1) || (m_pitchRange != 0.0f) || (m_volumeRange != 0.0f)) )
+        throw NExcept::CCriticalException( "Sound Load Error!",
+            NGenFunc::FormatString( "A streamed sound can't have maxVoices, pitchRange, or volumeRange (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+
     m_file = node.getAttribute( "file" );
 
     if( m_type == EST_STREAM )
@@ -147,49 +196,106 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 ************************************************************************/
 void CSound::play( bool loop )
 {
-    if( (m_spWavData || m_spStreamData) && isTypeEnabled() )
+    if( m_spWavData || m_spStreamData )
     {
-        if( m_spStreamData )
-            m_handle = CMixEngine::Instance().playStream( NCodecFactory::openStream( m_spStreamData, m_file ), m_bus, loop, m_volume );
-        else
-            m_handle = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loop, m_volume );
+        CMixEngine & mixEngine = CMixEngine::Instance();
 
-        if( m_handle.channel < 0 )
+        // A looping play plays alone, and any play ends a paused or looping play
+        bool stopAll = loop;
+        for( const SVoice & voice : m_voices )
         {
-            NGenFunc::PostDebugMsg( NGenFunc::FormatString(
-                "Sound play error: no channel available.\n\n%s\nLine: %d",
-                __FUNCTION__, __LINE__ ) );
+            if( mixEngine.isChannelPaused( voice.handle ) ||
+                (voice.loop && mixEngine.isChannelPlaying( voice.handle )) )
+                stopAll = true;
+        }
+
+        if( stopAll )
+            stop();
+
+        // Use the first free voice, else the oldest play
+        SVoice * pVoice = &m_voices.front();
+        bool foundFree = false;
+        for( SVoice & voice : m_voices )
+        {
+            if( !foundFree )
+            {
+                if( !mixEngine.isChannelPlaying( voice.handle ) && !mixEngine.isChannelPaused( voice.handle ) )
+                {
+                    pVoice = &voice;
+                    foundFree = true;
+                }
+                else if( voice.playOrder < pVoice->playOrder )
+                {
+                    pVoice = &voice;
+                }
+            }
+        }
+
+        mixEngine.stopChannel( pVoice->handle );
+        pVoice->handle = SSoundHandle();
+
+        // Pick this play's random pitch and volume (1 and 1 without pitchRange
+        // and volumeRange). The mixer channel keeps them through pause and resume.
+        std::uniform_real_distribution<float> unit( 0.0f, 1.0f );
+        const float cents = (unit( randomEngine() ) * 2.0f - 1.0f) * m_pitchRange;
+        const float rate  = std::pow( 2.0f, cents / 1200.0f );
+        pVoice->volume    = 1.0f - (unit( randomEngine() ) * m_volumeRange);
+        pVoice->loop      = loop;
+        pVoice->playOrder = ++m_playCount;
+
+        if( isTypeEnabled() )
+        {
+            const float volume = m_volume * pVoice->volume;
+
+            if( m_spStreamData )
+                pVoice->handle = mixEngine.playStream( NCodecFactory::openStream( m_spStreamData, m_file ), m_bus, loop, volume );
+            else
+                pVoice->handle = mixEngine.playSound( *m_spWavData, m_bus, loop, volume, rate );
+
+            if( pVoice->handle.channel < 0 )
+            {
+                NGenFunc::PostDebugMsg( NGenFunc::FormatString(
+                    "Sound play error: no channel available.\n\n%s\nLine: %d",
+                    __FUNCTION__, __LINE__ ) );
+            }
         }
     }
 }
 
 
 /************************************************************************
-*    DESC:  Stop the sound
+*    DESC:  Stop every voice
 ************************************************************************/
 void CSound::stop()
 {
-    CMixEngine::Instance().stopChannel( m_handle );
-    m_handle = SSoundHandle();
+    for( SVoice & voice : m_voices )
+    {
+        CMixEngine::Instance().stopChannel( voice.handle );
+        voice.handle = SSoundHandle();
+    }
 }
 
 
 /************************************************************************
-*    DESC:  Pause the sound
+*    DESC:  Pause every voice
 ************************************************************************/
 void CSound::pause()
 {
-    CMixEngine::Instance().pauseChannel( m_handle );
+    for( const SVoice & voice : m_voices )
+        CMixEngine::Instance().pauseChannel( voice.handle );
 }
 
 
 /************************************************************************
-*    DESC:  Resume the sound
+*    DESC:  Resume every paused voice
 ************************************************************************/
 void CSound::resume()
 {
     if( isTypeEnabled() )
-        CMixEngine::Instance().resumeChannel( m_handle );
+    {
+        for( const SVoice & voice : m_voices )
+            CMixEngine::Instance().resumeChannel( voice.handle );
+    }
 }
 
 
@@ -211,8 +317,9 @@ void CSound::setVolume( float volume )
 {
     m_volume = std::clamp( volume, 0.0f, 1.0f );
 
-    // Update the live channel volume if playing
-    CMixEngine::Instance().setChannelVolume( m_handle, m_volume );
+    // Update the live channel volumes, keeping each play's random volume
+    for( const SVoice & voice : m_voices )
+        CMixEngine::Instance().setChannelVolume( voice.handle, m_volume * voice.volume );
 }
 
 float CSound::getVolume() const
@@ -231,20 +338,36 @@ float CSound::getDefaultVolume() const
 
 
 /************************************************************************
-*    DESC:  Is the sound playing?
+*    DESC:  Is any voice playing?
 ************************************************************************/
 bool CSound::isPlaying() const
 {
-    return CMixEngine::Instance().isChannelPlaying( m_handle );
+    bool playing = false;
+
+    for( const SVoice & voice : m_voices )
+    {
+        if( CMixEngine::Instance().isChannelPlaying( voice.handle ) )
+            playing = true;
+    }
+
+    return playing;
 }
 
 
 /************************************************************************
-*    DESC:  Is the sound paused?
+*    DESC:  Is any voice paused?
 ************************************************************************/
 bool CSound::isPaused() const
 {
-    return CMixEngine::Instance().isChannelPaused( m_handle );
+    bool paused = false;
+
+    for( const SVoice & voice : m_voices )
+    {
+        if( CMixEngine::Instance().isChannelPaused( voice.handle ) )
+            paused = true;
+    }
+
+    return paused;
 }
 
 
