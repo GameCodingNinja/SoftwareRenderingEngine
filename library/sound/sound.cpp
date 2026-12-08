@@ -16,6 +16,7 @@
 #include <utilities/genfunc.h>
 #include <utilities/xmlParser.h>
 #include <utilities/xmlparsehelper.h>
+#include <sound/soundmanager.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -128,7 +129,7 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 ************************************************************************/
 void CSound::play( bool loop )
 {
-    if( m_spWavData )
+    if( m_spWavData && isTypeEnabled() )
     {
         m_handle = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loop, m_volume );
 
@@ -166,7 +167,19 @@ void CSound::pause()
 ************************************************************************/
 void CSound::resume()
 {
-    CMixEngine::Instance().resumeChannel( m_handle );
+    if( isTypeEnabled() )
+        CMixEngine::Instance().resumeChannel( m_handle );
+}
+
+
+/************************************************************************
+*    DESC:  Is this sound's type enabled? Checks the all-sound switch and
+*           the switch for this sound's type.
+************************************************************************/
+bool CSound::isTypeEnabled() const
+{
+    const CSoundMgr & soundMgr = CSoundMgr::Instance();
+    return soundMgr.isEnabled() && soundMgr.isTypeEnabled( m_bus );
 }
 
 

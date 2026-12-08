@@ -188,6 +188,16 @@ bool CGame::HandleEvent( const CEvent & rEvent )
         // Update the local framebuffer pointer
         m_pFrameBuffer = CDevice::Instance().GetFrameBuffer();
     }
+    else if( rEvent.type == EVENT_WINDOW_FOCUS_LOST )
+    {
+        // Pause all audio while the window is in the background
+        CSoundMgr::Instance().pauseAll();
+    }
+    else if( rEvent.type == EVENT_WINDOW_FOCUS_GAINED )
+    {
+        // Sounds that were paused individually stay paused
+        CSoundMgr::Instance().resumeAll();
+    }
 
     // Handle events
     spGameState->HandleEvent( rEvent );

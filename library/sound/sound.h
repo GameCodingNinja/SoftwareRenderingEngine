@@ -39,7 +39,8 @@ public:
     // in load error messages. Plays the sound if playOnLoad is set.
     void loadFromNode( const XMLNode & node, const std::string & context );
 
-    // Play the sound, looping until stopped if loop is true
+    // Play the sound, looping until stopped if loop is true.
+    // Does nothing while the sound's type, or all sound, is turned off.
     void play( bool loop = false );
 
     // Stop the sound
@@ -48,8 +49,11 @@ public:
     // Pause the sound
     void pause();
 
-    // Resume the sound
+    // Resume the sound. Does nothing while its type is turned off.
     void resume();
+
+    // Are this sound's type and all sound switched on in CSoundMgr?
+    bool isTypeEnabled() const;
 
     // Set/Get the volume (0.0–1.0)
     void setVolume( float volume );

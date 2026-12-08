@@ -223,14 +223,24 @@ static void KeyboardKeymap(void* /*data*/, struct wl_keyboard* /*kb*/,
 {
 }
 
+// Keyboard focus entering or leaving the window is the window gaining or
+// losing focus
 static void KeyboardEnter(void* /*data*/, struct wl_keyboard* /*kb*/,
     uint32_t /*serial*/, struct wl_surface* /*surface*/, struct wl_array* /*keys*/)
 {
+    CEvent event;
+    std::memset(&event, 0, sizeof(event));
+    event.type = EVENT_WINDOW_FOCUS_GAINED;
+    CEventQueue::Instance().PushEvent(event);
 }
 
 static void KeyboardLeave(void* /*data*/, struct wl_keyboard* /*kb*/,
     uint32_t /*serial*/, struct wl_surface* /*surface*/)
 {
+    CEvent event;
+    std::memset(&event, 0, sizeof(event));
+    event.type = EVENT_WINDOW_FOCUS_LOST;
+    CEventQueue::Instance().PushEvent(event);
 }
 
 static void KeyboardKey(void* data, struct wl_keyboard* kb,

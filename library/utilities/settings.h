@@ -74,6 +74,17 @@ public:
     bool getFullScreen() const;
     void setFullScreen( bool value );
 
+    // Get the sound device settings
+    int getFrequency() const;
+    int getSoundChannels() const;
+    int getChunkSize() const;
+
+    // Get the number of mixer channels for each sound type
+    int getMusicChannelCount() const;
+    int getAmbientChannelCount() const;
+    int getDialogChannelCount() const;
+    int getEffectChannelCount() const;
+
     // Calculate the ratio
     void calcRatio();
 
@@ -129,5 +140,16 @@ private:
 
     // The projection type
     NDefs::EProjectionType m_projectionType;
+
+    // Sound device settings
+    int m_frequency;
+    int m_soundChannels;
+    int m_chunkSize;
+
+    // Mixer channels for each sound type
+    int m_musicChannels;
+    int m_ambientChannels;
+    int m_dialogChannels;
+    int m_effectChannels;
 
 };

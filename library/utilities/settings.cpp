@@ -12,6 +12,7 @@
 #include <string>
 #include <cstring>
 #include <cmath>
+#include <algorithm>
 
 /************************************************************************
 *    DESC:  Constructor
@@ -25,7 +26,14 @@ CSettings::CSettings() :
     m_viewAngle(45.f),
     m_minZdist(5.f),
     m_maxZdist(1000.f),
-    m_projectionType(NDefs::EPT_PERSPECTIVE)
+    m_projectionType(NDefs::EPT_PERSPECTIVE),
+    m_frequency(44100),
+    m_soundChannels(2),
+    m_chunkSize(1024),
+    m_musicChannels(4),
+    m_ambientChannels(4),
+    m_dialogChannels(4),
+    m_effectChannels(16)
 {
 }
 
@@ -107,6 +115,36 @@ void CSettings::loadFromXML( const std::string & filePath )
             {
                 if( backBufferNode.isAttributeSet("VSync") )
                     m_vSync = ( std::strcmp( backBufferNode.getAttribute("VSync"), "true" ) == 0 );
+            }
+        }
+
+        const XMLNode soundNode = m_mainNode.getChildNode("sound");
+        if( !soundNode.isEmpty() )
+        {
+            if( soundNode.isAttributeSet("frequency") )
+                m_frequency = std::atoi(soundNode.getAttribute("frequency"));
+
+            if( soundNode.isAttributeSet("sound_channels") )
+                m_soundChannels = std::atoi(soundNode.getAttribute("sound_channels"));
+
+            if( soundNode.isAttributeSet("chunksize") )
+                m_chunkSize = std::atoi(soundNode.getAttribute("chunksize"));
+
+            // Mixer channels per sound type, kept within 0-255
+            const XMLNode channelsNode = soundNode.getChildNode("channels");
+            if( !channelsNode.isEmpty() )
+            {
+                if( channelsNode.isAttributeSet("music") )
+                    m_musicChannels = std::clamp(std::atoi(channelsNode.getAttribute("music")), 0, 255);
+
+                if( channelsNode.isAttributeSet("ambient") )
+                    m_ambientChannels = std::clamp(std::atoi(channelsNode.getAttribute("ambient")), 0, 255);
+
+                if( channelsNode.isAttributeSet("dialog") )
+                    m_dialogChannels = std::clamp(std::atoi(channelsNode.getAttribute("dialog")), 0, 255);
+
+                if( channelsNode.isAttributeSet("effect") )
+                    m_effectChannels = std::clamp(std::atoi(channelsNode.getAttribute("effect")), 0, 255);
             }
         }
     }
@@ -267,6 +305,47 @@ bool CSettings::getFullScreen() const
 void CSettings::setFullScreen( bool value )
 {
     m_fullScreen = value;
+}
+
+/************************************************************************
+*    DESC:  Get the sound device settings
+************************************************************************/
+int CSettings::getFrequency() const
+{
+    return m_frequency;
+}
+
+int CSettings::getSoundChannels() const
+{
+    return m_soundChannels;
+}
+
+int CSettings::getChunkSize() const
+{
+    return m_chunkSize;
+}
+
+/************************************************************************
+*    DESC:  Get the number of mixer channels for each sound type
+************************************************************************/
+int CSettings::getMusicChannelCount() const
+{
+    return m_musicChannels;
+}
+
+int CSettings::getAmbientChannelCount() const
+{
+    return m_ambientChannels;
+}
+
+int CSettings::getDialogChannelCount() const
+{
+    return m_dialogChannels;
+}
+
+int CSettings::getEffectChannelCount() const
+{
+    return m_effectChannels;
 }
 
 /************************************************************************

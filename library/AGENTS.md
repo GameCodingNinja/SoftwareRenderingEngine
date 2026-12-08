@@ -166,6 +166,18 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   (`music`, `ambient`, `dialog`, `effect`), `stream`, `defaultVolume`,
   `initVolume`, `playOnLoad`, and `loop`. Loading throws on unknown attributes
   or bad values. `ambient` exists only in this engine. See `sound_plan2.md`.
+- `settings.cfg` holds only static settings the game reads at startup; never
+  write player choices back to it. Game saves go in a separate file. Its
+  `<sound>` tag holds the device values (`frequency`, `sound_channels`,
+  `chunksize`); its `<channels>` child holds the mixer channel count per type
+  (`music`, `ambient`, `dialog`, `effect`). `CMixEngine` sizes its channel
+  list from them once in `init()`, before the audio thread starts.
+- `CSoundMgr` holds in-memory on/off switches for all sound and each type, all
+  on at startup. `CSound::play()` and `resume()` do nothing while the sound's
+  type or all sound is off; sounds already playing keep playing.
+- Windows push `EVENT_WINDOW_FOCUS_LOST` and `EVENT_WINDOW_FOCUS_GAINED`;
+  `CGame::HandleEvent()` answers them with `CSoundMgr::pauseAll()` and
+  `resumeAll()`.
 
 ## Fixed-Function Pipeline
 

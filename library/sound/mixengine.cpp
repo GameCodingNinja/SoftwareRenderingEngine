@@ -27,6 +27,8 @@
 *    DESC:  Constructor
 ************************************************************************/
 CMixEngine::CMixEngine() :
+    m_busStart{},
+    m_busCount{},
     m_masterVolume( 1.0f ),
     m_nextChannel{},
     m_globalPaused( false )
@@ -46,15 +48,15 @@ CMixEngine::~CMixEngine()
 /************************************************************************
 *    DESC:  Get the start index and channel count for a bus pool
 ************************************************************************/
-void CMixEngine::getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & count )
+void CMixEngine::getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & count ) const
 {
-    switch( bus )
+    start = 0;
+    count = 0;
+
+    if( isValidBus( bus ) )
     {
-        case NDefs::MUSIC:   start = 0;                                                  count = MUSIC_CHANNELS;   break;
-        case NDefs::AMBIENT: start = MUSIC_CHANNELS;                                     count = AMBIENT_CHANNELS; break;
-        case NDefs::DIALOG:  start = MUSIC_CHANNELS + AMBIENT_CHANNELS;                   count = DIALOG_CHANNELS;  break;
-        case NDefs::EFFECT:  start = MUSIC_CHANNELS + AMBIENT_CHANNELS + DIALOG_CHANNELS; count = EFFECT_CHANNELS;  break;
-        default:             start = 0; count = 0; break;
+        start = m_busStart[bus];
+        count = m_busCount[bus];
     }
 }
 
@@ -92,7 +94,7 @@ CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & handle )
 {
     SMixChannel * pChannel = nullptr;
 
-    if( (handle.channel >= 0) && (handle.channel < TOTAL_CHANNELS) &&
+    if( (handle.channel >= 0) && (static_cast<size_t>(handle.channel) < m_channels.size()) &&
         (m_channels[handle.channel].generation == handle.generation) )
     {
         pChannel = &m_channels[handle.channel];
@@ -105,7 +107,7 @@ const CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & han
 {
     const SMixChannel * pChannel = nullptr;
 
-    if( (handle.channel >= 0) && (handle.channel < TOTAL_CHANNELS) &&
+    if( (handle.channel >= 0) && (static_cast<size_t>(handle.channel) < m_channels.size()) &&
         (m_channels[handle.channel].generation == handle.generation) )
     {
         pChannel = &m_channels[handle.channel];
@@ -118,15 +120,25 @@ const CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & han
 /************************************************************************
 *    DESC:  Initialize the mix engine and open the audio device
 ************************************************************************/
-void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFrames )
+void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFrames,
+                       const std::array<uint16_t, NDefs::MIX_BUS_MAX> & poolSizes )
 {
     m_spec.sampleRate   = sampleRate;
     m_spec.channels     = channels;
     m_spec.bufferFrames = bufferFrames;
 
+    // Lay out the channel pools back to back, one per bus. The channel
+    // list is sized here, before the audio thread starts, and never again.
+    uint16_t totalChannels = 0;
+    for( int bus = 0; bus < NDefs::MIX_BUS_MAX; ++bus )
+    {
+        m_busStart[bus] = totalChannels;
+        m_busCount[bus] = poolSizes[bus];
+        totalChannels += poolSizes[bus];
+    }
+
     // Reset all state
-    for( auto & ch : m_channels )
-        ch.reset();
+    m_channels.assign( totalChannels, SMixChannel{} );
     for( auto & bs : m_busState )
         bs = SBusState{};
     m_masterVolume = 1.0f;
@@ -138,8 +150,9 @@ void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFr
     m_pDevice->open( m_spec, audioCallback, this );
 
     NGenFunc::PostDebugMsg( NGenFunc::FormatString(
-        "Mix engine initialized: %d Hz, %d ch, %d frames/buffer, %d mix channels",
-        m_spec.sampleRate, m_spec.channels, m_spec.bufferFrames, TOTAL_CHANNELS ) );
+        "Mix engine initialized: %d Hz, %d ch, %d frames/buffer, mix channels: %d music, %d ambient, %d dialog, %d effect",
+        m_spec.sampleRate, m_spec.channels, m_spec.bufferFrames,
+        poolSizes[NDefs::MUSIC], poolSizes[NDefs::AMBIENT], poolSizes[NDefs::DIALOG], poolSizes[NDefs::EFFECT] ) );
 }
 
 
@@ -346,18 +359,27 @@ void CMixEngine::stopBus( NDefs::EMixBus bus )
 
 bool CMixEngine::isBusPlaying( NDefs::EMixBus bus ) const
 {
-    if( !isValidBus( bus ) ) return false;
-    std::lock_guard<std::mutex> lock( m_mutex );
+    bool playing = false;
 
-    uint16_t start, count;
-    getBusPool( bus, start, count );
-
-    for( uint16_t i = start; i < start + count; ++i )
+    if( isValidBus( bus ) )
     {
-        if( m_channels[i].playing && !m_channels[i].paused )
-            return true;
+        std::lock_guard<std::mutex> lock( m_mutex );
+
+        // A paused bus is silent, so none of its channels count as playing
+        if( !m_busState[bus].paused )
+        {
+            uint16_t start, count;
+            getBusPool( bus, start, count );
+
+            for( uint16_t i = start; i < start + count; ++i )
+            {
+                if( m_channels[i].playing && !m_channels[i].paused )
+                    playing = true;
+            }
+        }
     }
-    return false;
+
+    return playing;
 }
 
 bool CMixEngine::isBusPaused( NDefs::EMixBus bus ) const
@@ -566,10 +588,8 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
     const uint32_t totalSamples = frames * deviceCh;
 
     // Mix each active channel
-    for( uint16_t i = 0; i < TOTAL_CHANNELS; ++i )
+    for( SMixChannel & channel : m_channels )
     {
-        SMixChannel & channel = m_channels[i];
-
         if( !channel.playing || channel.paused )
             continue;
 

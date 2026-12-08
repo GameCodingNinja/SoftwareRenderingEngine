@@ -82,6 +82,28 @@ public:
     // Resume all sounds paused by pauseAll
     void resumeAll();
 
+    // Turn all sound on or off. Everything starts on. Sounds already playing
+    // keep playing; new plays and resumes are blocked while off. Not saved
+    // here; a game save file restores these switches.
+    void setEnabled( bool enabled );
+    bool isEnabled() const;
+
+    // Turn one sound type on or off. Same rules as setEnabled().
+    void setTypeEnabled( NDefs::EMixBus type, bool enabled );
+    bool isTypeEnabled( NDefs::EMixBus type ) const;
+
+    // Pause, resume, or stop every sound of one type
+    void pauseType( NDefs::EMixBus type );
+    void resumeType( NDefs::EMixBus type );
+    void stopType( NDefs::EMixBus type );
+
+    // Stream controls. These act on the music type.
+    bool isStreamPlaying() const;
+    bool isStreamPaused() const;
+    void stopStream();
+    void pauseStream();
+    void resumeStream();
+
 private:
 
     // Constructor
@@ -107,6 +129,10 @@ private:
 
     // Flag to indicate the audio was initialized
     bool m_initialized;
+
+    // Sound on/off switches, for all sound and per type
+    bool m_enabled;
+    bool m_typeEnabled[NDefs::MIX_BUS_MAX];
 };
 
 #endif

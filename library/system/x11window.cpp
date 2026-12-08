@@ -149,6 +149,7 @@ void CX11Window::Create(int width, int height, const char* title)
         ButtonPressMask | ButtonReleaseMask |
         PointerMotionMask |
         StructureNotifyMask |
+        FocusChangeMask |
         ExposureMask;
 
     // Create the window
@@ -416,6 +417,18 @@ void CX11Window::PollEvents()
                     event.resize.type = EVENT_WINDOW_RESIZE;
                     event.resize.width = newWidth;
                     event.resize.height = newHeight;
+                    CEventQueue::Instance().PushEvent(event);
+                }
+                break;
+            }
+
+            case FocusIn:
+            case FocusOut:
+            {
+                // Ignore the focus changes X sends around keyboard grabs
+                if( xev.xfocus.mode == NotifyNormal || xev.xfocus.mode == NotifyWhileGrabbed )
+                {
+                    event.type = (xev.type == FocusIn) ? EVENT_WINDOW_FOCUS_GAINED : EVENT_WINDOW_FOCUS_LOST;
                     CEventQueue::Instance().PushEvent(event);
                 }
                 break;

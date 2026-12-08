@@ -19,6 +19,7 @@
 #include <mutex>
 #include <atomic>
 #include <array>
+#include <vector>
 #include <cstdint>
 
 // Forward declaration(s)
@@ -36,8 +37,10 @@ public:
         return mixEngine;
     }
 
-    // Initialize the mix engine and open the audio device
-    void init( uint32_t sampleRate = 44100, uint16_t channels = 2, uint16_t bufferFrames = 1024 );
+    // Initialize the mix engine and open the audio device. poolSizes is the
+    // number of mixer channels for each bus, indexed by NDefs::EMixBus.
+    void init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFrames,
+               const std::array<uint16_t, NDefs::MIX_BUS_MAX> & poolSizes );
 
     // Shut down the mix engine and close the audio device
     void shutdown();
@@ -83,14 +86,6 @@ public:
 
     // Get the active audio spec
     const SAudioSpec & getSpec() const { return m_spec; }
-
-    // Channel pool sizes
-    static constexpr uint16_t MUSIC_CHANNELS   = 4;
-    static constexpr uint16_t AMBIENT_CHANNELS = 4;
-    static constexpr uint16_t DIALOG_CHANNELS  = 4;
-    static constexpr uint16_t EFFECT_CHANNELS  = 16;
-    static constexpr uint16_t TOTAL_CHANNELS   = MUSIC_CHANNELS + AMBIENT_CHANNELS
-                                                + DIALOG_CHANNELS + EFFECT_CHANNELS;
 
 private:
 
@@ -144,7 +139,7 @@ private:
     };
 
     // Get the start index and channel count for a bus pool
-    static void getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & count );
+    void getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & count ) const;
 
     // Allocate the next channel on a bus (round-robin)
     int allocateChannel( NDefs::EMixBus bus );
@@ -166,8 +161,11 @@ private:
     // Active audio spec
     SAudioSpec m_spec;
 
-    // Channel and bus state
-    std::array<SMixChannel, TOTAL_CHANNELS> m_channels;
+    // Channel and bus state. Channels are sized once in init(), grouped by
+    // bus: each bus owns m_busCount[bus] channels starting at m_busStart[bus].
+    std::vector<SMixChannel> m_channels;
+    uint16_t m_busStart[NDefs::MIX_BUS_MAX];
+    uint16_t m_busCount[NDefs::MIX_BUS_MAX];
     std::array<SBusState, NDefs::MIX_BUS_MAX> m_busState;
     float m_masterVolume;
 

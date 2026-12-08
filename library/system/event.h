@@ -23,6 +23,8 @@ enum EEventType : uint32_t
 
     // Window events (0x200 range)
     EVENT_WINDOW_RESIZE     = 0x200,
+    EVENT_WINDOW_FOCUS_GAINED = 0x201,  // No event data
+    EVENT_WINDOW_FOCUS_LOST   = 0x202,  // No event data
 
     // Keyboard events (0x300 range)
     EVENT_KEY_DOWN          = 0x300,

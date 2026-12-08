@@ -421,6 +421,14 @@ LRESULT CWindowsWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
             return 0;
         }
 
+        case WM_SETFOCUS:
+        case WM_KILLFOCUS:
+        {
+            event.type = (msg == WM_SETFOCUS) ? EVENT_WINDOW_FOCUS_GAINED : EVENT_WINDOW_FOCUS_LOST;
+            CEventQueue::Instance().PushEvent(event);
+            return 0;
+        }
+
         case WM_KEYDOWN:
         {
             event.key.type = EVENT_KEY_DOWN;

@@ -14,6 +14,7 @@
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
+#include <utilities/settings.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -23,7 +24,9 @@
 *    DESC:  Constructor
 ************************************************************************/
 CSoundMgr::CSoundMgr() :
-    m_initialized( false )
+    m_initialized( false ),
+    m_enabled( true ),
+    m_typeEnabled{ true, true, true, true }
 {
 }
 
@@ -41,7 +44,18 @@ CSoundMgr::~CSoundMgr()
 ************************************************************************/
 void CSoundMgr::init()
 {
-    CMixEngine::Instance().init();
+    const CSettings & settings = CSettings::Instance();
+
+    // Pool sizes indexed by NDefs::EMixBus: music, ambient, dialog, effect
+    const std::array<uint16_t, NDefs::MIX_BUS_MAX> poolSizes = {
+        static_cast<uint16_t>( settings.getMusicChannelCount() ),
+        static_cast<uint16_t>( settings.getAmbientChannelCount() ),
+        static_cast<uint16_t>( settings.getDialogChannelCount() ),
+        static_cast<uint16_t>( settings.getEffectChannelCount() ) };
+
+    CMixEngine::Instance().init(
+        settings.getFrequency(), settings.getSoundChannels(), settings.getChunkSize(), poolSizes );
+
     m_initialized = true;
 }
 
@@ -347,6 +361,84 @@ bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID
 void CSoundMgr::update()
 {
     // Nothing time-based yet. Script playlists will advance here.
+}
+
+
+/************************************************************************
+*    DESC:  Turn all sound on or off. Sounds already playing keep
+*           playing; new plays and resumes are blocked while off.
+************************************************************************/
+void CSoundMgr::setEnabled( bool enabled )
+{
+    m_enabled = enabled;
+}
+
+bool CSoundMgr::isEnabled() const
+{
+    return m_enabled;
+}
+
+
+/************************************************************************
+*    DESC:  Turn one sound type on or off. Same rules as setEnabled().
+************************************************************************/
+void CSoundMgr::setTypeEnabled( NDefs::EMixBus type, bool enabled )
+{
+    if( type < NDefs::MIX_BUS_MAX )
+        m_typeEnabled[type] = enabled;
+}
+
+bool CSoundMgr::isTypeEnabled( NDefs::EMixBus type ) const
+{
+    return (type < NDefs::MIX_BUS_MAX) && m_typeEnabled[type];
+}
+
+
+/************************************************************************
+*    DESC:  Pause, resume, or stop every sound of one type
+************************************************************************/
+void CSoundMgr::pauseType( NDefs::EMixBus type )
+{
+    CMixEngine::Instance().pauseBus( type );
+}
+
+void CSoundMgr::resumeType( NDefs::EMixBus type )
+{
+    CMixEngine::Instance().resumeBus( type );
+}
+
+void CSoundMgr::stopType( NDefs::EMixBus type )
+{
+    CMixEngine::Instance().stopBus( type );
+}
+
+
+/************************************************************************
+*    DESC:  Stream controls. These act on the music type.
+************************************************************************/
+bool CSoundMgr::isStreamPlaying() const
+{
+    return CMixEngine::Instance().isBusPlaying( NDefs::MUSIC );
+}
+
+bool CSoundMgr::isStreamPaused() const
+{
+    return CMixEngine::Instance().isBusPaused( NDefs::MUSIC );
+}
+
+void CSoundMgr::stopStream()
+{
+    stopType( NDefs::MUSIC );
+}
+
+void CSoundMgr::pauseStream()
+{
+    pauseType( NDefs::MUSIC );
+}
+
+void CSoundMgr::resumeStream()
+{
+    resumeType( NDefs::MUSIC );
 }
 
 

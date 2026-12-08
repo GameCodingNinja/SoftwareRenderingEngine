@@ -77,7 +77,7 @@ previous one and the open questions that affect it are answered.
 
 | Feature | Plan |
 | --- | --- |
-| `<sound frequency sound_channels mix_channels chunksize>` in `settings.cfg` with `CSettings` getters | Add `frequency`, `sound_channels`, and `chunksize`, and use them in `CMixEngine::init()`. Skip `mix_channels`: the fixed per-bus pools (4/4/4/16) stay as they are. |
+| `<sound frequency sound_channels mix_channels chunksize>` in `settings.cfg` with `CSettings` getters | Add `frequency`, `sound_channels`, and `chunksize`, and use them in `CMixEngine::init()`. Replace `mix_channels` with a `<channels>` child tag giving a channel count per type (`music`, `ambient`, `dialog`, `effect`). |
 | `isStreamPlaying`, `isStreamPaused`, `stopStream`, `pauseStream` | Add as music-type controls on `CSoundMgr`, plus the missing `resumeStream`. |
 | `getNextChannel()` / `setOpenChannel()` | **Do not port.** Voice allocation lives in the mixer; the SDL3 versions exist only to feed SDL_mixer channel numbers. |
 | `CSound::play(channel, loop)` signature | **Do not port** the channel argument, for the same reason. |
@@ -88,9 +88,9 @@ previous one and the open questions that affect it are answered.
 
 - Editing the SDL3-Vulkan or JavaScript engines.
 - Per-type and master volume settings, and the `setCategoryVolume` /
-  `setMasterVolume` API. JavaScript has them but never uses them; like
-  JavaScript, only on/off flags are saved.
-- Configurable channel pool sizes.
+  `setMasterVolume` API. JavaScript has them but never uses them.
+- Saving the on/off switches. A separate game save file, not part of this plan,
+  will do that.
 - The JavaScript limiter/compressor on the master bus and the browser-only
   `setPlatformMuted`. (Pausing on focus loss is in scope, in Phase 2.)
 - `GroupPlayer` (a JavaScript convenience that only drops the group argument).
@@ -142,10 +142,12 @@ confirmed by Howard. Decisions 3, 4, and 6 are implementation choices.
    SSE fast path untouched. Other rates use a 16.16 fixed-point position with
    linear interpolation, following the library's rasterizer rules: no division,
    no allocation, no function calls in the inner loop.
-7. **Only on/off flags are saved** (confirmed), following JavaScript: one for
-   all sound and one per type, in `settings.cfg`, saved through
-   `CSettings::saveSettings()`. Per-type and master volume are not saved and
-   not exposed; the mixer's bus and master volumes stay at 1.0.
+7. **`settings.cfg` holds only static settings** (confirmed): the sound device
+   values. Nothing is written back to it. The on/off switches, one for all
+   sound and one per type as in JavaScript, live in memory on `CSoundMgr`, all
+   on at startup; a separate game save file will restore them later. Per-type
+   and master volume are not exposed; the mixer's bus and master volumes stay
+   at 1.0.
 8. **Strict loading** (confirmed). Each node type has an allowed-attribute list, and loading
    throws `NExcept::CCriticalException` with file, group, and id on any bad
    attribute or value, matching how the rest of the engine reports data errors.
@@ -182,23 +184,20 @@ and confirms stopping the original sound leaves the new one playing.
 
 ### Phase 2 — Settings, type gating, and manager controls
 
-**Goal:** audio setup and the on/off flags come from `settings.cfg`, `CSoundMgr`
-exposes type and stream controls, and audio pauses when the window loses focus.
+**Goal:** audio setup comes from `settings.cfg`, `CSoundMgr` exposes on/off
+switches plus type and stream controls, and audio pauses when the window loses
+focus.
 
-- New `settings.cfg` section, read by `CSettings` with getters, and setters for
-  the flags:
+- New static `settings.cfg` section, read by `CSettings` getters:
 
   ```xml
-  <sound frequency="44100" sound_channels="2" chunksize="1024" enabled="true">
-      <type name="music"   enabled="true"/>
-      <type name="ambient" enabled="true"/>
-      <type name="dialog"  enabled="true"/>
-      <type name="effect"  enabled="true"/>
+  <sound frequency="44100" sound_channels="2" chunksize="1024">
+      <channels music="4" ambient="4" dialog="4" effect="16"/>
   </sound>
   ```
 
-- `CMixEngine::init()` takes the spec from settings. Channel pool sizes stay
-  fixed constants.
+- `CMixEngine::init()` takes the spec and the channel count per type from
+  settings, and sizes its channel list once before the audio thread starts.
 - Type gate as in JavaScript: when a type (or all sound) is disabled, `play()`
   and `resume()` do nothing. Disabling a type does not stop sounds already
   playing; the caller stops them if needed (the JavaScript menu stops the music
@@ -206,14 +205,15 @@ exposes type and stream controls, and audio pauses when the window loses focus.
 - `CSoundMgr` gains `setEnabled`/`isEnabled`, `setTypeEnabled`/`isTypeEnabled`,
   `pauseType`, `resumeType`, `stopType`, `isStreamPlaying`, `isStreamPaused`,
   `stopStream`, `pauseStream`, `resumeStream` (stream calls act on the music
-  type). Setters write to `CSettings`; the caller decides when to save.
+  type). The switches are in memory and all start on. Nothing calls them yet;
+  the menus will turn sound types and all sound on and off once they exist.
 - Focus loss: add focus-lost and focus-gained events to `system/event.h` and
   push them from the X11, Wayland, and Windows windows. `CGame::HandleEvent()`
   calls `CSoundMgr::pauseAll()` on focus loss and `resumeAll()` on focus gain;
   `resumeAll()` already leaves individually paused sounds paused.
 
 **Verify:** change values in `settings.cfg` and confirm they take effect on
-launch; toggling a type at runtime and saving round-trips through the file;
+launch; switching a type off blocks new plays and resumes;
 switching to another window pauses the title music and switching back resumes
 it from the same place, on X11 and Wayland (Windows build compiles).
 
@@ -323,8 +323,10 @@ None. Howard's answers, all reflected above:
 - `play()` takes `bool loop`.
 - Bad XML throws.
 - `ambient` stays, for this engine only.
-- Only on/off flags are saved, as in JavaScript; per-type volume is not needed.
-- Channel pools keep the current fixed sizes.
+- `settings.cfg` holds only static settings. The on/off switches are in memory,
+  all on at startup; a separate game save file will handle them. Per-type
+  volume is not needed.
+- The channel count per type comes from `settings.cfg` (defaults 4/4/4/16).
 - Streams decode from memory.
 - Audio pauses on focus loss.
 - Phases 5 and 6 use a separate sound test state, removed in Phase 7.
