@@ -11,6 +11,7 @@
 
 // Game lib dependencies
 #include <utilities/xmlParser.h>
+#include <utilities/xmlparsehelper.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
@@ -25,13 +26,6 @@ CSound CPlayList::m_null_Sound;
 /************************************************************************
 *    DESC:  Constructor
 ************************************************************************/
-CPlayList::CPlayList( const std::string strType ) :
-    m_counter( 0 ),
-    m_current( 0 ),
-    m_type( (strType == "random") ? EST_RANDOM : EST_SEQUENTIAL )
-{
-}
-
 CPlayList::CPlayList() :
     m_counter( 0 ),
     m_current( 0 ),
@@ -65,32 +59,53 @@ CPlayList::~CPlayList()
 ************************************************************************/
 void CPlayList::loadFromNode(
     const XMLNode & node,
-    const std::string & group,
+    const std::string & context,
     std::map< const std::string, CSound > & soundMap )
 {
+    NParseHelper::checkAttributes( node, { "id", "playtype" }, context );
+
+    const char * playType = node.isAttributeSet( "playtype" ) ? node.getAttribute( "playtype" ) : "";
+
+    if( std::strcmp( playType, "random" ) == 0 )
+        m_type = EST_RANDOM;
+    else if( std::strcmp( playType, "sequential" ) == 0 )
+        m_type = EST_SEQUENTIAL;
+    else
+        throw NExcept::CCriticalException( "Playlist Load Error!",
+            NGenFunc::FormatString( "Playlist playtype must be random or sequential, not \"%s\" (%s).\n\n%s\nLine: %d",
+                playType, context, __FUNCTION__, __LINE__ ) );
+
+    if( node.nChildNode() == 0 )
+        throw NExcept::CCriticalException( "Playlist Load Error!",
+            NGenFunc::FormatString( "Playlist has no sounds (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+
     for( int i = 0; i < node.nChildNode(); ++i )
     {
         // Get the sound node
         const XMLNode soundNode = node.getChildNode( i );
 
+        if( std::strcmp( soundNode.getName(), "sound" ) != 0 )
+            throw NExcept::CCriticalException( "Playlist Load Error!",
+                NGenFunc::FormatString( "Unknown playlist element <%s> (%s).\n\n%s\nLine: %d",
+                    soundNode.getName(), context, __FUNCTION__, __LINE__ ) );
+
+        NParseHelper::checkAttributes( soundNode, { "id" }, context );
+
         // Get the id
-        const std::string id = soundNode.getAttribute( "id" );
+        const char * id = soundNode.isAttributeSet( "id" ) ? soundNode.getAttribute( "id" ) : "";
 
         // Copy the sound to the playlist
         auto soundIter = soundMap.find( id );
         if( soundIter != soundMap.end() )
         {
             m_soundVec.push_back( soundIter->second );
-
-            // Set the volume if defined on the playlist entry
-            if( soundNode.isAttributeSet( "volume" ) )
-                m_soundVec.back().setVolume( std::atoi( soundNode.getAttribute( "volume" ) ) );
         }
         else
         {
-            throw NExcept::CCriticalException( "Playlist Data Group Load Error!",
-                NGenFunc::FormatString( "Playlist sound Id does not exist! (%s - %s).\n\n%s\nLine: %d",
-                    id, group, __FUNCTION__, __LINE__ ) );
+            throw NExcept::CCriticalException( "Playlist Load Error!",
+                NGenFunc::FormatString( "Playlist sound id \"%s\" does not exist (%s).\n\n%s\nLine: %d",
+                    id, context, __FUNCTION__, __LINE__ ) );
         }
     }
 }
@@ -120,7 +135,7 @@ CSound & CPlayList::getSound()
 /************************************************************************
 *    DESC:  Play the next sound in the playlist
 ************************************************************************/
-void CPlayList::play( int loopCount )
+void CPlayList::play( bool loop )
 {
     if( !m_soundVec.empty() )
     {
@@ -128,7 +143,7 @@ void CPlayList::play( int loopCount )
             shuffle();
 
         m_current = m_counter;
-        m_soundVec[m_current].play( loopCount );
+        m_soundVec[m_current].play( loop );
         m_counter = (m_counter + 1) % m_soundVec.size();
     }
 }
@@ -167,13 +182,13 @@ void CPlayList::resume()
 /************************************************************************
 *    DESC:  Set/Get volume on the current sound
 ************************************************************************/
-void CPlayList::setVolume( int volume )
+void CPlayList::setVolume( float volume )
 {
     if( !m_soundVec.empty() )
         m_soundVec[m_current].setVolume( volume );
 }
 
-int CPlayList::getVolume()
+float CPlayList::getVolume()
 {
     if( !m_soundVec.empty() )
         return m_soundVec[m_current].getVolume();

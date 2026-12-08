@@ -52,8 +52,8 @@ void CMixEngine::getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & co
     {
         case NDefs::MUSIC:   start = 0;                                                  count = MUSIC_CHANNELS;   break;
         case NDefs::AMBIENT: start = MUSIC_CHANNELS;                                     count = AMBIENT_CHANNELS; break;
-        case NDefs::VOICE:   start = MUSIC_CHANNELS + AMBIENT_CHANNELS;                  count = VOICE_CHANNELS;   break;
-        case NDefs::SFX:     start = MUSIC_CHANNELS + AMBIENT_CHANNELS + VOICE_CHANNELS; count = SFX_CHANNELS;     break;
+        case NDefs::DIALOG:  start = MUSIC_CHANNELS + AMBIENT_CHANNELS;                   count = DIALOG_CHANNELS;  break;
+        case NDefs::EFFECT:  start = MUSIC_CHANNELS + AMBIENT_CHANNELS + DIALOG_CHANNELS; count = EFFECT_CHANNELS;  break;
         default:             start = 0; count = 0; break;
     }
 }
@@ -76,10 +76,42 @@ int CMixEngine::allocateChannel( NDefs::EMixBus bus )
 
     const int channel = start + offset;
 
-    // Stop whatever was playing on this channel
+    // Stop whatever was playing on this channel and invalidate its handles
     m_channels[channel].reset();
+    m_channels[channel].generation++;
 
     return channel;
+}
+
+
+/************************************************************************
+*    DESC:  Get the channel a handle refers to, or nullptr if the handle
+*           is stale. Caller must hold m_mutex.
+************************************************************************/
+CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & handle )
+{
+    SMixChannel * pChannel = nullptr;
+
+    if( (handle.channel >= 0) && (handle.channel < TOTAL_CHANNELS) &&
+        (m_channels[handle.channel].generation == handle.generation) )
+    {
+        pChannel = &m_channels[handle.channel];
+    }
+
+    return pChannel;
+}
+
+const CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & handle ) const
+{
+    const SMixChannel * pChannel = nullptr;
+
+    if( (handle.channel >= 0) && (handle.channel < TOTAL_CHANNELS) &&
+        (m_channels[handle.channel].generation == handle.generation) )
+    {
+        pChannel = &m_channels[handle.channel];
+    }
+
+    return pChannel;
 }
 
 
@@ -134,111 +166,124 @@ void CMixEngine::shutdown()
 
 
 /************************************************************************
-*    DESC:  Play a sound on a bus. Returns channel index.
+*    DESC:  Play a sound on a bus. Returns a handle for per-channel
+*           control; the handle's channel is -1 if no channel was free.
 ************************************************************************/
-int CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus, int loopCount, float volume )
+SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop, float volume )
 {
-    if( !isValidBus( bus ) )
-        return -1;
+    SSoundHandle handle;
 
-    std::lock_guard<std::mutex> lock( m_mutex );
+    if( isValidBus( bus ) )
+    {
+        std::lock_guard<std::mutex> lock( m_mutex );
 
-    const int channel = allocateChannel( bus );
-    if( channel < 0 )
-        return -1;
+        const int channel = allocateChannel( bus );
+        if( channel >= 0 )
+        {
+            SMixChannel & ch = m_channels[channel];
+            ch.pData       = wavData.samples.data();
+            ch.frameCount  = wavData.frameCount;
+            ch.position    = 0;
+            ch.srcChannels = wavData.channels;
+            ch.volume      = std::clamp( volume, 0.0f, 1.0f );
+            ch.loopCount   = loop ? -1 : 0;
+            ch.bus         = bus;
+            ch.playing     = true;
+            ch.paused      = false;
+            ch.pausedByGlobal = false;
+            ch.fadeState    = SMixChannel::FADE_NONE;
+            ch.fadeVolume   = 1.0f;
+            ch.fadeDelta    = 0.0f;
 
-    SMixChannel & ch = m_channels[channel];
-    ch.pData       = wavData.samples.data();
-    ch.frameCount  = wavData.frameCount;
-    ch.position    = 0;
-    ch.srcChannels = wavData.channels;
-    ch.volume      = volume;
-    ch.loopCount   = loopCount;
-    ch.bus         = bus;
-    ch.playing     = true;
-    ch.paused      = false;
-    ch.pausedByGlobal = false;
-    ch.fadeState    = SMixChannel::FADE_NONE;
-    ch.fadeVolume   = 1.0f;
-    ch.fadeDelta    = 0.0f;
+            handle.channel    = static_cast<int16_t>( channel );
+            handle.generation = ch.generation;
+        }
+    }
 
-    return channel;
+    return handle;
 }
 
 
 /************************************************************************
-*    DESC:  Per-channel controls
+*    DESC:  Per-channel controls. Stale handles are ignored.
 ************************************************************************/
-void CMixEngine::stopChannel( int channel )
+void CMixEngine::stopChannel( const SSoundHandle & handle )
 {
-    if( !isValidChannel( channel ) ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
-    m_channels[channel].reset();
+
+    SMixChannel * pChannel = getChannel( handle );
+    if( pChannel != nullptr )
+        pChannel->reset();
 }
 
-void CMixEngine::pauseChannel( int channel )
+void CMixEngine::pauseChannel( const SSoundHandle & handle )
 {
-    if( !isValidChannel( channel ) ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
-    m_channels[channel].paused = true;
+
+    SMixChannel * pChannel = getChannel( handle );
+    if( pChannel != nullptr )
+        pChannel->paused = true;
 }
 
-void CMixEngine::resumeChannel( int channel )
+void CMixEngine::resumeChannel( const SSoundHandle & handle )
 {
-    if( !isValidChannel( channel ) ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
 
-    SMixChannel & ch = m_channels[channel];
     // Don't resume if paused by pauseAll — only resumeAll can undo that
-    if( !ch.pausedByGlobal )
-        ch.paused = false;
+    SMixChannel * pChannel = getChannel( handle );
+    if( (pChannel != nullptr) && !pChannel->pausedByGlobal )
+        pChannel->paused = false;
 }
 
-void CMixEngine::setChannelVolume( int channel, float volume )
+void CMixEngine::setChannelVolume( const SSoundHandle & handle, float volume )
 {
-    if( !isValidChannel( channel ) ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
-    m_channels[channel].volume = std::clamp( volume, 0.0f, 1.0f );
+
+    SMixChannel * pChannel = getChannel( handle );
+    if( pChannel != nullptr )
+        pChannel->volume = std::clamp( volume, 0.0f, 1.0f );
 }
 
-bool CMixEngine::isChannelPlaying( int channel ) const
+bool CMixEngine::isChannelPlaying( const SSoundHandle & handle ) const
 {
-    if( !isValidChannel( channel ) ) return false;
     std::lock_guard<std::mutex> lock( m_mutex );
-    return m_channels[channel].playing && !m_channels[channel].paused;
+
+    const SMixChannel * pChannel = getChannel( handle );
+    return (pChannel != nullptr) && pChannel->playing && !pChannel->paused;
 }
 
-bool CMixEngine::isChannelPaused( int channel ) const
+bool CMixEngine::isChannelPaused( const SSoundHandle & handle ) const
 {
-    if( !isValidChannel( channel ) ) return false;
     std::lock_guard<std::mutex> lock( m_mutex );
-    return m_channels[channel].playing && m_channels[channel].paused;
+
+    const SMixChannel * pChannel = getChannel( handle );
+    return (pChannel != nullptr) && pChannel->playing && pChannel->paused;
 }
 
-void CMixEngine::fadeInChannel( int channel, uint32_t durationMs )
+void CMixEngine::fadeInChannel( const SSoundHandle & handle, uint32_t durationMs )
 {
-    if( !isValidChannel( channel ) || durationMs == 0 ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
 
-    SMixChannel & ch = m_channels[channel];
-    if( !ch.playing ) return;
-
-    ch.fadeState  = SMixChannel::FADE_IN;
-    ch.fadeVolume = 0.0f;
-    ch.fadeDelta  = 1000.0f / (static_cast<float>(durationMs) * m_spec.sampleRate);
+    SMixChannel * pChannel = getChannel( handle );
+    if( (pChannel != nullptr) && pChannel->playing && (durationMs > 0) )
+    {
+        pChannel->fadeState  = SMixChannel::FADE_IN;
+        pChannel->fadeVolume = 0.0f;
+        pChannel->fadeDelta  = 1000.0f / (static_cast<float>(durationMs) * m_spec.sampleRate);
+    }
 }
 
-void CMixEngine::fadeOutChannel( int channel, uint32_t durationMs )
+void CMixEngine::fadeOutChannel( const SSoundHandle & handle, uint32_t durationMs )
 {
-    if( !isValidChannel( channel ) || durationMs == 0 ) return;
     std::lock_guard<std::mutex> lock( m_mutex );
 
-    SMixChannel & ch = m_channels[channel];
-    if( !ch.playing ) return;
-
-    ch.fadeState  = SMixChannel::FADE_OUT;
-    // Start from current fade volume (don't reset to 1.0 if already fading)
-    ch.fadeDelta  = -(ch.fadeVolume * 1000.0f) / (static_cast<float>(durationMs) * m_spec.sampleRate);
+    SMixChannel * pChannel = getChannel( handle );
+    if( (pChannel != nullptr) && pChannel->playing && (durationMs > 0) )
+    {
+        pChannel->fadeState = SMixChannel::FADE_OUT;
+        // Start from current fade volume (don't reset to 1.0 if already fading)
+        pChannel->fadeDelta = -(pChannel->fadeVolume * 1000.0f) / (static_cast<float>(durationMs) * m_spec.sampleRate);
+    }
 }
 
 

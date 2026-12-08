@@ -31,16 +31,16 @@ public:
         EST_STREAM,
     };
 
-    CSound( ESoundType type, NDefs::EMixBus bus = NDefs::SFX );
-    CSound( const CSound & sound );
     CSound();
+    CSound( const CSound & sound );
     ~CSound();
 
-    // Load the sound from an XML node
-    void loadFromNode( const XMLNode & node );
+    // Load the sound from an XML <load> node. Context names the file and id
+    // in load error messages. Plays the sound if playOnLoad is set.
+    void loadFromNode( const XMLNode & node, const std::string & context );
 
-    // Play the sound
-    void play( int loopCount = 0 );
+    // Play the sound, looping until stopped if loop is true
+    void play( bool loop = false );
 
     // Stop the sound
     void stop();
@@ -51,9 +51,12 @@ public:
     // Resume the sound
     void resume();
 
-    // Set/Get the volume (0–128)
-    void setVolume( int volume );
-    int getVolume() const;
+    // Set/Get the volume (0.0–1.0)
+    void setVolume( float volume );
+    float getVolume() const;
+
+    // Get the volume set by defaultVolume in XML (0.0–1.0)
+    float getDefaultVolume() const;
 
     // Is the sound playing?
     bool isPlaying() const;
@@ -76,17 +79,20 @@ private:
     // Sound type — loaded or stream
     ESoundType m_type;
 
-    // Which mix bus this sound plays on
+    // Which mix bus this sound plays on, set by the XML "type" attribute
     NDefs::EMixBus m_bus;
 
     // Shared ownership of PCM data (copies share the same data)
     std::shared_ptr<SWavData> m_spWavData;
 
-    // Channel this sound is currently playing on (-1 if not playing)
-    int m_channel;
+    // Mixer channel this sound last played on
+    SSoundHandle m_handle;
 
-    // Sound volume (0–128)
-    int16_t m_volume;
+    // Normal volume of the sound (0.0–1.0)
+    float m_defaultVolume;
+
+    // Current volume of the sound (0.0–1.0)
+    float m_volume;
 };
 
 #endif

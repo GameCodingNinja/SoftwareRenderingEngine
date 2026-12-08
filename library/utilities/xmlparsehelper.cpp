@@ -7,6 +7,14 @@
 // Physical component dependency
 #include <utilities/xmlparsehelper.h>
 
+// Game lib dependencies
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
+
+// Standard lib dependencies
+#include <cstring>
+#include <cstdlib>
+
 namespace NParseHelper
 {
     /************************************************************************
@@ -409,6 +417,98 @@ namespace NParseHelper
 
         return dynamicOffset;
 
+    }
+
+
+    /************************************************************************
+    *    desc:  Throw if the node has an attribute that is not in the
+    *           allowed list
+    ************************************************************************/
+    void checkAttributes( const XMLNode & node, std::initializer_list<const char *> allowed, const std::string & context )
+    {
+        for( int i = 0; i < node.nAttribute(); ++i )
+        {
+            const char * name = node.getAttributeName( i );
+            bool found = false;
+
+            for( const char * allowedName : allowed )
+            {
+                if( std::strcmp( name, allowedName ) == 0 )
+                    found = true;
+            }
+
+            if( !found )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Unknown attribute \"%s\" on <%s> (%s).\n\n%s\nLine: %d",
+                        name, node.getName(), context, __FUNCTION__, __LINE__ ) );
+            }
+        }
+    }
+
+
+    /************************************************************************
+    *    desc:  Load a "true"/"false" attribute, or the default when it
+    *           is not set
+    ************************************************************************/
+    bool loadBool( const XMLNode & node, const char * name, bool defaultValue, const std::string & context )
+    {
+        bool value = defaultValue;
+
+        if( node.isAttributeSet( name ) )
+        {
+            const char * str = node.getAttribute( name );
+
+            if( std::strcmp( str, "true" ) == 0 )
+            {
+                value = true;
+            }
+            else if( std::strcmp( str, "false" ) == 0 )
+            {
+                value = false;
+            }
+            else
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be true or false, not \"%s\" (%s).\n\n%s\nLine: %d",
+                        name, str, context, __FUNCTION__, __LINE__ ) );
+            }
+        }
+
+        return value;
+    }
+
+
+    /************************************************************************
+    *    desc:  Load a number within [minValue, maxValue], or the default
+    *           when it is not set
+    ************************************************************************/
+    float loadFloat( const XMLNode & node, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context )
+    {
+        float value = defaultValue;
+
+        if( node.isAttributeSet( name ) )
+        {
+            const char * str = node.getAttribute( name );
+            char * pEnd = nullptr;
+            value = std::strtof( str, &pEnd );
+
+            if( (pEnd == str) || (*pEnd != '\0') )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be a number, not \"%s\" (%s).\n\n%s\nLine: %d",
+                        name, str, context, __FUNCTION__, __LINE__ ) );
+            }
+
+            if( (value < minValue) || (value > maxValue) )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be between %g and %g, not %s (%s).\n\n%s\nLine: %d",
+                        name, minValue, maxValue, str, context, __FUNCTION__, __LINE__ ) );
+            }
+        }
+
+        return value;
     }
 
 }

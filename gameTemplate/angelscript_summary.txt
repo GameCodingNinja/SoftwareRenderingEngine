@@ -1,0 +1,48 @@
+AngelScript Planning Summary
+============================
+
+The software renderer can use the AngelScript system from the Vulkan engine,
+but the engine-specific script folder cannot be copied without changes.
+
+The separate AngelScript runtime is version 2.33.0. The plan recommends copying
+its source, headers, useful add-ons, version information, and documented local
+change. Old build output and the prebuilt library should not be copied. CMake
+should build it as a separate static library.
+
+The script bindings need to be selected carefully. The software renderer
+already has points, sizes, colors, bitmasks, timers, cameras, settings, object
+data, sprites, a device, and a custom sound system. Bindings for those systems
+can be adapted to their current methods and ownership rules.
+
+Some Vulkan bindings cannot be brought over yet because this engine does not
+have the systems they require. These include the old action manager, font
+manager, full menu classes, Box2D physics worlds, strategy manager, and
+time-point classes. The old SDL event bindings also cannot be copied; a future
+event binding must use the software renderer's own event types. The current UI
+control is only a small in-game control stub, so it must not be treated as the
+menu system.
+
+The plan has six implementation phases:
+
+1. Confirm the exact source, version, file list, public API, and ownership
+   rules.
+2. Copy and build AngelScript as a separate library.
+3. Port the core script manager, contexts, loading, execution, and basic
+   add-ons.
+4. Add only approved bindings for systems that exist.
+5. Connect scripts to startup, update, events, state cleanup, and shutdown.
+6. Run clean builds, safety tests, platform checks, and write documentation.
+
+Work must stop after every phase so the user can inspect and approve it before
+the next phase starts. Threaded scripts are deliberately left out of the first
+version because they need a separate safety design. Main-thread execution is
+the safer starting point.
+
+The largest questions are which Vulkan repository is intended, whether to keep
+the exact old AngelScript version, where the separate library should live,
+which optional bindings belong in the first release, whether script bytecode
+should be cached, and whether any Vulkan script assets should also be adapted.
+These questions are listed in full in angelscript_plan.md.
+
+No implementation code or phase work was performed while preparing these
+documents.

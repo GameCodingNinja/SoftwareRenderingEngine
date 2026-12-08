@@ -11,6 +11,7 @@
 #include <assert.h>
 #include <utility>
 #include <string>
+#include <initializer_list>
 
 // Game lib dependencies
 #include <common/point.h>
@@ -64,6 +65,18 @@ namespace NParseHelper
 
     // Load the dynamic offset
     CDynamicOffset loadDynamicOffset( const XMLNode & node );
+
+    // Strict attribute helpers. Each throws a CCriticalException naming the
+    // attribute and the context (such as file and id) when the data is bad.
+
+    // Throw if the node has an attribute that is not in the allowed list
+    void checkAttributes( const XMLNode & node, std::initializer_list<const char *> allowed, const std::string & context );
+
+    // Load a "true"/"false" attribute, or the default when it is not set
+    bool loadBool( const XMLNode & node, const char * name, bool defaultValue, const std::string & context );
+
+    // Load a number within [minValue, maxValue], or the default when it is not set
+    float loadFloat( const XMLNode & node, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context );
 }
 
 #endif

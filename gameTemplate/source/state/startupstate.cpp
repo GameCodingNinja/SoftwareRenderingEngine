@@ -47,9 +47,11 @@ void CStartUpState::Load()
     CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );
     CLightMgr::Instance().LoadGroup( "(default)" );
 
-    // Load the sound list table and initial sound group
+    // Load the sound list table and initial sound groups.
+    // The music group starts the title music through playOnLoad.
     CSoundMgr::Instance().LoadListTable( "data/sound/soundListTable.lst" );
     CSoundMgr::Instance().loadGroup( "(menu)" );
+    CSoundMgr::Instance().loadGroup( "(music)" );
 
 }   // Load
 

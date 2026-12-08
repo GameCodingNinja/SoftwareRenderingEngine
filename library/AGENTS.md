@@ -1,0 +1,188 @@
+# Software Rendering Engine Library
+
+## Project Overview
+This repository is the shared C++26 engine library for the software-rendering
+game template in `../gameTemplate/`. All rendering is performed in software; do
+not introduce GPU rendering APIs.
+
+Every rule in this file also applies to any project that uses this library,
+including work done only in that project's own files.
+
+## Reference Engines
+Consult these engines for design and implementation patterns, using best
+judgment when adapting them to the software renderer:
+
+- `~/Development/SDL2-Vulkan-Game-Engine/gameTemplate/`
+- `~/Development/javajcript-webgl-game-engine/gameTemplate/`
+- `~/Development/sdl2-opengl-game-engine/gameTemplate/`
+- `~/Development/Legacy/TheEarlyYears/Funware Projects/Library/tri3D/`
+
+The Vulkan and JavaScript/WebGL engines share essentially the same architecture
+and patterns in different languages/APIs; treat them as one reference design.
+
+Only develop this workspace (`library/` and `gameTemplate/`). The reference
+engines are read-only: never edit their code or data, even where this engine
+deliberately differs from them.
+
+## Architecture
+
+- `2d/` and `3d/` contain visual components for the rendering pipelines.
+- `softwareRender/` contains the software rasterizer and its hot pixel loops.
+- `common/` contains shared math, geometry, camera, lighting, and render types.
+- `sprite/`, `node/`, and `objectdata/` implement scene composition and reusable
+  object creation data.
+- `managers/` contains singleton-style resource managers.
+- `gui/` is for in-game UI controls; the game menu system remains separate.
+- `system/` contains platform windows, framebuffers, devices, and events.
+- `sound/` contains the custom audio engine, codecs, and platform backends.
+- `utilities/` contains settings, timing, threading, XML, and helper code.
+
+## Node and Strategy Architecture
+
+- `CNode` is a composition-based scene graph node, not a subclass hierarchy. It
+  owns its payload (`CObject`, `CSprite`, or `CUIControl`) through a raw
+  `CObject *` that starts as `nullptr`, is cast to the derived type by
+  `m_type`, and is freed in the destructor. Do not use `std::variant`,
+  `std::visit`, or lambdas for payload dispatch.
+- Node names are stored only as `uint16_t m_crcName`, computed with
+  `NGenFunc::CalcCRC16()`. `findChild()` takes the CRC; there is no
+  `getName()`.
+- Children, accumulated radius, and size live in a lazily allocated `SBranch`
+  created when a node gets its first child, so leaf nodes carry no branch
+  overhead. `m_parent` stays on every node.
+- The node system is used by the strategy layer. Strategy combines objects,
+  sprites, and in-game UI controls and defines instance/render behavior such as
+  position, rotation, scale, and scripts.
+- Object data defines reusable creation details such as textures, meshes,
+  colors, and shaders. Keep this separate from strategy instance behavior.
+- `UI_CONTROL` is for controls attached to in-game sprites, such as ship health
+  bars. It is not the menu system.
+
+## Build and Language
+
+- Use CMake 3.25 or newer and C++26 without exception.
+- Supported platforms include Linux (X11 and Wayland) and Windows.
+- Use `pthread` for threading where configured by the consuming project's CMake
+  setup.
+- The library is built through the consuming game template:
+  `cmake -S ../gameTemplate -B ../gameTemplate/build
+  -DCMAKE_BUILD_TYPE=Debug`, followed by
+  `cmake --build ../gameTemplate/build`.
+
+## Performance Rules (MUST Follow)
+
+These rules apply to all rasterizer and hot pixel-processing loops:
+
+1. Use bit shifts instead of division for power-of-two operations.
+2. Minimize branching and memory access in inner loops.
+3. Use threading and SSE intrinsics for performance-critical paths.
+4. Prefer `__m128`/`__m128i` and `_mm_*` intrinsics in pixel-processing code.
+5. Keep inner loops tight: avoid function calls, virtual dispatch, and heap
+   allocation.
+
+## Lighting
+
+- Gouraud (per-vertex) and Phong (per-pixel) shading are selected at compile
+  time in `common/lightdefs.h`. They are mutually exclusive.
+- Ambient, Directional, Point, and Spot lights are defined in `common/light.h`.
+  Spot lights use `m_innerCone` and `m_outerCone`, stored as cosines of
+  half-angles, for smooth cone falloff.
+- Transform normals into world space using only the model matrix, never the view
+  or projection matrices.
+- Gouraud lighting is computed per vertex in `render3D()`. The color is
+  perspective-divided and interpolated through `CTriangleSlope`; the rasterizer
+  recovers it per pixel using 16-pixel affine runs with 8.16 fixed-point
+  precision.
+- Phong shading interpolates the world-space normal divided by W. Each pixel
+  recovers the normal with a perspective divide, normalizes it, and calls
+  `computeVertexLighting()`. Point-light positions are not yet wired into the
+  Phong path and currently use a zero position.
+- Do not change the `CVertex` layout between shading models. Phong-specific
+  per-triangle data belongs on `CRender3d`.
+- `CSprite::render(const CCamera &)` passes the model matrix and camera to
+  `CVisualComponent3d`, which builds the MVP and world matrices internally.
+- `CLightMgr` follows the `CManagerBase` `LoadListTable`/`LoadGroup` pattern.
+  Light XML uses `<lightList>` as its root.
+- `CSprite::setLights()` stores a raw pointer on `CVisualComponent3d`. The light
+  vector must outlive the sprite. Capture manager results using `const auto &`,
+  not `auto`, to prevent dangling pointers.
+
+## Window Resize and Projection
+
+- Windows are resizable on X11, Wayland, and Windows.
+- Window implementations push `EVENT_WINDOW_RESIZE`, but resize work is
+  deferred to `CDevice::HandleResolutionChange()` from the game's event loop.
+  Never resize the framebuffer or rebuild projection state while rendering.
+- The 3D framebuffer matches the window. Perspective projection uses a fixed
+  vertical FOV and adjusts horizontal FOV through the aspect ratio in
+  `perspectiveFovRH()`.
+- 2D rendering uses an aspect-locked display rectangle centered in the
+  framebuffer. `CSoftwareRender` derives `m_halfDisplay` and `m_displayOffset`
+  from `CSettings::getNativeAspectRatio()`. Extra framebuffer space remains
+  black after the clear.
+- Startup resolution establishes `CSettings::m_nativeAspectRatio`; resizing
+  must not change it.
+- `perspectiveFovRH`, `perspectiveFovLH`, `orthographicRH`, and
+  `orthographicLH` initialize their matrices themselves. Perspective builders
+  explicitly set `m_33 = 0`.
+- Consumers must keep references to managed cameras rather than copies so
+  `CCameraMgr::rebuildProjectionMatrix()` updates remain visible.
+
+## Sound System
+
+- `sound/` is custom engine code with no SDL or SDL_mixer dependency. See
+  `sound_plan.md` for the phased architecture plan.
+- `CMixEngine` owns an `IAudioDevice`, runs a dedicated audio thread, and mixes
+  Music, Ambient, Voice, and SFX buses with independent volume/enable state plus
+  master volume.
+- `audiodevicefactory.cpp` selects ALSA on Linux and WASAPI on Windows. ALSA
+  device fallback order is `pipewire`, `pulse`, `default`, then `plughw:0,0`.
+- Audio devices own the audio thread. It uses a wait/mix/write loop,
+  `snd_pcm_wait` with a 100 ms timeout on ALSA, and event-driven
+  `WaitForSingleObject` on WASAPI. Linux uses `SCHED_FIFO`; Windows uses MMCSS
+  `"Pro Audio"`.
+- Mix internally in F32. ALSA converts to S16LE; WASAPI uses F32 with
+  AUTOCONVERTPCM. Hot mixing and clamp loops use SSE intrinsics such as
+  `_mm_mul_ps`, `_mm_add_ps`, `_mm_min_ps`, and `_mm_max_ps`.
+- WAV is built in; OGG uses stb_vorbis, MP3 uses minimp3, and FLAC uses dr_flac.
+  These dependencies are bundled header-only. `NCodecFactory::load()` detects
+  formats by magic bytes.
+- `CSoundMgr` inherits `CManagerBase` and owns sound data loaded from XML groups.
+  `CSound` wraps PCM/stream data, and `CPlayList` supports sequential and random
+  playback with anti-repeat shuffle.
+- `CMixEngine::shutdown()` must clear play state under the mutex before closing
+  the device and joining its thread. Null sound-data pointers before their
+  owners can be destroyed.
+- Every `SWavData` passed to `CMixEngine::playSound()` must outlive playback
+  because the mix engine stores a raw pointer.
+- Final volume is
+  `sound_volume * bus_volume * master_volume * bus_enabled`.
+- `play()` takes `bool loop`: play once, or loop until stopped. Volumes are
+  0.0–1.0 floats in XML and in the API.
+- `CMixEngine::playSound()` returns an `SSoundHandle` (channel plus
+  generation). Per-channel calls ignore a handle whose channel has since been
+  given to another sound; never control mixer channels by raw index.
+- Sound XML follows the JavaScript engine's format: `<load>` with `type`
+  (`music`, `ambient`, `dialog`, `effect`), `stream`, `defaultVolume`,
+  `initVolume`, `playOnLoad`, and `loop`. Loading throws on unknown attributes
+  or bad values. `ambient` exists only in this engine. See `sound_plan2.md`.
+
+## Fixed-Function Pipeline
+
+Ignore the fixed-function rendering pipeline during development. It exists only
+for performance comparisons.
+
+## Version Control
+
+- Never commit files. Leave all changes uncommitted for Howard to review and
+  commit himself.
+
+## Code Style
+
+- Use header/source pairs named `foo.h` and `foo.cpp`.
+- Prefer a single exit point. Avoid guard-clause and mid-function returns when a
+  positive conditional block is practical.
+- Prefer `if (ptr != nullptr) { ... }` over
+  `if (ptr == nullptr) return;`.
+- Preserve existing public interfaces and cross-platform behavior unless the
+  task explicitly requires an API change.

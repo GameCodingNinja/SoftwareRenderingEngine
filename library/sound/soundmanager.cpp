@@ -115,41 +115,38 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
     // Get the node to the sound files
     const XMLNode soundFilesNode = mainNode.getChildNode( "soundFiles" );
 
-    // Parse both <load> and <stream> tags
-    const char * typeTag[] = { "load", "stream" };
-    const CSound::ESoundType typeEnum[] = { CSound::EST_LOADED, CSound::EST_STREAM };
-
-    for( int t = 0; t < 2; ++t )
+    for( int i = 0; i < soundFilesNode.nChildNode(); ++i )
     {
-        const int count = soundFilesNode.nChildNode( typeTag[t] );
+        // Get the node
+        const XMLNode loadNode = soundFilesNode.getChildNode( i );
 
-        for( int j = 0; j < count; ++j )
+        // Get the id
+        const std::string id = loadNode.isAttributeSet( "id" ) ? loadNode.getAttribute( "id" ) : "";
+        const std::string context = NGenFunc::FormatString( "%s, group %s, id \"%s\"", filePath, group, id );
+
+        if( std::strcmp( loadNode.getName(), "load" ) != 0 )
+            throw NExcept::CCriticalException( "Sound Load Error!",
+                NGenFunc::FormatString( "Unknown element <%s> in <soundFiles>; use <load> (%s).\n\n%s\nLine: %d",
+                    loadNode.getName(), context, __FUNCTION__, __LINE__ ) );
+
+        if( id.empty() )
+            throw NExcept::CCriticalException( "Sound Load Error!",
+                NGenFunc::FormatString( "Sound is missing the id attribute (%s).\n\n%s\nLine: %d",
+                    context, __FUNCTION__, __LINE__ ) );
+
+        // Add the sound data to the map
+        auto iter = soundMapIter->second.emplace( id, CSound() );
+
+        // Check for duplicate id names
+        if( !iter.second )
         {
-            // Get the node
-            const XMLNode loadNode = soundFilesNode.getChildNode( typeTag[t], j );
-
-            // Get the id
-            const std::string id = loadNode.getAttribute( "id" );
-
-            // Determine the bus (default: SFX for loaded, MUSIC for streamed)
-            NDefs::EMixBus bus = (typeEnum[t] == CSound::EST_STREAM) ? NDefs::MUSIC : NDefs::SFX;
-            if( loadNode.isAttributeSet( "bus" ) )
-                bus = NDefs::StringToBus( loadNode.getAttribute( "bus" ) );
-
-            // Add the sound data to the map
-            auto iter = soundMapIter->second.emplace( id, CSound( typeEnum[t], bus ) );
-
-            // Check for duplicate id names
-            if( !iter.second )
-            {
-                throw NExcept::CCriticalException( "Sound Data Load Group Error!",
-                    NGenFunc::FormatString( "Duplicate sound ID (%s - %s).\n\n%s\nLine: %d",
-                        id, group, __FUNCTION__, __LINE__ ) );
-            }
-
-            // Load the sound file
-            iter.first->second.loadFromNode( loadNode );
+            throw NExcept::CCriticalException( "Sound Load Error!",
+                NGenFunc::FormatString( "Duplicate sound id (%s).\n\n%s\nLine: %d",
+                    context, __FUNCTION__, __LINE__ ) );
         }
+
+        // Load the sound file
+        iter.first->second.loadFromNode( loadNode, context );
     }
 
     // Get the node to the play lists
@@ -166,21 +163,31 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
             const XMLNode playListNode = playListSetNode.getChildNode( i );
 
             // Get the id
-            const std::string id = playListNode.getAttribute( "id" );
+            const std::string id = playListNode.isAttributeSet( "id" ) ? playListNode.getAttribute( "id" ) : "";
+            const std::string context = NGenFunc::FormatString( "%s, group %s, playlist \"%s\"", filePath, group, id );
+
+            if( std::strcmp( playListNode.getName(), "playList" ) != 0 )
+                throw NExcept::CCriticalException( "Playlist Load Error!",
+                    NGenFunc::FormatString( "Unknown element <%s> in <playlistSet>; use <playList> (%s).\n\n%s\nLine: %d",
+                        playListNode.getName(), context, __FUNCTION__, __LINE__ ) );
+
+            if( id.empty() )
+                throw NExcept::CCriticalException( "Playlist Load Error!",
+                    NGenFunc::FormatString( "Playlist is missing the id attribute (%s).\n\n%s\nLine: %d",
+                        context, __FUNCTION__, __LINE__ ) );
 
             // Add the playlist data to the map
-            auto iter = playListMapIter->second.emplace(
-                id, std::string( playListNode.getAttribute( "playtype" ) ) );
+            auto iter = playListMapIter->second.emplace( id, CPlayList() );
 
             // Check for duplicate names
             if( !iter.second )
             {
-                throw NExcept::CCriticalException( "Playlist Data Group Load Error!",
-                    NGenFunc::FormatString( "Duplicate playlist name! (%s - %s).\n\n%s\nLine: %d",
-                        id, group, __FUNCTION__, __LINE__ ) );
+                throw NExcept::CCriticalException( "Playlist Load Error!",
+                    NGenFunc::FormatString( "Duplicate playlist id (%s).\n\n%s\nLine: %d",
+                        context, __FUNCTION__, __LINE__ ) );
             }
 
-            iter.first->second.loadFromNode( playListNode, group, soundMapIter->second );
+            iter.first->second.loadFromNode( playListNode, context, soundMapIter->second );
         }
     }
 }
@@ -269,9 +276,9 @@ CPlayList & CSoundMgr::getPlayList( const std::string & group, const std::string
 /************************************************************************
 *    DESC:  Play a sound
 ************************************************************************/
-void CSoundMgr::play( const std::string & group, const std::string & soundID, int loopCount )
+void CSoundMgr::play( const std::string & group, const std::string & soundID, bool loop )
 {
-    getSound( group, soundID ).play( loopCount );
+    getSound( group, soundID ).play( loop );
 }
 
 
@@ -305,12 +312,12 @@ void CSoundMgr::stop( const std::string & group, const std::string & soundID )
 /************************************************************************
 *    DESC:  Set/Get volume for a sound
 ************************************************************************/
-void CSoundMgr::setVolume( const std::string & group, const std::string & soundID, int volume )
+void CSoundMgr::setVolume( const std::string & group, const std::string & soundID, float volume )
 {
     getSound( group, soundID ).setVolume( volume );
 }
 
-int CSoundMgr::getVolume( const std::string & group, const std::string & soundID )
+float CSoundMgr::getVolume( const std::string & group, const std::string & soundID )
 {
     return getSound( group, soundID ).getVolume();
 }
@@ -331,6 +338,15 @@ bool CSoundMgr::isPlaying( const std::string & group, const std::string & soundI
 bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID )
 {
     return getSound( group, soundID ).isPaused();
+}
+
+
+/************************************************************************
+*    DESC:  Update timed sound behavior. Call once per frame.
+************************************************************************/
+void CSoundMgr::update()
+{
+    // Nothing time-based yet. Script playlists will advance here.
 }
 
 

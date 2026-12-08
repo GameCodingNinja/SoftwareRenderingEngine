@@ -10,31 +10,28 @@
 
 // Standard lib dependencies
 #include <cstdint>
-#include <cstring>
 
 namespace NDefs
 {
+    // Mix bus a sound plays on. Selected in XML by the "type" attribute:
+    // music, ambient, dialog, effect.
     enum EMixBus : uint8_t
     {
         MUSIC = 0,
         AMBIENT,
-        VOICE,
-        SFX,
+        DIALOG,
+        EFFECT,
         MIX_BUS_MAX
     };
-
-    // Convert a bus name string to the enum value
-    inline EMixBus StringToBus( const char * str )
-    {
-        if( std::strcmp( str, "music" )   == 0 ) return MUSIC;
-        if( std::strcmp( str, "ambient" ) == 0 ) return AMBIENT;
-        if( std::strcmp( str, "voice" )   == 0 ) return VOICE;
-        if( std::strcmp( str, "sfx" )     == 0 ) return SFX;
-        return SFX;     // Default to SFX if unrecognized
-    }
 }
 
-// Max volume constant (0–128 range)
-constexpr int16_t MAX_SOUND_VOLUME = 128;
+// Handle to a sound playing on a mixer channel. The generation changes each
+// time the channel is handed to a new sound, so a handle to a sound that has
+// since been replaced no longer controls that channel.
+struct SSoundHandle
+{
+    int16_t channel = -1;
+    uint16_t generation = 0;
+};
 
 #endif

@@ -32,22 +32,22 @@ public:
         EST_SEQUENTIAL
     };
 
-    CPlayList( const std::string strType );
     CPlayList( const CPlayList & playLst );
     CPlayList();
     ~CPlayList();
 
-    // Load the playlist from an XML node
+    // Load the playlist from an XML <playList> node. Context names the file
+    // and id in load error messages.
     void loadFromNode(
         const XMLNode & node,
-        const std::string & group,
+        const std::string & context,
         std::map< const std::string, CSound > & soundMap );
 
     // Get the next sound in the playlist
     CSound & getSound();
 
-    // Play the next sound in the playlist
-    void play( int loopCount = 0 );
+    // Play the next sound in the playlist, looping until stopped if loop is true
+    void play( bool loop = false );
 
     // Stop the current sound
     void stop();
@@ -58,9 +58,9 @@ public:
     // Resume the current sound
     void resume();
 
-    // Set/Get volume on the current sound
-    void setVolume( int volume );
-    int getVolume();
+    // Set/Get volume on the current sound (0.0–1.0)
+    void setVolume( float volume );
+    float getVolume();
 
     // Is the current sound playing?
     bool isPlaying();

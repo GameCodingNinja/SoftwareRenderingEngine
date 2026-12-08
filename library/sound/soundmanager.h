@@ -41,8 +41,12 @@ public:
     // Free a sound group
     void freeGroup( const std::string & group );
 
-    // Play a sound (checks playlists first, then individual sounds)
-    void play( const std::string & group, const std::string & soundID, int loopCount = 0 );
+    // Update timed sound behavior. Call once per frame.
+    void update();
+
+    // Play a sound (checks playlists first, then individual sounds),
+    // looping until stopped if loop is true
+    void play( const std::string & group, const std::string & soundID, bool loop = false );
 
     // Pause a sound
     void pause( const std::string & group, const std::string & soundID );
@@ -53,9 +57,9 @@ public:
     // Stop a sound
     void stop( const std::string & group, const std::string & soundID );
 
-    // Set/Get volume for a sound
-    void setVolume( const std::string & group, const std::string & soundID, int volume );
-    int getVolume( const std::string & group, const std::string & soundID );
+    // Set/Get volume for a sound (0.0–1.0)
+    void setVolume( const std::string & group, const std::string & soundID, float volume );
+    float getVolume( const std::string & group, const std::string & soundID );
 
     // Is a sound playing?
     bool isPlaying( const std::string & group, const std::string & soundID );

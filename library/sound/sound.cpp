@@ -15,27 +15,21 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/xmlParser.h>
+#include <utilities/xmlparsehelper.h>
 
 // Standard lib dependencies
 #include <cstring>
+#include <algorithm>
 
 
 /************************************************************************
 *    DESC:  Constructor
 ************************************************************************/
-CSound::CSound( ESoundType type, NDefs::EMixBus bus ) :
-    m_type( type ),
-    m_bus( bus ),
-    m_channel( -1 ),
-    m_volume( MAX_SOUND_VOLUME )
-{
-}
-
 CSound::CSound() :
     m_type( EST_NULL ),
-    m_bus( NDefs::SFX ),
-    m_channel( -1 ),
-    m_volume( MAX_SOUND_VOLUME )
+    m_bus( NDefs::EFFECT ),
+    m_defaultVolume( 1.0f ),
+    m_volume( 1.0f )
 {
 }
 
@@ -47,7 +41,8 @@ CSound::CSound( const CSound & sound ) :
     m_type( sound.m_type ),
     m_bus( sound.m_bus ),
     m_spWavData( sound.m_spWavData ),
-    m_channel( sound.m_channel ),
+    m_handle( sound.m_handle ),
+    m_defaultVolume( sound.m_defaultVolume ),
     m_volume( sound.m_volume )
 {
 }
@@ -74,44 +69,70 @@ void CSound::free()
 
 
 /************************************************************************
-*    DESC:  Load the sound from an XML node
+*    DESC:  Load the sound from an XML <load> node
 ************************************************************************/
-void CSound::loadFromNode( const XMLNode & node )
+void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 {
-    const char * file = node.getAttribute( "file" );
+    NParseHelper::checkAttributes( node,
+        { "id", "file", "stream", "defaultVolume", "initVolume", "type", "playOnLoad", "loop" },
+        context );
+
+    if( !node.isAttributeSet( "file" ) )
+        throw NExcept::CCriticalException( "Sound Load Error!",
+            NGenFunc::FormatString( "Sound is missing the file attribute (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+
+    // Type selects the mix bus. Defaults to effect.
+    m_bus = NDefs::EFFECT;
+    if( node.isAttributeSet( "type" ) )
+    {
+        const char * type = node.getAttribute( "type" );
+
+        if( std::strcmp( type, "music" ) == 0 )
+            m_bus = NDefs::MUSIC;
+        else if( std::strcmp( type, "ambient" ) == 0 )
+            m_bus = NDefs::AMBIENT;
+        else if( std::strcmp( type, "dialog" ) == 0 )
+            m_bus = NDefs::DIALOG;
+        else if( std::strcmp( type, "effect" ) == 0 )
+            m_bus = NDefs::EFFECT;
+        else
+            throw NExcept::CCriticalException( "Sound Load Error!",
+                NGenFunc::FormatString( "Unknown sound type \"%s\"; use music, ambient, dialog, or effect (%s).\n\n%s\nLine: %d",
+                    type, context, __FUNCTION__, __LINE__ ) );
+    }
+
+    // Streams are still decoded up front until streaming is implemented
+    m_type = NParseHelper::loadBool( node, "stream", false, context ) ? EST_STREAM : EST_LOADED;
+
+    m_defaultVolume = NParseHelper::loadFloat( node, "defaultVolume", 1.0f, 0.0f, 1.0f, context );
+    m_volume = NParseHelper::loadFloat( node, "initVolume", m_defaultVolume, 0.0f, 1.0f, context );
+
+    const bool playOnLoad = NParseHelper::loadBool( node, "playOnLoad", false, context );
+    const bool loop = NParseHelper::loadBool( node, "loop", false, context );
 
     // Load via the codec factory (auto-detects WAV, OGG, MP3, FLAC)
+    const char * file = node.getAttribute( "file" );
     m_spWavData = std::make_shared<SWavData>( NCodecFactory::load( file ) );
-
-    if( !m_spWavData )
-        throw NExcept::CCriticalException( "Sound Load Error!",
-            NGenFunc::FormatString( "Error loading sound (%s).\n\n%s\nLine: %d",
-                file, __FUNCTION__, __LINE__ ) );
 
     // Resample to match the device sample rate if they differ
     NAudioResample::resample( *m_spWavData, CMixEngine::Instance().getSpec().sampleRate );
 
-    // Set the volume if defined
-    if( node.isAttributeSet( "volume" ) )
-        setVolume( std::atoi( node.getAttribute( "volume" ) ) );
-
-    // Set the bus if defined (overrides the constructor default)
-    if( node.isAttributeSet( "bus" ) )
-        m_bus = NDefs::StringToBus( node.getAttribute( "bus" ) );
+    if( playOnLoad )
+        play( loop );
 }
 
 
 /************************************************************************
 *    DESC:  Play the sound
 ************************************************************************/
-void CSound::play( int loopCount )
+void CSound::play( bool loop )
 {
     if( m_spWavData )
     {
-        const float vol = static_cast<float>( m_volume ) / MAX_SOUND_VOLUME;
-        m_channel = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loopCount, vol );
+        m_handle = CMixEngine::Instance().playSound( *m_spWavData, m_bus, loop, m_volume );
 
-        if( m_channel < 0 )
+        if( m_handle.channel < 0 )
         {
             NGenFunc::PostDebugMsg( NGenFunc::FormatString(
                 "Sound play error: no channel available.\n\n%s\nLine: %d",
@@ -126,11 +147,8 @@ void CSound::play( int loopCount )
 ************************************************************************/
 void CSound::stop()
 {
-    if( m_channel >= 0 )
-    {
-        CMixEngine::Instance().stopChannel( m_channel );
-        m_channel = -1;
-    }
+    CMixEngine::Instance().stopChannel( m_handle );
+    m_handle = SSoundHandle();
 }
 
 
@@ -139,8 +157,7 @@ void CSound::stop()
 ************************************************************************/
 void CSound::pause()
 {
-    if( m_channel >= 0 )
-        CMixEngine::Instance().pauseChannel( m_channel );
+    CMixEngine::Instance().pauseChannel( m_handle );
 }
 
 
@@ -149,29 +166,33 @@ void CSound::pause()
 ************************************************************************/
 void CSound::resume()
 {
-    if( m_channel >= 0 )
-        CMixEngine::Instance().resumeChannel( m_channel );
+    CMixEngine::Instance().resumeChannel( m_handle );
 }
 
 
 /************************************************************************
-*    DESC:  Set/Get the volume (0–128)
+*    DESC:  Set/Get the volume (0.0–1.0)
 ************************************************************************/
-void CSound::setVolume( int volume )
+void CSound::setVolume( float volume )
 {
-    m_volume = static_cast<int16_t>( std::clamp( volume, 0, static_cast<int>(MAX_SOUND_VOLUME) ) );
+    m_volume = std::clamp( volume, 0.0f, 1.0f );
 
     // Update the live channel volume if playing
-    if( m_channel >= 0 )
-    {
-        const float vol = static_cast<float>( m_volume ) / MAX_SOUND_VOLUME;
-        CMixEngine::Instance().setChannelVolume( m_channel, vol );
-    }
+    CMixEngine::Instance().setChannelVolume( m_handle, m_volume );
 }
 
-int CSound::getVolume() const
+float CSound::getVolume() const
 {
     return m_volume;
+}
+
+
+/************************************************************************
+*    DESC:  Get the volume set by defaultVolume in XML (0.0–1.0)
+************************************************************************/
+float CSound::getDefaultVolume() const
+{
+    return m_defaultVolume;
 }
 
 
@@ -180,10 +201,7 @@ int CSound::getVolume() const
 ************************************************************************/
 bool CSound::isPlaying() const
 {
-    if( m_channel >= 0 )
-        return CMixEngine::Instance().isChannelPlaying( m_channel );
-
-    return false;
+    return CMixEngine::Instance().isChannelPlaying( m_handle );
 }
 
 
@@ -192,10 +210,7 @@ bool CSound::isPlaying() const
 ************************************************************************/
 bool CSound::isPaused() const
 {
-    if( m_channel >= 0 )
-        return CMixEngine::Instance().isChannelPaused( m_channel );
-
-    return false;
+    return CMixEngine::Instance().isChannelPaused( m_handle );
 }
 
 

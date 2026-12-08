@@ -248,6 +248,9 @@ void CGame::ReactToCollision()
 ****************************************************************************/
 void CGame::Update()
 {
+    // Advance timed sound behavior before the state reacts to this frame
+    CSoundMgr::Instance().update();
+
     spGameState->Update();
 
 }	// Update

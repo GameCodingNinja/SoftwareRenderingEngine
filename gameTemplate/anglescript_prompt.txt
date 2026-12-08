@@ -1,0 +1,14 @@
+Software Rendering Engine - Angel Script
+=======================================
+
+Load the agents file.
+from the Vulkan engine
+- add the angelscript library as a seperate library. This should be a straight copy and add the build instructions to the makefiles
+- merge the script folder and files into this workspace's library folder/script. Only merge over what can be scripted in this code base. Future additions will be added later
+
+develop a plan and write it to file called angelscript_plan.md
+Write a summary in easy to understand language and write to file called angelscript_summary.txt
+make sure the plan is multiphase and stops at each phase and asks for the user to review
+create an open questions section for the plan so that any ambiguity in the plan can be addressed by the user
+Do not edit any code or start executing phases. your only goal is to write the plan and summary to file
+for all code creation, use spaces (4) and not tabs

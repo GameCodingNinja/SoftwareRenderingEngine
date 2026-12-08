@@ -42,20 +42,20 @@ public:
     // Shut down the mix engine and close the audio device
     void shutdown();
 
-    // Play a sound on a bus. Returns channel index for per-channel control.
+    // Play a sound on a bus. Returns a handle for per-channel control.
     // Caller must keep wavData alive for the duration of playback.
-    // loopCount: 0 = play once, N = repeat N times, -1 = infinite
-    int playSound( const SWavData & wavData, NDefs::EMixBus bus, int loopCount = 0, float volume = 1.0f );
+    SSoundHandle playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop = false, float volume = 1.0f );
 
-    // Per-channel controls (channel index returned by playSound)
-    void stopChannel( int channel );
-    void pauseChannel( int channel );
-    void resumeChannel( int channel );
-    void setChannelVolume( int channel, float volume );
-    bool isChannelPlaying( int channel ) const;
-    bool isChannelPaused( int channel ) const;
-    void fadeInChannel( int channel, uint32_t durationMs );
-    void fadeOutChannel( int channel, uint32_t durationMs );
+    // Per-channel controls. A handle whose channel has since been given to
+    // another sound is ignored.
+    void stopChannel( const SSoundHandle & handle );
+    void pauseChannel( const SSoundHandle & handle );
+    void resumeChannel( const SSoundHandle & handle );
+    void setChannelVolume( const SSoundHandle & handle, float volume );
+    bool isChannelPlaying( const SSoundHandle & handle ) const;
+    bool isChannelPaused( const SSoundHandle & handle ) const;
+    void fadeInChannel( const SSoundHandle & handle, uint32_t durationMs );
+    void fadeOutChannel( const SSoundHandle & handle, uint32_t durationMs );
 
     // Per-bus controls
     void setBusVolume( NDefs::EMixBus bus, float volume );
@@ -87,10 +87,10 @@ public:
     // Channel pool sizes
     static constexpr uint16_t MUSIC_CHANNELS   = 4;
     static constexpr uint16_t AMBIENT_CHANNELS = 4;
-    static constexpr uint16_t VOICE_CHANNELS   = 4;
-    static constexpr uint16_t SFX_CHANNELS     = 16;
+    static constexpr uint16_t DIALOG_CHANNELS  = 4;
+    static constexpr uint16_t EFFECT_CHANNELS  = 16;
     static constexpr uint16_t TOTAL_CHANNELS   = MUSIC_CHANNELS + AMBIENT_CHANNELS
-                                                + VOICE_CHANNELS + SFX_CHANNELS;
+                                                + DIALOG_CHANNELS + EFFECT_CHANNELS;
 
 private:
 
@@ -111,8 +111,8 @@ private:
         uint32_t position    = 0;
         uint16_t srcChannels = 0;
         float volume         = 1.0f;
-        int32_t loopCount    = 0;
-        NDefs::EMixBus bus   = NDefs::SFX;
+        int32_t loopCount    = 0;       // 0 = play once, -1 = loop until stopped
+        NDefs::EMixBus bus   = NDefs::EFFECT;
         bool playing         = false;
         bool paused          = false;
         bool pausedByGlobal  = false;   // Set by pauseAll, cleared by resumeAll
@@ -123,10 +123,13 @@ private:
         float fadeVolume     = 1.0f;    // Current fade multiplier [0.0, 1.0]
         float fadeDelta      = 0.0f;    // Per-frame fade increment
 
+        // Changes each time the channel is allocated; not cleared by reset()
+        uint16_t generation  = 0;
+
         void reset()
         {
             pData = nullptr; frameCount = 0; position = 0; srcChannels = 0;
-            volume = 1.0f; loopCount = 0; bus = NDefs::SFX;
+            volume = 1.0f; loopCount = 0; bus = NDefs::EFFECT;
             playing = false; paused = false; pausedByGlobal = false;
             fadeState = FADE_NONE; fadeVolume = 1.0f; fadeDelta = 0.0f;
         }
@@ -146,11 +149,15 @@ private:
     // Allocate the next channel on a bus (round-robin)
     int allocateChannel( NDefs::EMixBus bus );
 
+    // Get the channel a handle refers to, or nullptr if the handle is stale.
+    // Caller must hold m_mutex.
+    SMixChannel * getChannel( const SSoundHandle & handle );
+    const SMixChannel * getChannel( const SSoundHandle & handle ) const;
+
     // Mix a single channel into the output buffer (SSE + scalar paths)
     void mixChannel( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames );
 
     // Validation helpers
-    bool isValidChannel( int channel ) const { return channel >= 0 && channel < TOTAL_CHANNELS; }
     bool isValidBus( NDefs::EMixBus bus ) const { return bus < NDefs::MIX_BUS_MAX; }
 
     // Audio device (platform-specific, created via factory)
