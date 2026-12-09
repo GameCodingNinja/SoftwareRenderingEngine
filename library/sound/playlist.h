@@ -58,6 +58,10 @@ public:
     // Does the playlist use sounds from this group, other than its own?
     bool usesGroup( const std::string & group ) const;
 
+    // Forget a sound being freed. A script step can act on a sound from any
+    // group that it took off or restored to a channel.
+    void forget( const CSound * pSound );
+
     // Get the next sound in the playlist. A script has none and throws.
     CSound & getSound();
 
@@ -205,14 +209,18 @@ private:
     // Counter for tracking position in the list
     int16_t m_counter;
 
-    // Current sound index
+    // Index in m_soundVec of the sound played last
     int16_t m_current;
 
     // Playlist type — random or sequential
     EPlayListType m_type;
 
-    // Vector of sounds (copies from the sound map)
+    // Vector of sounds (copies from the sound map). They never move after
+    // loading, so pointers to them (such as a channel's sound) stay valid.
     std::vector<CSound> m_soundVec;
+
+    // The order to play m_soundVec in; a random playlist shuffles this
+    std::vector<uint16_t> m_orderVec;
 
     // Null sound for empty playlists
     static CSound m_null_Sound;

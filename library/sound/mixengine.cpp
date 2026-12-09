@@ -232,7 +232,6 @@ SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus
             ch.bus         = bus;
             ch.playing     = true;
             ch.paused      = false;
-            ch.pausedByGlobal = false;
             ch.fading      = false;
 
             handle.channel    = static_cast<int16_t>( channel );
@@ -346,9 +345,9 @@ void CMixEngine::resumeChannel( const SSoundHandle & handle )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
 
-    // Don't resume if paused by pauseAll — only resumeAll can undo that
+    // While pauseAll() is in effect the channel stays silent until resumeAll()
     SMixChannel * pChannel = getChannel( handle );
-    if( (pChannel != nullptr) && !pChannel->pausedByGlobal )
+    if( pChannel != nullptr )
         pChannel->paused = false;
 }
 
@@ -558,36 +557,16 @@ float CMixEngine::getMasterVolume() const
 ************************************************************************/
 void CMixEngine::pauseAll()
 {
-    std::lock_guard<std::mutex> lock( m_mutex );
-
-    for( auto & ch : m_channels )
-    {
-        if( ch.playing && !ch.paused )
-        {
-            ch.paused = true;
-            ch.pausedByGlobal = true;
-        }
-    }
-
+    // mixCallback() mixes nothing while this is set, so every channel holds
+    // its position and fade. Channels' own pause state is left alone: a
+    // channel the game pauses or resumes meanwhile keeps that after
+    // resumeAll().
     m_globalPaused = true;
 }
 
 void CMixEngine::resumeAll()
 {
     m_globalPaused = false;
-
-    std::lock_guard<std::mutex> lock( m_mutex );
-
-    for( auto & ch : m_channels )
-    {
-        // Only resume channels that were paused by pauseAll.
-        // Individually paused channels stay paused.
-        if( ch.pausedByGlobal )
-        {
-            ch.paused = false;
-            ch.pausedByGlobal = false;
-        }
-    }
 }
 
 void CMixEngine::stopAll()
@@ -955,6 +934,10 @@ void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
     uint32_t written = 0;
     bool decoding = !slot.endOfStream.load( std::memory_order_relaxed );
 
+    // A looping stream that decodes nothing right after a rewind (an empty
+    // or broken file) ends instead of spinning forever
+    bool rewound = false;
+
     while( decoding && (written < maxFrames) )
     {
         const uint32_t used = slot.writeFrame.load( std::memory_order_relaxed ) -
@@ -972,9 +955,10 @@ void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
 
             if( decoded == 0 )
             {
-                if( slot.loop )
+                if( slot.loop && !rewound )
                 {
                     slot.upDecoder->rewind();
+                    rewound = true;
                 }
                 else
                 {
@@ -987,11 +971,13 @@ void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
                 const uint32_t outFrames = resampleStream( slot, decoded );
                 writeRing( slot, slot.resampleBuf.data(), outFrames );
                 written += outFrames;
+                rewound = false;
             }
             else
             {
                 writeRing( slot, pDecode, decoded );
                 written += decoded;
+                rewound = false;
             }
         }
     }

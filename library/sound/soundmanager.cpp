@@ -26,6 +26,7 @@
 ************************************************************************/
 CSoundMgr::CSoundMgr() :
     m_initialized( false ),
+    m_allPaused( false ),
     m_enabled( true ),
     m_typeEnabled{ true, true, true, true }
 {
@@ -249,11 +250,10 @@ void CSoundMgr::freeGroup( const std::string & group )
     if( soundMapIter != m_soundMapMap.end() )
     {
         // Free all the sounds in this group, and forget them in every channel
+        // and script
         for( auto & mapIter : soundMapIter->second )
         {
-            for( auto & channelIter : m_channelMap )
-                channelIter.second.forget( &mapIter.second );
-
+            forgetSound( &mapIter.second );
             mapIter.second.free();
         }
 
@@ -270,14 +270,29 @@ void CSoundMgr::freeGroup( const std::string & group )
         {
             for( CSound & sound : playLstIter.second.getSounds() )
             {
-                for( auto & channelIter : m_channelMap )
-                    channelIter.second.forget( &sound );
-
+                forgetSound( &sound );
                 sound.free();
             }
         }
 
         m_playListMapMap.erase( playLstMapIter );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Forget a sound being freed in every channel and every script
+*           playlist, which can hold sounds from any group
+************************************************************************/
+void CSoundMgr::forgetSound( const CSound * pSound )
+{
+    for( auto & channelIter : m_channelMap )
+        channelIter.second.forget( pSound );
+
+    for( auto & playLstMapIter : m_playListMapMap )
+    {
+        for( auto & playLstIter : playLstMapIter.second )
+            playLstIter.second.forget( pSound );
     }
 }
 
@@ -566,15 +581,19 @@ void CSoundMgr::clearChannelMemory( const std::string & channel )
 ************************************************************************/
 void CSoundMgr::update()
 {
-    // Advance the running script playlists. Their fades run on the audio thread.
-    const float elapsedTime = CHighResTimer::Instance().GetElapsedTime();
-
-    for( auto & playLstMapIter : m_playListMapMap )
+    // Advance the running script playlists, unless pauseAll() stopped their
+    // clocks. Their fades run on the audio thread.
+    if( !m_allPaused )
     {
-        for( auto & playLstIter : playLstMapIter.second )
+        const float elapsedTime = CHighResTimer::Instance().GetElapsedTime();
+
+        for( auto & playLstMapIter : m_playListMapMap )
         {
-            if( playLstIter.second.isRunning() )
-                playLstIter.second.update( elapsedTime );
+            for( auto & playLstIter : playLstMapIter.second )
+            {
+                if( playLstIter.second.isRunning() )
+                    playLstIter.second.update( elapsedTime );
+            }
         }
     }
 }
@@ -582,7 +601,8 @@ void CSoundMgr::update()
 
 /************************************************************************
 *    DESC:  Stop a group: its running script playlists (and the sounds
-*           they hold, in any group) and its sounds
+*           they hold, in any group), its sounds, and the copies its
+*           random and sequential playlists play
 ************************************************************************/
 void CSoundMgr::stopGroup( const std::string & group )
 {
@@ -591,8 +611,18 @@ void CSoundMgr::stopGroup( const std::string & group )
     {
         for( auto & playLstIter : playLstMapIter->second )
         {
-            if( playLstIter.second.isRunning() )
-                playLstIter.second.stop();
+            CPlayList & playList = playLstIter.second;
+
+            // A random or sequential playlist plays its own copies
+            if( !playList.isScript() )
+            {
+                for( CSound & sound : playList.getSounds() )
+                    sound.stop();
+            }
+            else if( playList.isRunning() )
+            {
+                playList.stop();
+            }
         }
     }
 
@@ -618,8 +648,18 @@ void CSoundMgr::pauseLoopingSounds( const std::string & group )
     {
         for( auto & playLstIter : playLstMapIter->second )
         {
-            if( playLstIter.second.isRunning() )
-                playLstIter.second.pause();
+            CPlayList & playList = playLstIter.second;
+
+            // A random or sequential playlist plays its own copies
+            if( !playList.isScript() )
+            {
+                for( CSound & sound : playList.getSounds() )
+                    sound.pauseLooping();
+            }
+            else if( playList.isRunning() )
+            {
+                playList.pause();
+            }
         }
     }
 
@@ -650,8 +690,17 @@ void CSoundMgr::resumeLoopingSounds( const std::string & group )
     {
         for( auto & playLstIter : playLstMapIter->second )
         {
-            if( playLstIter.second.isRunning() )
-                playLstIter.second.resume();
+            CPlayList & playList = playLstIter.second;
+
+            if( !playList.isScript() )
+            {
+                for( CSound & sound : playList.getSounds() )
+                    sound.resumeLooping();
+            }
+            else if( playList.isRunning() )
+            {
+                playList.resume();
+            }
         }
     }
 }
@@ -778,6 +827,9 @@ void CSoundMgr::stopAllSound()
 void CSoundMgr::pauseAll()
 {
     CMixEngine::Instance().pauseAll();
+
+    // Script clocks stop too, so no step starts while everything is paused
+    m_allPaused = true;
 }
 
 
@@ -787,4 +839,5 @@ void CSoundMgr::pauseAll()
 void CSoundMgr::resumeAll()
 {
     CMixEngine::Instance().resumeAll();
+    m_allPaused = false;
 }

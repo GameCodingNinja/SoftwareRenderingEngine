@@ -56,7 +56,9 @@ CSound::CSound() :
 
 
 /************************************************************************
-*    DESC:  Copy Constructor — shares the PCM data via shared_ptr
+*    DESC:  Copy Constructor — shares the PCM data via shared_ptr. The
+*           copy gets its own idle voices, so it never controls the
+*           mixer channels of a sound the original is playing.
 ************************************************************************/
 CSound::CSound( const CSound & sound ) :
     m_type( sound.m_type ),
@@ -64,11 +66,11 @@ CSound::CSound( const CSound & sound ) :
     m_spWavData( sound.m_spWavData ),
     m_spStreamData( sound.m_spStreamData ),
     m_file( sound.m_file ),
-    m_voices( sound.m_voices ),
-    m_playCount( sound.m_playCount ),
-    m_fadeId( sound.m_fadeId ),
-    m_fadeEnd( sound.m_fadeEnd ),
-    m_loopPaused( sound.m_loopPaused ),
+    m_voices( sound.m_voices.size() ),
+    m_playCount( 0 ),
+    m_fadeId( 0 ),
+    m_fadeEnd( NDefs::ESND_FADE_NONE ),
+    m_loopPaused( false ),
     m_pitchRange( sound.m_pitchRange ),
     m_volumeRange( sound.m_volumeRange ),
     m_defaultVolume( sound.m_defaultVolume ),

@@ -130,9 +130,9 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 
 ## Sound System
 
-- `sound/` is custom engine code with no SDL or SDL_mixer dependency. See
-  `sound_plan2.md` for the finished design; `sound_plan.md` covers the
-  original device, codec, and mixer work and is superseded where they differ.
+- `sound/` is custom engine code with no SDL or SDL_mixer dependency. Its
+  features and XML follow the JavaScript engine's `library/sound/` so games
+  port between engines.
 - `CMixEngine` owns an `IAudioDevice`, runs a dedicated audio thread, and mixes
   one channel pool per sound type (`NDefs::EMixBus`: music, ambient, dialog,
   effect). It also keeps a volume and enable flag per type and a master
@@ -180,7 +180,7 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   (`music`, `ambient`, `dialog`, `effect`), `stream`, `defaultVolume`,
   `initVolume`, `playOnLoad`, `loop`, `maxVoices`, `pitchRange`, and
   `volumeRange`. Loading throws on unknown attributes or bad values. `ambient`
-  exists only in this engine. See `sound_plan2.md`.
+  exists only in this engine.
 - `CSound` keeps one mixer handle per voice (`maxVoices`, from 1 up to its
   type's channel count in `settings.cfg` `<channels>`). `play()` uses
   a free voice or replaces the oldest; a looping play, or a play while a voice
@@ -206,7 +206,18 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   playlist they act on the sound it played last (`getCurrentSound()`), except
   `play()`, which plays the next one. Random and sequential `CPlayList`s hold
   copies of sounds with their own voices, so freeing a group frees those
-  copies too.
+  copies too. A `CSound` copy starts with its own idle voices, and `CSound`
+  can't be assigned, so no two objects share a mixer channel. A random
+  playlist shuffles a play order, never the sounds, so pointers to its copies
+  stay valid. The group calls (`stopGroup`, `pauseLoopingSounds`,
+  `resumeLoopingSounds`) cover these copies.
+- `freeGroup()` forgets each freed sound in every channel and every script
+  playlist (`CSoundMgr::forgetSound()`), because a script step can hold a
+  sound from any group that it took off or restored to a channel.
+- `pauseAll()` silences the whole mix (`CMixEngine::mixCallback()` mixes
+  nothing) and stops script clocks until `resumeAll()`. It never touches a
+  channel's own pause flag, so game pauses and resumes made meanwhile keep
+  their state, and `isPlaying()` stays true for sounds held this way.
 - Script playlists (`playtype` `together` or `inOrder`) run timed `<sound>`,
   `<fade>`, and `<stop>` steps, ported from the JavaScript `playlist.js`.
   Their steps hold `CSound *` into the group maps (no copies), possibly from
@@ -227,8 +238,10 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   0 (the default for `ambient` and `dialog`) means the type is unused: nothing
   is allocated for it, and loading a sound of that type throws.
 - `CSoundMgr` holds in-memory on/off switches for all sound and each type, all
-  on at startup. `CSound::play()` and `resume()` do nothing while the sound's
-  type or all sound is off; sounds already playing keep playing.
+  on at startup. `CSound::play()` and `resume()` start nothing while the
+  sound's type or all sound is off; sounds already playing keep playing. As
+  in JavaScript, `play()` still does its stopping first: it ends a looping or
+  paused play and replaces the oldest voice.
 - Windows push `EVENT_WINDOW_FOCUS_LOST` and `EVENT_WINDOW_FOCUS_GAINED`;
   `CGame::HandleEvent()` answers them with `CSoundMgr::pauseAll()` and
   `resumeAll()`.

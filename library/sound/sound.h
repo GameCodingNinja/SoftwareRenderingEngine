@@ -37,6 +37,9 @@ public:
     CSound( const CSound & sound );
     ~CSound();
 
+    // Assigning would copy or drop voice handles of a playing sound
+    CSound & operator = ( const CSound & ) = delete;
+
     // Load the sound from an XML <load> node. Context names the file and id
     // in load error messages. Plays the sound if playOnLoad is set.
     void loadFromNode( const XMLNode & node, const std::string & context );
@@ -55,8 +58,9 @@ public:
 
     // Fade from the current volume to the volume (0.0–1.0) over time (ms)
     // on the audio thread, then do endAction. Replaces a running fade;
-    // play(), stop(), and setVolume() cancel it. A paused voice holds its
-    // fade until resumed.
+    // play(), stop(), and setVolume() cancel it. A voice paused mid-fade
+    // holds the fade until resumed; a voice already paused when fadeTo() is
+    // called takes the result (and end action) at once.
     void fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction = NDefs::ESND_FADE_NONE );
 
     // Stop a running fade, keeping the volume it reached

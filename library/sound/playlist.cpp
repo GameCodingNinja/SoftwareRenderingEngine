@@ -167,6 +167,7 @@ void CPlayList::loadFromNode( const XMLNode & node, const std::string & context,
 
             // Copy the sound to the playlist
             m_soundVec.push_back( *findSound( childNode, context ) );
+            m_orderVec.push_back( static_cast<uint16_t>( m_orderVec.size() ) );
         }
     }
 }
@@ -365,6 +366,19 @@ bool CPlayList::usesGroup( const std::string & group ) const
 
 
 /************************************************************************
+*    DESC:  Forget a sound being freed
+************************************************************************/
+void CPlayList::forget( const CSound * pSound )
+{
+    for( SStep & step : m_stepVec )
+    {
+        if( step.pTarget == pSound )
+            step.pTarget = nullptr;
+    }
+}
+
+
+/************************************************************************
 *    DESC:  Get the next sound in the playlist
 ************************************************************************/
 CSound & CPlayList::getSound()
@@ -380,7 +394,7 @@ CSound & CPlayList::getSound()
         if( (m_type == EST_RANDOM) && (m_counter == 0) )
             shuffle();
 
-        m_current = m_counter;
+        m_current = m_orderVec[m_counter];
         m_counter = (m_counter + 1) % m_soundVec.size();
 
         return m_soundVec[m_current];
@@ -439,7 +453,7 @@ void CPlayList::play( bool loop, bool resetVolume )
         if( (m_type == EST_RANDOM) && (m_counter == 0) )
             shuffle();
 
-        m_current = m_counter;
+        m_current = m_orderVec[m_counter];
         m_soundVec[m_current].play( loop, resetVolume );
         m_counter = (m_counter + 1) % m_soundVec.size();
     }
@@ -819,30 +833,26 @@ bool CPlayList::isPaused()
 
 
 /************************************************************************
-*    DESC:  Shuffle the playlist with anti-repeat logic.
-*           After shuffling, if the new first sound is the same as the
-*           old last sound, swap it to the middle to avoid back-to-back.
+*    DESC:  Shuffle the play order with anti-repeat logic. If the new
+*           first sound is the old last sound, swap it with another one so
+*           the same sound doesn't play twice in a row. The sounds
+*           themselves don't move.
 ************************************************************************/
 void CPlayList::shuffle()
 {
-    if( m_soundVec.size() > 2 )
+    if( m_orderVec.size() > 1 )
     {
-        // Get the last sound that was just played
-        CSound oldLastSound( m_soundVec.back() );
+        // The last sound played
+        const uint16_t oldLast = m_orderVec.back();
 
-        // Shuffle
         std::random_device rd;
         std::default_random_engine g( rd() );
-        std::shuffle( m_soundVec.begin(), m_soundVec.end(), g );
+        std::shuffle( m_orderVec.begin(), m_orderVec.end(), g );
 
-        // Make sure the new first sound is not the old last sound.
-        // Don't want the same two sounds playing back to back.
-        // If it is, just stick it in the middle.
-        if( oldLastSound == m_soundVec.front() )
+        if( m_orderVec.front() == oldLast )
         {
-            int midPos = m_soundVec.size() / 2;
-            m_soundVec[0] = m_soundVec[midPos];
-            m_soundVec[midPos] = oldLastSound;
+            std::uniform_int_distribution<size_t> other( 1, m_orderVec.size() - 1 );
+            std::swap( m_orderVec.front(), m_orderVec[other( g )] );
         }
     }
 }

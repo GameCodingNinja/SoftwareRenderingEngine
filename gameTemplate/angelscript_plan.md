@@ -124,8 +124,8 @@ method by method:
 
 #### Sound API to bind
 
-The sound work in `library/sound_plan2.md` is finished. Bind this API, not
-the SDL3-Vulkan engine's:
+The sound system is finished (see the Sound System section of
+`library/AGENTS.md`). Bind this API, not the SDL3-Vulkan engine's:
 
 - `CSoundMgr` by group and ID: `play(group, id, loop, resetVolume)`, `pause`,
   `resume`, `stop`, `setVolume`, `getVolume`, `fadeTo(group, id, volume, ms,

@@ -500,7 +500,8 @@ namespace NParseHelper
                         name, str, context, __FUNCTION__, __LINE__ ) );
             }
 
-            if( (value < minValue) || (value > maxValue) )
+            // Written so NaN fails too
+            if( !((value >= minValue) && (value <= maxValue)) )
             {
                 throw NExcept::CCriticalException( "XML Parse Error!",
                     NGenFunc::FormatString( "Attribute \"%s\" must be between %g and %g, not %s (%s).\n\n%s\nLine: %d",

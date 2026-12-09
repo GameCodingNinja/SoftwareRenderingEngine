@@ -95,8 +95,10 @@ public:
     void setMasterVolume( float volume );
     float getMasterVolume() const;
 
-    // Global controls — pauseAll/resumeAll track per-channel state
-    // so individually paused channels stay paused after resumeAll
+    // Global controls. pauseAll() silences the whole mix, holding every
+    // channel's position and fade, until resumeAll(). It doesn't change any
+    // channel's own pause state, so a channel paused or resumed meanwhile
+    // keeps that state after resumeAll().
     void pauseAll();
     void resumeAll();
     void stopAll();
@@ -179,7 +181,6 @@ private:
         NDefs::EMixBus bus   = NDefs::EFFECT;
         bool playing         = false;
         bool paused          = false;
-        bool pausedByGlobal  = false;   // Set by pauseAll, cleared by resumeAll
 
         // Fade of volume toward fadeTarget, then fadeEnd
         bool fading          = false;
@@ -202,7 +203,7 @@ private:
             pStream = nullptr;
             pData = nullptr; frameCount = 0; position = 0; posFrac = 0; rate = RATE_ONE; srcChannels = 0;
             volume = 1.0f; loopCount = 0; bus = NDefs::EFFECT;
-            playing = false; paused = false; pausedByGlobal = false;
+            playing = false; paused = false;
             fading = false; fadeTarget = 0.0f; fadeDelta = 0.0f; fadeEnd = NDefs::ESND_FADE_NONE;
         }
     };

@@ -43,13 +43,15 @@ public:
     void freeGroup( const std::string & group );
 
     // Stop a group: its running script playlists (and the sounds they hold,
-    // in any group) and its sounds
+    // in any group), its sounds, and its random and sequential playlists'
+    // copies
     void stopGroup( const std::string & group );
 
-    // Pause the playing looping sounds of a group, such as when the pause
-    // menu opens; one-shot sounds finish. The group's running script
-    // playlists freeze. resumeLoopingSounds() resumes only those, unless
-    // they were stopped or replayed since.
+    // Pause the playing looping sounds of a group, including its random and
+    // sequential playlists' copies, such as when the pause menu opens;
+    // one-shot sounds finish. The group's running script playlists freeze.
+    // resumeLoopingSounds() resumes only those, unless they were stopped or
+    // replayed since.
     void pauseLoopingSounds( const std::string & group );
     void resumeLoopingSounds( const std::string & group );
 
@@ -132,10 +134,11 @@ public:
     // Stop all playing sounds
     void stopAllSound();
 
-    // Pause all playing sounds (for pause menus)
+    // Pause all playing sounds (for pause menus and window focus loss).
+    // Script playlists stop advancing until resumeAll().
     void pauseAll();
 
-    // Resume all sounds paused by pauseAll
+    // Undo pauseAll(). Sounds the game paused meanwhile stay paused.
     void resumeAll();
 
     // Turn all sound on or off. Everything starts on. Sounds already playing
@@ -174,6 +177,9 @@ private:
     // Find a playlist, or nullptr when the ID isn't a playlist
     CPlayList * findPlayList( const std::string & group, const std::string & playLstID );
 
+    // Forget a sound being freed in every channel and every script playlist
+    void forgetSound( const CSound * pSound );
+
     // Get the sound a group and ID name: a playlist's sound played last, or
     // the individual sound
     CSound & getCurrentSound( const std::string & group, const std::string & soundID );
@@ -195,6 +201,9 @@ private:
 
     // Flag to indicate the audio was initialized
     bool m_initialized;
+
+    // pauseAll() is in effect, so script playlists don't advance
+    bool m_allPaused;
 
     // Sound on/off switches, for all sound and per type
     bool m_enabled;
