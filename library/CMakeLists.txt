@@ -55,7 +55,16 @@ set(LIBRARY_SOURCES
     gui/uicontrol.cpp
     script/scriptmanager.cpp
     script/scriptcomponent.cpp
-    script/scriptglobals.cpp )
+    script/scriptglobals.cpp
+    script/scriptsize.cpp
+    script/scriptpoint.cpp
+    script/scriptbitmask.cpp
+    script/scriptcolor.cpp
+    script/scripttimer.cpp
+    script/scripthighresolutiontimer.cpp
+    script/scriptsettings.cpp
+    script/scriptdevice.cpp
+    script/scriptsound.cpp )
 
 # Linux-only source files
 if(UNIX)
