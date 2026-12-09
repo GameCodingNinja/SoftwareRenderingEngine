@@ -126,4 +126,4 @@ Decisions already made
 - Testing uses a separate sound test screen that is removed at the end.
 - The other engines are not edited.
 
-There are no open questions left. Steps 1 to 4 are done.
+There are no open questions left. Steps 1 to 5 are done.

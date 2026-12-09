@@ -188,6 +188,20 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   other rates use `mixChannelPitched` with linear interpolation and no
   division, allocation, or function calls in the per-frame loop. Streams always
   play at rate 1.0.
+- Fades run on the audio thread. `CMixEngine::fadeChannelTo()` ramps a
+  channel's volume once per buffer, then does its end action (none, pause,
+  stop). `CSound::fadeTo()` fades each voice to the target times its random
+  volume; a paused voice takes the result at once. `play()`, `stop()`, and
+  `setVolume()` cancel a fade, and `getVolume()` reads the live channel volume
+  mid-fade.
+- `CSoundMgr` owns named channels (`CSoundChannel`): one sound per purpose,
+  such as `"music"`, plus sounds remembered by name. They hold `CSound *`
+  into the group maps, so `freeGroup()` must forget the group's sounds,
+  including playlist copies, in every channel.
+- `CSoundMgr` calls that take a group and ID check playlists first; on a
+  playlist they act on the sound it played last (`getCurrentSound()`), except
+  `play()`, which plays the next one. `CPlayList` holds copies of sounds with
+  their own voices, so freeing a group frees those copies too.
 - `settings.cfg` holds only static settings the game reads at startup; never
   write player choices back to it. Game saves go in a separate file. Its
   `<sound>` tag holds the device values (`frequency`, `sound_channels`,

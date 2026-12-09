@@ -23,6 +23,14 @@ namespace NDefs
         EFFECT,
         MIX_BUS_MAX
     };
+
+    // What a sound does when a fade finishes
+    enum ESoundFadeEnd : uint8_t
+    {
+        ESND_FADE_NONE = 0,     // Keep playing at the final volume
+        ESND_FADE_PAUSE,        // Pause, so it can be resumed later
+        ESND_FADE_STOP          // Stop
+    };
 }
 
 // Handle to a sound playing on a mixer channel. The generation changes each

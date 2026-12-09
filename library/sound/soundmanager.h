@@ -13,6 +13,7 @@
 #include <managers/managerbase.h>
 #include <sound/sound.h>
 #include <sound/playlist.h>
+#include <sound/soundchannel.h>
 
 // Standard lib dependencies
 #include <map>
@@ -44,9 +45,13 @@ public:
     // Update timed sound behavior. Call once per frame.
     void update();
 
-    // Play a sound (checks playlists first, then individual sounds),
-    // looping until stopped if loop is true
-    void play( const std::string & group, const std::string & soundID, bool loop = false );
+    // The calls below that take a group and sound ID check playlists first,
+    // then individual sounds. On a playlist they act on the sound it played
+    // last, except play(), which plays its next sound.
+
+    // Play a sound, looping until stopped if loop is true.
+    // See CSound::play() for resetVolume.
+    void play( const std::string & group, const std::string & soundID, bool loop = false, bool resetVolume = false );
 
     // Pause a sound
     void pause( const std::string & group, const std::string & soundID );
@@ -61,11 +66,45 @@ public:
     void setVolume( const std::string & group, const std::string & soundID, float volume );
     float getVolume( const std::string & group, const std::string & soundID );
 
+    // Fade a sound to the volume over time (ms). See CSound::fadeTo().
+    void fadeTo( const std::string & group, const std::string & soundID, float volume, uint32_t time,
+                 NDefs::ESoundFadeEnd endAction = NDefs::ESND_FADE_NONE );
+
     // Is a sound playing?
     bool isPlaying( const std::string & group, const std::string & soundID );
 
     // Is a sound paused?
     bool isPaused( const std::string & group, const std::string & soundID );
+
+    // Crossfade from one sound to another over time (ms). The from sound
+    // fades to 0 then does fromEndAction (ESND_FADE_PAUSE to resume it
+    // later). The to sound starts, or resumes if paused, and fades to its
+    // default volume; if it is still playing (such as fading out) it keeps
+    // playing from where it is. Either can be nullptr (such as an empty
+    // channel): the other just fades out or in.
+    void crossfade( CSound * pFromSnd, CSound * pToSnd, uint32_t time,
+                    NDefs::ESoundFadeEnd fromEndAction = NDefs::ESND_FADE_STOP, bool loop = true );
+
+    // Get the named channel, adding it the first time
+    CSoundChannel & getChannel( const std::string & channel );
+
+    // Make the sound the channel's sound, crossfading from the one it has
+    // over time (ms). That one fades to 0 then does fromEndAction. reset
+    // starts the sound from the beginning. When the sound's type is turned
+    // off, it only becomes the channel's sound (nothing plays or fades) and
+    // the old sound gets volume 0, so it fades in when it comes back.
+    void playOnChannel( const std::string & channel, CSound & sound, uint32_t time = 0,
+                        NDefs::ESoundFadeEnd fromEndAction = NDefs::ESND_FADE_STOP, bool loop = true, bool reset = false );
+
+    // Get/Set the channel's sound (nullptr when none). Set it when the game
+    // plays the sound itself.
+    CSound * getChannelSound( const std::string & channel ) const;
+    void setChannelSound( const std::string & channel, CSound * pSound );
+
+    // Forget the sounds saved in every channel (such as on a game restart),
+    // or in one channel
+    void clearChannelMemory();
+    void clearChannelMemory( const std::string & channel );
 
     // Get a sound directly (checks playlists first)
     CSound & getSound( const std::string & group, const std::string & soundID );
@@ -115,6 +154,13 @@ private:
     // Load sounds from an XML file for a group
     void load( const std::string & group, const std::string & filePath );
 
+    // Find a playlist, or nullptr when the ID isn't a playlist
+    CPlayList * findPlayList( const std::string & group, const std::string & playLstID );
+
+    // Get the sound a group and ID name: a playlist's sound played last, or
+    // the individual sound
+    CSound & getCurrentSound( const std::string & group, const std::string & soundID );
+
 private:
 
     // Map containing a group of sound ID's
@@ -122,6 +168,9 @@ private:
 
     // Map containing a group of play list ID's
     std::map< const std::string, std::map< const std::string, CPlayList > > m_playListMapMap;
+
+    // Channels by name (such as "music"), each holding one sound at a time
+    std::map< const std::string, CSoundChannel > m_channelMap;
 
     // Null members for safe returns
     CPlayList m_null_playLst;

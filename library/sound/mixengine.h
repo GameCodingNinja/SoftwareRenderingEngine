@@ -63,11 +63,21 @@ public:
     void stopChannel( const SSoundHandle & handle );
     void pauseChannel( const SSoundHandle & handle );
     void resumeChannel( const SSoundHandle & handle );
-    void setChannelVolume( const SSoundHandle & handle, float volume );
     bool isChannelPlaying( const SSoundHandle & handle ) const;
     bool isChannelPaused( const SSoundHandle & handle ) const;
-    void fadeInChannel( const SSoundHandle & handle, uint32_t durationMs );
-    void fadeOutChannel( const SSoundHandle & handle, uint32_t durationMs );
+
+    // Set a channel's volume (0.0–1.0), canceling any fade it has
+    void setChannelVolume( const SSoundHandle & handle, float volume );
+
+    // Get a channel's current volume, mid-fade included. Returns false for
+    // a stale handle or a channel that isn't playing or paused.
+    bool getChannelVolume( const SSoundHandle & handle, float & volume ) const;
+
+    // Fade a channel's volume from where it is to the target over
+    // durationMs on the audio thread, then do endAction. A paused channel
+    // holds its fade until resumed. A duration of 0 sets the volume and
+    // does endAction now.
+    void fadeChannelTo( const SSoundHandle & handle, float target, uint32_t durationMs, NDefs::ESoundFadeEnd endAction );
 
     // Per-bus controls
     void setBusVolume( NDefs::EMixBus bus, float volume );
@@ -170,11 +180,11 @@ private:
         bool paused          = false;
         bool pausedByGlobal  = false;   // Set by pauseAll, cleared by resumeAll
 
-        // Fade state
-        enum EFadeState : uint8_t { FADE_NONE, FADE_IN, FADE_OUT };
-        EFadeState fadeState = FADE_NONE;
-        float fadeVolume     = 1.0f;    // Current fade multiplier [0.0, 1.0]
-        float fadeDelta      = 0.0f;    // Per-frame fade increment
+        // Fade of volume toward fadeTarget, then fadeEnd
+        bool fading          = false;
+        float fadeTarget     = 0.0f;
+        float fadeDelta      = 0.0f;    // Volume change per frame
+        NDefs::ESoundFadeEnd fadeEnd = NDefs::ESND_FADE_NONE;
 
         // Stream this channel plays, or nullptr when it plays pData
         SStreamSlot * pStream = nullptr;
@@ -192,7 +202,7 @@ private:
             pData = nullptr; frameCount = 0; position = 0; posFrac = 0; rate = RATE_ONE; srcChannels = 0;
             volume = 1.0f; loopCount = 0; bus = NDefs::EFFECT;
             playing = false; paused = false; pausedByGlobal = false;
-            fadeState = FADE_NONE; fadeVolume = 1.0f; fadeDelta = 0.0f;
+            fading = false; fadeTarget = 0.0f; fadeDelta = 0.0f; fadeEnd = NDefs::ESND_FADE_NONE;
         }
     };
 
@@ -233,6 +243,9 @@ private:
 
     // Handle a channel reaching the end of its sound: loop back or stop
     static void endOfSound( SMixChannel & channel );
+
+    // Finish a channel's fade: set the final volume and do its end action
+    static void finishFade( SMixChannel & channel );
 
     // Stream thread: keeps every active stream's ring buffer topped up
     void streamThreadLoop();

@@ -133,9 +133,21 @@ CSound & CPlayList::getSound()
 
 
 /************************************************************************
+*    DESC:  Get the sound played last
+************************************************************************/
+CSound & CPlayList::getCurrentSound()
+{
+    if( !m_soundVec.empty() )
+        return m_soundVec[m_current];
+
+    return m_null_Sound;
+}
+
+
+/************************************************************************
 *    DESC:  Play the next sound in the playlist
 ************************************************************************/
-void CPlayList::play( bool loop )
+void CPlayList::play( bool loop, bool resetVolume )
 {
     if( !m_soundVec.empty() )
     {
@@ -143,9 +155,19 @@ void CPlayList::play( bool loop )
             shuffle();
 
         m_current = m_counter;
-        m_soundVec[m_current].play( loop );
+        m_soundVec[m_current].play( loop, resetVolume );
         m_counter = (m_counter + 1) % m_soundVec.size();
     }
+}
+
+
+/************************************************************************
+*    DESC:  Fade the sound played last
+************************************************************************/
+void CPlayList::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction )
+{
+    if( !m_soundVec.empty() )
+        m_soundVec[m_current].fadeTo( volume, time, endAction );
 }
 
 

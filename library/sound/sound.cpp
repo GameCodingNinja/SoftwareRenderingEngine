@@ -194,11 +194,14 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 /************************************************************************
 *    DESC:  Play the sound
 ************************************************************************/
-void CSound::play( bool loop )
+void CSound::play( bool loop, bool resetVolume )
 {
     if( m_spWavData || m_spStreamData )
     {
         CMixEngine & mixEngine = CMixEngine::Instance();
+
+        // Playing cancels a running fade, keeping the volume it reached
+        setVolume( getVolume() );
 
         // A looping play plays alone, and any play ends a paused or looping play
         bool stopAll = loop;
@@ -234,6 +237,9 @@ void CSound::play( bool loop )
         mixEngine.stopChannel( pVoice->handle );
         pVoice->handle = SSoundHandle();
 
+        if( resetVolume )
+            setVolume( m_defaultVolume );
+
         // Pick this play's random pitch and volume (1 and 1 without pitchRange
         // and volumeRange). The mixer channel keeps them through pause and resume.
         std::uniform_real_distribution<float> unit( 0.0f, 1.0f );
@@ -264,10 +270,49 @@ void CSound::play( bool loop )
 
 
 /************************************************************************
+*    DESC:  Resume if paused, else play
+************************************************************************/
+void CSound::playOrResume( bool loop, bool resetVolume )
+{
+    if( isPaused() )
+        resume();
+    else
+        play( loop, resetVolume );
+}
+
+
+/************************************************************************
+*    DESC:  Fade from the current volume to the volume over time (ms),
+*           then do endAction. Each voice fades its channel on the audio
+*           thread, keeping its play's random volume.
+************************************************************************/
+void CSound::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction )
+{
+    CMixEngine & mixEngine = CMixEngine::Instance();
+    const float target = std::clamp( volume, 0.0f, 1.0f );
+
+    for( const SVoice & voice : m_voices )
+    {
+        // A paused voice is silent, so it takes the fade's result now
+        // rather than holding the fade (and its end action) until resumed
+        const uint32_t voiceTime = mixEngine.isChannelPaused( voice.handle ) ? 0 : time;
+        mixEngine.fadeChannelTo( voice.handle, target * voice.volume, voiceTime, endAction );
+    }
+
+    // The volume the fade ends at. getVolume() reads the live volume
+    // while a voice plays.
+    m_volume = target;
+}
+
+
+/************************************************************************
 *    DESC:  Stop every voice
 ************************************************************************/
 void CSound::stop()
 {
+    // Stopping cancels a running fade, keeping the volume it reached
+    m_volume = getVolume();
+
     for( SVoice & voice : m_voices )
     {
         CMixEngine::Instance().stopChannel( voice.handle );
@@ -324,7 +369,22 @@ void CSound::setVolume( float volume )
 
 float CSound::getVolume() const
 {
-    return m_volume;
+    float volume = m_volume;
+    bool found = false;
+
+    // During a fade the live volume is on the mixer channels. Each voice's
+    // channel volume is the sound volume times its play's random volume.
+    for( const SVoice & voice : m_voices )
+    {
+        float channelVolume = 0.0f;
+        if( !found && (voice.volume > 0.0f) && CMixEngine::Instance().getChannelVolume( voice.handle, channelVolume ) )
+        {
+            volume = std::clamp( channelVolume / voice.volume, 0.0f, 1.0f );
+            found = true;
+        }
+    }
+
+    return volume;
 }
 
 
@@ -368,6 +428,23 @@ bool CSound::isPaused() const
     }
 
     return paused;
+}
+
+
+/************************************************************************
+*    DESC:  Is any voice playing a loop?
+************************************************************************/
+bool CSound::isLooping() const
+{
+    bool looping = false;
+
+    for( const SVoice & voice : m_voices )
+    {
+        if( voice.loop && CMixEngine::Instance().isChannelPlaying( voice.handle ) )
+            looping = true;
+    }
+
+    return looping;
 }
 
 

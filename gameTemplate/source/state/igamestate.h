@@ -24,7 +24,8 @@ enum EGameState
     EGS_STARTUP,
     EGS_TITLE_SCREEN,
     EGS_GAME_LOAD,
-    EGS_RUN
+    EGS_RUN,
+    EGS_SOUND_TEST      // Temporary sound test state, removed in Phase 7 of library/sound_plan2.md
 };
 
 

@@ -280,6 +280,14 @@ test with the menu sounds.
 
 - Add a temporary `CSoundTestState` in `gameTemplate/source/state/` with key
   bindings that drive the Phase 5 and 6 features. It is removed in Phase 7.
+  The title screen opens it with the T key; that hook is removed with it.
+- `CSoundMgr` calls on a playlist ID act on the sound it played last instead
+  of advancing the playlist, matching JavaScript's `getSoundOrPlayList`.
+- Differences from JavaScript, from running fades on the audio thread: a
+  paused voice holds its fade until resumed (a paused voice given a new fade
+  takes its result at once), a fade on a sound with no voice playing sets the
+  volume at once, and `setVolume()` cancels a running fade. `"default"` as a
+  volume is parsed with the playlist XML in Phase 6.
 
 **Verify:** the sound test state switches music tracks on the `"music"` channel with a 500 ms crossfade and pauses one
 track via fade-to-pause, then resumes it from the same position.

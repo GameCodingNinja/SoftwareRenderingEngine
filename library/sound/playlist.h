@@ -46,8 +46,18 @@ public:
     // Get the next sound in the playlist
     CSound & getSound();
 
-    // Play the next sound in the playlist, looping until stopped if loop is true
-    void play( bool loop = false );
+    // Get the sound played last
+    CSound & getCurrentSound();
+
+    // Get the playlist's sounds (copies of the group's sounds)
+    std::vector<CSound> & getSounds() { return m_soundVec; }
+
+    // Play the next sound in the playlist, looping until stopped if loop is
+    // true. See CSound::play() for resetVolume.
+    void play( bool loop = false, bool resetVolume = false );
+
+    // Fade the sound played last. See CSound::fadeTo().
+    void fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction = NDefs::ESND_FADE_NONE );
 
     // Stop the current sound
     void stop();

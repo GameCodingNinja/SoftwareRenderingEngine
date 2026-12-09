@@ -67,6 +67,10 @@ void CSoundMgr::cleanup()
 {
     if( m_initialized )
     {
+        // Stop every channel first, including playlist copies' voices,
+        // so nothing plays data freed below
+        CMixEngine::Instance().stopAll();
+
         // Free all sounds in all groups
         for( auto & mapMapIter : m_soundMapMap )
         {
@@ -78,6 +82,7 @@ void CSoundMgr::cleanup()
 
         m_soundMapMap.clear();
         m_playListMapMap.clear();
+        m_channelMap.clear();
 
         CMixEngine::Instance().shutdown();
         m_initialized = false;
@@ -216,17 +221,56 @@ void CSoundMgr::freeGroup( const std::string & group )
     auto soundMapIter = m_soundMapMap.find( group );
     if( soundMapIter != m_soundMapMap.end() )
     {
-        // Free all the sounds in this group
+        // Free all the sounds in this group, and forget them in every channel
         for( auto & mapIter : soundMapIter->second )
+        {
+            for( auto & channelIter : m_channelMap )
+                channelIter.second.forget( &mapIter.second );
+
             mapIter.second.free();
+        }
 
         m_soundMapMap.erase( soundMapIter );
     }
 
-    // Free the playlist group if it exists
+    // Free the playlist group if it exists. Its sounds are copies with their
+    // own voices, so forget and free those too; a copy still playing would
+    // otherwise outlive its sound data.
     auto playLstMapIter = m_playListMapMap.find( group );
     if( playLstMapIter != m_playListMapMap.end() )
+    {
+        for( auto & playLstIter : playLstMapIter->second )
+        {
+            for( CSound & sound : playLstIter.second.getSounds() )
+            {
+                for( auto & channelIter : m_channelMap )
+                    channelIter.second.forget( &sound );
+
+                sound.free();
+            }
+        }
+
         m_playListMapMap.erase( playLstMapIter );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Find a playlist, or nullptr when the ID isn't a playlist
+************************************************************************/
+CPlayList * CSoundMgr::findPlayList( const std::string & group, const std::string & playLstID )
+{
+    CPlayList * pPlayList = nullptr;
+
+    auto playListMapIter = m_playListMapMap.find( group );
+    if( playListMapIter != m_playListMapMap.end() )
+    {
+        auto iter = playListMapIter->second.find( playLstID );
+        if( iter != playListMapIter->second.end() )
+            pPlayList = &iter->second;
+    }
+
+    return pPlayList;
 }
 
 
@@ -288,38 +332,45 @@ CPlayList & CSoundMgr::getPlayList( const std::string & group, const std::string
 
 
 /************************************************************************
-*    DESC:  Play a sound
+*    DESC:  Get the sound a group and ID name: a playlist's sound played
+*           last, or the individual sound
 ************************************************************************/
-void CSoundMgr::play( const std::string & group, const std::string & soundID, bool loop )
+CSound & CSoundMgr::getCurrentSound( const std::string & group, const std::string & soundID )
 {
-    getSound( group, soundID ).play( loop );
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    return (pPlayList != nullptr) ? pPlayList->getCurrentSound() : getSound( group, soundID );
 }
 
 
 /************************************************************************
-*    DESC:  Pause a sound
+*    DESC:  Play a sound. A playlist plays its next sound.
+************************************************************************/
+void CSoundMgr::play( const std::string & group, const std::string & soundID, bool loop, bool resetVolume )
+{
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    if( pPlayList != nullptr )
+        pPlayList->play( loop, resetVolume );
+    else
+        getSound( group, soundID ).play( loop, resetVolume );
+}
+
+
+/************************************************************************
+*    DESC:  Pause, resume, or stop a sound
 ************************************************************************/
 void CSoundMgr::pause( const std::string & group, const std::string & soundID )
 {
-    getSound( group, soundID ).pause();
+    getCurrentSound( group, soundID ).pause();
 }
 
-
-/************************************************************************
-*    DESC:  Resume a sound
-************************************************************************/
 void CSoundMgr::resume( const std::string & group, const std::string & soundID )
 {
-    getSound( group, soundID ).resume();
+    getCurrentSound( group, soundID ).resume();
 }
 
-
-/************************************************************************
-*    DESC:  Stop a sound
-************************************************************************/
 void CSoundMgr::stop( const std::string & group, const std::string & soundID )
 {
-    getSound( group, soundID ).stop();
+    getCurrentSound( group, soundID ).stop();
 }
 
 
@@ -328,30 +379,143 @@ void CSoundMgr::stop( const std::string & group, const std::string & soundID )
 ************************************************************************/
 void CSoundMgr::setVolume( const std::string & group, const std::string & soundID, float volume )
 {
-    getSound( group, soundID ).setVolume( volume );
+    getCurrentSound( group, soundID ).setVolume( volume );
 }
 
 float CSoundMgr::getVolume( const std::string & group, const std::string & soundID )
 {
-    return getSound( group, soundID ).getVolume();
+    return getCurrentSound( group, soundID ).getVolume();
 }
 
 
 /************************************************************************
-*    DESC:  Is a sound playing?
+*    DESC:  Fade a sound to the volume over time (ms)
+************************************************************************/
+void CSoundMgr::fadeTo( const std::string & group, const std::string & soundID, float volume, uint32_t time,
+                        NDefs::ESoundFadeEnd endAction )
+{
+    getCurrentSound( group, soundID ).fadeTo( volume, time, endAction );
+}
+
+
+/************************************************************************
+*    DESC:  Is a sound playing? Is it paused?
 ************************************************************************/
 bool CSoundMgr::isPlaying( const std::string & group, const std::string & soundID )
 {
-    return getSound( group, soundID ).isPlaying();
+    return getCurrentSound( group, soundID ).isPlaying();
+}
+
+bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID )
+{
+    return getCurrentSound( group, soundID ).isPaused();
 }
 
 
 /************************************************************************
-*    DESC:  Is a sound paused?
+*    DESC:  Crossfade from one sound to another over time (ms). Either
+*           can be nullptr.
 ************************************************************************/
-bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID )
+void CSoundMgr::crossfade( CSound * pFromSnd, CSound * pToSnd, uint32_t time,
+                           NDefs::ESoundFadeEnd fromEndAction, bool loop )
 {
-    return getSound( group, soundID ).isPaused();
+    if( pFromSnd != nullptr )
+        pFromSnd->fadeTo( 0.0f, time, fromEndAction );
+
+    if( pToSnd != nullptr )
+    {
+        if( !pToSnd->isPlaying() )
+            pToSnd->playOrResume( loop );
+
+        pToSnd->fadeTo( pToSnd->getDefaultVolume(), time );
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Get the named channel, adding it the first time
+************************************************************************/
+CSoundChannel & CSoundMgr::getChannel( const std::string & channel )
+{
+    return m_channelMap[channel];
+}
+
+
+/************************************************************************
+*    DESC:  Make the sound the channel's sound, crossfading from the one
+*           it has over time (ms)
+************************************************************************/
+void CSoundMgr::playOnChannel( const std::string & channel, CSound & sound, uint32_t time,
+                               NDefs::ESoundFadeEnd fromEndAction, bool loop, bool reset )
+{
+    CSoundChannel & soundChannel = getChannel( channel );
+    CSound * pOldSound = soundChannel.getSound();
+
+    if( !sound.isTypeEnabled() )
+    {
+        // Type turned off: only make it the channel's sound, so it's the one
+        // that plays when the type is turned back on. The old sound gets the
+        // volume its fade-out would have left (0), so it fades in when it
+        // comes back.
+        if( (pOldSound != nullptr) && (pOldSound != &sound) )
+            pOldSound->setVolume( 0.0f );
+    }
+    else
+    {
+        if( reset )
+            sound.stop();
+
+        if( (pOldSound != nullptr) && (pOldSound != &sound) )
+        {
+            crossfade( pOldSound, &sound, time, fromEndAction, loop );
+        }
+        else
+        {
+            if( !sound.isPlaying() )
+                sound.playOrResume( loop );
+
+            sound.fadeTo( sound.getDefaultVolume(), time );
+        }
+    }
+
+    soundChannel.setSound( &sound );
+}
+
+
+/************************************************************************
+*    DESC:  Get/Set the channel's sound (nullptr when none)
+************************************************************************/
+CSound * CSoundMgr::getChannelSound( const std::string & channel ) const
+{
+    CSound * pSound = nullptr;
+
+    auto iter = m_channelMap.find( channel );
+    if( iter != m_channelMap.end() )
+        pSound = iter->second.getSound();
+
+    return pSound;
+}
+
+void CSoundMgr::setChannelSound( const std::string & channel, CSound * pSound )
+{
+    getChannel( channel ).setSound( pSound );
+}
+
+
+/************************************************************************
+*    DESC:  Forget the sounds saved in every channel, or in one channel
+************************************************************************/
+void CSoundMgr::clearChannelMemory()
+{
+    for( auto & iter : m_channelMap )
+        iter.second.clearMemory();
+}
+
+void CSoundMgr::clearChannelMemory( const std::string & channel )
+{
+    auto iter = m_channelMap.find( channel );
+    if( iter != m_channelMap.end() )
+        iter->second.clearMemory();
 }
 
 

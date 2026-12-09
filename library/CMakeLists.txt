@@ -46,6 +46,7 @@ set(LIBRARY_SOURCES
     sound/audiodevicefactory.cpp
     sound/sound.cpp
     sound/playlist.cpp
+    sound/soundchannel.cpp
     sound/soundmanager.cpp
     node/nodedata.cpp
     node/nodedatalist.cpp

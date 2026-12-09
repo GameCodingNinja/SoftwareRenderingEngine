@@ -233,9 +233,7 @@ SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus
             ch.playing     = true;
             ch.paused      = false;
             ch.pausedByGlobal = false;
-            ch.fadeState    = SMixChannel::FADE_NONE;
-            ch.fadeVolume   = 1.0f;
-            ch.fadeDelta    = 0.0f;
+            ch.fading      = false;
 
             handle.channel    = static_cast<int16_t>( channel );
             handle.generation = ch.generation;
@@ -360,7 +358,23 @@ void CMixEngine::setChannelVolume( const SSoundHandle & handle, float volume )
 
     SMixChannel * pChannel = getChannel( handle );
     if( pChannel != nullptr )
+    {
         pChannel->volume = std::clamp( volume, 0.0f, 1.0f );
+        pChannel->fading = false;
+    }
+}
+
+bool CMixEngine::getChannelVolume( const SSoundHandle & handle, float & volume ) const
+{
+    std::lock_guard<std::mutex> lock( m_mutex );
+
+    // A channel that finished or stopped no longer has the sound's volume
+    const SMixChannel * pChannel = getChannel( handle );
+    const bool valid = (pChannel != nullptr) && pChannel->playing;
+    if( valid )
+        volume = pChannel->volume;
+
+    return valid;
 }
 
 bool CMixEngine::isChannelPlaying( const SSoundHandle & handle ) const
@@ -379,29 +393,48 @@ bool CMixEngine::isChannelPaused( const SSoundHandle & handle ) const
     return (pChannel != nullptr) && pChannel->playing && pChannel->paused;
 }
 
-void CMixEngine::fadeInChannel( const SSoundHandle & handle, uint32_t durationMs )
+void CMixEngine::fadeChannelTo( const SSoundHandle & handle, float target, uint32_t durationMs, NDefs::ESoundFadeEnd endAction )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
 
     SMixChannel * pChannel = getChannel( handle );
-    if( (pChannel != nullptr) && pChannel->playing && (durationMs > 0) )
+    if( (pChannel != nullptr) && pChannel->playing )
     {
-        pChannel->fadeState  = SMixChannel::FADE_IN;
-        pChannel->fadeVolume = 0.0f;
-        pChannel->fadeDelta  = 1000.0f / (static_cast<float>(durationMs) * m_spec.sampleRate);
+        pChannel->fadeTarget = std::clamp( target, 0.0f, 1.0f );
+        pChannel->fadeEnd    = endAction;
+
+        if( durationMs > 0 )
+        {
+            // Starts from the current volume, so a fade can replace a fade
+            const float frames = static_cast<float>( durationMs ) * m_spec.sampleRate / 1000.0f;
+            pChannel->fadeDelta = (pChannel->fadeTarget - pChannel->volume) / frames;
+            pChannel->fading    = true;
+        }
+        else
+        {
+            finishFade( *pChannel );
+        }
     }
 }
 
-void CMixEngine::fadeOutChannel( const SSoundHandle & handle, uint32_t durationMs )
-{
-    std::lock_guard<std::mutex> lock( m_mutex );
 
-    SMixChannel * pChannel = getChannel( handle );
-    if( (pChannel != nullptr) && pChannel->playing && (durationMs > 0) )
+/************************************************************************
+*    DESC:  Finish a channel's fade: set the final volume and do its end
+*           action. Caller holds m_mutex.
+************************************************************************/
+void CMixEngine::finishFade( SMixChannel & channel )
+{
+    channel.volume = channel.fadeTarget;
+    channel.fading = false;
+
+    if( channel.fadeEnd == NDefs::ESND_FADE_STOP )
     {
-        pChannel->fadeState = SMixChannel::FADE_OUT;
-        // Start from current fade volume (don't reset to 1.0 if already fading)
-        pChannel->fadeDelta = -(pChannel->fadeVolume * 1000.0f) / (static_cast<float>(durationMs) * m_spec.sampleRate);
+        // reset() also hands a stream back to the stream thread
+        channel.reset();
+    }
+    else if( channel.fadeEnd == NDefs::ESND_FADE_PAUSE )
+    {
+        channel.paused = true;
     }
 }
 
@@ -1042,32 +1075,25 @@ void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
         if( !busState.enabled || busState.paused )
             continue;
 
-        // Update fade (per buffer fill — ~23ms resolution at 44100/1024)
-        if( channel.fadeState == SMixChannel::FADE_IN )
+        // Update the fade once per buffer (~23 ms at 44100/1024). Ending it
+        // may pause or stop the channel.
+        if( channel.fading )
         {
-            channel.fadeVolume += channel.fadeDelta * frames;
-            if( channel.fadeVolume >= 1.0f )
-            {
-                channel.fadeVolume = 1.0f;
-                channel.fadeState  = SMixChannel::FADE_NONE;
-            }
-        }
-        else if( channel.fadeState == SMixChannel::FADE_OUT )
-        {
-            channel.fadeVolume += channel.fadeDelta * frames;   // fadeDelta is negative
-            if( channel.fadeVolume <= 0.0f )
-            {
-                // reset() also hands a stream back to the stream thread
-                channel.reset();
-                continue;
-            }
+            channel.volume += channel.fadeDelta * frames;
+
+            if( (channel.fadeDelta >= 0.0f) ? (channel.volume >= channel.fadeTarget)
+                                            : (channel.volume <= channel.fadeTarget) )
+                finishFade( channel );
         }
 
-        // Volume hierarchy: sound × fade × bus × master
-        const float effectiveVol = channel.volume * channel.fadeVolume
-                                 * busState.volume * m_masterVolume;
+        // Volume hierarchy: sound × bus × master
+        const float effectiveVol = channel.volume * busState.volume * m_masterVolume;
 
-        if( channel.pStream != nullptr )
+        if( !channel.playing || channel.paused )
+        {
+            // The fade just ended with a pause or stop
+        }
+        else if( channel.pStream != nullptr )
         {
             // Streams handle near silence themselves
             mixStream( pBuffer, channel, effectiveVol, frames );

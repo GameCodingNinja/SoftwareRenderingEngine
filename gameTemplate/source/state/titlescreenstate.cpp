@@ -65,6 +65,13 @@ void CTitleScreenState::HandleEvent( const CEvent & rEvent )
 {
     CCommonState::HandleEvent( rEvent );
 
+    // Temporary: T opens the sound test state. Removed in Phase 7 of library/sound_plan2.md.
+    if( (rEvent.type == EVENT_KEY_DOWN) && !rEvent.key.repeat && (rEvent.key.keyCode == KEY_T) )
+    {
+        m_nextState = EGS_SOUND_TEST;
+        m_allowStateChange = true;
+    }
+
 }   // HandleEvent
 
 

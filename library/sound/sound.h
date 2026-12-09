@@ -45,10 +45,21 @@ public:
     // voices are busy, looping until stopped if loop is true. A looping play
     // plays alone, and any play first stops a paused or looping play. Each
     // play picks its random pitch and volume. Nothing starts while the
-    // sound's type, or all sound, is turned off.
-    void play( bool loop = false );
+    // sound's type, or all sound, is turned off. Playing cancels a running
+    // fade and keeps the volume it reached, unless resetVolume starts the
+    // play at the default volume (a fade-out leaves the volume at 0).
+    void play( bool loop = false, bool resetVolume = false );
 
-    // Stop every voice
+    // Resume if paused, else play
+    void playOrResume( bool loop = false, bool resetVolume = false );
+
+    // Fade from the current volume to the volume (0.0–1.0) over time (ms)
+    // on the audio thread, then do endAction. Replaces a running fade;
+    // play(), stop(), and setVolume() cancel it. A paused voice holds its
+    // fade until resumed.
+    void fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction = NDefs::ESND_FADE_NONE );
+
+    // Stop every voice. Cancels a running fade.
     void stop();
 
     // Pause every voice
@@ -60,7 +71,8 @@ public:
     // Are this sound's type and all sound switched on in CSoundMgr?
     bool isTypeEnabled() const;
 
-    // Set/Get the volume (0.0–1.0)
+    // Set/Get the volume (0.0–1.0). Setting it cancels a running fade;
+    // getting it during a fade returns where the fade is now.
     void setVolume( float volume );
     float getVolume() const;
 
@@ -72,6 +84,9 @@ public:
 
     // Is any voice paused?
     bool isPaused() const;
+
+    // Is any voice playing a loop?
+    bool isLooping() const;
 
     // Free the sound data and stop playback
     void free();
