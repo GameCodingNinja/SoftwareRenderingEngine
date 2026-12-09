@@ -10,10 +10,13 @@ static library through upstream's own CMake file, plus a small target for the
 add-ons the engine uses. The Vulkan engine's local change to the string
 add-on is not needed in 2.39.0.
 
-The script bindings need to be selected carefully. The software renderer
-already has points, sizes, colors, bitmasks, timers, cameras, settings, object
-data, sprites, a device, and a custom sound system. Bindings for those systems
-can be adapted to their current methods and ownership rules.
+The script bindings follow the Vulkan engine's C++ game template, which is
+the same kind of game as this one: C++ with scripts. They cover points,
+sizes, colors, bitmasks, timers, settings, the device, and the custom sound
+system, adapted to this engine's current methods and ownership rules.
+Bindings that only the Vulkan engine's script-only game template uses, such
+as cameras, object data, the script manager, and the stat counter, are not
+ported.
 
 Some Vulkan bindings cannot be brought over yet because this engine does not
 have the systems they require. These include the old action manager, font

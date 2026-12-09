@@ -57,9 +57,7 @@ add_library(
     angelscript_addons STATIC
     ${ANGELSCRIPT_ADDON_DIR}/scriptstdstring/scriptstdstring.cpp
     ${ANGELSCRIPT_ADDON_DIR}/scriptstdstring/scriptstdstring_utils.cpp
-    ${ANGELSCRIPT_ADDON_DIR}/scriptarray/scriptarray.cpp
-    ${ANGELSCRIPT_ADDON_DIR}/scriptdictionary/scriptdictionary.cpp
-    ${ANGELSCRIPT_ADDON_DIR}/scriptmath/scriptmath.cpp )
+    ${ANGELSCRIPT_ADDON_DIR}/scriptarray/scriptarray.cpp )
 target_include_directories(angelscript_addons PUBLIC ${ANGELSCRIPT_ADDON_DIR})
 target_link_libraries(angelscript_addons PUBLIC angelscript)
 

@@ -57,8 +57,13 @@ shutdown.
 5. **Third-party fidelity:** keep the full download unchanged, including
    docs, samples, tests, project files, and unused add-ons, so an upgrade is
    a straight replacement. Only the add-ons we use get compiled.
-6. **Initial bindings:** value types, utilities, managers, camera, sound, and
-   statistics. Sprite, events, UI control, and visual wait for later.
+6. **Initial bindings:** the ones SDL3's C++ `gameTemplate` registers that
+   don't need the GUI: value types, globals, timers, settings, device, and
+   sound. Bindings only SDL3's script-only `scriptGameTemplate` registers
+   (camera, camera manager, object data manager, script manager, stat
+   counter, and the dictionary and math add-ons) are not ported: this
+   engine's games are C++ with scripts. Sprite, events, UI control, and
+   visual wait for the GUI.
 7. **Script assets:** a new minimal smoke script, plus SDL3's `defs.as` with
    its event and key values taken from SDL2's codes. `shared_sound_utilities.as`
    is not ported; `CSound::fadeTo()` replaces it.
@@ -80,7 +85,7 @@ shutdown.
     read-only to scripts (static startup values, not save data);
     `invertX/Y/Z` bind their own methods, fixing SDL3's registrations;
     methods that would bypass `CGame` (`Device.create`, `Settings.setSize`,
-    `CameraMgr.clear`, `calcElapsedTime`, `SoundMgr.init`/`cleanup`,
+    `calcElapsedTime`, `SoundMgr.init`/`cleanup`,
     `pauseAll`/`resumeAll`) stay unbound; `CHighResTimer::GetElapsedTime()`
     returns `double`, as in SDL3.
 
@@ -114,8 +119,6 @@ these in a small target of our own:
 
 - `scriptstdstring`
 - `scriptarray`
-- `scriptdictionary`
-- `scriptmath`
 
 The `autowrapper` header is also required by the existing binding style.
 
@@ -130,7 +133,7 @@ first, with C++26 cleanup and software-renderer adaptations:
 | `scriptcomponent.*` | Port as the per-owner prepared-script wrapper after its context ownership is verified. |
 | `bytecodestream.*` | Defer. Only the bytecode cache uses it, and the first release compiles from source. |
 | `scriptglobals.*` | Keep random, print, suspend, spawn, and event dispatch helpers. Omit `SpawnByThread`, `UniformRandom*`, and `GetScreenResolutions` (no display-mode query yet). |
-| `scriptscriptmanager.*` | Port only operations retained by the revised manager. |
+| `scriptscriptmanager.*` | Defer. Only SDL3's script-only game registers it. |
 | `scriptparam.h` | Port only parameter types supported by the revised prepare/execute API. |
 | `scriptpreparefunc.h` | Defer. Only sprite script attachment uses it. |
 | `scripteventstub.*` | Defer. Returns with an event binding built on `system/event.h`. |
@@ -149,13 +152,10 @@ method by method:
 | `scriptbitmask.*` | `common/bitmask.*` | Update the include path and preserve the current capitalized C++ API. |
 | `scripttimer.*` | `utilities/timer.*` | Adapt to current `SetExpired`, `Expired`, `Reset`, `Set`, and `Disable` names; remove the nonexistent `setDisableValue`. |
 | `scripthighresolutiontimer.*` | `utilities/highresolutiontimer.*` | Adapt to current method capitalization and singleton lifetime. |
-| `scriptcamera.*` | `common/camera.*` | Expose only safe camera operations and preserve managed-camera references. |
-| `scriptcameramanager.*` | `managers/cameramanager.*` | Return handles/references to manager-owned cameras, never copies. |
 | `scriptsettings.*` | `utilities/settings.*` | Read-only: bind the getters for settings present now. |
 | `scriptdevice.*` | `system/device.*` | Bind supported window operations; resolution changes must still flow through the event loop. |
-| `scriptobjectdatamanager.*` | `objectdata/objectdatamanager.*` | Adapt `LoadGroup`/`FreeGroup` capitalization and current object-data ownership. |
 | `scriptsound.*` | `sound/sound.*`, `sound/playlist.*`, `sound/soundmanager.*` | Rebuild against the finished sound API below: `bool loop`, 0–1 volumes, sound types, and manager-owned object lifetimes. |
-| `scriptstatcounter.*` | `utilities/statcounter.*` | Bind `incCycle`, passing the device window. Debugging aid only. |
+| `scriptstatcounter.*` | `utilities/statcounter.*` | Defer. Only SDL3's script-only game registers it. |
 
 `angelscript_inventory.md` has the method-by-method checklist for each.
 
@@ -219,6 +219,18 @@ These names can be revisited when their engine systems are implemented. No
 placeholder registrations should be created because placeholders would make
 scripts compile against behavior the engine cannot provide.
 
+### Bindings not ported because only script-only games use them
+
+SDL3's `scriptGameTemplate` builds a whole game from scripts; this engine's
+games are C++ with scripts, like SDL3's `gameTemplate`. These bindings are
+registered only by the script-only template, so they are not ported:
+
+- `scriptcamera.*` and `scriptcameramanager.*`
+- `scriptobjectdatamanager.*`
+- `scriptscriptmanager.*`
+- `scriptstatcounter.*`
+- the `scriptdictionary` and `scriptmath` add-ons
+
 ## Phase 1 - Confirm Baseline and Freeze the Port Inventory
 
 ### Work
@@ -260,7 +272,7 @@ recorded decisions. Do not start Phase 2 without explicit approval.**
    `angelscript/angelscript/projects/cmake/` from `gameTemplate/CMakeLists.txt`,
    with a binary directory under the game's build directory. Do not edit any
    file under `angelscript/`.
-2. Add a small static target for the four add-ons above, linked to
+2. Add a small static target for the two add-ons above, linked to
    `angelscript`, with `angelscript/add_on/` as its public include path.
 3. Link the add-on target into `library`, so the angelscript include path and
    library flow through target properties.
@@ -310,7 +322,7 @@ integration, and build logs. Do not start Phase 3 without explicit approval.**
    `SetTranslateAppExceptionCallback` turns C++ errors raised inside scripts
    into script exceptions that `executeScript()` rethrows.
 6. Keep script-engine operations on the main thread for the initial version.
-7. Register the string, array, dictionary, and math add-ons.
+7. Register the string and array add-ons.
 8. Load scripts from source only.
 9. Add only the new core `.cpp` files to `library/CMakeLists.txt`.
 10. Add a small runtime smoke test that creates the engine, compiles a trivial
@@ -339,14 +351,12 @@ Add bindings in dependency order so a failed registration is easy to isolate:
 
 1. Value types: size, point, color, and bitmask.
 2. Utilities: timer and high-resolution timer.
-3. Engine singletons: settings, camera manager, object-data manager, device,
-   sound manager, and script manager.
-4. Engine objects: camera and sound.
-5. Statistics (the `StatCounter` global).
-6. Add registration tests that check every returned AngelScript status code.
-7. Add behavior tests for constructors, operators, methods, default arguments,
+3. Engine singletons: settings, device, and sound manager.
+4. Engine objects: sound.
+5. Add registration tests that check every returned AngelScript status code.
+6. Add behavior tests for constructors, operators, methods, default arguments,
    const references, and manager-owned handles.
-8. Add a round-trip test for `CSize`, `CPoint`, and `CColor` through a native
+7. Add a round-trip test for `CSize`, `CPoint`, and `CColor` through a native
    (`asCALL_CDECL`) function that takes and returns each by value, so a wrong
    value-type flag fails a test.
 
@@ -355,7 +365,6 @@ Add bindings in dependency order so a failed registration is easy to isolate:
 - Register the actual concrete template specialization and correct
   AngelScript ABI flags for each value type.
 - Do not expose dangling pointers or references.
-- Cameras obtained from `CCameraMgr` remain references to managed cameras.
 - Sprite and visual handles never outlive their owning node/object data.
 - Sound wrappers respect the custom mixer, the `bool loop` meaning, and
   audio-data lifetime: a `CSound` reference dies with its group.
@@ -432,7 +441,7 @@ approval.**
    toolchain supports them.
 3. Test script compile errors, missing files, missing functions, runtime
    exceptions, suspension, group reload, group release, and shutdown.
-4. Test the approved bindings, especially reference lifetimes for cameras,
+4. Test the approved bindings, especially reference lifetimes for
    sprites, visuals, sounds, and manager-owned objects.
 5. Verify Linux behavior on the available X11 and Wayland paths.
 6. Verify Windows compilation and runtime when a Windows environment is

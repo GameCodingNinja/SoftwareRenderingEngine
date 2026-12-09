@@ -52,7 +52,10 @@ set(LIBRARY_SOURCES
     node/nodedatalist.cpp
     node/node.cpp
     node/nodefactory.cpp
-    gui/uicontrol.cpp )
+    gui/uicontrol.cpp
+    script/scriptmanager.cpp
+    script/scriptcomponent.cpp
+    script/scriptglobals.cpp )
 
 # Linux-only source files
 if(UNIX)

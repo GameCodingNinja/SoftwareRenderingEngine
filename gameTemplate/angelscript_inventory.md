@@ -15,8 +15,8 @@ counterpart; it is never stubbed.
 - The folder matches the zip file for file, with the zip's `sdk/` level
   removed. The only extra file is the top-level `version.txt`.
 - Runtime: `angelscript/angelscript/include`, `source`, `projects/cmake`.
-- Add-ons compiled: `scriptstdstring`, `scriptarray`, `scriptdictionary`,
-  `scriptmath`, plus the header-only `autowrapper`. The other 13 add-ons stay
+- Add-ons compiled: `scriptstdstring` and `scriptarray`, plus the
+  header-only `autowrapper`. The other 15 add-ons stay
   on disk, unbuilt.
 - No local changes. SDL3's `~CStdStringFactory()` assert edit is not needed in
   2.39.0 (see the plan's Sources Reviewed).
@@ -45,7 +45,7 @@ sound codecs and playlists), and 2 `-Wstringop-overflow` in
 | `scriptcomponent.*` | adapt | Replace `boost::noncopyable` with deleted copy operations, drop `boost/format`. Logic ports as is. |
 | `scriptparam.h` | copy | Needs only `common/defs.h`, which defines `uint`. |
 | `scriptglobals.*` | adapt | See "Global functions" below. |
-| `scriptscriptmanager.*` | adapt | Keep `loadGroup`, `freeGroup`, `clear`, `setMaxPoolPercentage`, and the `ScriptMgr` global. |
+| `scriptscriptmanager.*` | defer | Only SDL3's script-only `scriptGameTemplate` registers it, to drive a whole game from scripts. This engine's games are C++ with scripts. |
 | `bytecodestream.*` | defer | Only the bytecode cache uses it (Decision 8). |
 | `scriptpreparefunc.h` | defer | Only SDL3's object data and XML helpers use it, to attach scripts to sprites. Returns with the sprite binding. |
 | `scripteventstub.*` | defer | Registers an opaque SDL `CEvent` type for menu and action scripts. Returns with an event binding built on `system/event.h`. |
@@ -74,8 +74,9 @@ sound codecs and playlists), and 2 `-Wstringop-overflow` in
 - **Statistics:** SDL3 calls `CStatCounter::setActiveContexCounter()` and
   `setPoolContexCounter()`; this engine's `CStatCounter` has
   `IncScriptContexCounter()` and `IncActiveScriptContexCounter()`. The
-  counters are a debugging aid, so the port calls the existing methods where
-  they fit and drops the rest, with no `CStatCounter` change.
+  counters are a debugging aid, so the port calls `IncScriptContexCounter()`
+  when it creates a context and `IncActiveScriptContexCounter()` each time
+  it runs one, with no `CStatCounter` change.
 - **Kept as is:** context pool and `m_maxPoolPercentage`, the per-group
   function-pointer cache, `getPtrToTypeInfo()`, the three `prepare()`
   overloads, `update()` and its index loop that lets spawns grow the vector,
@@ -102,7 +103,7 @@ sound codecs and playlists), and 2 `-Wstringop-overflow` in
 CGame::CGame()
   └─ CScriptMgr::init()            create engine, message callback
 CStartUpState::CStartUpState()     main thread
-  ├─ RegisterStdString, RegisterScriptArray, RegisterScriptDictionary, RegisterScriptMath
+  ├─ RegisterStdString, RegisterScriptArray
   ├─ N*::Register()                value types → utilities → managers → objects
   └─ CScriptMgr::LoadListTable("data/objects/scripts/scriptListTable.lst")
 CStartUpState ESE_THREAD_LOAD_COMPLETE (after sounds load)
@@ -124,7 +125,7 @@ CGame::~CGame()
   the manager's pool when they finish, on `resetAndRecycle()`, and in its
   destructor. The manager releases its pool and active contexts in `clear()`
   and `cleanup()`.
-- **Managed objects in scripts:** cameras, sounds, and singletons are
+- **Managed objects in scripts:** sounds and singletons are
   registered as `asOBJ_REF | asOBJ_NOCOUNT`. Scripts get references into
   manager-owned storage, never copies.
 - **Group order:** a script group that holds `CSound` references must be freed
@@ -142,17 +143,18 @@ CGame::~CGame()
 
 ## Registration order
 
-1. AngelScript add-ons: `string`, `array`, `dictionary`, `math`.
+1. AngelScript add-ons: `string`, `array`.
 2. Value types: `CSize`, `CPoint`, `CBitmask`, `CColor`.
 3. Globals: `NScriptGlobals`.
-4. Utilities: timer, high-resolution timer, statistics.
-5. Managers and objects: settings, device, camera and camera manager, object
-   data manager, sound, script manager.
+4. Utilities: timer, high-resolution timer.
+5. Managers and objects: settings, device, sound.
 
-This is grouped from the order in SDL3's `scriptGameTemplate` `CGame::init()`, which
-registers every binding (its `gameTemplate` registers only a subset), with the
-deferred bindings removed: event, action manager, sprite, UI control, menu,
-menu manager, strategy, font manager, visual, and physics.
+This follows SDL3's C++ `gameTemplate` (`CStartUpState`), the same kind of
+game as this one, with its deferred GUI bindings removed: event stub, sprite,
+visual, UI control, menu, menu manager, and action manager. Bindings that only
+the script-only `scriptGameTemplate` registers (camera, camera manager, object
+data manager, script manager, stat counter, strategy, font manager, physics,
+event, and the dictionary and math add-ons) are not ported.
 
 ## Binding checklist
 
@@ -173,14 +175,14 @@ Vulkan, or boost.
 | `scriptbitmask.*` | adapt | Every method renamed to our PascalCase; `isEmpty` omitted. Include moves to `common/bitmask.h`. |
 | `scripttimer.*` | adapt | Renames; `setDisableValue` omitted. |
 | `scripthighresolutiontimer.*` | adapt | Renames; `timerStart`/`timerStop` omitted. |
-| `scriptstatcounter.*` | adapt | `incCycle` passes the device's window to `IncCycle()`. |
+| `scriptstatcounter.*` | defer | Only SDL3's script-only `scriptGameTemplate` registers it. |
 | `scriptsettings.*` | adapt | 8 getters kept; setters and 12 Vulkan-only or missing methods omitted. |
 | `scriptdevice.*` | adapt | `showWindow` and `setFullScreen` kept; the rest are Vulkan-only. |
-| `scriptobjectdatamanager.*` | adapt | Renames; array variants loop over `LoadGroup`/`FreeGroup`. |
-| `scriptcamera.*` | adapt | All 18 rows direct. Drops SDL3's namespace-global `CPoint` return buffer. |
-| `scriptcameramanager.*` | adapt | 7 of 8 rows direct; `clear` omitted. |
+| `scriptobjectdatamanager.*` | defer | Only SDL3's script-only `scriptGameTemplate` registers it. |
+| `scriptcamera.*` | defer | Only SDL3's script-only `scriptGameTemplate` registers it. |
+| `scriptcameramanager.*` | defer | Only SDL3's script-only `scriptGameTemplate` registers it. |
 | `scriptsound.*` | redesign | Rebuilt on our sound API: `bool loop`, 0–1 float volumes, plus the API Vulkan never had. |
-| `scriptscriptmanager.*` | adapt | See Core runtime files. |
+| `scriptscriptmanager.*` | defer | See Core runtime files. |
 
 ### Value types
 
@@ -250,12 +252,6 @@ parameters, so it waits for the sprite binding to be useful):
 | `void calcElapsedTime()` | omit | `CGame` calls it once per frame; a script call would corrupt the frame time. |
 | `void timerStart()`, `float timerStop()` | omit | No counterpart. |
 
-**CStatCounter** (global `StatCounter`, a debugging aid):
-
-| Script declaration | Mark | Note |
-| --- | --- | --- |
-| `void incCycle()` | adapt | Wrapper calls `IncCycle(CDevice::Instance().GetNativeWindow())`. |
-
 ### Managers
 
 **CSettings** (global `Settings`, read-only to scripts):
@@ -278,35 +274,6 @@ parameters, so it waits for the sprite binding to be useful):
 | `void create(string &in)` | omit | `CGame` creates the device; a second call would replace the window. |
 | `void changeResolution(CSize & in, bool)` | omit | Would resize directly, which the resize rule forbids. |
 | `destroy`, `deleteCommandPoolGroup`, `waitForIdle`, `render`, `setClearColor` | omit | Vulkan only, or no counterpart. |
-
-**CObjectDataMgr** (global `ObjectDataMgr`):
-
-| Script declaration | Mark | C++ |
-| --- | --- | --- |
-| `void loadListTable(string &in)` | adapt | `LoadListTable` |
-| `void loadGroup(string &in)` | adapt | `LoadGroup` |
-| `void freeGroup(string &in)` | adapt | `FreeGroup` |
-| `void loadGroupAry(array<string> &in)` | adapt | Loops over `LoadGroup`, exactly as SDL3's C++ does. |
-| `void freeGroupAry(array<string> &in)` | adapt | Loops over `FreeGroup`. |
-
-Object data loads on the startup thread, so scripts may call these only after
-`ESE_THREAD_LOAD_COMPLETE`. Scripts don't run before that point (see
-Lifecycle).
-
-**CCamera** (`asOBJ_REF | asOBJ_NOCOUNT`, no factory: scripts only reach
-manager-owned cameras): `setPos`, `incPos`, `getPos`, `setRot`, `incRot`,
-`getRot`, `setScale`, `incScale`, `getScale`, `toOrthoCoord` (both forms),
-`transform` — all direct, in every overload SDL3 registers.
-
-**CCameraMgr** (global `CameraMgr`):
-
-| Script declaration | Mark | Note |
-| --- | --- | --- |
-| `CCamera & getDefault()` | direct | Manager-owned. |
-| `CCamera & get(string &in)` | direct | Reference into the manager's map. |
-| `addToTransList`, `removeFromTransList`, `transform`, `clearTransList` | direct | |
-| `void rebuildProjectionMatrix()` | direct | Already part of `HandleResolutionChange()`; harmless outside render. |
-| `void clear()` | omit | Erases every camera, leaving C++ `CCamera &` members and script handles dangling. |
 
 ### Sound
 
@@ -382,7 +349,7 @@ AngelScript enums are 32-bit, so their wrappers take `int` and cast.
 | 2 | Wrong value-type flags would silently corrupt `CSize`, `CPoint`, or `CColor` arguments and returns. | Fix: register them with `asGetTypeTraits<T>()`, never SDL3's resolved flags. Phase 4 adds a round-trip test per type through a native (`asCALL_CDECL`) function that takes and returns it by value, because the generic wrappers alone never exercise the flags. |
 | 3 | A `CSound@` or `CPlayList@` kept after `freeGroup()` or `cleanup()` points at freed memory. | Accepted and documented, as in C++ and SDL3. Only SDL3's script-only games manage sounds this way; most scripts use the `SoundMgr` string calls, which are safe. |
 | 4 | Script groups holding sounds must be freed before those sound groups, and `CScriptMgr::cleanup()` must run before `CSoundMgr::cleanup()`. | Accepted, for the same reason as 3. The lifecycle above sets the shutdown order. |
-| 5 | Scripts calling `ObjectDataMgr` while the startup thread loads would race on its map. | Accepted, for the same reason as 3–4. Scripts also start after `ESE_THREAD_LOAD_COMPLETE`. |
+| 5 | Scripts calling `ObjectDataMgr` while the startup thread loads would race on its map. | Resolved: the object data manager binding is deferred. |
 | 6 | Contexts could leak or be released twice. | Mitigated: component recycling, `cleanup()`, sanitizers in Phase 6. |
 | 7 | A C++ exception thrown inside a script must reach the error dialog with the script's call stack. | Resolved: Vulkan's rethrow path (see Lifecycle). |
 | 8 | Ported SDL3 scripts that use `bool loop`, omitted methods, or `CBitmask.isEmpty` fail to compile. | Resolved: anything that depends on SDL3, boost, or other removed systems is not ported. Only scripts that compile against this engine's API come over. |
@@ -396,7 +363,7 @@ AngelScript enums are 32-bit, so their wrappers take `int` and cast.
 | 16 | Windows is untested; MSVC x64 needs MASM for AngelScript's calling-convention code. | Open. |
 | 17 | Compiling scripts blocks the main thread during load. | Accepted. |
 | 18 | Menu behavior could leak into nodes or UI controls. | Deferred: tested when the GUI controls are added. Their bindings stay deferred until then. |
-| 19 | A script calling `StatCounter.incCycle()` double-counts FPS. | Accepted: the counter is a debugging aid. |
+| 19 | A script calling `StatCounter.incCycle()` double-counts FPS. | Resolved: the stat counter binding is deferred. |
 
 ## Questions
 
