@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       object.cpp
-*
-*    DESCRIPTION:     object class
-************************************************************************/
+//
+//  FILE:  object.cpp
+//  DESC:  object class
+//
 
 // Physical component dependency
 #include <common/object.h>
@@ -11,9 +10,9 @@
 #include <utilities/xmlparsehelper.h>
 #include <common/defs.h>
 
-/************************************************************************
-*    DESC:  Constructor / Destructor
-************************************************************************/
+//
+//  DESC: Constructor / Destructor
+//
 CObject::CObject() :
     m_parameters(VISIBLE),
     m_scale(1,1,1)
@@ -23,9 +22,9 @@ CObject::CObject() :
 CObject::~CObject()
 {}
 
-/************************************************************************
-*    DESC:  Load the transform data from node
-************************************************************************/
+//
+//  DESC: Load the transform data from node
+//
 void CObject::loadTransFromNode( const XMLNode & node )
 {
     bool loadedFlag;
@@ -43,17 +42,17 @@ void CObject::loadTransFromNode( const XMLNode & node )
         setScale( scale );
 }
 
-/************************************************************************
-*    DESC:  Get the object's position
-************************************************************************/
+//
+//  DESC: Get the object's position
+//
 const CPoint<float> & CObject::getPos() const
 {
     return m_pos;
 }
 
-/************************************************************************
-*    DESC:  Set the object's position
-************************************************************************/
+//
+//  DESC: Set the object's position
+//
 void CObject::setPos( const CPoint<float> & position )
 {
     m_parameters.Add( TRANSLATE | TRANSFORM );
@@ -68,9 +67,9 @@ void CObject::setPos( float x, float y, float z )
     m_pos.set( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Inc the object's float position
-************************************************************************/
+//
+//  DESC: Inc the object's float position
+//
 void CObject::incPos( const CPoint<float> & position )
 {
     m_parameters.Add( TRANSLATE | TRANSFORM );
@@ -85,18 +84,18 @@ void CObject::incPos( float x, float y, float z )
     m_pos.inc( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Invert the object's position
-************************************************************************/
+//
+//  DESC: Invert the object's position
+//
 void CObject::invertPos()
 {
     m_pos.invert();
 }
 
-/************************************************************************
-*    DESC:  Set the object's rotation
-*           NOTE: Rotation is stored as radians
-************************************************************************/
+//
+//  DESC: Set the object's rotation
+//  NOTE: Rotation is stored as radians
+//
 void CObject::setRot( const CPoint<float> & rotation, bool convertToRadians )
 {
     m_parameters.Add( ROTATE | TRANSFORM );
@@ -117,10 +116,10 @@ void CObject::setRot( float x, float y, float z, bool convertToRadians )
         m_rot.set( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Inc the pre-translation matrix
-*           NOTE: Rotation is stored as radians
-************************************************************************/
+//
+//  DESC: Inc the pre-translation matrix
+//  NOTE: Rotation is stored as radians
+//
 void CObject::incRot( const CPoint<float> & rotation, bool convertToRadians )
 {
     m_parameters.Add( ROTATE | TRANSFORM );
@@ -143,18 +142,18 @@ void CObject::incRot( float x, float y, float z, bool convertToRadians )
         m_rot.inc( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Get the object's rotation in radians
-*           NOTE: Rotation is stored as radians
-************************************************************************/
+//
+//  DESC: Get the object's rotation in radians
+//  NOTE: Rotation is stored as radians
+//
 const CPoint<float> & CObject::getRot() const
 {
     return m_rot;
 }
 
-/************************************************************************
-*    DESC:  Set the object's scale
-************************************************************************/
+//
+//  DESC: Set the object's scale
+//
 void CObject::setScale( const CPoint<float> & scale )
 {
     m_parameters.Add( SCALE | TRANSFORM );
@@ -169,9 +168,9 @@ void CObject::setScale( float x, float y, float z )
     m_scale.set( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Inc the object's scale
-************************************************************************/
+//
+//  DESC: Inc the object's scale
+//
 void CObject::incScale( const CPoint<float> & scale )
 {
     m_parameters.Add( SCALE | TRANSFORM );
@@ -186,25 +185,25 @@ void CObject::incScale( float x, float y, float z )
     m_scale.inc( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Get the object's scale
-************************************************************************/
+//
+//  DESC: Get the object's scale
+//
 const CPoint<float> & CObject::getScale() const
 {
     return m_scale;
 }
 
-/************************************************************************
-*    DESC:  Get the object's center position
-************************************************************************/
+//
+//  DESC: Get the object's center position
+//
 const CPoint<float> & CObject::getCenterPos() const
 {
     return m_centerPos;
 }
 
-/************************************************************************
-*    DESC:  Set the object's center position
-************************************************************************/
+//
+//  DESC: Set the object's center position
+//
 void CObject::setCenterPos( const CPoint<float> & position )
 {
     m_parameters.Add( CENTER_POINT | TRANSFORM );
@@ -219,9 +218,9 @@ void CObject::setCenterPos( float x, float y, float z )
     m_centerPos.set( x, y, z );
 }
 
-/************************************************************************
-*    DESC:  Set the object's crop offset
-************************************************************************/
+//
+//  DESC: Set the object's crop offset
+//
 void CObject::setCropOffset( const CSize<int16_t> & offset )
 {
     if( !m_centerPos.isEmpty() || !offset.isEmpty() )
@@ -232,9 +231,9 @@ void CObject::setCropOffset( const CSize<int16_t> & offset )
     }
 }
 
-/************************************************************************
-*    DESC:  Set the object visible
-************************************************************************/
+//
+//  DESC: Set the object visible
+//
 void CObject::setVisible( bool value )
 {
     if( value )
@@ -243,17 +242,17 @@ void CObject::setVisible( bool value )
         m_parameters.Remove( VISIBLE );
 }
 
-/************************************************************************
-*    DESC:  Is the object visible
-************************************************************************/
+//
+//  DESC: Is the object visible
+//
 bool CObject::isVisible() const
 {
     return m_parameters.IsSet( VISIBLE );
 }
 
-/************************************************************************
-*    DESC:  Copy the transform to the passed in object
-************************************************************************/
+//
+//  DESC: Copy the transform to the passed in object
+//
 void CObject::copyTransform( const CObject * pObject )
 {
     if( pObject->m_parameters.IsSet( TRANSLATE ) )
@@ -266,17 +265,17 @@ void CObject::copyTransform( const CObject * pObject )
         setScale( pObject->m_scale );
 }
 
-/************************************************************************
-*    DESC:  Get the parameters
-************************************************************************/
+//
+//  DESC: Get the parameters
+//
 CBitmask & CObject::getParameters()
 {
     return m_parameters;
 }
 
-/************************************************************************
-*    DESC:  Transform the object in local space
-************************************************************************/
+//
+//  DESC: Transform the object in local space
+//
 void CObject::transformLocal( CMatrix & matrix )
 {
     // Reset the matrices
@@ -305,9 +304,9 @@ void CObject::transformLocal( CMatrix & matrix )
     m_parameters.Add( WAS_TRANSFORMED );
 }
 
-/************************************************************************
-*    DESC:  Transform
-************************************************************************/
+//
+//  DESC: Transform
+//
 void CObject::transform()
 {
     m_parameters.Remove( WAS_TRANSFORMED );
@@ -336,17 +335,17 @@ void CObject::transform( const CObject & object )
     }
 }
 
-/************************************************************************
-*    DESC:  Apply the scale
-************************************************************************/
+//
+//  DESC: Apply the scale
+//
 void CObject::applyScale( CMatrix & matrix )
 {
     matrix.setScale( m_scale );
 }
 
-/************************************************************************
-*    DESC:  Apply the rotation
-************************************************************************/
+//
+//  DESC: Apply the rotation
+//
 void CObject::applyRotation( CMatrix & matrix )
 {
     // Add in the center point prior to rotation
@@ -360,18 +359,18 @@ void CObject::applyRotation( CMatrix & matrix )
         matrix.translate( -m_centerPos );
 }
 
-/************************************************************************
-*    DESC:  Get the object's matrix
-************************************************************************/
+//
+//  DESC: Get the object's matrix
+//
 const CMatrix & CObject::getMatrix() const
 {
     return m_matrix;
 }
 
-/************************************************************************
-*    DESC:  Get the object's rotation matrix
-*           NOTE: For 2d, it's the same matrix
-************************************************************************/
+//
+//  DESC: Get the object's rotation matrix
+//  NOTE: For 2d, it's the same matrix
+//
 const CMatrix & CObject::getRotMatrix() const
 {
     return m_matrix;
@@ -382,25 +381,25 @@ CMatrix & CObject::getRotMatrix()
     return m_matrix;
 }
 
-/************************************************************************
-*    DESC:  Was this object transformed?
-************************************************************************/
+//
+//  DESC: Was this object transformed?
+//
 bool CObject::wasTranformed() const
 {
     return m_parameters.IsSet( WAS_TRANSFORMED );
 }
 
-/************************************************************************
-*    DESC:  Force a transform from this point all the way up the line
-************************************************************************/
+//
+//  DESC: Force a transform from this point all the way up the line
+//
 void CObject::forceTransform()
 {
     m_parameters.Add( TRANSFORM );
 }
 
-/************************************************************************
-*    DESC:  Get the object's translated position
-************************************************************************/
+//
+//  DESC: Get the object's translated position
+//
 const CPoint<float> & CObject::getTransPos() const
 {
     return m_transPos;

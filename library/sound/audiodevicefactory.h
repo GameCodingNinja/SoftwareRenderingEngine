@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       audiodevicefactory.h
-*
-*    DESCRIPTION:     Factory function to create the appropriate
-*                     native audio device based on the platform.
-************************************************************************/
+//
+//  FILE:  audiodevicefactory.h
+//  DESC:  Factory function to create the appropriate
+//         native audio device based on the platform.
+//
 
 #ifndef __audio_device_factory_h__
 #define __audio_device_factory_h__

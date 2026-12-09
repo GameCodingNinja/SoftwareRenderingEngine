@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scaledframe.h
-*
-*    DESCRIPTION:     Class for holding scaled frame data
-************************************************************************/
+//
+//  FILE:  scaledframe.h
+//  DESC:  Class for holding scaled frame data
+//
 
 #ifndef __scaled_frame_h__
 #define __scaled_frame_h__

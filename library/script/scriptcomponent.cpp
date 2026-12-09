@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptcomponent.cpp
-*
-*    DESCRIPTION:     Class for handling the scripting
-************************************************************************/
+//
+//  FILE:  scriptcomponent.cpp
+//  DESC:  Class for handling the scripting
+//
 
 // Physical component dependency
 #include <script/scriptcomponent.h>
@@ -17,17 +16,17 @@
 // Standard lib dependencies
 #include <algorithm>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CScriptComponent::CScriptComponent()
 {
 }
 
 
-/************************************************************************
-*    DESC:  destructor
-************************************************************************/
+//
+//  DESC: destructor
+//
 CScriptComponent::~CScriptComponent()
 {
     // Recycle the contexts we are still holding on to
@@ -35,9 +34,9 @@ CScriptComponent::~CScriptComponent()
 }
 
 
-/************************************************************************
-*    DESC:  Prepare the script function to run
-************************************************************************/
+//
+//  DESC: Prepare the script function to run
+//
 void CScriptComponent::prepare(
     const std::string & group,
     const std::string & funcName,
@@ -47,9 +46,9 @@ void CScriptComponent::prepare(
 }
 
 
-/************************************************************************
-*    DESC:  Update the script
-************************************************************************/
+//
+//  DESC: Update the script
+//
 void CScriptComponent::update( const bool forcedUpdate )
 {
     if( !m_pContextVec.empty() )
@@ -57,18 +56,18 @@ void CScriptComponent::update( const bool forcedUpdate )
 }
 
 
-/************************************************************************
-*    DESC:  Is this component active?
-************************************************************************/
+//
+//  DESC: Is this component active?
+//
 bool CScriptComponent::isActive()
 {
     return !m_pContextVec.empty();
 }
 
 
-/************************************************************************
-*    DESC:  Reset the contexts and recycle
-************************************************************************/
+//
+//  DESC: Reset the contexts and recycle
+//
 void CScriptComponent::resetAndRecycle()
 {
     if( !m_pContextVec.empty() )
@@ -86,10 +85,10 @@ void CScriptComponent::resetAndRecycle()
 }
 
 
-/************************************************************************
-*    DESC:  Stop a function if it is being called and recycle it
-*           This function assume you're checking for the original calling function
-************************************************************************/
+//
+//  DESC: Stop a function if it is being called and recycle it
+//        This function assume you're checking for the original calling function
+//
 void CScriptComponent::stopAndRecycle( const std::string & funcName )
 {
     if( !m_pContextVec.empty() )
@@ -112,9 +111,9 @@ void CScriptComponent::stopAndRecycle( const std::string & funcName )
 }
 
 
-/************************************************************************
-*    DESC:  Stop a function if it is being called and restart it
-************************************************************************/
+//
+//  DESC: Stop a function if it is being called and restart it
+//
 void CScriptComponent::stopAndRestart(
     const std::string & group, const std::string & funcName, const std::vector<CScriptParam> & paramVec )
 {

@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       windowsframebuffer.h
-*
-*    DESCRIPTION:     Windows framebuffer implementation using DIB section
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  windowsframebuffer.h
+//  DESC:  Windows framebuffer implementation using DIB section
+//         with double buffering for tear-free rendering.
+//
 
 #ifndef __windowsframebuffer_h__
 #define __windowsframebuffer_h__

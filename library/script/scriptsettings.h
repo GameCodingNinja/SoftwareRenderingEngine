@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptsettings.h
-*
-*    DESCRIPTION:     CSettings AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptsettings.h
+//  DESC:  CSettings AngelScript registration
+//
 
 #ifndef __script_settings_h__
 #define __script_settings_h__

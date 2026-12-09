@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       vertexbuffermanager.cpp
-*
-*    DESCRIPTION:     vertex buffer manager class singleton
-************************************************************************/
+//
+//  FILE:  vertexbuffermanager.cpp
+//  DESC:  vertex buffer manager class singleton
+//
 
 // Physical component dependency
 #include <managers/vertexbuffermanager.h>
@@ -16,18 +15,18 @@
 #include <common/scaledframe.h>
 #include <common/uv.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CVertBufMgr::CVertBufMgr()
     : currentMaxFontIndices(0)
 {
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CVertBufMgr::~CVertBufMgr()
 {
     for( auto & mapMapIter : m_vertexBufMapMap )
@@ -40,9 +39,9 @@ CVertBufMgr::~CVertBufMgr()
 }
 
 
-/************************************************************************
-*    desc:  Create a 2D quad VBO buffer
-************************************************************************/
+//
+//  DESC: Create a 2D quad VBO buffer
+//
 float * CVertBufMgr::createQuadVBO( const std::string & group, const std::string & name, const CRect<float> & uv )
 {
     // Create the map group if it doesn't already exist
@@ -80,9 +79,9 @@ float * CVertBufMgr::createQuadVBO( const std::string & group, const std::string
 }
 
 
-/************************************************************************
-*    desc:  Create a mesh VBO buffer
-************************************************************************/
+//
+//  DESC: Create a mesh VBO buffer
+//
 float * CVertBufMgr::createMeshVBO( const std::string & group, const std::string & name, float * vertexData, int sizeInBytes )
 {
     // Create the map group if it doesn't already exist
@@ -108,9 +107,9 @@ float * CVertBufMgr::createMeshVBO( const std::string & group, const std::string
 }
 
 
-/************************************************************************
-*    desc:  Create a IBO buffer
-************************************************************************/
+//
+//  DESC: Create a IBO buffer
+//
 uint * CVertBufMgr::createIBO( const std::string & group, const std::string & name, uint indexData[], int sizeInBytes )
 {
     // Create the map group if it doesn't already exist
@@ -136,18 +135,18 @@ uint * CVertBufMgr::createIBO( const std::string & group, const std::string & na
 }
 
 
-/************************************************************************
-*    desc:  Create a dynamic font IBO buffer
-************************************************************************/
+//
+//  DESC: Create a dynamic font IBO buffer
+//
 uint * CVertBufMgr::CreateDynamicFontIBO( const std::string & group, const std::string & name, unsigned short * pIndexData, int maxIndicies )
 {
     return nullptr;
 }
 
 
-/************************************************************************
-*    desc:  Create a scaled frame
-************************************************************************/
+//
+//  DESC: Create a scaled frame
+//
 float * CVertBufMgr::createScaledFrame( const std::string & group,
                                      const std::string & name,
                                      const CScaledFrame & scaledFrame,
@@ -259,9 +258,9 @@ float * CVertBufMgr::createScaledFrame( const std::string & group,
 }
 
 
-/************************************************************************
-*    desc:  Create a quad
-************************************************************************/
+//
+//  DESC: Create a quad
+//
 void CVertBufMgr::createQuad( 
     const CPoint<float> & vert,
     const CSize<float> & vSize,
@@ -307,9 +306,9 @@ void CVertBufMgr::createQuad(
 }
 
 
-/************************************************************************
-*    desc:  Delete buffer group
-************************************************************************/
+//
+//  DESC: Delete buffer group
+//
 void CVertBufMgr::deleteBufferGroup( const std::string & group )
 {
     {

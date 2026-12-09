@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       threadpool.h
-*
-*    DESCRIPTION:     Class to manage a thread pool
-************************************************************************/
+//
+//  FILE:  threadpool.h
+//  DESC:  Class to manage a thread pool
+//
 
 /* Implementation example
 int main()
@@ -117,9 +116,9 @@ private:
     std::atomic_bool m_stop;
 };
 
-/************************************************************************
-*    desc:  Post to the work queue and return future
-************************************************************************/
+//
+//  DESC: Post to the work queue and return future
+//
 template<typename F, typename... Args>
 auto CThreadPool::post(F&& f, Args&&... args) -> std::future<std::invoke_result_t<F, Args...>>
 {

@@ -1,9 +1,8 @@
-/************************************************************************
-*    FILE NAME:       objectdatamanager.h
-*
-*    DESCRIPTION:     Class that holds a map of all object data used 
-*					  for later loading
-************************************************************************/
+//
+//  FILE:  objectdatamanager.h
+//  DESC:  Class that holds a map of all object data used
+//         for later loading
+//
 
 #ifndef __object_data_list_h__
 #define __object_data_list_h__

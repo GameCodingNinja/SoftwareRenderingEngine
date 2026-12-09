@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       waylandwindow.cpp
-*
-*    DESCRIPTION:     Wayland window implementation
-************************************************************************/
+//
+//  FILE:  waylandwindow.cpp
+//  DESC:  Wayland window implementation
+//
 
 #ifdef __linux__
 
@@ -29,11 +28,11 @@
 #include <utilities/settings.h>
 
 
-/************************************************************************
-*    desc:  Translate Linux evdev key code to engine EKeyCode.
-*           Uses raw numeric evdev values to avoid #include conflicts
-*           with linux/input-event-codes.h which defines KEY_* macros.
-************************************************************************/
+//
+//  DESC: Translate Linux evdev key code to engine EKeyCode.
+//        Uses raw numeric evdev values to avoid #include conflicts
+//        with linux/input-event-codes.h which defines KEY_* macros.
+//
 static EKeyCode TranslateEvdevKey(uint32_t key)
 {
     switch( key )
@@ -373,9 +372,9 @@ static const struct wl_seat_listener seatListener = {
 //  CWaylandWindow implementation
 // ======================================================================
 
-/************************************************************************
-*    desc:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CWaylandWindow::CWaylandWindow() :
     m_pDisplay(nullptr),
     m_pRegistry(nullptr),
@@ -400,9 +399,9 @@ CWaylandWindow::CWaylandWindow() :
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CWaylandWindow::~CWaylandWindow()
 {
     Destroy();
@@ -410,9 +409,9 @@ CWaylandWindow::~CWaylandWindow()
 }
 
 
-/************************************************************************
-*    desc:  Create the Wayland window
-************************************************************************/
+//
+//  DESC: Create the Wayland window
+//
 void CWaylandWindow::Create(int width, int height, const char* title)
 {
     m_width = width;
@@ -497,9 +496,9 @@ void CWaylandWindow::Create(int width, int height, const char* title)
 }
 
 
-/************************************************************************
-*    desc:  Destroy the window and free resources
-************************************************************************/
+//
+//  DESC: Destroy the window and free resources
+//
 void CWaylandWindow::Destroy()
 {
     m_upFrameBuffer.reset();
@@ -585,13 +584,13 @@ void CWaylandWindow::Destroy()
 }
 
 
-/************************************************************************
-*    desc:  Show or hide the window
-*           Wayland windows become visible on first commit.
-*           To hide, we can unmap by destroying and recreating the
-*           xdg surface, but for simplicity we just commit an
-*           empty/full surface.
-************************************************************************/
+//
+//  DESC: Show or hide the window
+//        Wayland windows become visible on first commit.
+//        To hide, we can unmap by destroying and recreating the
+//        xdg surface, but for simplicity we just commit an
+//        empty/full surface.
+//
 void CWaylandWindow::Show(bool visible)
 {
     if( m_pSurface == nullptr || m_pDisplay == nullptr )
@@ -617,9 +616,9 @@ void CWaylandWindow::Show(bool visible)
 }
 
 
-/************************************************************************
-*    desc:  Set the window title
-************************************************************************/
+//
+//  DESC: Set the window title
+//
 void CWaylandWindow::SetTitle(const std::string& title)
 {
     if( m_pToplevel != nullptr )
@@ -628,9 +627,9 @@ void CWaylandWindow::SetTitle(const std::string& title)
 }
 
 
-/************************************************************************
-*    desc:  Set full screen mode
-************************************************************************/
+//
+//  DESC: Set full screen mode
+//
 void CWaylandWindow::SetFullScreen(bool fullscreen)
 {
     if( m_pToplevel == nullptr || m_fullscreen == fullscreen )
@@ -646,9 +645,9 @@ void CWaylandWindow::SetFullScreen(bool fullscreen)
 }
 
 
-/************************************************************************
-*    desc:  Poll Wayland events and push to the event queue
-************************************************************************/
+//
+//  DESC: Poll Wayland events and push to the event queue
+//
 void CWaylandWindow::PollEvents()
 {
     if( m_pDisplay == nullptr )
@@ -680,9 +679,9 @@ void CWaylandWindow::PollEvents()
 }
 
 
-/************************************************************************
-*    desc:  Get the framebuffer owned by this window
-************************************************************************/
+//
+//  DESC: Get the framebuffer owned by this window
+//
 IFrameBuffer* CWaylandWindow::GetFrameBuffer()
 {
     return m_upFrameBuffer.get();
@@ -694,9 +693,9 @@ IFrameBuffer* CWaylandWindow::GetFrameBuffer()
 //  Wayland listener callback implementations
 // ======================================================================
 
-/************************************************************************
-*    desc:  Registry global — bind compositor, shm, seat, xdg_wm_base
-************************************************************************/
+//
+//  DESC: Registry global — bind compositor, shm, seat, xdg_wm_base
+//
 void CWaylandWindow::OnRegistryGlobal(struct wl_registry* registry,
     uint32_t name, const char* interface, uint32_t version)
 {
@@ -731,9 +730,9 @@ void CWaylandWindow::OnRegistryGlobal(struct wl_registry* registry,
 }
 
 
-/************************************************************************
-*    desc:  xdg_wm_base ping — must respond to keep the connection alive
-************************************************************************/
+//
+//  DESC: xdg_wm_base ping — must respond to keep the connection alive
+//
 void CWaylandWindow::OnWmBasePing(struct xdg_wm_base* wmBase, uint32_t serial)
 {
     xdg_wm_base_pong(wmBase, serial);
@@ -741,9 +740,9 @@ void CWaylandWindow::OnWmBasePing(struct xdg_wm_base* wmBase, uint32_t serial)
 }
 
 
-/************************************************************************
-*    desc:  xdg_surface configure — acknowledge the configuration
-************************************************************************/
+//
+//  DESC: xdg_surface configure — acknowledge the configuration
+//
 void CWaylandWindow::OnXdgSurfaceConfigure(struct xdg_surface* surface, uint32_t serial)
 {
     xdg_surface_ack_configure(surface, serial);
@@ -765,9 +764,9 @@ void CWaylandWindow::OnXdgSurfaceConfigure(struct xdg_surface* surface, uint32_t
 }
 
 
-/************************************************************************
-*    desc:  xdg_toplevel configure — handle size changes
-************************************************************************/
+//
+//  DESC: xdg_toplevel configure — handle size changes
+//
 void CWaylandWindow::OnToplevelConfigure(struct xdg_toplevel* /*toplevel*/,
     int32_t width, int32_t height, struct wl_array* /*states*/)
 {
@@ -781,9 +780,9 @@ void CWaylandWindow::OnToplevelConfigure(struct xdg_toplevel* /*toplevel*/,
 }
 
 
-/************************************************************************
-*    desc:  xdg_toplevel close — user clicked the close button
-************************************************************************/
+//
+//  DESC: xdg_toplevel close — user clicked the close button
+//
 void CWaylandWindow::OnToplevelClose(struct xdg_toplevel* /*toplevel*/)
 {
     CEvent event;
@@ -794,11 +793,11 @@ void CWaylandWindow::OnToplevelClose(struct xdg_toplevel* /*toplevel*/)
 }
 
 
-/************************************************************************
-*    desc:  Keyboard key event
-*           Wayland key codes are Linux input event codes (evdev).
-*           We pass them through directly for now.
-************************************************************************/
+//
+//  DESC: Keyboard key event
+//        Wayland key codes are Linux input event codes (evdev).
+//        We pass them through directly for now.
+//
 void CWaylandWindow::OnKeyboardKey(struct wl_keyboard* /*keyboard*/,
     uint32_t /*serial*/, uint32_t /*time*/, uint32_t key, uint32_t state)
 {
@@ -814,9 +813,9 @@ void CWaylandWindow::OnKeyboardKey(struct wl_keyboard* /*keyboard*/,
 }
 
 
-/************************************************************************
-*    desc:  Pointer motion event
-************************************************************************/
+//
+//  DESC: Pointer motion event
+//
 void CWaylandWindow::OnPointerMotion(struct wl_pointer* /*pointer*/,
     uint32_t /*time*/, int32_t x, int32_t y)
 {
@@ -837,12 +836,12 @@ void CWaylandWindow::OnPointerMotion(struct wl_pointer* /*pointer*/,
 }
 
 
-/************************************************************************
-*    desc:  Pointer button event
-*           Wayland uses Linux input event codes for buttons:
-*           BTN_LEFT=0x110, BTN_RIGHT=0x111, BTN_MIDDLE=0x112
-*           We map to 1=left, 2=middle, 3=right
-************************************************************************/
+//
+//  DESC: Pointer button event
+//        Wayland uses Linux input event codes for buttons:
+//        BTN_LEFT=0x110, BTN_RIGHT=0x111, BTN_MIDDLE=0x112
+//        We map to 1=left, 2=middle, 3=right
+//
 void CWaylandWindow::OnPointerButton(struct wl_pointer* /*pointer*/,
     uint32_t /*serial*/, uint32_t /*time*/, uint32_t button, uint32_t state)
 {

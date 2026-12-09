@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectphysicsdata2d.cpp
-*
-*    DESCRIPTION:     Class containing the 2D object's physics data
-************************************************************************/
+//
+//  FILE:  objectphysicsdata2d.cpp
+//  DESC:  Class containing the 2D object's physics data
+//
 
 // Physical component dependency
 #include <objectdata/objectphysicsdata2d.h>
@@ -12,9 +11,9 @@
 #include <common/color.h>
 #include <utilities/xmlparsehelper.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectPhysicsData2D::CObjectPhysicsData2D()
     : //type(b2_staticBody),
     m_topMod(0),
@@ -31,18 +30,18 @@ CObjectPhysicsData2D::CObjectPhysicsData2D()
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CObjectPhysicsData2D::~CObjectPhysicsData2D()
 {
     // NOTE: Nothing should ever be deleted here
 }
 
 
-/************************************************************************
-*    desc:  Load thes object data from node
-************************************************************************/
+//
+//  DESC: Load thes object data from node
+//
 void CObjectPhysicsData2D::loadFromNode( const XMLNode & objectNode )
 {
     const XMLNode physicsNode = objectNode.getChildNode( "physics" );
@@ -158,135 +157,135 @@ void CObjectPhysicsData2D::loadFromNode( const XMLNode & objectNode )
 }
 
 
-/************************************************************************
-*    desc:  Get the file path
-************************************************************************/
+//
+//  DESC: Get the file path
+//
 const std::string & CObjectPhysicsData2D::getFile() const 
 {
     return m_file;
 }
 
 
-/************************************************************************
-*    desc:  Get the type of physics sprite
-************************************************************************/
+//
+//  DESC: Get the type of physics sprite
+//
 /*b2BodyType CObjectPhysicsData2D::GetType() const 
 {
     return type;
 }*/
 
 
-/************************************************************************
-*    desc:  Get the physics world name
-************************************************************************/
+//
+//  DESC: Get the physics world name
+//
 const std::string & CObjectPhysicsData2D::getWorld() const 
 {
     return m_world;
 }
 
 
-/************************************************************************
-*    desc:  Get the size
-************************************************************************/
+//
+//  DESC: Get the size
+//
 const CSize<float> & CObjectPhysicsData2D::getSize() const
 {
     return m_size;
 }
 
 
-/************************************************************************
-*    desc:  Get the top mod
-************************************************************************/
+//
+//  DESC: Get the top mod
+//
 float CObjectPhysicsData2D::getTopMod() const
 {
     return m_topMod;
 }
 
 
-/************************************************************************
-*    desc:  Get the bottom mod
-************************************************************************/
+//
+//  DESC: Get the bottom mod
+//
 float CObjectPhysicsData2D::getBottomMod() const
 {
     return m_bottomMod;
 }
 
 
-/************************************************************************
-*    desc:  Get the left mod
-************************************************************************/
+//
+//  DESC: Get the left mod
+//
 float CObjectPhysicsData2D::getLeftMod() const
 {
     return m_leftMod;
 }
 
 
-/************************************************************************
-*    desc:  Get the left mod
-************************************************************************/
+//
+//  DESC: Get the left mod
+//
 float CObjectPhysicsData2D::getRightMod() const
 {
     return m_rightMod;
 }
 
 
-/************************************************************************
-*    desc:  Get the mass
-************************************************************************/
+//
+//  DESC: Get the mass
+//
 EColGenType CObjectPhysicsData2D::getGenType() const
 {
     return m_genType;
 }
 
 
-/************************************************************************
-*    desc:  Get the density
-************************************************************************/
+//
+//  DESC: Get the density
+//
 float CObjectPhysicsData2D::getDensity() const
 {
     return m_density;
 }
 
 
-/************************************************************************
-*    desc:  Get the restitution
-************************************************************************/
+//
+//  DESC: Get the restitution
+//
 float CObjectPhysicsData2D::getRestitution() const
 {
     return m_restitution;
 }
 
 
-/************************************************************************
-*    desc:  Get the damping
-************************************************************************/
+//
+//  DESC: Get the damping
+//
 float CObjectPhysicsData2D::getDamping() const
 {
     return m_damping;
 }
 
 
-/************************************************************************
-*    desc:  Get the angular damping
-************************************************************************/
+//
+//  DESC: Get the angular damping
+//
 float CObjectPhysicsData2D::getAngDamping() const
 {
     return m_angDamping;
 }
 
 
-/************************************************************************
-*    desc:  Is the rotation fixed
-************************************************************************/
+//
+//  DESC: Is the rotation fixed
+//
 bool CObjectPhysicsData2D::isRotationFixed() const
 {
     return m_fixedRotation;
 }
 
 
-/************************************************************************
-*    desc:  Get the color
-************************************************************************/
+//
+//  DESC: Get the color
+//
 const CColor<float> & CObjectPhysicsData2D::getColor() const 
 {
     return m_color;

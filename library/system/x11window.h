@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       x11window.h
-*
-*    DESCRIPTION:     X11 window implementation using Xlib
-************************************************************************/
+//
+//  FILE:  x11window.h
+//  DESC:  X11 window implementation using Xlib
+//
 
 #ifndef __x11window_h__
 #define __x11window_h__

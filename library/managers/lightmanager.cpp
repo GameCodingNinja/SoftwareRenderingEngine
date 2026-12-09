@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       lightmanager.cpp
-*
-*    DESCRIPTION:     Light manager class singleton
-************************************************************************/
+//
+//  FILE:  lightmanager.cpp
+//  DESC:  Light manager class singleton
+//
 
 // Physical component dependency
 #include <managers/lightmanager.h>
@@ -17,23 +16,23 @@
 // Standard lib dependencies
 #include <cstring>
 
-/************************************************************************
-*    desc:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CLightMgr::CLightMgr()
 {
 }
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CLightMgr::~CLightMgr()
 {
 }
 
-/************************************************************************
-*    desc:  Load all lights for a specific group
-************************************************************************/
+//
+//  DESC: Load all lights for a specific group
+//
 void CLightMgr::LoadGroup( const std::string & group )
 {
     // Make sure the group we are looking has been defined in the list table file
@@ -58,9 +57,9 @@ void CLightMgr::LoadGroup( const std::string & group )
     }
 }
 
-/************************************************************************
-*    desc:  Load lights from an XML data file
-************************************************************************/
+//
+//  DESC: Load lights from an XML data file
+//
 void CLightMgr::LoadFromXML( const std::string & group, const std::string & filePath )
 {
     const XMLNode listNode = XMLNode::openFileHelper( filePath.c_str(), "lightList" );
@@ -131,9 +130,9 @@ void CLightMgr::LoadFromXML( const std::string & group, const std::string & file
     }
 }
 
-/************************************************************************
-*    desc:  Free a group's lights
-************************************************************************/
+//
+//  DESC: Free a group's lights
+//
 void CLightMgr::FreeGroup( const std::string & group )
 {
     auto iter = m_lightVecMap.find( group );
@@ -141,9 +140,9 @@ void CLightMgr::FreeGroup( const std::string & group )
         m_lightVecMap.erase( iter );
 }
 
-/************************************************************************
-*    desc:  Get the light vector for a group
-************************************************************************/
+//
+//  DESC: Get the light vector for a group
+//
 const std::vector<CLight> & CLightMgr::get( const std::string & group ) const
 {
     auto iter = m_lightVecMap.find( group );
@@ -155,9 +154,9 @@ const std::vector<CLight> & CLightMgr::get( const std::string & group ) const
     return iter->second;
 }
 
-/************************************************************************
-*    desc:  Clear all groups
-************************************************************************/
+//
+//  DESC: Clear all groups
+//
 void CLightMgr::clear()
 {
     m_lightVecMap.clear();

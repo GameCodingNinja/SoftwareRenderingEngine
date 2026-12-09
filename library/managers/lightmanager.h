@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       lightmanager.h
-*
-*    DESCRIPTION:     Light manager class singleton
-************************************************************************/
+//
+//  FILE:  lightmanager.h
+//  DESC:  Light manager class singleton
+//
 
 #ifndef __light_manager_h__
 #define __light_manager_h__

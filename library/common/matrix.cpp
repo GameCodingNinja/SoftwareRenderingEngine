@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       matrix.cpp
-*
-*    DESCRIPTION:     4x4 Matrix math class
-************************************************************************/
+//
+//  FILE:  matrix.cpp
+//  DESC:  4x4 Matrix math class
+//
 
 // Physical component dependency
 #include <common/matrix.h>
@@ -18,51 +17,50 @@
 #include <math.h>
 #include <cstring>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CMatrix::CMatrix()
 {
     initilizeMatrix();
 }
 
-/************************************************************************
-*    DESC:  Copy Constructor
-************************************************************************/
+//
+//  DESC: Copy Constructor
+//
 CMatrix::CMatrix( const CMatrix & obj )
 {
     std::memcpy( matrix, obj.matrix, sizeof(matrix) );
 }
 
-/************************************************************************
-*    DESC:  Copy Constructor
-************************************************************************/
+//
+//  DESC: Copy Constructor
+//
 CMatrix::CMatrix( float mat[mMax] )
 {
     std::memcpy( matrix, mat, sizeof(matrix) );
 }
 
-/************************************************************************
-*    DESC:  Copy from another matrix
-************************************************************************/
+//
+//  DESC: Copy from another matrix
+//
 void CMatrix::copy( const CMatrix & obj )
 {
     std::memcpy( matrix, obj.matrix, sizeof(matrix) );
 }
 
-/************************************************************************
-*    DESC:  Reset the matrix to the identity matrix
-************************************************************************/
+//
+//  DESC: Reset the matrix to the identity matrix
+//
 void CMatrix::initilizeMatrix()
 {
     initIdentityMatrix( matrix );
 }
 
-/************************************************************************
-*    DESC:  Initializes a specific matrix to the identity matrix
-*
-*    param: float mat[16] - Matrix array
-************************************************************************/
+//
+//  DESC: Initializes a specific matrix to the identity matrix
+//  PARAM: float mat[16] - Matrix array
+//
 void CMatrix::initIdentityMatrix( float mat[16] )
 {
     // Initializes a specific matrix to the identity matrix:
@@ -82,19 +80,18 @@ void CMatrix::initIdentityMatrix( float mat[16] )
 #endif
 }
 
-/************************************************************************
-*    DESC:  Clear translation data from the matrix
-************************************************************************/
+//
+//  DESC: Clear translation data from the matrix
+//
 void CMatrix::clearTranlate()
 {
     matrix[12] = 0.0f;  matrix[13] = 0.0f;   matrix[14] = 0.0f;
 }
 
-/************************************************************************
-*    DESC:  Merge matrix into master matrix
-*
-*    parm:  float newMatrix[16] - Matrix array
-************************************************************************/
+//
+//  DESC: Merge matrix into master matrix
+//  PARAM: float newMatrix[16] - Matrix array
+//
 void CMatrix::mergeMatrix( const float mat[mMax] )
 {
 #ifdef MATRIX_USE_SSE
@@ -146,12 +143,11 @@ void CMatrix::mergeMatrix( const CMatrix & obj )
     mergeMatrix( obj.matrix );
 }
 
-/************************************************************************
-*    DESC:  Merge source matrix into destination matrix.
-*
-*    param: float Dest[16] - Destination Matric
-*           float Source[16] - Source Matrix
-************************************************************************/
+//
+//  DESC: Merge source matrix into destination matrix.
+//  PARAM: float Dest[16] - Destination Matric
+//         float Source[16] - Source Matrix
+//
 void CMatrix::mergeMatrices( float dest[mMax], const float source[mMax] )
 {
 #ifdef MATRIX_USE_SSE
@@ -197,17 +193,15 @@ void CMatrix::mergeMatrices( float dest[mMax], const float source[mMax] )
 #endif
 }
 
-/************************************************************************
-*    DESC:  Generate 3D rotation matrix.
-*
-*    param: const CPoint<float> & radian - rotation point in radians
-*
-*	 NOTE:	There is some mysterious problem with my new rotate function
-*			that can only be seen in the game template at the moment.
-*			In the template, the robots' hands are getting flattened and
-*			I can't figure out why. I've tried everything to reproduce this
-*			rotationally screwed up matrix but couldn't
-************************************************************************/
+//
+//  DESC: Generate 3D rotation matrix.
+//  PARAM: const CPoint<float> & radian - rotation point in radians
+//  NOTE: There is some mysterious problem with my new rotate function
+//        that can only be seen in the game template at the moment.
+//        In the template, the robots' hands are getting flattened and
+//        I can't figure out why. I've tried everything to reproduce this
+//        rotationally screwed up matrix but couldn't
+//
 void CMatrix::rotate( const CPoint<float> & radian )
 {
     int flags = NO_ROT;
@@ -241,9 +235,9 @@ void CMatrix::rotate( const CPoint<float> & radian )
     mergeMatrix( rMatrix );
 }
 
-/************************************************************************
-*    DESC:  Get the Z rotation of the matrix
-************************************************************************/
+//
+//  DESC: Get the Z rotation of the matrix
+//
 float CMatrix::getZRot( bool inDegrees ) const
 {
     if( inDegrees )
@@ -252,11 +246,10 @@ float CMatrix::getZRot( bool inDegrees ) const
     return -atan2( matrix[m10], matrix[m00] );
 }
 
-/************************************************************************
-*    DESC:  Create 3D translation matrix
-*
-*    param: const CPoint & point - translation point
-************************************************************************/
+//
+//  DESC: Create 3D translation matrix
+//  PARAM: const CPoint & point - translation point
+//
 void CMatrix::translate( const CPoint<float> & point )
 {
     matrix[12] += point.x;
@@ -270,10 +263,10 @@ void CMatrix::translate( const CSize<int16_t> & size )
     matrix[13] += static_cast<float>(size.h);
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a vertex using
-*           the master matrix
-************************************************************************/
+//
+//  DESC: Function designed to transform a vertex using
+//        the master matrix
+//
 void CMatrix::transform( CPoint<float> & dest, const CPoint<float> & source ) const
 {
 #ifdef MATRIX_USE_SSE
@@ -310,10 +303,10 @@ void CMatrix::transform( CPoint<float> & dest, const CPoint<float> & source ) co
 #endif
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a vertex using
-*           the master matrix
-************************************************************************/
+//
+//  DESC: Function designed to transform a vertex using
+//        the master matrix
+//
 void CMatrix::transform( CPoint<float> * pDest, const CPoint<float> * pSource ) const
 {
 #ifdef MATRIX_USE_SSE
@@ -350,10 +343,10 @@ void CMatrix::transform( CPoint<float> * pDest, const CPoint<float> * pSource ) 
 #endif
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a vertex using
-*           the master matrix
-************************************************************************/
+//
+//  DESC: Function designed to transform a vertex using
+//        the master matrix
+//
 void CMatrix::transform( CRect<float> & dest, const CRect<float> & source ) const
 {
     // Transform vertex by master matrix:
@@ -374,11 +367,11 @@ void CMatrix::transform( CRect<float> & dest, const CRect<float> & source ) cons
             + matrix[ 13 ];
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a normal. Normals don't have
-*           a position, only direction so we only use the rotation
-*           portion of the matrix.
-************************************************************************/
+//
+//  DESC: Function designed to transform a normal. Normals don't have
+//        a position, only direction so we only use the rotation
+//        portion of the matrix.
+//
 void CMatrix::transform( CNormal<float> & dest, const CNormal<float> & source ) const
 {
     // Transform vertex by master matrix:
@@ -395,11 +388,11 @@ void CMatrix::transform( CNormal<float> & dest, const CNormal<float> & source ) 
            + ( source.z * matrix[ 10 ]);
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a normal. Normals don't have
-*           a position, only direction so we only use the rotation
-*           portion of the matrix.
-************************************************************************/
+//
+//  DESC: Function designed to transform a normal. Normals don't have
+//        a position, only direction so we only use the rotation
+//        portion of the matrix.
+//
 void CMatrix::transform3x3( CPoint<float> & dest, const CPoint<float> & source ) const
 {
 #ifdef MATRIX_USE_SSE
@@ -432,10 +425,10 @@ void CMatrix::transform3x3( CPoint<float> & dest, const CPoint<float> & source )
 #endif
 }
 
-/************************************************************************
-*    DESC:  Function designed to transform a vertex using
-*           the master matrix
-************************************************************************/
+//
+//  DESC: Function designed to transform a vertex using
+//        the master matrix
+//
 void CMatrix::transform( CQuad & dest, const CQuad & source ) const
 {
     // Transform vertex by master matrix:
@@ -443,9 +436,9 @@ void CMatrix::transform( CQuad & dest, const CQuad & source ) const
         transform( dest.point[i], source.point[i] );
 }
 
-/************************************************************************
-*    DESC:  Get the transpose of a matrix
-************************************************************************/
+//
+//  DESC: Get the transpose of a matrix
+//
 CMatrix CMatrix::getTransposeMatrix() const
 {
     CMatrix tmp;
@@ -479,9 +472,9 @@ CMatrix CMatrix::getTransposeMatrix() const
     return tmp;
 }
 
-/************************************************************************
-*    DESC:   Get matrix point in space
-************************************************************************/
+//
+//  DESC: Get matrix point in space
+//
 CPoint<float> CMatrix::getMatrixPoint()
 {
     CPoint<float> source;
@@ -508,9 +501,9 @@ CPoint<float> CMatrix::getMatrixPoint()
     return dest;
 }
 
-/************************************************************************
-*    DESC:   Get matrix rotation
-************************************************************************/
+//
+//  DESC: Get matrix rotation
+//
 CPoint<float> CMatrix::getMatrixRotation()
 {
     CPoint<float> tmp;
@@ -540,9 +533,9 @@ CPoint<float> CMatrix::getMatrixRotation()
     return tmp;
 }
 
-/************************************************************************
-*    DESC: Set the scale
-************************************************************************/
+//
+//  DESC: Set the scale
+//
 void CMatrix::setScale( const CPoint<float> & point )
 {
     // Initialize scaling matrix:
@@ -583,18 +576,18 @@ void CMatrix::setScale( float scaleX, float scaleY, float scaleZ )
     matrix[10] *= scaleZ;
 }
 
-/************************************************************************
-*    DESC: Get the scale
-************************************************************************/
+//
+//  DESC: Get the scale
+//
 CPoint<float> CMatrix::getScale() const
 {
     return CPoint<float>(matrix[0], matrix[5], matrix[10]);
 }
 
 
-/************************************************************************
-*    DESC: Scale the matrix
-************************************************************************/
+//
+//  DESC: Scale the matrix
+//
 void CMatrix::scale( const CPoint<float> & point )
 {
     mergeScale( point.x, point.y, point.z );
@@ -620,9 +613,9 @@ void CMatrix::scale( float scaleX, float scaleY, float scaleZ )
     mergeScale( scaleX, scaleY, scaleZ );
 }
 
-/************************************************************************
-*    DESC:  scale and merge
-************************************************************************/
+//
+//  DESC: scale and merge
+//
 void CMatrix::mergeScale( float x, float y, float z )
 {
     float temp[ 16 ];
@@ -639,9 +632,9 @@ void CMatrix::mergeScale( float x, float y, float z )
     mergeMatrix( temp );
 }
 
-/************************************************************************
-*    DESC:  Inverses this matrix. Assumes that the last column is [0 0 0 1]
-************************************************************************/
+//
+//  DESC: Inverses this matrix. Assumes that the last column is [0 0 0 1]
+//
 bool CMatrix::inverse()
 {
     const float EPSILON_E5((float)(1E-5));
@@ -689,9 +682,9 @@ bool CMatrix::inverse()
     return true;
 }
 
-/************************************************************************
-*    DESC:  Full 4x4 matrix inversion
-************************************************************************/
+//
+//  DESC: Full 4x4 matrix inversion
+//
 bool CMatrix::invert()
 {
     float inv[16];
@@ -821,33 +814,33 @@ bool CMatrix::invert()
     return true;
 }
 
-/************************************************************************
-*    DESC:  Inverse the X.
-************************************************************************/
+//
+//  DESC: Inverse the X.
+//
 void CMatrix::invertX()
 {
     matrix[12] = -matrix[12];
 }
 
-/************************************************************************
-*    DESC:  Inverse the Y.
-************************************************************************/
+//
+//  DESC: Inverse the Y.
+//
 void CMatrix::invertY()
 {
     matrix[13] = -matrix[13];
 }
 
-/************************************************************************
-*    DESC:  Inverse the Z.
-************************************************************************/
+//
+//  DESC: Inverse the Z.
+//
 void CMatrix::invertZ()
 {
     matrix[14] = -matrix[14];
 }
 
-/************************************************************************
-*    DESC:  Set the quaternion
-************************************************************************/
+//
+//  DESC: Set the quaternion
+//
 void CMatrix::set( const CQuaternion & quat )
 {
     float temp[mMax];
@@ -881,9 +874,9 @@ void CMatrix::set( const CQuaternion & quat )
     mergeMatrix( temp );
 }
 
-/************************************************************************
-*    DESC:  Create the matrix based on where the camera is looking
-************************************************************************/
+//
+//  DESC: Create the matrix based on where the camera is looking
+//
 void CMatrix::lookAt( const CPoint<float> & pos, const CPoint<float> & target, const CPoint<float> & cameraUp )
 {
     CPoint<float> zAxis = target - pos;
@@ -904,9 +897,9 @@ void CMatrix::lookAt( const CPoint<float> & pos, const CPoint<float> & target, c
     matrix[m33] = 1.f;
 }
 
-/************************************************************************
-*    DESC:  Calculate an orthographic matrix
-************************************************************************/
+//
+//  DESC: Calculate an orthographic matrix
+//
 void CMatrix::orthographicRH( float w, float h, float zn, float zf )
 {
     // Formula for a right handed orthographic matrix
@@ -939,9 +932,9 @@ void CMatrix::orthographicLH( float w, float h, float zn, float zf )
     matrix[m32] = -zn / (zf-zn);
 }
 
-/************************************************************************
-*    DESC:  Calculate an perspective matrix
-************************************************************************/
+//
+//  DESC: Calculate an perspective matrix
+//
 void CMatrix::perspectiveFovRH( float fovy, float aspect, float zn, float zf )
 {
     // Formula for a right handed perspective matrix
@@ -988,9 +981,9 @@ void CMatrix::perspectiveFovLH( float fovy, float aspect, float zn, float zf )
     matrix[m33] = 0;
 }
 
-/************************************************************************
-*    DESC:	Multiply the matrices only using the rotation/scale portion
-************************************************************************/
+//
+//  DESC: Multiply the matrices only using the rotation/scale portion
+//
 void CMatrix::multiply3x3( const CMatrix & obj )
 {
 #ifdef MATRIX_USE_SSE
@@ -1036,9 +1029,9 @@ void CMatrix::multiply3x3( const CMatrix & obj )
 #endif
 }
 
-/************************************************************************
-*    DESC:  Rotate the matrix along the z axis
-************************************************************************/
+//
+//  DESC: Rotate the matrix along the z axis
+//
 void CMatrix::rotateZ( float dest[mMax], float value, int rotFlags )
 {
     float cosZ = cos(value);
@@ -1050,9 +1043,9 @@ void CMatrix::rotateZ( float dest[mMax], float value, int rotFlags )
     dest[5] = cosZ;
 }
 
-/************************************************************************
-*    DESC:  Rotate the matrix along the y axis
-************************************************************************/
+//
+//  DESC: Rotate the matrix along the y axis
+//
 void CMatrix::rotateY( float dest[mMax], float value, int rotFlags )
 {
     float cosY = cos(value);
@@ -1086,9 +1079,9 @@ void CMatrix::rotateY( float dest[mMax], float value, int rotFlags )
     }
 }
 
-/************************************************************************
-*    DESC:  Rotate the matrix along the x axis
-************************************************************************/
+//
+//  DESC: Rotate the matrix along the x axis
+//
 void CMatrix::rotateX( float dest[mMax], float value, int rotFlags )
 {
     float cosX = cos(value);
@@ -1157,9 +1150,9 @@ void CMatrix::rotateX( float dest[mMax], float value, int rotFlags )
     }
 }
 
-/************************************************************************
-*    DESC:  Use a point to set a row
-************************************************************************/
+//
+//  DESC: Use a point to set a row
+//
 void CMatrix::setRow( int row, const CPoint<float> & point )
 {
     float *pRow = matrix + (row * 4);
@@ -1169,9 +1162,9 @@ void CMatrix::setRow( int row, const CPoint<float> & point )
     *pRow = point.z;
 }
 
-/************************************************************************
-*    DESC:  Use a point to set a column
-************************************************************************/
+//
+//  DESC: Use a point to set a column
+//
 void CMatrix::setColumn( const int col, const float x, const float y, const float z )
 {
     float *pCol = matrix + col;
@@ -1181,9 +1174,9 @@ void CMatrix::setColumn( const int col, const float x, const float y, const floa
     *pCol = z;
 }
 
-/************************************************************************
-*    DESC:  The multiplication operator
-************************************************************************/
+//
+//  DESC: The multiplication operator
+//
 CMatrix CMatrix::operator * ( const CMatrix & obj ) const
 {
     alignas(16) float tmp[mMax];
@@ -1221,9 +1214,9 @@ CMatrix CMatrix::operator * ( const CMatrix & obj ) const
     return CMatrix(tmp);
 }
 
-/************************************************************************
-*    DESC:  The multiplication operator
-************************************************************************/
+//
+//  DESC: The multiplication operator
+//
 CMatrix CMatrix::operator *= ( const CMatrix & obj )
 {
 #ifdef MATRIX_USE_SSE
@@ -1263,9 +1256,9 @@ CMatrix CMatrix::operator *= ( const CMatrix & obj )
     return *this;
 }
 
-/************************************************************************
-*    DESC:  The = operator
-************************************************************************/
+//
+//  DESC: The = operator
+//
 CMatrix CMatrix::operator = ( const float mat[4][4] )
 {
     for( int i = 0; i < 4; ++i )
@@ -1275,9 +1268,9 @@ CMatrix CMatrix::operator = ( const float mat[4][4] )
     return *this;
 }
 
-/************************************************************************
-*    DESC:  The [] operator
-************************************************************************/
+//
+//  DESC: The [] operator
+//
 float CMatrix::operator [] ( uint index ) const
 {
     if( index >= mMax )
@@ -1296,9 +1289,9 @@ float & CMatrix::operator [] ( uint index )
     return matrix[index];
 }
 
-/************************************************************************
-*    DESC:  The () operator
-************************************************************************/
+//
+//  DESC: The () operator
+//
 const float * CMatrix::operator () () const
 {
     return matrix;

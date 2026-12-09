@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       vertexbuffermanager.h
-*
-*    DESCRIPTION:     vertex buffer manager class singleton
-************************************************************************/  
+//
+//  FILE:  vertexbuffermanager.h
+//  DESC:  vertex buffer manager class singleton
+//
 
 #ifndef __vertex_buffer_manager_h__
 #define __vertex_buffer_manager_h__

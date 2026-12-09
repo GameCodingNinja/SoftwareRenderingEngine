@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       statcounter.cpp
-*
-*    DESCRIPTION:     3D stat counter class singleton
-************************************************************************/
+//
+//  FILE:  statcounter.cpp
+//  DESC:  3D stat counter class singleton
+//
 
 // Physical component dependency
 #include <utilities/statcounter.h>
@@ -13,9 +12,9 @@
 #include <utilities/genfunc.h>
 #include <utilities/highresolutiontimer.h>
 
-/************************************************************************
-*    desc:  Constructer                                                             
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CStatCounter::CStatCounter()
     : m_cycleCounter(0),
       m_scriptContexCounter(0),
@@ -27,20 +26,19 @@ CStatCounter::CStatCounter()
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CStatCounter::~CStatCounter()
 {
 
 }
 
 
-/************************************************************************
-*    desc:  Have we run through one cycle.
-*
-*	 ret: bool - true if one cycle has been completed
-************************************************************************/
+//
+//  DESC: Have we run through one cycle.
+//  RET: bool - true if one cycle has been completed
+//
 void CStatCounter::IncCycle( IWindow * pWindow )
 {
     // These counters are incremeented each game loop cycle so they can
@@ -63,9 +61,9 @@ void CStatCounter::IncCycle( IWindow * pWindow )
 }
 
 
-/************************************************************************
-*    desc:  Reset the counter                                                             
-************************************************************************/
+//
+//  DESC: Reset the counter
+//
 void CStatCounter::ResetCounters()
 {
     m_cObjCounter = 0;
@@ -77,9 +75,9 @@ void CStatCounter::ResetCounters()
 }
 
 
-/************************************************************************
-*    desc:  Get the stat string                                                             
-************************************************************************/
+//
+//  DESC: Get the stat string
+//
 const std::string & CStatCounter::GetStatString()
 {
     m_statStr = NGenFunc::FormatString("fps: %d - scx: %d of %d - vis: %d",// - xObjs: %2% - cObjs: %3% - Shadows: %4% - PlayerPos: %5%x %6%y - Vid Mem Used: %7% megs
@@ -98,9 +96,9 @@ const std::string & CStatCounter::GetStatString()
 }
 
 
-/************************************************************************
-*    desc:  Inc the display counter                                                             
-************************************************************************/
+//
+//  DESC: Inc the display counter
+//
 void CStatCounter::incDisplayCounter( size_t i )
 {
     m_vObjCounter += i;
@@ -108,9 +106,9 @@ void CStatCounter::incDisplayCounter( size_t i )
 }
 
 
-/************************************************************************
-*    desc:  Inc the collision counter                                                             
-************************************************************************/
+//
+//  DESC: Inc the collision counter
+//
 void CStatCounter::IncCollisionCounter( size_t i )
 {
     m_cObjCounter += i;
@@ -118,9 +116,9 @@ void CStatCounter::IncCollisionCounter( size_t i )
 }
 
 
-/************************************************************************
-*    desc:  Inc the script contex counter                                                             
-************************************************************************/
+//
+//  DESC: Inc the script contex counter
+//
 void CStatCounter::IncScriptContexCounter()
 {
     ++m_scriptContexCounter;
@@ -128,9 +126,9 @@ void CStatCounter::IncScriptContexCounter()
 }
 
 
-/************************************************************************
-*    desc:  Inc the active script contex counter                                                             
-************************************************************************/
+//
+//  DESC: Inc the active script contex counter
+//
 void CStatCounter::IncActiveScriptContexCounter()
 {
     ++m_activeContexCounter;

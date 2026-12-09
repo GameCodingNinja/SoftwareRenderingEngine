@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       radian.h
-*
-*    DESCRIPTION:     3D Radian class
-************************************************************************/  
+//
+//  FILE:  radian.h
+//  DESC:  3D Radian class
+//
 
 #ifndef __radian_h__
 #define __radian_h__

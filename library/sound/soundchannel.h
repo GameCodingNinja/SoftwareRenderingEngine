@@ -1,12 +1,11 @@
 
-/************************************************************************
-*    FILE NAME:       soundchannel.h
-*
-*    DESCRIPTION:     Named sound channel: the one sound playing for a
-*                     purpose (such as the game's "music"), plus sounds
-*                     saved by name to come back to. CSoundMgr owns the
-*                     channels.
-************************************************************************/
+//
+//  FILE:  soundchannel.h
+//  DESC:  Named sound channel: the one sound playing for a
+//         purpose (such as the game's "music"), plus sounds
+//         saved by name to come back to. CSoundMgr owns the
+//         channels.
+//
 
 #ifndef __sound_channel_h__
 #define __sound_channel_h__

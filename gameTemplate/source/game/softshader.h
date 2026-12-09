@@ -1,18 +1,17 @@
-/************************************************************************
-*    FILE NAME:       softshader.h
-*
-*    DESCRIPTION:     Software shader interface and built-in shaders.
-*                     A shader is a function called per-pixel during
-*                     scanline rasterization.
-************************************************************************/
+//
+//  FILE:  softshader.h
+//  DESC:  Software shader interface and built-in shaders.
+//         A shader is a function called per-pixel during
+//         scanline rasterization.
+//
 
 #pragma once
 
 #include <softwareRender/renderdefs.h>
 
-/************************************************************************
-*    Built-in shaders
-************************************************************************/
+//
+//  Built-in shaders
+//
 namespace NShader
 {
     // Default: write the texel as-is
@@ -142,5 +141,4 @@ namespace NShader
         *pDBuffer = (255u << 24) | (r << 16) | (g << 8) | b;
         return true;
     }
-
 }

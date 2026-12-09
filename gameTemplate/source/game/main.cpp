@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       main.cpp
-*
-*    DESCRIPTION:     main class
-************************************************************************/
+//
+//  FILE:  main.cpp
+//  DESC:  main class
+//
 
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>

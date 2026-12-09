@@ -1,12 +1,11 @@
 
-/************************************************************************
-*    FILE NAME:       nodedatalist.h
-*
-*    DESCRIPTION:     Based on how the XML is written, creates a node
-*                     list for easy Parent/child node creation.
-*                     Recursively parses the XML tree into a flat
-*                     vector of CNodeData with parent/child IDs.
-************************************************************************/
+//
+//  FILE:  nodedatalist.h
+//  DESC:  Based on how the XML is written, creates a node
+//         list for easy Parent/child node creation.
+//         Recursively parses the XML tree into a flat
+//         vector of CNodeData with parent/child IDs.
+//
 
 #pragma once
 

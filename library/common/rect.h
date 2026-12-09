@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       rect.h
-*
-*    DESCRIPTION:     Rect class
-************************************************************************/  
+//
+//  FILE:  rect.h
+//  DESC:  Rect class
+//
 
 #pragma once
 
@@ -18,9 +17,9 @@ public:
     // size values.
     type x1, y1, x2, y2;
 
-    /************************************************************************                                                             
-    *    desc:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
 
     CRect():x1(0),y1(0),x2(0),y2(0)
     { }
@@ -34,9 +33,9 @@ public:
     CRect( type _x1, type _y1, type _x2, type _y2 ):x1(_x1),y1(_y1),x2(_x2),y2(_y2)
     { }
 
-    /************************************************************************                                                             
-    *    desc:  Get functions
-    ************************************************************************/
+    //
+    //  DESC: Get functions
+    //
     type getX1() const
     { return x1; }
 
@@ -79,9 +78,9 @@ public:
         y2 = y1 + frameHeight;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Does this size not have any data? 
-    ************************************************************************/
+    //
+    //  DESC: Does this size not have any data?
+    //
     bool isEmpty() const
     {
         return ( isX1Empty() && isX2Empty() && isY1Empty() && isY2Empty() );
@@ -139,10 +138,10 @@ public:
         #endif
     }
 
-    /************************************************************************                                                             
-    *    desc:  Is the point in the rect
-    *           Note: Fast but does not work when rect is rotated
-    ************************************************************************/
+    //
+    //  DESC: Is the point in the rect
+    //  NOTE: Fast but does not work when rect is rotated
+    //
     bool isPointInRect( type x, type y )
     {
         if( ((x > x1) && (x < x2)) && ((y > y1) && (y < y2)) )

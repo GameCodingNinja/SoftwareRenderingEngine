@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       softwareRender.cpp
-*
-*    DESCRIPTION:     Software Rendering device
-************************************************************************/
+//
+//  FILE:  softwareRender.cpp
+//  DESC:  Software Rendering device
+//
 
 // Physical component dependency
 #include <softwareRender/softwareRender.h>
@@ -45,9 +44,9 @@ void RenderStripFixedFunction2d( const std::vector<const CRender2d *> * pTriList
 void RenderTriStripFixedFunction3d( const CRender3d & render, int yMin, int yMax );
 void RenderStripFixedFunction3d( const std::vector<const CRender3d *> * pTriList, int yMin, int yMax );
 
-/************************************************************************
-*    desc:  Compute and cache triangle Y bounds for strip binning
-************************************************************************/
+//
+//  DESC: Compute and cache triangle Y bounds for strip binning
+//
 template<typename T>
 void CalcTriYBounds( T & tri )
 {
@@ -60,9 +59,9 @@ void CalcTriYBounds( T & tri )
     }
 }
 
-/************************************************************************
-*    desc:  Bin triangles into per-strip vectors based on cached Y bounds
-************************************************************************/
+//
+//  DESC: Bin triangles into per-strip vectors based on cached Y bounds
+//
 template<typename T>
 void BinTriangles( const std::vector<T> & triList, std::vector<std::vector<const T *>> & stripBins, int screenH, size_t threads )
 {
@@ -81,9 +80,9 @@ void BinTriangles( const std::vector<T> & triList, std::vector<std::vector<const
     }
 }
 
-/************************************************************************
-*    desc:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CSoftwareRender::CSoftwareRender()
 {
     // Setup default lights (ambient + directional)
@@ -109,16 +108,16 @@ CSoftwareRender::CSoftwareRender()
     m_defaultLights.push_back( spot );*/
 }
 
-/************************************************************************
-*    desc:  destructor                                                             
-************************************************************************/
+//
+//  DESC: destructor
+//
 CSoftwareRender::~CSoftwareRender()
 {
 }
 
-/***************************************************************************
-*   desc:  Set the surface data from a framebuffer
-****************************************************************************/
+//
+//  DESC: Set the surface data from a framebuffer
+//
 void CSoftwareRender::setSurface( IFrameBuffer * pFrameBuffer )
 {
     if( pFrameBuffer == nullptr )
@@ -162,9 +161,9 @@ void CSoftwareRender::setSurface( IFrameBuffer * pFrameBuffer )
     m_zBuffer.resize( m_surfaceData.w * m_surfaceData.h, 0 );
 }
 
-/***************************************************************************
-*   desc:  Compute per-vertex Gouraud lighting color
-****************************************************************************/
+//
+//  DESC: Compute per-vertex Gouraud lighting color
+//
 CColor<float> CSoftwareRender::computeVertexLighting(
     const CPoint<float> & transNorm,
     const CPoint<float> & viewPos,
@@ -359,10 +358,10 @@ CColor<float> CSoftwareRender::computeVertexLighting(
     return litColor;
 }
 
-/***************************************************************************
-*   Perspective Projection: ((trans.vert[0].vert.x / trans.vert[0].vert.z) * m_halfSize.w) + m_halfSize.w + 0.5f;
-*   Orthographic Projection: (trans.vert[0].vert.x * m_halfSize.w) + m_halfSize.w + 0.5f;
-****************************************************************************/
+//
+//  Perspective Projection: ((trans.vert[0].vert.x / trans.vert[0].vert.z) * m_halfSize.w) + m_halfSize.w + 0.5f;
+//  Orthographic Projection: (trans.vert[0].vert.x * m_halfSize.w) + m_halfSize.w + 0.5f;
+//
 void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d & visualComponent )
 {
     CVertex * pVert = (CVertex *)visualComponent.getVBO();
@@ -454,18 +453,18 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
     }
 }
 
-/***************************************************************************
-*   desc:  Render all triangles within a horizontal screen strip
-****************************************************************************/
+//
+//  DESC: Render all triangles within a horizontal screen strip
+//
 void RenderStrip2d( const std::vector<const CRender2d *> * pTriList, int yMin, int yMax )
 {
     for( const auto * pTri : *pTriList )
         RenderTriStrip2d( *pTri, yMin, yMax );
 }
 
-/***************************************************************************
-*   desc:  Render a single triangle, only writing scanlines in [yMin, yMax)
-****************************************************************************/
+//
+//  DESC: Render a single triangle, only writing scanlines in [yMin, yMax)
+//
 void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
 {
     // Define all the variables up here for speed reasons.
@@ -640,20 +639,20 @@ void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
     }
 }
 
-/***************************************************************************
-*   desc:  Clear the z-buffer for a new frame
-****************************************************************************/
+//
+//  DESC: Clear the z-buffer for a new frame
+//
 void CSoftwareRender::clearZBuffer()
 {
     std::memset( m_zBuffer.data(), 0, m_zBuffer.size() * sizeof(int32_t) );
 }
 
-/***************************************************************************
-*   desc:  Render 3D with perspective projection, near-Z clipping, and z-buffer.
-*          Near-Z clipping uses the Sutherland-Hodgman algorithm against
-*          the near plane (W >= nearClip), following the legacy tri3D approach.
-*          Clipping is done in clip space before projection.
-****************************************************************************/
+//
+//  DESC: Render 3D with perspective projection, near-Z clipping, and z-buffer.
+//        Near-Z clipping uses the Sutherland-Hodgman algorithm against
+//        the near plane (W >= nearClip), following the legacy tri3D approach.
+//        Clipping is done in clip space before projection.
+//
 void CSoftwareRender::render3D( const CMatrix & matrix, const CMatrix & modelViewMatrix, const CVisualComponent3d & visualComponent )
 {
     CVertex * pVert = (CVertex *)visualComponent.getVBO();
@@ -964,25 +963,24 @@ void CSoftwareRender::render3D( const CMatrix & matrix, const CMatrix & modelVie
     }
 }
 
-/***************************************************************************
-*   desc:  Render all 3D triangles within a horizontal screen strip
-****************************************************************************/
+//
+//  DESC: Render all 3D triangles within a horizontal screen strip
+//
 void RenderStrip3d( const std::vector<const CRender3d *> * pTriList, int yMin, int yMax )
 {
     for( const auto * pTri : *pTriList )
         RenderTriStrip3d( *pTri, yMin, yMax );
 }
 
-/***************************************************************************
-*   desc:  Render a single 3D triangle with z-buffer and perspective-correct
-*          texture mapping, only writing scanlines in [yMin, yMax).
-*
-*          Follows the approach from the legacy tri3D library:
-*          - Edge walking with left/right slope interpolation
-*          - Per-pixel z-buffer depth testing
-*          - Perspective-correct texture mapping via 1/Z, U/Z, V/Z
-*          - Affine subdivision every 16 pixels for speed
-****************************************************************************/
+//
+//  DESC: Render a single 3D triangle with z-buffer and perspective-correct
+//        texture mapping, only writing scanlines in [yMin, yMax).
+//        Follows the approach from the legacy tri3D library:
+//        - Edge walking with left/right slope interpolation
+//        - Per-pixel z-buffer depth testing
+//        - Perspective-correct texture mapping via 1/Z, U/Z, V/Z
+//        - Affine subdivision every 16 pixels for speed
+//
 void RenderTriStrip3d( const CRender3d & render, int yMin, int yMax )
 {
     // Define all the variables up here for speed reasons
@@ -1427,9 +1425,9 @@ void RenderTriStrip3d( const CRender3d & render, int yMin, int yMax )
 }
 
 
-/***************************************************************************
-*   desc:  Render 2D fixed-function (orthographic, no shader)
-****************************************************************************/
+//
+//  DESC: Render 2D fixed-function (orthographic, no shader)
+//
 void CSoftwareRender::renderFixedFunction2D( const CMatrix & matrix, const CVisualComponent2d & visualComponent )
 {
     CVertex * pVert = (CVertex *)visualComponent.getVBO();

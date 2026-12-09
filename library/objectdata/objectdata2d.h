@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       objectdata2d.h
-*
-*    DESCRIPTION:     Class that holds a 2D object data for
-************************************************************************/
+//
+//  FILE:  objectdata2d.h
+//  DESC:  Class that holds a 2D object data for
+//
 
 #ifndef __object_data_2d_h__
 #define __object_data_2d_h__

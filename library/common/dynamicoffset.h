@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       dynamicoffset.h
-*
-*    DESCRIPTION:     Dynamic Offset class
-************************************************************************/  
+//
+//  FILE:  dynamicoffset.h
+//  DESC:  Dynamic Offset class
+//
 
 #ifndef __dynamic_offset_h__
 #define __dynamic_offset_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       igamestate.h
-*
-*    DESCRIPTION:     gamestate interface Class
-************************************************************************/
+//
+//  FILE:  igamestate.h
+//  DESC:  gamestate interface Class
+//
 
 #ifndef __i_game_state_h__
 #define __i_game_state_h__

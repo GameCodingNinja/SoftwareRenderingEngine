@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       statcounter.h
-*
-*    DESCRIPTION:     3D stat counter class singleton
-************************************************************************/  
+//
+//  FILE:  statcounter.h
+//  DESC:  3D stat counter class singleton
+//
 
 #ifndef __stat_counter_h__
 #define __stat_counter_h__

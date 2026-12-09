@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       xmlparsehelper.cpp
-*
-*    DESCRIPTION:     General xml parse helper functions
-************************************************************************/            
+//
+//  FILE:  xmlparsehelper.cpp
+//  DESC:  General xml parse helper functions
+//
 
 // Physical component dependency
 #include <utilities/xmlparsehelper.h>
@@ -17,11 +16,10 @@
 
 namespace NParseHelper
 {
-    /************************************************************************
-    *    desc:  Load the 2d vertex
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the 2d vertex
+    //  PARAM: node - passed in node
+    //
     /*CVertex LoadVertex2d( const XMLNode & node )
     {
         CVertex vert2D;
@@ -49,11 +47,10 @@ namespace NParseHelper
     }*/
 
 
-    /************************************************************************
-    *    desc:  Load the position
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the position
+    //  PARAM: node - passed in node
+    //
     CPoint<float> loadPosition( const XMLNode & node, bool & loaded )
     {
         CPoint<float> point;
@@ -87,11 +84,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the direction
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the direction
+    //  PARAM: node - passed in node
+    //
     CPoint<float> loadDirection( const XMLNode & node, bool & loaded )
     {
         CPoint<float> point;
@@ -127,11 +123,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the rotation
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the rotation
+    //  PARAM: node - passed in node
+    //
     CPoint<float> loadRotation( const XMLNode & node, bool & loaded )
     {
         CPoint<float> point;
@@ -165,11 +160,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the scale
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the scale
+    //  PARAM: node - passed in node
+    //
     CPoint<float> loadScale( const XMLNode & node, bool & loaded )
     {
         CPoint<float> point(1,1,1);
@@ -209,11 +203,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the color
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the color
+    //  PARAM: node - passed in node
+    //
     CColor<float> loadColor( const XMLNode & node, const CColor<float> & currentColor )
     {
         CColor<float> color( currentColor );
@@ -242,11 +235,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the size
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the size
+    //  PARAM: node - passed in node
+    //
     CSize<int> loadSize( const XMLNode & node )
     {
         CSize<int> size;
@@ -263,11 +255,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the rect
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the rect
+    //  PARAM: node - passed in node
+    //
     CRect<int> loadRect( const XMLNode & node )
     {
         CRect<int> rect;
@@ -290,11 +281,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the rotation
-    *
-    *    param: node - passed in node
-    ************************************************************************/
+    //
+    //  DESC: Load the rotation
+    //  PARAM: node - passed in node
+    //
     /*pair<int,int> LoadDivisions( const XMLNode & node )
     {
         pair<int,int> divisions;
@@ -310,12 +300,11 @@ namespace NParseHelper
     }*/
 
 
-    /************************************************************************
-    *    desc:  Load the horizontal alignment
-    *
-    *    param: node - passed in node
-    *           horzAlignment - passed in default alignment
-    ************************************************************************/
+    //
+    //  DESC: Load the horizontal alignment
+    //  PARAM: node - passed in node
+    //         horzAlignment - passed in default alignment
+    //
     NDefs::EHorzAlignment loadHorzAlignment( const XMLNode & node, NDefs::EHorzAlignment horzAlignment )
     {
         NDefs::EHorzAlignment horzAlign = horzAlignment;
@@ -338,12 +327,11 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the vertical alignment
-    *
-    *    param: node - passed in node
-    *           horzAlignment - passed in default alignment
-    ************************************************************************/
+    //
+    //  DESC: Load the vertical alignment
+    //  PARAM: node - passed in node
+    //         horzAlignment - passed in default alignment
+    //
     NDefs::EVertAlignment loadVertAlignment( const XMLNode & node, NDefs::EVertAlignment vertAlignment )
     {
         NDefs::EVertAlignment vertAlign = vertAlignment;
@@ -366,13 +354,12 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load the dynamic offset
-    *
-    *    param: node - passed in node
-    *           dynamicOffset - bitmask to set
-    *           dynamicOffsetPt - point to set
-    ************************************************************************/
+    //
+    //  DESC: Load the dynamic offset
+    //  PARAM: node - passed in node
+    //         dynamicOffset - bitmask to set
+    //         dynamicOffsetPt - point to set
+    //
     CDynamicOffset loadDynamicOffset( const XMLNode & node )
     {
         CDynamicOffset dynamicOffset;
@@ -420,10 +407,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Throw if the node has an attribute that is not in the
-    *           allowed list
-    ************************************************************************/
+    //
+    //  DESC: Throw if the node has an attribute that is not in the
+    //        allowed list
+    //
     void checkAttributes( const XMLNode & node, std::initializer_list<const char *> allowed, const std::string & context )
     {
         for( int i = 0; i < node.nAttribute(); ++i )
@@ -447,10 +434,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load a "true"/"false" attribute, or the default when it
-    *           is not set
-    ************************************************************************/
+    //
+    //  DESC: Load a "true"/"false" attribute, or the default when it
+    //        is not set
+    //
     bool loadBool( const XMLNode & node, const char * name, bool defaultValue, const std::string & context )
     {
         bool value = defaultValue;
@@ -479,10 +466,10 @@ namespace NParseHelper
     }
 
 
-    /************************************************************************
-    *    desc:  Load a number within [minValue, maxValue], or the default
-    *           when it is not set
-    ************************************************************************/
+    //
+    //  DESC: Load a number within [minValue, maxValue], or the default
+    //        when it is not set
+    //
     float loadFloat( const XMLNode & node, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context )
     {
         float value = defaultValue;

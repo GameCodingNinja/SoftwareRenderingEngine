@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       lightdefs.h
-*
-*    DESCRIPTION:     Lighting type definitions
-************************************************************************/
+//
+//  FILE:  lightdefs.h
+//  DESC:  Lighting type definitions
+//
 
 #ifndef __light_defs_h__
 #define __light_defs_h__

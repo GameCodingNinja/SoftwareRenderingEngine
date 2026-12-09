@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       settings.cpp
-*
-*    DESCRIPTION:     game settings class
-************************************************************************/
+//
+//  FILE:  settings.cpp
+//  DESC:  game settings class
+//
 
 // Physical component dependency
 #include <utilities/settings.h>
@@ -14,9 +13,9 @@
 #include <cmath>
 #include <algorithm>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CSettings::CSettings() :
     m_size(1024,768),
     m_default_size(1024,768),
@@ -38,17 +37,17 @@ CSettings::CSettings() :
 }
 
 
-/************************************************************************
-*    DESC:  destructor
-************************************************************************/
+//
+//  DESC: destructor
+//
 CSettings::~CSettings()
 {
 }
 
 
-/************************************************************************
-*    DESC:  Load settings data from xml file
-************************************************************************/
+//
+//  DESC: Load settings data from xml file
+//
 void CSettings::loadFromXML( const std::string & filePath )
 {
     m_filePath = filePath;
@@ -151,9 +150,9 @@ void CSettings::loadFromXML( const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Calculate the ratios
-************************************************************************/
+//
+//  DESC: Calculate the ratios
+//
 void CSettings::calcRatio()
 {
     // Height and width screen ratio for perspective projection
@@ -179,9 +178,9 @@ void CSettings::calcRatio()
 }
 
 
-/************************************************************************
-*    DESC:  Get/Set game window size
-************************************************************************/
+//
+//  DESC: Get/Set game window size
+//
 const CSize<float> & CSettings::getSize() const
 {
     return m_size;
@@ -192,98 +191,98 @@ void CSettings::setSize( const CSize<float> & size )
     m_size = size;
 }
 
-/************************************************************************
-*    DESC:  Get game window size / 2
-************************************************************************/
+//
+//  DESC: Get game window size / 2
+//
 const CSize<float> & CSettings::getSizeHalf() const
 {
     return m_size_half;
 }
 
-/************************************************************************
-*    DESC:  Get the view angle
-************************************************************************/
+//
+//  DESC: Get the view angle
+//
 float CSettings::getViewAngle() const
 {
     return m_viewAngle;
 }
 
-/************************************************************************
-*    DESC:  Get the minimum z distance
-************************************************************************/
+//
+//  DESC: Get the minimum z distance
+//
 float CSettings::getMinZdist() const
 {
     return m_minZdist;
 }
 
-/************************************************************************
-*    DESC:  Get the maximum z distance
-************************************************************************/
+//
+//  DESC: Get the maximum z distance
+//
 float CSettings::getMaxZdist() const
 {
     return m_maxZdist;
 }
 
-/************************************************************************
-*    DESC:  Get the default size
-************************************************************************/
+//
+//  DESC: Get the default size
+//
 const CSize<float> & CSettings::getDefaultSize() const
 {
     return m_default_size;
 }
 
-/************************************************************************
-*    DESC:  Get the default size in half
-************************************************************************/
+//
+//  DESC: Get the default size in half
+//
 const CSize<float> & CSettings::getDefaultSizeHalf() const
 {
     return m_default_size_half;
 }
 
-/************************************************************************
-*    DESC:  Height and width screen ratio for orthographic objects
-*           The difference between screen and the default size
-************************************************************************/
+//
+//  DESC: Height and width screen ratio for orthographic objects
+//        The difference between screen and the default size
+//
 const CSize<float> & CSettings::getOrthoAspectRatio() const
 {
     return m_orthoAspectRatio;
 }
 
-/************************************************************************
-*    DESC:  Height and width screen ratio for perspective projection
-************************************************************************/
+//
+//  DESC: Height and width screen ratio for perspective projection
+//
 const CSize<float> & CSettings::getScreenAspectRatio() const
 {
     return m_screenAspectRatio;
 }
 
-/************************************************************************
-*    DESC:  Get the screen ratio (ortho aspect ratio - legacy alias)
-************************************************************************/
+//
+//  DESC: Get the screen ratio (ortho aspect ratio - legacy alias)
+//
 const CSize<float> & CSettings::getScreenRatio() const
 {
     return m_orthoAspectRatio;
 }
 
-/************************************************************************
-*    DESC:  Get the device ratio
-************************************************************************/
+//
+//  DESC: Get the device ratio
+//
 float CSettings::getDeviceRatio() const
 {
     return m_deviceRatio;
 }
 
-/************************************************************************
-*    DESC:  Get the native aspect ratio (fixed at startup)
-************************************************************************/
+//
+//  DESC: Get the native aspect ratio (fixed at startup)
+//
 float CSettings::getNativeAspectRatio() const
 {
     return m_nativeAspectRatio;
 }
 
-/************************************************************************
-*    DESC:  Get/Set VSync
-************************************************************************/
+//
+//  DESC: Get/Set VSync
+//
 bool CSettings::getVSync() const
 {
     return m_vSync;
@@ -294,9 +293,9 @@ void CSettings::setVSync( bool value )
     m_vSync = value;
 }
 
-/************************************************************************
-*    DESC:  Get/Set full screen
-************************************************************************/
+//
+//  DESC: Get/Set full screen
+//
 bool CSettings::getFullScreen() const
 {
     return m_fullScreen;
@@ -307,9 +306,9 @@ void CSettings::setFullScreen( bool value )
     m_fullScreen = value;
 }
 
-/************************************************************************
-*    DESC:  Get the sound device settings
-************************************************************************/
+//
+//  DESC: Get the sound device settings
+//
 int CSettings::getFrequency() const
 {
     return m_frequency;
@@ -325,9 +324,9 @@ int CSettings::getChunkSize() const
     return m_chunkSize;
 }
 
-/************************************************************************
-*    DESC:  Get the number of mixer channels for each sound type
-************************************************************************/
+//
+//  DESC: Get the number of mixer channels for each sound type
+//
 int CSettings::getMusicChannelCount() const
 {
     return m_musicChannels;
@@ -348,17 +347,17 @@ int CSettings::getEffectChannelCount() const
     return m_effectChannels;
 }
 
-/************************************************************************
-*    DESC:  Get the projection type
-************************************************************************/
+//
+//  DESC: Get the projection type
+//
 NDefs::EProjectionType CSettings::getProjectionType() const
 {
     return m_projectionType;
 }
 
-/************************************************************************
-*    DESC:  Save the settings file
-************************************************************************/
+//
+//  DESC: Save the settings file
+//
 void CSettings::saveSettings()
 {
     if( !m_mainNode.isEmpty() )

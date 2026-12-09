@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       runstate.h
-*
-*    DESCRIPTION:     CRunState Class State. Runs the game for the
-*                     rest of the session.
-************************************************************************/
+//
+//  FILE:  runstate.h
+//  DESC:  CRunState Class State. Runs the game for the
+//         rest of the session.
+//
 
 #ifndef __run_state_h__
 #define __run_state_h__

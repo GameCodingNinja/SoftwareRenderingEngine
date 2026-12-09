@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       ojectvisualdata2d.h
-*
-*    DESCRIPTION:     Class containing the 2D object's visual data
-************************************************************************/
+//
+//  FILE:  ojectvisualdata2d.h
+//  DESC:  Class containing the 2D object's visual data
+//
 
 #ifndef __object_visual_data_2d_h__
 #define __object_visual_data_2d_h__

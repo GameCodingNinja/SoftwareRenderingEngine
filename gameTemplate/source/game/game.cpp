@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       game.cpp
-*
-*    DESCRIPTION:     CGame class
-************************************************************************/
+//
+//  FILE:  game.cpp
+//  DESC:  CGame class
+//
 
 // Physical component dependency
 #include "game.h"
@@ -37,9 +36,9 @@
 #include "../state/runstate.h"
 #include "softshader.h"
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CGame::CGame()
     : m_pWindow(nullptr),
       m_pFrameBuffer(nullptr),
@@ -69,9 +68,9 @@ CGame::CGame()
 }   // constructor
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CGame::~CGame()
 {
     // Clean up the sound system before the device is destroyed
@@ -80,9 +79,9 @@ CGame::~CGame()
 }	// destructer
 
 
-/***************************************************************************
-*   desc:  Create the game Window
- ****************************************************************************/
+//
+//  DESC: Create the game Window
+//
 void CGame::Create()
 {
     // Create the window
@@ -98,9 +97,9 @@ void CGame::Create()
 }   // Create
 
 
-/************************************************************************
-*    desc:  Init the game
-************************************************************************/
+//
+//  DESC: Init the game
+//
 void CGame::Init()
 {
     // Show the window
@@ -119,9 +118,9 @@ void CGame::Init()
 }	// Init
 
 
-/***************************************************************************
-*    decs:  Handle the state change
-****************************************************************************/
+//
+//  DESC: Handle the state change
+//
 void CGame::DoStateChange()
 {
     // The startup state is the only one that changes state
@@ -131,9 +130,9 @@ void CGame::DoStateChange()
 }   // DoStateChange */
 
 
-/***************************************************************************
-*   desc:  Poll for game events
-****************************************************************************/
+//
+//  DESC: Poll for game events
+//
 void CGame::PollEvents()
 {
     // Poll native events
@@ -159,9 +158,9 @@ void CGame::PollEvents()
 }   // PollEvents
 
 
-/************************************************************************
-*    desc:  Handle events
-************************************************************************/
+//
+//  DESC: Handle events
+//
 bool CGame::HandleEvent( const CEvent & rEvent )
 {
     if( rEvent.type == EVENT_QUIT )
@@ -195,9 +194,9 @@ bool CGame::HandleEvent( const CEvent & rEvent )
 }	// HandleEvent
 
 
-/***************************************************************************
-*   desc:  Main game loop
-****************************************************************************/
+//
+//  DESC: Main game loop
+//
 bool CGame::GameLoop()
 {
     // Handle the state change
@@ -232,18 +231,18 @@ bool CGame::GameLoop()
 }   // GameLoop
 
 
-/************************************************************************
-*    desc:  Check for collision and react to it.
-************************************************************************/
+//
+//  DESC: Check for collision and react to it.
+//
 void CGame::ReactToCollision()
 {
 
 }	// ReactToCollision
 
 
-/***************************************************************************
-*    decs:  Update animations
-****************************************************************************/
+//
+//  DESC: Update animations
+//
 void CGame::Update()
 {
     // Advance timed sound behavior before the state reacts to this frame
@@ -254,9 +253,9 @@ void CGame::Update()
 }	// Update
 
 
-/***************************************************************************
-*    desc:  Transform game objects
-****************************************************************************/
+//
+//  DESC: Transform game objects
+//
 void CGame::Transform()
 {
     spGameState->Transform();
@@ -264,9 +263,9 @@ void CGame::Transform()
 }	// Transform
 
 
-/***************************************************************************
-*   desc:  Do the rendering
-****************************************************************************/
+//
+//  DESC: Do the rendering
+//
 void CGame::render()
 {
     // Update the software renderer's pixel pointer for the current back buffer
@@ -286,9 +285,9 @@ void CGame::render()
 }   // Render
 
 
-/***************************************************************************
-*   desc:  Display error massage
-****************************************************************************/
+//
+//  DESC: Display error massage
+//
 void CGame::DisplayErrorMsg( const std::string & title, const std::string & msg )
 {
     NGenFunc::PostDebugMsg( "Error: " + title + " - " + msg );
@@ -300,9 +299,9 @@ void CGame::DisplayErrorMsg( const std::string & title, const std::string & msg 
 }   // DisplayErrorMsg
 
 
-/***************************************************************************
-*   desc:  Start the game
-****************************************************************************/
+//
+//  DESC: Start the game
+//
 void CGame::StartGame()
 {
     m_gameRunning = true;
@@ -310,9 +309,9 @@ void CGame::StartGame()
 }   // StartGame
 
 
-/***************************************************************************
-*   desc:  Stop the game
-****************************************************************************/
+//
+//  DESC: Stop the game
+//
 void CGame::StopGame()
 {
     m_gameRunning = false;
@@ -320,11 +319,10 @@ void CGame::StopGame()
 }   // StopGame
 
 
-/***************************************************************************
-*  desc:  Is the game running?
-*
-*  ret: bool - true or false if game is running
-****************************************************************************/
+//
+//  DESC: Is the game running?
+//  RET: bool - true or false if game is running
+//
 bool CGame::IsGameRunning() const
 {
     return m_gameRunning;

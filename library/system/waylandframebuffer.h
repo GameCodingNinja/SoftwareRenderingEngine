@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       waylandframebuffer.h
-*
-*    DESCRIPTION:     Wayland framebuffer implementation using wl_shm
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  waylandframebuffer.h
+//  DESC:  Wayland framebuffer implementation using wl_shm
+//         with double buffering for tear-free rendering.
+//
 
 #ifndef __waylandframebuffer_h__
 #define __waylandframebuffer_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectdata2d.cpp
-*
-*    DESCRIPTION:     Class that holds a 2D object data for
-************************************************************************/
+//
+//  FILE:  objectdata2d.cpp
+//  DESC:  Class that holds a 2D object data for
+//
 
 // Physical component dependency
 #include <objectdata/objectdata2d.h>
@@ -15,9 +14,9 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/xmlparsehelper.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectData2D::CObjectData2D()
     : m_scale(1,1,1),
       m_radius(0),
@@ -26,9 +25,9 @@ CObjectData2D::CObjectData2D()
 }
 
 
-/************************************************************************
-*    desc:  Copy Constructer
-************************************************************************/
+//
+//  DESC: Copy Constructer
+//
 CObjectData2D::CObjectData2D( const CObjectData2D & obj )
 {
     *this = obj;
@@ -36,18 +35,18 @@ CObjectData2D::CObjectData2D( const CObjectData2D & obj )
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CObjectData2D::~CObjectData2D()
 {
     // NOTE: Nothing should ever be deleted here
 }
 
 
-/************************************************************************
-*    desc:  Load the object data from the passed in node
-************************************************************************/
+//
+//  DESC: Load the object data from the passed in node
+//
 void CObjectData2D::loadFromNode( const XMLNode & node, const std::string & group, const std::string & name )
 {
     m_name = name;
@@ -68,9 +67,9 @@ void CObjectData2D::loadFromNode( const XMLNode & node, const std::string & grou
 }
 
 
-/************************************************************************
-*    desc:  Create the objects from data
-************************************************************************/
+//
+//  DESC: Create the objects from data
+//
 void CObjectData2D::createFromData( const std::string & group )
 {
     // Create the visuales
@@ -83,9 +82,9 @@ void CObjectData2D::createFromData( const std::string & group )
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the visual data
-************************************************************************/
+//
+//  DESC: Access functions for the visual data
+//
 const CObjectVisualData2D & CObjectData2D::getVisualData() const 
 {
     return m_visualData;
@@ -93,9 +92,9 @@ const CObjectVisualData2D & CObjectData2D::getVisualData() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the physics data
-************************************************************************/
+//
+//  DESC: Access functions for the physics data
+//
 const CObjectPhysicsData2D & CObjectData2D::getPhysicsData() const 
 {
     return m_physicsData;
@@ -103,9 +102,9 @@ const CObjectPhysicsData2D & CObjectData2D::getPhysicsData() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the data name
-************************************************************************/
+//
+//  DESC: Access functions for the data name
+//
 const std::string & CObjectData2D::GetName() const 
 {
     return m_name;
@@ -113,9 +112,9 @@ const std::string & CObjectData2D::GetName() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the data group
-************************************************************************/
+//
+//  DESC: Access functions for the data group
+//
 const std::string & CObjectData2D::GetGroup() const 
 {
     return m_group;
@@ -123,9 +122,9 @@ const std::string & CObjectData2D::GetGroup() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the size
-************************************************************************/
+//
+//  DESC: Access functions for the size
+//
 const CSize<int> & CObjectData2D::getSize() const 
 {
     return m_size;
@@ -133,9 +132,9 @@ const CSize<int> & CObjectData2D::getSize() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the scale
-************************************************************************/
+//
+//  DESC: Access functions for the scale
+//
 const CPoint<float> & CObjectData2D::GetScale() const 
 {
     return m_scale;
@@ -143,9 +142,9 @@ const CPoint<float> & CObjectData2D::GetScale() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the radius
-************************************************************************/
+//
+//  DESC: Access functions for the radius
+//
 float CObjectData2D::GetRadius() const 
 {
     return m_radius;
@@ -153,9 +152,9 @@ float CObjectData2D::GetRadius() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the radius squared
-************************************************************************/
+//
+//  DESC: Access functions for the radius squared
+//
 float CObjectData2D::GetRadiusSquared() const 
 {
     return m_radiusSquared;
@@ -163,9 +162,9 @@ float CObjectData2D::GetRadiusSquared() const
 }
 
 
-/************************************************************************
-*    desc:  Is the generation type font
-************************************************************************/
+//
+//  DESC: Is the generation type font
+//
 bool CObjectData2D::IsGenTypeFont() const 
 {
     return m_visualData.getGenerationType() == NDefs::EGT_FONT;

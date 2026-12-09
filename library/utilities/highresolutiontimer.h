@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       highresolutiontimer.h
-*
-*    DESCRIPTION:     high resolution timer class
-************************************************************************/
+//
+//  FILE:  highresolutiontimer.h
+//  DESC:  high resolution timer class
+//
 
 #ifndef __highresolutiontimer_h__
 #define __highresolutiontimer_h__

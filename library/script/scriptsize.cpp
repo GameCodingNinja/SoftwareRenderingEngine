@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptsize.cpp
-*
-*    DESCRIPTION:     CSize AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptsize.cpp
+//  DESC:  CSize AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptsize.h>
@@ -22,17 +21,17 @@
 
 namespace NScriptSize
 {
-    /************************************************************************
-     *    DESC:  Constructor
-     ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     void Constructor(void * thisPointer)
     {
         new(thisPointer) CSize<float>();
     }
 
-    /************************************************************************
-     *    DESC:  Copy Constructor
-     ************************************************************************/
+    //
+    //  DESC: Copy Constructor
+    //
     void CopyConstructor(const CSize<float> & other, void * pThisPointer)
     {
         new(pThisPointer) CSize<float>(other);
@@ -43,17 +42,17 @@ namespace NScriptSize
         new(pThisPointer) CSize<float>(w, h);
     }
 
-    /************************************************************************
-     *    DESC:  Destructor
-     ************************************************************************/
+    //
+    //  DESC: Destructor
+    //
     void Destructor(void * pThisPointer)
     {
         ((CSize<float>*)pThisPointer)->~CSize();
     }
 
-    /************************************************************************
-    *    DESC:  Wrapper function due to type being a template
-    ************************************************************************/
+    //
+    //  DESC: Wrapper function due to type being a template
+    //
     void OpAssignCSize(asIScriptGeneric *gen)
     {
         CSize<float> * a = static_cast<CSize<float> *>(gen->GetArgObject(0));
@@ -62,9 +61,9 @@ namespace NScriptSize
         gen->SetReturnAddress(self);
     }
 
-    /************************************************************************
-     *    DESC:  Register the class with AngelScript
-     ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

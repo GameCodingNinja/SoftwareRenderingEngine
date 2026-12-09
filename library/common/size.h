@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       size.h
-*
-*    DESCRIPTION:     Size class
-************************************************************************/
+//
+//  FILE:  size.h
+//  DESC:  Size class
+//
 
 #pragma once
 
@@ -26,9 +25,9 @@ public:
     // size values.
     type w, h;
 
-    /************************************************************************
-    *    desc:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     CSize():w(0),h(0)
     {
     }
@@ -44,18 +43,18 @@ public:
     {
     }
 
-    /************************************************************************
-    *    desc:  Get functions
-    ************************************************************************/
+    //
+    //  DESC: Get functions
+    //
     type getW() const
     { return w; }
 
     type getH() const
     { return h; }
 
-    /************************************************************************
-    *    desc:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CSize operator * ( const CSize & size ) const
     {
         CSize tmp;
@@ -93,9 +92,9 @@ public:
         return tmp;
     }
     
-    /************************************************************************
-    *    desc:  The division operator
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CSize operator / ( const CSize & size ) const
     {
         CSize tmp;
@@ -123,9 +122,9 @@ public:
         return tmp;
     }
     
-    /************************************************************************
-    *    desc:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CSize operator + ( const CSize & size ) const
     {
         CSize tmp;
@@ -153,9 +152,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    desc:  The subtraction operator
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CSize operator - ( const CSize & size ) const
     {
         CSize tmp;
@@ -183,9 +182,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    desc:  The multiplication equal operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication equal operator
+    //
     CSize operator *= ( const CSize & size )
     {
         w *= size.w;
@@ -210,9 +209,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    desc:  The division equal operator
-    ************************************************************************/
+    //
+    //  DESC: The division equal operator
+    //
     CSize operator /= ( const CSize & size )
     {
         w /= size.w;
@@ -237,9 +236,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    desc:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CSize operator += ( const CSize & size )
     {
         w += size.w;
@@ -264,9 +263,9 @@ public:
         return *(this);
     }
 
-    /************************************************************************
-    *    desc:  The subtraction operator
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CSize operator -= ( const CSize & size )
     {
         w -= size.w;
@@ -291,9 +290,9 @@ public:
         return *(this);
     }
 
-    /************************************************************************
-    *    desc:  The equate operator
-    ************************************************************************/
+    //
+    //  DESC: The equate operator
+    //
     bool operator == ( const CSize & size ) const
     {
         if( (w == size.w) && (h == size.h) )
@@ -302,9 +301,9 @@ public:
         return false;
     }
 
-    /************************************************************************
-    *    desc:  The equate operator
-    ************************************************************************/
+    //
+    //  DESC: The equate operator
+    //
     bool operator != ( const CSize & size ) const
     {
         if( (w == size.w) && (h == size.h) )
@@ -313,9 +312,9 @@ public:
         return true;
     }
     
-    /************************************************************************
-    *    desc:  Greater than operator
-    ************************************************************************/
+    //
+    //  DESC: Greater than operator
+    //
     bool operator > ( const CSize & size ) const
     {
         if( ( w > size.w ) || ( h > size.h ) )
@@ -324,9 +323,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    desc:  Greater than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Greater than or equal to operator
+    //
     bool operator >= ( const CSize & size ) const
     {
         if( ( w >= size.w ) || ( h >= size.h ) )
@@ -335,9 +334,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    desc:  Less than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Less than or equal to operator
+    //
     bool operator < ( const CSize & size ) const
     {
         if( ( w < size.w ) || ( h < size.h ) )
@@ -346,9 +345,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    desc:  Less than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Less than or equal to operator
+    //
     bool operator <= ( const CSize & size ) const
     {
         if( ( w <= size.w ) || ( h <= size.h ) )
@@ -357,9 +356,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    desc:  Does this size not have any data?
-    ************************************************************************/
+    //
+    //  DESC: Does this size not have any data?
+    //
     bool isEmpty() const
     {
         return ( isWEmpty() && isHEmpty() );
@@ -391,52 +390,52 @@ public:
         #endif
     }
 
-    /************************************************************************
-    *    desc:  Clear the data
-    ************************************************************************/
+    //
+    //  DESC: Clear the data
+    //
     void clear()
     {
         w = 0;
         h = 0;
     }
     
-    /************************************************************************
-    *    desc:  Set the size data
-    ************************************************************************/
+    //
+    //  DESC: Set the size data
+    //
     void set( type _w, type _h )
     {
         w = _w;
         h = _h;
     }
 
-    /************************************************************************
-    *    desc:  Round out the floating point number
-    ************************************************************************/
+    //
+    //  DESC: Round out the floating point number
+    //
     void round()
     {
         w = floor(w + 0.5);
         h = floor(h + 0.5);
     }
 
-    /************************************************************************
-    *    desc:  Get the squared length of the size from the origin
-    ************************************************************************/
+    //
+    //  DESC: Get the squared length of the size from the origin
+    //
     type getLengthSquared() const
     {
         return ( w * w ) +  ( h * h );
     }
 
-    /************************************************************************
-    *    desc:  Get the length of the size from the origin
-    ************************************************************************/
+    //
+    //  DESC: Get the length of the size from the origin
+    //
     type getLength() const
     {
         return std::sqrt( getLengthSquared() );
     }
     
-    /************************************************************************
-    *    desc:  Swap the width and height
-    ************************************************************************/
+    //
+    //  DESC: Swap the width and height
+    //
     void swap()
     {
         type tmp = w;

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       wasapiaudiodevice.cpp
-*
-*    DESCRIPTION:     WASAPI audio device implementation for Windows
-************************************************************************/
+//
+//  FILE:  wasapiaudiodevice.cpp
+//  DESC:  WASAPI audio device implementation for Windows
+//
 
 #ifdef _WIN32
 
@@ -25,9 +24,9 @@
 #pragma comment(lib, "avrt.lib")
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CWasapiAudioDevice::CWasapiAudioDevice() :
     m_pAudioClient( nullptr ),
     m_pRenderClient( nullptr ),
@@ -43,18 +42,18 @@ CWasapiAudioDevice::CWasapiAudioDevice() :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CWasapiAudioDevice::~CWasapiAudioDevice()
 {
     close();
 }
 
 
-/************************************************************************
-*    DESC:  Open the WASAPI device in shared mode
-************************************************************************/
+//
+//  DESC: Open the WASAPI device in shared mode
+//
 void CWasapiAudioDevice::open( const SAudioSpec & spec, AudioCallback callback, void * pUserData )
 {
     m_spec = spec;
@@ -171,9 +170,9 @@ void CWasapiAudioDevice::open( const SAudioSpec & spec, AudioCallback callback, 
 }
 
 
-/************************************************************************
-*    DESC:  Stop the audio thread and release all COM objects
-************************************************************************/
+//
+//  DESC: Stop the audio thread and release all COM objects
+//
 void CWasapiAudioDevice::close()
 {
     if( m_running )
@@ -215,18 +214,18 @@ void CWasapiAudioDevice::close()
 }
 
 
-/************************************************************************
-*    DESC:  Pause or resume audio output
-************************************************************************/
+//
+//  DESC: Pause or resume audio output
+//
 void CWasapiAudioDevice::pause( bool paused )
 {
     m_paused = paused;
 }
 
 
-/************************************************************************
-*    DESC:  Audio thread — event-driven buffer filling
-************************************************************************/
+//
+//  DESC: Audio thread — event-driven buffer filling
+//
 void CWasapiAudioDevice::audioThread()
 {
     // COM must be initialized per-thread

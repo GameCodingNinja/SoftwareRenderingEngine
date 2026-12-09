@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       genfunc.h
-*
-*    DESCRIPTION:     General mutipurpose functions
-************************************************************************/           
+//
+//  FILE:  genfunc.h
+//  DESC:  General mutipurpose functions
+//
 
 #ifndef __genfunc_h__
 #define __genfunc_h__

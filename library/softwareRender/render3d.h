@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       render3d.h
-*
-*    DESCRIPTION:     Render data passed to worker threads for
-*                     3D triangle rasterization
-************************************************************************/
+//
+//  FILE:  render3d.h
+//  DESC:  Render data passed to worker threads for
+//         3D triangle rasterization
+//
 
 #pragma once
 

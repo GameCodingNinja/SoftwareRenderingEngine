@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       quad.h
-*
-*    DESCRIPTION:     Quad class
-************************************************************************/
+//
+//  FILE:  quad.h
+//  DESC:  Quad class
+//
 
 #pragma once
 
@@ -23,9 +22,9 @@ public:
         *this = obj;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The equality operator 
-    ************************************************************************/
+    //
+    //  DESC: The equality operator
+    //
     bool operator == ( const CQuad & quad ) const
     {
         if( (quad.point[0] == point[0]) && (quad.point[1] == point[1]) && 
@@ -36,9 +35,9 @@ public:
         return false;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The inequality operator 
-    ************************************************************************/
+    //
+    //  DESC: The inequality operator
+    //
     bool operator != ( const CQuad & quad ) const
     {
         if( (quad.point[0] != point[0]) || (quad.point[1] != point[1]) || 
@@ -49,9 +48,9 @@ public:
         return false;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator - ( const CQuad & quad ) const
     {
         CQuad tmp;
@@ -62,9 +61,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator - ( float value ) const
     {
         CQuad tmp;
@@ -75,9 +74,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator - ( const CPoint<float> & _point ) const
     {
         CQuad tmp;
@@ -88,9 +87,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CQuad operator + ( const CQuad & quad ) const
     {
         CQuad tmp;
@@ -101,9 +100,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CQuad operator + ( float value ) const
     {
         CQuad tmp;
@@ -114,9 +113,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator + ( const CPoint<float> & _point ) const
     {
         CQuad tmp;
@@ -127,9 +126,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator * ( const CQuad & quad ) const
     {
         CQuad tmp;
@@ -140,9 +139,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator * ( float value ) const
     {
         CQuad tmp;
@@ -153,9 +152,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator * ( const CPoint<float> & _point ) const
     {
         CQuad tmp;
@@ -166,9 +165,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator / ( const CQuad & quad ) const
     {
         CQuad tmp;
@@ -179,9 +178,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator / ( float value ) const
     {
         CQuad tmp;
@@ -192,9 +191,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator / ( const CPoint<float> & _point ) const
     {
         CQuad tmp;
@@ -205,9 +204,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CQuad operator += ( const CQuad & quad )
     {
         for( int i = 0; i < 4; ++i )
@@ -216,9 +215,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CQuad operator += ( float value )
     {
         for( int i = 0; i < 4; ++i )
@@ -227,9 +226,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CQuad operator += ( const CPoint<float> & _point )
     {
         for( int i = 0; i < 4; ++i )
@@ -238,9 +237,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator -= ( const CQuad & quad )
     {
         for( int i = 0; i < 4; ++i )
@@ -249,9 +248,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator -= ( float value )
     {
         for( int i = 0; i < 4; ++i )
@@ -260,9 +259,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator -= ( const CPoint<float> & _point )
     {
         for( int i = 0; i < 4; ++i )
@@ -271,9 +270,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator *= ( const CQuad & quad )
     {
         for( int i = 0; i < 4; ++i )
@@ -282,9 +281,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CQuad operator *= ( float value )
     {
         for( int i = 0; i < 4; ++i )
@@ -293,9 +292,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CQuad operator *= ( const CPoint<float> & _point )
     {
         for( int i = 0; i < 4; ++i )
@@ -304,9 +303,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CQuad operator /= ( const CQuad & quad )
     {
         for( int i = 0; i < 4; ++i )
@@ -315,9 +314,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CQuad operator /= ( float value )
     {
         for( int i = 0; i < 4; ++i )
@@ -326,9 +325,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CQuad operator /= ( const CPoint<float> & _point )
     {
         for( int i = 0; i < 4; ++i )
@@ -337,10 +336,10 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Is the point in the Quad
-    *           Note: Fast but does not work when quad is rotated
-    ************************************************************************/
+    //
+    //  DESC: Is the point in the Quad
+    //  NOTE: Fast but does not work when quad is rotated
+    //
     bool isPointInQuad( float x, float y )
     {
         bool result(false);

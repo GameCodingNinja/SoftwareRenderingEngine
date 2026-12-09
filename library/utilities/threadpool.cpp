@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       threadpool.cpp
-*
-*    DESCRIPTION:     Class to manage a thread pool
-************************************************************************/
+//
+//  FILE:  threadpool.cpp
+//  DESC:  Class to manage a thread pool
+//
 
 // Physical component dependency
 #include <utilities/threadpool.h>
@@ -12,25 +11,25 @@
 #include <utilities/settings.h>
 #include <utilities/genfunc.h>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CThreadPool::CThreadPool() :
     m_stop(false)
 {
 }
 
-/************************************************************************
-*    DESC:  destructor
-************************************************************************/
+//
+//  DESC: destructor
+//
 CThreadPool::~CThreadPool()
 {
     stop();
 }
 
-/************************************************************************
-*    DESC:  Thread pool init
-************************************************************************/
+//
+//  DESC: Thread pool init
+//
 void CThreadPool::init( const int minThreads, const int maxThreads )
 {
     // NOTE: maxThreads value of zero means use max hardware threads to number of cores
@@ -118,9 +117,9 @@ void CThreadPool::init( const int minThreads, const int maxThreads )
     #endif
 }
 
-/************************************************************************
-*    DESC:  Lock mutex for Synchronization
-************************************************************************/
+//
+//  DESC: Lock mutex for Synchronization
+//
 void CThreadPool::lock()
 {
     #if !defined(__thread_disable__)
@@ -128,9 +127,9 @@ void CThreadPool::lock()
     #endif
 }
 
-/************************************************************************
-*    DESC:  Unlock mutex for Synchronization
-************************************************************************/
+//
+//  DESC: Unlock mutex for Synchronization
+//
 void CThreadPool::unlock()
 {
     #if !defined(__thread_disable__)
@@ -138,9 +137,9 @@ void CThreadPool::unlock()
     #endif
 }
 
-/************************************************************************
-*    DESC:  Stop the thread
-************************************************************************/
+//
+//  DESC: Stop the thread
+//
 void CThreadPool::stop()
 {
     if( !m_stop )
@@ -162,25 +161,25 @@ void CThreadPool::stop()
     }
 }
 
-/************************************************************************
-*    DESC:  Get the mutex
-************************************************************************/
+//
+//  DESC: Get the mutex
+//
 std::mutex & CThreadPool::getMutex()
 {
     return m_mutex;
 }
 
-/************************************************************************
-*    DESC:  Get the thread count
-************************************************************************/
+//
+//  DESC: Get the thread count
+//
 size_t CThreadPool::threadCount()
 {
     return m_threadVec.size();
 }
 
-/************************************************************************
-*    DESC:  Is the thread pool active
-************************************************************************/
+//
+//  DESC: Is the thread pool active
+//
 bool CThreadPool::isActive()
 {
     return !m_threadVec.empty();

@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       highresolutiontimer.cpp
-*
-*    DESCRIPTION:     high resolution timer class
-************************************************************************/
+//
+//  FILE:  highresolutiontimer.cpp
+//  DESC:  high resolution timer class
+//
 
 // Physical component dependency
 #include <utilities/highresolutiontimer.h>
@@ -14,9 +13,9 @@
     #include <time.h>
 #endif
 
-/************************************************************************
-*    desc:  Get the current high-resolution time in nanoseconds
-************************************************************************/
+//
+//  DESC: Get the current high-resolution time in nanoseconds
+//
 static uint64_t GetPerformanceCounter()
 {
     #ifdef _WIN32
@@ -31,9 +30,9 @@ static uint64_t GetPerformanceCounter()
 }
 
 
-/************************************************************************
-*    desc:  Get the performance counter frequency (ticks per second)
-************************************************************************/
+//
+//  DESC: Get the performance counter frequency (ticks per second)
+//
 static uint64_t GetPerformanceFrequency()
 {
     #ifdef _WIN32
@@ -47,9 +46,9 @@ static uint64_t GetPerformanceFrequency()
 }
 
 
-/************************************************************************
-*    desc:  Constructer                                                             
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CHighResTimer::CHighResTimer()
     : m_inverseTimerFrequency(0.0),
       m_lastTime(0),
@@ -65,17 +64,17 @@ CHighResTimer::CHighResTimer()
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CHighResTimer::~CHighResTimer()
 {
 }
 
 
-/***************************************************************************
-*    desc:  Calc the elapsed time
-****************************************************************************/
+//
+//  DESC: Calc the elapsed time
+//
 void CHighResTimer::CalcElapsedTime()
 {
     // Get the current performance time
@@ -99,27 +98,27 @@ void CHighResTimer::CalcElapsedTime()
 }
 
 
-/***************************************************************************
-*    desc:  Get the elapsed time
-****************************************************************************/
+//
+//  DESC: Get the elapsed time
+//
 double CHighResTimer::GetElapsedTime()
 {
     return m_elapsedTime;
 }
 
 
-/***************************************************************************
-*    desc:  get the elapsed time
-****************************************************************************/
+//
+//  DESC: get the elapsed time
+//
 float CHighResTimer::GetFPS()
 {
     return m_fps;
 }
 
 
-/***************************************************************************
-*    desc:  get the raw time
-****************************************************************************/
+//
+//  DESC: get the raw time
+//
 double CHighResTimer::GetTime()
 {
     // Get the current performance time

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       nodedata.cpp
-*
-*    DESCRIPTION:     Node Data Class
-************************************************************************/
+//
+//  FILE:  nodedata.cpp
+//  DESC:  Node Data Class
+//
 
 // Physical component dependency
 #include <node/nodedata.h>
@@ -15,9 +14,9 @@
 // Standard lib dependencies
 #include <cstring>
 
-/************************************************************************
-*    DESC:  Constructor — full XML parse
-************************************************************************/
+//
+//  DESC: Constructor — full XML parse
+//
 CNodeData::CNodeData(
     const XMLNode & node,
     const std::string & nodeName,
@@ -95,9 +94,9 @@ CNodeData::CNodeData(
                 nodeName, __FUNCTION__, __LINE__ ));
 }
 
-/************************************************************************
-*    DESC:  Constructor — dynamic node data generation for sprite creation
-************************************************************************/
+//
+//  DESC: Constructor — dynamic node data generation for sprite creation
+//
 CNodeData::CNodeData(
     const std::string & group,
     const std::string & objName ) :
@@ -113,87 +112,87 @@ CNodeData::CNodeData(
 {
 }
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CNodeData::~CNodeData()
 {}
 
-/************************************************************************
-*    DESC:  Get the node name
-************************************************************************/
+//
+//  DESC: Get the node name
+//
 const std::string & CNodeData::getNodeName() const
 {
     return m_nodeName;
 }
 
-/************************************************************************
-*    DESC:  Get the node id
-************************************************************************/
+//
+//  DESC: Get the node id
+//
 uint8_t CNodeData::getNodeId() const
 {
     return m_nodeId;
 }
 
-/************************************************************************
-*    DESC:  Get the parent node id
-************************************************************************/
+//
+//  DESC: Get the parent node id
+//
 uint8_t CNodeData::getParentNodeId() const
 {
     return m_parentNodeId;
 }
 
-/************************************************************************
-*    DESC:  Get the user id
-************************************************************************/
+//
+//  DESC: Get the user id
+//
 int CNodeData::getUserId() const
 {
     return m_userId;
 }
 
-/************************************************************************
-*    DESC:  Get the node type
-************************************************************************/
+//
+//  DESC: Get the node type
+//
 ENodeType CNodeData::getNodeType() const
 {
     return m_nodeType;
 }
 
-/************************************************************************
-*    DESC:  Get the control type
-************************************************************************/
+//
+//  DESC: Get the control type
+//
 EControlType CNodeData::getControlType() const
 {
     return m_controlType;
 }
 
-/************************************************************************
-*    DESC:  Does this node have children?
-************************************************************************/
+//
+//  DESC: Does this node have children?
+//
 bool CNodeData::hasChildrenNodes() const
 {
     return m_hasChildrenNodes;
 }
 
-/************************************************************************
-*    DESC:  Get the group
-************************************************************************/
+//
+//  DESC: Get the group
+//
 const std::string & CNodeData::getGroup() const
 {
     return m_group;
 }
 
-/************************************************************************
-*    DESC:  Get the object name
-************************************************************************/
+//
+//  DESC: Get the object name
+//
 const std::string & CNodeData::getObjectName() const
 {
     return m_objectName;
 }
 
-/************************************************************************
-*    DESC:  Get the XML Node
-************************************************************************/
+//
+//  DESC: Get the XML Node
+//
 const XMLNode & CNodeData::getXMLNode() const
 {
     return m_xmlNode;

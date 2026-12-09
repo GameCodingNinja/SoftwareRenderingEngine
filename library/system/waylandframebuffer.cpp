@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       waylandframebuffer.cpp
-*
-*    DESCRIPTION:     Wayland framebuffer implementation using wl_shm
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  waylandframebuffer.cpp
+//  DESC:  Wayland framebuffer implementation using wl_shm
+//         with double buffering for tear-free rendering.
+//
 
 #ifdef __linux__
 
@@ -24,9 +23,9 @@
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>
 
-/************************************************************************
-*    desc:  Create a temporary file descriptor for shared memory
-************************************************************************/
+//
+//  DESC: Create a temporary file descriptor for shared memory
+//
 static int CreateShmFd(int size)
 {
     int fd = memfd_create("framebuffer", MFD_CLOEXEC);
@@ -43,9 +42,9 @@ static int CreateShmFd(int size)
 }
 
 
-/************************************************************************
-*    desc:  Buffer release listener — compositor is done with this buffer
-************************************************************************/
+//
+//  DESC: Buffer release listener — compositor is done with this buffer
+//
 static void BufferRelease(void* data, struct wl_buffer* buffer)
 {
     static_cast<CWaylandFrameBuffer*>(data)->OnBufferRelease(buffer);
@@ -56,9 +55,9 @@ static const struct wl_buffer_listener bufferListener = {
 };
 
 
-/************************************************************************
-*    desc:  Frame callback listener — compositor is ready for next frame
-************************************************************************/
+//
+//  DESC: Frame callback listener — compositor is ready for next frame
+//
 static void FrameDone(void* data, struct wl_callback* callback, uint32_t /*time*/)
 {
     wl_callback_destroy(callback);
@@ -70,9 +69,9 @@ static const struct wl_callback_listener frameListener = {
 };
 
 
-/************************************************************************
-*    desc:  Create a single shm buffer
-************************************************************************/
+//
+//  DESC: Create a single shm buffer
+//
 struct wl_buffer* CWaylandFrameBuffer::CreateBuffer(struct wl_shm* pShm, uint32_t*& pPixelsOut)
 {
     int stride = m_width * 4;
@@ -104,9 +103,9 @@ struct wl_buffer* CWaylandFrameBuffer::CreateBuffer(struct wl_shm* pShm, uint32_
 }
 
 
-/************************************************************************
-*    desc:  Constructor — creates two shm buffers for double buffering
-************************************************************************/
+//
+//  DESC: Constructor — creates two shm buffers for double buffering
+//
 CWaylandFrameBuffer::CWaylandFrameBuffer(
     struct wl_display* pDisplay, struct wl_shm* pShm, struct wl_surface* pSurface, int width, int height, bool vSync) :
     m_pDisplay(pDisplay),
@@ -136,9 +135,9 @@ CWaylandFrameBuffer::CWaylandFrameBuffer(
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CWaylandFrameBuffer::~CWaylandFrameBuffer()
 {
     if( m_pFrameCallback != nullptr )
@@ -165,9 +164,9 @@ CWaylandFrameBuffer::~CWaylandFrameBuffer()
 }
 
 
-/************************************************************************
-*    desc:  Get the raw pixel buffer (returns the back buffer)
-************************************************************************/
+//
+//  DESC: Get the raw pixel buffer (returns the back buffer)
+//
 uint32_t* CWaylandFrameBuffer::getPixels()
 {
     return m_pPixels[m_backIndex];
@@ -175,9 +174,9 @@ uint32_t* CWaylandFrameBuffer::getPixels()
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer width
-************************************************************************/
+//
+//  DESC: Get framebuffer width
+//
 int CWaylandFrameBuffer::getWidth() const
 {
     return m_width;
@@ -185,9 +184,9 @@ int CWaylandFrameBuffer::getWidth() const
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer height
-************************************************************************/
+//
+//  DESC: Get framebuffer height
+//
 int CWaylandFrameBuffer::getHeight() const
 {
     return m_height;
@@ -195,9 +194,9 @@ int CWaylandFrameBuffer::getHeight() const
 }
 
 
-/************************************************************************
-*    desc:  Clear the pixel buffer to zero (black)
-************************************************************************/
+//
+//  DESC: Clear the pixel buffer to zero (black)
+//
 void CWaylandFrameBuffer::Clear()
 {
     std::memset(m_pPixels[m_backIndex], 0, m_shmSize);
@@ -205,9 +204,9 @@ void CWaylandFrameBuffer::Clear()
 }
 
 
-/************************************************************************
-*    desc:  Resize the framebuffer to new dimensions
-************************************************************************/
+//
+//  DESC: Resize the framebuffer to new dimensions
+//
 void CWaylandFrameBuffer::Resize(int width, int height)
 {
     // Early out if dimensions haven't changed
@@ -255,10 +254,10 @@ void CWaylandFrameBuffer::Resize(int width, int height)
 }
 
 
-/************************************************************************
-*    desc:  Swap buffers and commit the back buffer to the compositor.
-*           Uses frame callbacks to throttle to the display refresh rate.
-************************************************************************/
+//
+//  DESC: Swap buffers and commit the back buffer to the compositor.
+//        Uses frame callbacks to throttle to the display refresh rate.
+//
 void CWaylandFrameBuffer::Flip()
 {
     // If VSync is enabled, wait for the compositor to signal it's ready
@@ -301,9 +300,9 @@ void CWaylandFrameBuffer::Flip()
 }
 
 
-/************************************************************************
-*    desc:  Called when the compositor releases a buffer
-************************************************************************/
+//
+//  DESC: Called when the compositor releases a buffer
+//
 void CWaylandFrameBuffer::OnBufferRelease(struct wl_buffer* buffer)
 {
     // Mark the released buffer as available for drawing
@@ -319,9 +318,9 @@ void CWaylandFrameBuffer::OnBufferRelease(struct wl_buffer* buffer)
 }
 
 
-/************************************************************************
-*    desc:  Called when the compositor is ready for the next frame
-************************************************************************/
+//
+//  DESC: Called when the compositor is ready for the next frame
+//
 void CWaylandFrameBuffer::OnFrameDone()
 {
     m_pFrameCallback = nullptr;

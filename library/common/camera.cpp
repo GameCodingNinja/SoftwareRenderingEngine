@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       camera.cpp
-*
-*    DESCRIPTION:     Class that holds the camera position and rotation
-************************************************************************/
+//
+//  FILE:  camera.cpp
+//  DESC:  Class that holds the camera position and rotation
+//
 
 // Physical component dependency
 #include <common/camera.h>
@@ -16,9 +15,9 @@
 #include <cstdlib>
 #include <cmath>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CCamera::CCamera() :
     m_projType(NDefs::EPT_PERSPECTIVE),
     m_angle(CSettings::Instance().getViewAngle()),
@@ -68,16 +67,16 @@ CCamera::CCamera( float angle, float minZDist, float maxZDist ) :
     init();
 }
 
-/************************************************************************
-*    DESC:  destructor
-************************************************************************/
+//
+//  DESC: destructor
+//
 CCamera::~CCamera()
 {
 }
 
-/************************************************************************
-*    DESC:  Load the camera data from an XML node
-************************************************************************/
+//
+//  DESC: Load the camera data from an XML node
+//
 void CCamera::loadFromNode( const XMLNode & node )
 {
     if( node.isAttributeSet("minZDist") )
@@ -122,9 +121,9 @@ void CCamera::loadFromNode( const XMLNode & node )
         invertPos();
 }
 
-/************************************************************************
-*    DESC:  Init the camera
-************************************************************************/
+//
+//  DESC: Init the camera
+//
 void CCamera::init( NDefs::EProjectionType projType, float angle, float minZDist, float maxZDist )
 {
     m_projType = projType;
@@ -147,9 +146,9 @@ void CCamera::init()
     calcFinalMatrix();
 }
 
-/************************************************************************
-*    DESC:  Create the projection matrix
-************************************************************************/
+//
+//  DESC: Create the projection matrix
+//
 void CCamera::createProjectionMatrix()
 {
     if( m_projType == NDefs::EPT_PERSPECTIVE )
@@ -173,17 +172,17 @@ void CCamera::createProjectionMatrix()
     }
 }
 
-/************************************************************************
-*    DESC:  Get the projected matrix
-************************************************************************/  
+//
+//  DESC: Get the projected matrix
+//
 const CMatrix & CCamera::getProjectionMatrix() const
 {
     return m_projectionMatrix;
 }
 
-/************************************************************************
-*    DESC:  Set the position but invert for camera perspective
-************************************************************************/  
+//
+//  DESC: Set the position but invert for camera perspective
+//
 void CCamera::setPos( const CPoint<float> & position )
 {
     CObject::setPos( -position );
@@ -194,9 +193,9 @@ void CCamera::setPos( float x, float y, float z )
     CObject::setPos( -x, -y, -z );
 }
 
-/************************************************************************
-*    DESC:  Increment the position but invert for camera perspective
-************************************************************************/  
+//
+//  DESC: Increment the position but invert for camera perspective
+//
 void CCamera::incPos( const CPoint<float> & position )
 {
     CObject::incPos( -position );
@@ -207,9 +206,9 @@ void CCamera::incPos( float x, float y, float z )
     CObject::incPos( -x, -y, -z );
 }
 
-/************************************************************************
-*    DESC:  Transform
-************************************************************************/
+//
+//  DESC: Transform
+//
 void CCamera::transform()
 {
     const bool wasTransformed( m_parameters.IsSet( TRANSFORM ) );
@@ -220,9 +219,9 @@ void CCamera::transform()
         calcFinalMatrix();
 }
 
-/************************************************************************
-*    DESC:  Calculate the final matrix
-************************************************************************/
+//
+//  DESC: Calculate the final matrix
+//
 void CCamera::calcFinalMatrix()
 {
     m_finalMatrix.initilizeMatrix();
@@ -230,17 +229,17 @@ void CCamera::calcFinalMatrix()
     m_finalMatrix.mergeMatrix( m_projectionMatrix );
 }
 
-/************************************************************************
-*    DESC:  Get the final matrix
-************************************************************************/  
+//
+//  DESC: Get the final matrix
+//
 const CMatrix & CCamera::getFinalMatrix() const
 {
     return m_finalMatrix;
 }
 
-/************************************************************************
-*    DESC:  Convert to orthographic screen coordinates
-************************************************************************/  
+//
+//  DESC: Convert to orthographic screen coordinates
+//
 CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
 {
     CPoint<float> pos;
@@ -254,9 +253,9 @@ CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
     return pos;
 }
 
-/************************************************************************
-*    DESC:  Apply the rotation
-************************************************************************/
+//
+//  DESC: Apply the rotation
+//
 void CCamera::applyRotation( CMatrix & matrix )
 {
     m_rotMatrix.initilizeMatrix();
@@ -266,25 +265,25 @@ void CCamera::applyRotation( CMatrix & matrix )
     matrix.multiply3x3( m_rotMatrix );
 }
 
-/************************************************************************
-*    DESC:  Get the rotation matrix
-************************************************************************/
+//
+//  DESC: Get the rotation matrix
+//
 const CMatrix & CCamera::getRotMatrix() const
 {
     return m_rotMatrix;
 }
 
-/************************************************************************
-*    DESC:  Get the cull type
-************************************************************************/
+//
+//  DESC: Get the cull type
+//
 CCamera::ECullType CCamera::getCullType() const
 {
     return m_cullType;
 }
 
-/************************************************************************
-*    DESC:  Check if the radius is in the view frustum
-************************************************************************/
+//
+//  DESC: Check if the radius is in the view frustum
+//
 bool CCamera::inView( const CPoint<float> & transPos, float radius )
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();
@@ -316,9 +315,9 @@ bool CCamera::inView( const CPoint<float> & transPos, float radius )
     return true;
 }
 
-/************************************************************************
-*    DESC:  Check if the radius is in the view frustum of the Y
-************************************************************************/
+//
+//  DESC: Check if the radius is in the view frustum of the Y
+//
 bool CCamera::inViewY( const CPoint<float> & transPos, float radius )
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();
@@ -337,9 +336,9 @@ bool CCamera::inViewY( const CPoint<float> & transPos, float radius )
     return true;
 }
 
-/************************************************************************
-*    DESC:  Check if the radius is in the view frustum of the X
-************************************************************************/
+//
+//  DESC: Check if the radius is in the view frustum of the X
+//
 bool CCamera::inViewX( const CPoint<float> & transPos, float radius )
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectvisualdata3d.cpp
-*
-*    DESCRIPTION:     Class containing the 3D object's visual data
-************************************************************************/
+//
+//  FILE:  objectvisualdata3d.cpp
+//  DESC:  Class containing the 3D object's visual data
+//
 
 // Physical component dependency
 #include <objectdata/objectvisualdata3d.h>
@@ -19,9 +18,9 @@
 #include <common/defs.h>
 #include <managers/shadermanager.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectVisualData3D::CObjectVisualData3D()
     : m_pVBO(nullptr),
       m_pIBO(nullptr),
@@ -36,18 +35,18 @@ CObjectVisualData3D::CObjectVisualData3D()
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CObjectVisualData3D::~CObjectVisualData3D()
 {
     // NOTE: Nothing should ever be deleted here
 }
 
 
-/************************************************************************
-*    desc:  Load the object data from node
-************************************************************************/
+//
+//  DESC: Load the object data from node
+//
 void CObjectVisualData3D::loadFromNode( const XMLNode & objectNode )
 {
     const XMLNode visualNode = objectNode.getChildNode( "visual" );
@@ -139,9 +138,9 @@ void CObjectVisualData3D::loadFromNode( const XMLNode & objectNode )
 }
 
 
-/************************************************************************
-*    desc:  Create the object from data
-************************************************************************/
+//
+//  DESC: Create the object from data
+//
 void CObjectVisualData3D::createFromData( const std::string & group, CSize<int> & rSize )
 {
     if( !m_textureFileVec.empty() )
@@ -228,18 +227,18 @@ void CObjectVisualData3D::createFromData( const std::string & group, CSize<int> 
 }
 
 
-/************************************************************************
-*    desc:  Get the gne type
-************************************************************************/
+//
+//  DESC: Get the gne type
+//
 NDefs::EGenerationType CObjectVisualData3D::getGenerationType() const 
 {
     return m_genType;
 }
 
 
-/************************************************************************
-*    desc:  Get the texture ID
-************************************************************************/
+//
+//  DESC: Get the texture ID
+//
 const CTexture * CObjectVisualData3D::getTexture( uint index ) const 
 {
     if( m_textureVec.empty() )
@@ -249,98 +248,98 @@ const CTexture * CObjectVisualData3D::getTexture( uint index ) const
 }
 
 
-/************************************************************************
-*    desc:  Get the color
-************************************************************************/
+//
+//  DESC: Get the color
+//
 const CColor<float> & CObjectVisualData3D::getColor() const 
 {
     return m_color;
 }
 
 
-/************************************************************************
-*    desc:  Get the VBO
-************************************************************************/
+//
+//  DESC: Get the VBO
+//
 float * CObjectVisualData3D::getVBO() const 
 {
     return m_pVBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the IBO
-************************************************************************/
+//
+//  DESC: Get the IBO
+//
 uint * CObjectVisualData3D::getIBO() const 
 {
     return m_pIBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex count
-************************************************************************/
+//
+//  DESC: Get the vertex count
+//
 int CObjectVisualData3D::getVertexCount() const 
 {
     return m_vertexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the index count
-************************************************************************/
+//
+//  DESC: Get the index count
+//
 int CObjectVisualData3D::getIndexCount() const 
 {
     return m_indexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex scale
-************************************************************************/
+//
+//  DESC: Get the vertex scale
+//
 const CPoint<float> & CObjectVisualData3D::getVertexScale() const 
 {
     return m_vertexScale;
 }
 
-/************************************************************************
-*    desc:  Get the shader function
-************************************************************************/
+//
+//  DESC: Get the shader function
+//
 FragmentShaderFunc CObjectVisualData3D::getShader() const
 {
     return m_shader;
 }
 
 
-/************************************************************************
-*    desc:  Get the blend alpha flag
-************************************************************************/
+//
+//  DESC: Get the blend alpha flag
+//
 bool CObjectVisualData3D::getBlendAlpha() const
 {
     return m_blendAlpha;
 }
 
 
-/************************************************************************
-*    desc:  Get the fixed function flag
-************************************************************************/
+//
+//  DESC: Get the fixed function flag
+//
 bool CObjectVisualData3D::getFixedFunction() const
 {
     return m_fixedFunction;
 }
 
 
-/************************************************************************
-*    desc:  Get the unique verts
-************************************************************************/
+//
+//  DESC: Get the unique verts
+//
 const std::vector<CPoint<float>*> & CObjectVisualData3D::getUniqueVerts() const
 {
     return m_uniqueVerts;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex to unique position mapping
-************************************************************************/
+//
+//  DESC: Get the vertex to unique position mapping
+//
 const std::vector<uint> & CObjectVisualData3D::getVertToUniqueVec() const
 {
     return m_vertToUniqueVec;

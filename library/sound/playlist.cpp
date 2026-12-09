@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       playlist.cpp
-*
-*    DESCRIPTION:     Play list class — sequential or random playback
-*                     of a collection of sounds with anti-repeat shuffle,
-*                     or a timed script of steps (together/inOrder)
-************************************************************************/
+//
+//  FILE:  playlist.cpp
+//  DESC:  Play list class — sequential or random playback
+//         of a collection of sounds with anti-repeat shuffle,
+//         or a timed script of steps (together/inOrder)
+//
 
 // Physical component dependency
 #include <sound/playlist.h>
@@ -97,9 +96,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CPlayList::CPlayList() :
     m_running( false ),
     m_frozen( false ),
@@ -114,17 +113,17 @@ CPlayList::CPlayList() :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CPlayList::~CPlayList()
 {
 }
 
 
-/************************************************************************
-*    DESC:  Load the playlist from an XML node
-************************************************************************/
+//
+//  DESC: Load the playlist from an XML node
+//
 void CPlayList::loadFromNode( const XMLNode & node, const std::string & context, const std::string & group )
 {
     m_group = group;
@@ -173,32 +172,32 @@ void CPlayList::loadFromNode( const XMLNode & node, const std::string & context,
 }
 
 
-/************************************************************************
-*    DESC:  Load a script step. Times are in ms. Each <sound> acts on one
-*           sound:
-*           <sound id group loop reset volume delay hold> plays a sound,
-*               starting at the volume ("default" by default). reset stops
-*               it first, so it starts from the beginning.
-*           On a channel (holds one sound at a time, such as "music"):
-*           <sound channel id group loop reset volume delay hold> plays the
-*               sound like above and makes it the channel's sound.
-*           <sound channel restoreTo loop reset volume delay hold> does the
-*               same with the sound saved under the restoreTo name (a paused
-*               one resumes where it was), at the volume it was left at
-*               unless volume is given. The name is cleared.
-*           <sound channel rememberAs delay hold> takes the channel's sound
-*               off the channel, saving it under the rememberAs name first.
-*               Its <fade> points act on that sound.
-*           A <sound> can hold <fade delay to duration end/> points: delay ms
-*               after the step starts, fade to the volume (0..1 or
-*               "default") over duration ms, then end (none, pause, stop).
-*           <fade id group to duration end delay hold> fades a sound.
-*           <stop id group delay hold> stops a sound.
-*           delay: wait before the step starts (together: from the play;
-*               inOrder: after the step before it).
-*           hold (inOrder): start the next step this long after this one,
-*               instead of when its sound ends.
-************************************************************************/
+//
+//  DESC: Load a script step. Times are in ms. Each <sound> acts on one
+//        sound:
+//        <sound id group loop reset volume delay hold> plays a sound,
+//            starting at the volume ("default" by default). reset stops
+//            it first, so it starts from the beginning.
+//        On a channel (holds one sound at a time, such as "music"):
+//        <sound channel id group loop reset volume delay hold> plays the
+//            sound like above and makes it the channel's sound.
+//        <sound channel restoreTo loop reset volume delay hold> does the
+//            same with the sound saved under the restoreTo name (a paused
+//            one resumes where it was), at the volume it was left at
+//            unless volume is given. The name is cleared.
+//        <sound channel rememberAs delay hold> takes the channel's sound
+//            off the channel, saving it under the rememberAs name first.
+//            Its <fade> points act on that sound.
+//        A <sound> can hold <fade delay to duration end/> points: delay ms
+//            after the step starts, fade to the volume (0..1 or
+//            "default") over duration ms, then end (none, pause, stop).
+//        <fade id group to duration end delay hold> fades a sound.
+//        <stop id group delay hold> stops a sound.
+//        delay: wait before the step starts (together: from the play;
+//            inOrder: after the step before it).
+//        hold (inOrder): start the next step this long after this one,
+//            instead of when its sound ends.
+//
 CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & context )
 {
     SStep step;
@@ -320,10 +319,10 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
 }
 
 
-/************************************************************************
-*    DESC:  Find the sound a playlist element names, in its group or the
-*           playlist's group. The group has to be loaded already.
-************************************************************************/
+//
+//  DESC: Find the sound a playlist element names, in its group or the
+//        playlist's group. The group has to be loaded already.
+//
 CSound * CPlayList::findSound( const XMLNode & node, const std::string & context )
 {
     if( !node.isAttributeSet( "id" ) || (node.getAttribute( "id" )[0] == '\0') )
@@ -347,27 +346,27 @@ CSound * CPlayList::findSound( const XMLNode & node, const std::string & context
 }
 
 
-/************************************************************************
-*    DESC:  Does the playlist run a script (together/inOrder)?
-************************************************************************/
+//
+//  DESC: Does the playlist run a script (together/inOrder)?
+//
 bool CPlayList::isScript() const
 {
     return (m_type == EST_TOGETHER) || (m_type == EST_IN_ORDER);
 }
 
 
-/************************************************************************
-*    DESC:  Does the playlist use sounds from this group, other than its own?
-************************************************************************/
+//
+//  DESC: Does the playlist use sounds from this group, other than its own?
+//
 bool CPlayList::usesGroup( const std::string & group ) const
 {
     return m_groupRefSet.contains( group );
 }
 
 
-/************************************************************************
-*    DESC:  Forget a sound being freed
-************************************************************************/
+//
+//  DESC: Forget a sound being freed
+//
 void CPlayList::forget( const CSound * pSound )
 {
     for( SStep & step : m_stepVec )
@@ -378,9 +377,9 @@ void CPlayList::forget( const CSound * pSound )
 }
 
 
-/************************************************************************
-*    DESC:  Get the next sound in the playlist
-************************************************************************/
+//
+//  DESC: Get the next sound in the playlist
+//
 CSound & CPlayList::getSound()
 {
     if( isScript() )
@@ -404,9 +403,9 @@ CSound & CPlayList::getSound()
 }
 
 
-/************************************************************************
-*    DESC:  Get the sound played last
-************************************************************************/
+//
+//  DESC: Get the sound played last
+//
 CSound & CPlayList::getCurrentSound()
 {
     if( isScript() )
@@ -420,10 +419,10 @@ CSound & CPlayList::getCurrentSound()
 }
 
 
-/************************************************************************
-*    DESC:  Play the playlist. A script starts over, even while running
-*           (sounds it started keep playing).
-************************************************************************/
+//
+//  DESC: Play the playlist. A script starts over, even while running
+//        (sounds it started keep playing).
+//
 void CPlayList::play( bool loop, bool resetVolume )
 {
     if( isScript() )
@@ -460,10 +459,10 @@ void CPlayList::play( bool loop, bool resetVolume )
 }
 
 
-/************************************************************************
-*    DESC:  Run the script for the time passed (ms). Returns true when
-*           it's done.
-************************************************************************/
+//
+//  DESC: Run the script for the time passed (ms). Returns true when
+//        it's done.
+//
 bool CPlayList::update( float elapsedTime )
 {
     bool done = !m_running;
@@ -478,10 +477,10 @@ bool CPlayList::update( float elapsedTime )
 }
 
 
-/************************************************************************
-*    DESC:  Start the steps and fade points that are due. Returns true
-*           when the script is done: every step started and no sound held.
-************************************************************************/
+//
+//  DESC: Start the steps and fade points that are due. Returns true
+//        when the script is done: every step started and no sound held.
+//
 bool CPlayList::advance()
 {
     bool pending = false;
@@ -573,9 +572,9 @@ bool CPlayList::advance()
 }
 
 
-/************************************************************************
-*    DESC:  Is the playlist holding the step's sound?
-************************************************************************/
+//
+//  DESC: Is the playlist holding the step's sound?
+//
 bool CPlayList::isHeld( const SStep & step ) const
 {
     bool held = false;
@@ -596,9 +595,9 @@ bool CPlayList::isHeld( const SStep & step ) const
 }
 
 
-/************************************************************************
-*    DESC:  Start a script step
-************************************************************************/
+//
+//  DESC: Start a script step
+//
 void CPlayList::startStep( SStep & step )
 {
     step.started = true;
@@ -681,19 +680,19 @@ void CPlayList::startStep( SStep & step )
 }
 
 
-/************************************************************************
-*    DESC:  Fade the sound played last
-************************************************************************/
+//
+//  DESC: Fade the sound played last
+//
 void CPlayList::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction )
 {
     getCurrentSound().fadeTo( volume, time, endAction );
 }
 
 
-/************************************************************************
-*    DESC:  Stop the current sound. A script stops running and stops the
-*           sounds it holds.
-************************************************************************/
+//
+//  DESC: Stop the current sound. A script stops running and stops the
+//        sounds it holds.
+//
 void CPlayList::stop()
 {
     if( isScript() )
@@ -715,9 +714,9 @@ void CPlayList::stop()
 }
 
 
-/************************************************************************
-*    DESC:  Pause the current sound. A script freezes.
-************************************************************************/
+//
+//  DESC: Pause the current sound. A script freezes.
+//
 void CPlayList::pause()
 {
     if( isScript() )
@@ -748,9 +747,9 @@ void CPlayList::pause()
 }
 
 
-/************************************************************************
-*    DESC:  Resume the current sound. A frozen script continues.
-************************************************************************/
+//
+//  DESC: Resume the current sound. A frozen script continues.
+//
 void CPlayList::resume()
 {
     if( isScript() )
@@ -786,9 +785,9 @@ void CPlayList::resume()
 }
 
 
-/************************************************************************
-*    DESC:  Set/Get volume on the current sound
-************************************************************************/
+//
+//  DESC: Set/Get volume on the current sound
+//
 void CPlayList::setVolume( float volume )
 {
     getCurrentSound().setVolume( volume );
@@ -800,9 +799,9 @@ float CPlayList::getVolume()
 }
 
 
-/************************************************************************
-*    DESC:  Is it playing? A script plays until it's done.
-************************************************************************/
+//
+//  DESC: Is it playing? A script plays until it's done.
+//
 bool CPlayList::isPlaying()
 {
     bool playing = false;
@@ -816,9 +815,9 @@ bool CPlayList::isPlaying()
 }
 
 
-/************************************************************************
-*    DESC:  Is it paused? A script is paused while frozen.
-************************************************************************/
+//
+//  DESC: Is it paused? A script is paused while frozen.
+//
 bool CPlayList::isPaused()
 {
     bool paused = false;
@@ -832,12 +831,12 @@ bool CPlayList::isPaused()
 }
 
 
-/************************************************************************
-*    DESC:  Shuffle the play order with anti-repeat logic. If the new
-*           first sound is the old last sound, swap it with another one so
-*           the same sound doesn't play twice in a row. The sounds
-*           themselves don't move.
-************************************************************************/
+//
+//  DESC: Shuffle the play order with anti-repeat logic. If the new
+//        first sound is the old last sound, swap it with another one so
+//        the same sound doesn't play twice in a row. The sounds
+//        themselves don't move.
+//
 void CPlayList::shuffle()
 {
     if( m_orderVec.size() > 1 )

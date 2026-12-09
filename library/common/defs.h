@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:   defs.h
-*
-*    DESCRIPTION: misc defines. Some expected to be used with windows.h
-************************************************************************/
+//
+//  FILE:  defs.h
+//  DESC:  misc defines. Some expected to be used with windows.h
+//
 
 #ifndef __defs_h__
 #define __defs_h__

@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       x11framebuffer.h
-*
-*    DESCRIPTION:     X11 framebuffer implementation using XImage
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  x11framebuffer.h
+//  DESC:  X11 framebuffer implementation using XImage
+//         with double buffering for tear-free rendering.
+//
 
 #ifndef __x11framebuffer_h__
 #define __x11framebuffer_h__

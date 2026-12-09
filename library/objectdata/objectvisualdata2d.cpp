@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       ojectvisualdata2d.cpp
-*
-*    DESCRIPTION:     Class containing the 3D object's visual data
-************************************************************************/
+//
+//  FILE:  ojectvisualdata2d.cpp
+//  DESC:  Class containing the 3D object's visual data
+//
 
 // Physical component dependency
 #include <objectdata/objectvisualdata2d.h>
@@ -17,9 +16,9 @@
 #include <common/defs.h>
 #include <managers/shadermanager.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectVisualData2D::CObjectVisualData2D()
     : m_pVBO(nullptr),
       m_pIBO(nullptr),
@@ -34,18 +33,18 @@ CObjectVisualData2D::CObjectVisualData2D()
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CObjectVisualData2D::~CObjectVisualData2D()
 {
     // NOTE: Nothing should ever be deleted here
 }
 
 
-/************************************************************************
-*    desc:  Load the object data from node
-************************************************************************/
+//
+//  DESC: Load the object data from node
+//
 void CObjectVisualData2D::loadFromNode( const XMLNode & objectNode )
 {
     const XMLNode visualNode = objectNode.getChildNode( "visual" );
@@ -147,9 +146,9 @@ void CObjectVisualData2D::loadFromNode( const XMLNode & objectNode )
 }
 
 
-/************************************************************************
-*    desc:  Create the object from data
-************************************************************************/
+//
+//  DESC: Create the object from data
+//
 void CObjectVisualData2D::createFromData( const std::string & group, CSize<int> & rSize )
 {
     if( !m_textureFileVec.empty() )
@@ -217,18 +216,18 @@ void CObjectVisualData2D::createFromData( const std::string & group, CSize<int> 
 }
 
 
-/************************************************************************
-*    desc:  Get the gne type
-************************************************************************/
+//
+//  DESC: Get the gne type
+//
 NDefs::EGenerationType CObjectVisualData2D::getGenerationType() const 
 {
     return m_genType;
 }
 
 
-/************************************************************************
-*    desc:  Get the texture ID
-************************************************************************/
+//
+//  DESC: Get the texture ID
+//
 const CTexture * CObjectVisualData2D::getTexture( uint index ) const 
 {
     if( m_textureVec.empty() )
@@ -238,90 +237,90 @@ const CTexture * CObjectVisualData2D::getTexture( uint index ) const
 }
 
 
-/************************************************************************
-*    desc:  Get the color
-************************************************************************/
+//
+//  DESC: Get the color
+//
 const CColor<float> & CObjectVisualData2D::getColor() const 
 {
     return m_color;
 }
 
 
-/************************************************************************
-*    desc:  Get the VBO
-************************************************************************/
+//
+//  DESC: Get the VBO
+//
 float * CObjectVisualData2D::getVBO() const 
 {
     return m_pVBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the IBO
-************************************************************************/
+//
+//  DESC: Get the IBO
+//
 uint * CObjectVisualData2D::getIBO() const 
 {
     return m_pIBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex count
-************************************************************************/
+//
+//  DESC: Get the vertex count
+//
 int CObjectVisualData2D::getVertexCount() const 
 {
     return m_vertexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the index count
-************************************************************************/
+//
+//  DESC: Get the index count
+//
 int CObjectVisualData2D::getIndexCount() const 
 {
     return m_indexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the frame count
-************************************************************************/
+//
+//  DESC: Get the frame count
+//
 uint CObjectVisualData2D::getFrameCount() const 
 {
     return m_textureVec.size();
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex scale
-************************************************************************/
+//
+//  DESC: Get the vertex scale
+//
 const CPoint<float> & CObjectVisualData2D::getVertexScale() const 
 {
     return m_vertexScale;
 }
 
 
-/************************************************************************
-*    desc:  Get the shader function
-************************************************************************/
+//
+//  DESC: Get the shader function
+//
 FragmentShaderFunc CObjectVisualData2D::getShader() const
 {
     return m_shader;
 }
 
 
-/************************************************************************
-*    desc:  Get the blend alpha flag
-************************************************************************/
+//
+//  DESC: Get the blend alpha flag
+//
 bool CObjectVisualData2D::getBlendAlpha() const
 {
     return m_blendAlpha;
 }
 
 
-/************************************************************************
-*    desc:  Get the fixed function flag
-************************************************************************/
+//
+//  DESC: Get the fixed function flag
+//
 bool CObjectVisualData2D::getFixedFunction() const
 {
     return m_fixedFunction;

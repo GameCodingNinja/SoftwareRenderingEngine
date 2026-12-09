@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       runstate.cpp
-*
-*    DESCRIPTION:     CRunState Class State. Runs the game for the
-*                     rest of the session.
-************************************************************************/
+//
+//  FILE:  runstate.cpp
+//  DESC:  CRunState Class State. Runs the game for the
+//         rest of the session.
+//
 
 // Physical component dependency
 #include "runstate.h"
@@ -16,10 +15,10 @@
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
 
-/***************************************************************************
-*    desc:  Load the run state assets. Called from the startup state
-*           after the list tables are loaded.
-****************************************************************************/
+//
+//  DESC: Load the run state assets. Called from the startup state
+//        after the list tables are loaded.
+//
 void CRunState::Load()
 {
     // Load all of the meshes and materials in these groups
@@ -31,9 +30,9 @@ void CRunState::Load()
 }   // Load
 
 
-/************************************************************************
-*    desc:  Constructer                                                             
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CRunState::CRunState()
     : m_background( CObjectDataMgr::Instance().getData( "(run)", "background" ) ),
       m_background2( CObjectDataMgr::Instance().getData( "(run)", "background2" ) ),
@@ -67,9 +66,9 @@ CRunState::CRunState()
 }	// Constructer
 
 
-/***************************************************************************
-*    desc:  Update objects that require them
-****************************************************************************/
+//
+//  DESC: Update objects that require them
+//
 void CRunState::Update()
 {
     const float elapsed = CHighResTimer::Instance().GetElapsedTime();
@@ -81,9 +80,9 @@ void CRunState::Update()
 }	// Update
 
 
-/***************************************************************************
-*    desc:  Transform the game objects
-****************************************************************************/
+//
+//  DESC: Transform the game objects
+//
 void CRunState::Transform()
 {
     m_background.transform();
@@ -96,9 +95,9 @@ void CRunState::Transform()
 }	// Transform
 
 
-/***************************************************************************
-*    desc:  2D/3D Render of game content
-****************************************************************************/
+//
+//  DESC: 2D/3D Render of game content
+//
 void CRunState::render()
 {
     m_background.render( m_orthoCam );

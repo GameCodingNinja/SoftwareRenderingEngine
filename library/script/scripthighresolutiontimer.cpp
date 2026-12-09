@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scripthighresolutiontimer.cpp
-*
-*    DESCRIPTION:     CHighResTimer AngelScript registration
-************************************************************************/
+//
+//  FILE:  scripthighresolutiontimer.cpp
+//  DESC:  CHighResTimer AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scripthighresolutiontimer.h>
@@ -19,12 +18,12 @@
 
 namespace NScriptHighResolutionTimer
 {
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript. calcElapsedTime isn't
-    *           registered: CGame calls it once per frame, and a script call
-    *           would corrupt the frame time. CHighResTimer has no
-    *           timerStart or timerStop.
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript. calcElapsedTime isn't
+    //        registered: CGame calls it once per frame, and a script call
+    //        would corrupt the frame time. CHighResTimer has no
+    //        timerStart or timerStop.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

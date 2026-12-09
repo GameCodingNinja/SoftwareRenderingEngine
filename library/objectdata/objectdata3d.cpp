@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectdata3d.cpp
-*
-*    DESCRIPTION:     Class that holds a 3D object data
-************************************************************************/
+//
+//  FILE:  objectdata3d.cpp
+//  DESC:  Class that holds a 3D object data
+//
 
 // Physical component dependency
 #include <objectdata/objectdata3d.h>
@@ -15,9 +14,9 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/xmlparsehelper.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectData3D::CObjectData3D()
     : m_scale(1,1,1),
       m_radius(0),
@@ -26,9 +25,9 @@ CObjectData3D::CObjectData3D()
 }
 
 
-/************************************************************************
-*    desc:  Copy Constructer
-************************************************************************/
+//
+//  DESC: Copy Constructer
+//
 CObjectData3D::CObjectData3D( const CObjectData3D & obj )
 {
     *this = obj;
@@ -36,18 +35,18 @@ CObjectData3D::CObjectData3D( const CObjectData3D & obj )
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CObjectData3D::~CObjectData3D()
 {
     // NOTE: Nothing should ever be deleted here
 }
 
 
-/************************************************************************
-*    desc:  Load the object data from the passed in node
-************************************************************************/
+//
+//  DESC: Load the object data from the passed in node
+//
 void CObjectData3D::loadFromNode( const XMLNode & node, const std::string & group, const std::string & name )
 {
     m_name = name;
@@ -65,9 +64,9 @@ void CObjectData3D::loadFromNode( const XMLNode & node, const std::string & grou
 }
 
 
-/************************************************************************
-*    desc:  Create the objects from data
-************************************************************************/
+//
+//  DESC: Create the objects from data
+//
 void CObjectData3D::createFromData( const std::string & group )
 {
     // Create the visuales
@@ -80,9 +79,9 @@ void CObjectData3D::createFromData( const std::string & group )
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the visual data
-************************************************************************/
+//
+//  DESC: Access functions for the visual data
+//
 const CObjectVisualData3D & CObjectData3D::getVisualData() const 
 {
     return m_visualData;
@@ -90,9 +89,9 @@ const CObjectVisualData3D & CObjectData3D::getVisualData() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the data name
-************************************************************************/
+//
+//  DESC: Access functions for the data name
+//
 const std::string & CObjectData3D::GetName() const 
 {
     return m_name;
@@ -100,9 +99,9 @@ const std::string & CObjectData3D::GetName() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the data group
-************************************************************************/
+//
+//  DESC: Access functions for the data group
+//
 const std::string & CObjectData3D::GetGroup() const 
 {
     return m_group;
@@ -110,9 +109,9 @@ const std::string & CObjectData3D::GetGroup() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the size
-************************************************************************/
+//
+//  DESC: Access functions for the size
+//
 const CSize<int> & CObjectData3D::getSize() const 
 {
     return m_size;
@@ -120,9 +119,9 @@ const CSize<int> & CObjectData3D::getSize() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the scale
-************************************************************************/
+//
+//  DESC: Access functions for the scale
+//
 const CPoint<float> & CObjectData3D::GetScale() const 
 {
     return m_scale;
@@ -130,9 +129,9 @@ const CPoint<float> & CObjectData3D::GetScale() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the radius
-************************************************************************/
+//
+//  DESC: Access functions for the radius
+//
 float CObjectData3D::GetRadius() const 
 {
     return m_radius;
@@ -140,9 +139,9 @@ float CObjectData3D::GetRadius() const
 }
 
 
-/************************************************************************
-*    desc:  Access functions for the radius squared
-************************************************************************/
+//
+//  DESC: Access functions for the radius squared
+//
 float CObjectData3D::GetRadiusSquared() const 
 {
     return m_radiusSquared;

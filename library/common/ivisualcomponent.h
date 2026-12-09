@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       ivisualcomponent.h
-*
-*    DESCRIPTION:     iVisualComponent Interface
-************************************************************************/
+//
+//  FILE:  ivisualcomponent.h
+//  DESC:  iVisualComponent Interface
+//
 
 #ifndef __ivisual_component_h__
 #define __ivisual_component_h__

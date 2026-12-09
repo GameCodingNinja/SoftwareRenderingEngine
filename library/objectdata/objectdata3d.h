@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectdata3d.h
-*
-*    DESCRIPTION:     Class that holds a 3D object data
-************************************************************************/
+//
+//  FILE:  objectdata3d.h
+//  DESC:  Class that holds a 3D object data
+//
 
 #ifndef __object_data_3d_h__
 #define __object_data_3d_h__

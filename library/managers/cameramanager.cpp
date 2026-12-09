@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       cameramanager.cpp
-*
-*    DESCRIPTION:     camera manager class singleton
-************************************************************************/
+//
+//  FILE:  cameramanager.cpp
+//  DESC:  camera manager class singleton
+//
 
 // Physical component dependency
 #include <managers/cameramanager.h>
@@ -15,9 +14,9 @@
 // Standard lib dependencies
 #include <algorithm>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CCameraMgr::CCameraMgr()
 {
     m_defCamera.setPos( 0, 0, 100 );
@@ -25,17 +24,17 @@ CCameraMgr::CCameraMgr()
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CCameraMgr::~CCameraMgr()
 {
 }
 
 
-/************************************************************************
-*    DESC:  Load the camera data
-************************************************************************/
+//
+//  DESC: Load the camera data
+//
 void CCameraMgr::load( const std::string & filePath )
 {
     // Open and parse the XML file:
@@ -67,18 +66,18 @@ void CCameraMgr::load( const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Get the default camera
-************************************************************************/
+//
+//  DESC: Get the default camera
+//
 CCamera & CCameraMgr::getDefault()
 {
     return m_defCamera;
 }
 
 
-/************************************************************************
-*    DESC:  Get the camera
-************************************************************************/
+//
+//  DESC: Get the camera
+//
 CCamera & CCameraMgr::get( const std::string & id )
 {
     auto iter = m_cameraMap.find( id );
@@ -93,9 +92,9 @@ CCamera & CCameraMgr::get( const std::string & id )
 }
 
 
-/************************************************************************
-*    DESC:  Add camera to transform list
-************************************************************************/
+//
+//  DESC: Add camera to transform list
+//
 
 void CCameraMgr::addToTransListVec( const std::vector<std::string> & cameraIdVec )
 {
@@ -120,9 +119,9 @@ void CCameraMgr::addToTransList( const std::string & id )
 }
 
 
-/************************************************************************
-*    DESC:  Remove camera from transform list
-************************************************************************/
+//
+//  DESC: Remove camera from transform list
+//
 void CCameraMgr::removeFromTransList( const std::string & id )
 {
     auto mapIter = m_cameraMap.find( id );
@@ -140,9 +139,9 @@ void CCameraMgr::removeFromTransList( const std::string & id )
 }
 
 
-/************************************************************************
-*    DESC:  Transform the active camera's in the list
-************************************************************************/
+//
+//  DESC: Transform the active camera's in the list
+//
 void CCameraMgr::transform()
 {
     for( auto iter : m_transVec )
@@ -150,9 +149,9 @@ void CCameraMgr::transform()
 }
 
 
-/************************************************************************
-*    DESC:  Clear all data
-************************************************************************/
+//
+//  DESC: Clear all data
+//
 void CCameraMgr::clear()
 {
     m_transVec.clear();
@@ -160,18 +159,18 @@ void CCameraMgr::clear()
 }
 
 
-/************************************************************************
-*    DESC:  Clear the transform list
-************************************************************************/
+//
+//  DESC: Clear the transform list
+//
 void CCameraMgr::clearTransList()
 {
     m_transVec.clear();
 }
 
 
-/************************************************************************
-*    DESC:  Rebuild all camera's projection matrixes
-************************************************************************/
+//
+//  DESC: Rebuild all camera's projection matrixes
+//
 void CCameraMgr::rebuildProjectionMatrix()
 {
     m_defCamera.init();

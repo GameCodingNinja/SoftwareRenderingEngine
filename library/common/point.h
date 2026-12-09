@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       point.h
-*
-*    DESCRIPTION:     Point class
-************************************************************************/
+//
+//  FILE:  point.h
+//  DESC:  Point class
+//
 
 #pragma once
 
@@ -22,9 +21,9 @@ public:
     // point values.
     type x, y, z;
 
-    /************************************************************************
-    *    DESC:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     CPoint() : x(0), y(0), z(0)
     {
     }
@@ -43,9 +42,9 @@ public:
     {
     }
 
-    /************************************************************************
-    *    DESC:  Get functions for const calls
-    ************************************************************************/
+    //
+    //  DESC: Get functions for const calls
+    //
     type getX() const
     {
         return x;
@@ -61,33 +60,33 @@ public:
         return z;
     }
 
-    /************************************************************************
-    *    DESC:  Clear the x
-    ************************************************************************/
+    //
+    //  DESC: Clear the x
+    //
     void clearX()
     {
         x = 0.0f;
     }
 
-    /************************************************************************
-    *    DESC:  Clear the y
-    ************************************************************************/
+    //
+    //  DESC: Clear the y
+    //
     void clearY()
     {
         y = 0.0f;
     }
 
-    /************************************************************************
-    *    DESC:  Clear the z
-    ************************************************************************/
+    //
+    //  DESC: Clear the z
+    //
     void clearZ()
     {
         z = 0.0f;
     }
 
-    /************************************************************************
-    *    DESC:  Clear the values
-    ************************************************************************/
+    //
+    //  DESC: Clear the values
+    //
     void clear()
     {
         x = 0.0f;
@@ -95,9 +94,9 @@ public:
         z = 0.0f;
     }
 
-    /************************************************************************
-    *    DESC:  The equality operator
-    ************************************************************************/
+    //
+    //  DESC: The equality operator
+    //
     bool operator == ( const CPoint & point ) const
     {
         if( (point.x == x) && (point.y == y) && (point.z == z) )
@@ -106,9 +105,9 @@ public:
         return false;
     }
 
-    /************************************************************************
-    *    DESC:  The inequality operator
-    ************************************************************************/
+    //
+    //  DESC: The inequality operator
+    //
     bool operator != ( const CPoint & point ) const
     {
         if( ( point.x != x ) || ( point.y != y ) || ( point.z != z ) )
@@ -117,9 +116,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    DESC:  Greater than operator
-    ************************************************************************/
+    //
+    //  DESC: Greater than operator
+    //
     bool operator > ( const CPoint & point ) const
     {
         if( ( x > point.x ) || ( y > point.y ) || ( z > point.z ) )
@@ -136,9 +135,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    DESC:  Greater than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Greater than or equal to operator
+    //
     bool operator >= ( const CPoint & point ) const
     {
         if( ( x >= point.x ) || ( y >= point.y ) || ( z >= point.z ) )
@@ -155,9 +154,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    DESC:  Less than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Less than or equal to operator
+    //
     bool operator < ( const CPoint & point ) const
     {
         if( ( x < point.x ) || ( y < point.y ) || ( z < point.z ) )
@@ -174,9 +173,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    DESC:  Less than or equal to operator
-    ************************************************************************/
+    //
+    //  DESC: Less than or equal to operator
+    //
     bool operator <= ( const CPoint & point ) const
     {
         if( ( x <= point.x ) || ( y <= point.y ) || ( z <= point.z ) )
@@ -193,9 +192,9 @@ public:
         return false;
     }
     
-    /************************************************************************
-    *    DESC:  The subtraction operator
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CPoint operator - ( const CPoint & point ) const
     {
         CPoint tmp;
@@ -216,9 +215,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CPoint operator + ( const CPoint & point ) const
     {
         CPoint tmp;
@@ -239,9 +238,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The division operator
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CPoint operator / ( const CPoint & point ) const
     {
         CPoint tmp;
@@ -262,9 +261,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CPoint operator += ( const CPoint & point )
     {
         x += point.x;
@@ -274,9 +273,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CPoint operator += ( type value )
     {
         x += value;
@@ -286,9 +285,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CPoint operator -= ( const CPoint & point )
     {
         x -= point.x;
@@ -298,9 +297,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The addition operator
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CPoint operator -= ( type value )
     {
         x -= value;
@@ -310,9 +309,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator * ( const CPoint & point ) const
     {
         CPoint tmp;
@@ -323,9 +322,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator * ( type value ) const
     {
         CPoint tmp;
@@ -336,9 +335,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator * ( type * pMat ) const
     {
         CPoint tmp;
@@ -350,9 +349,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator *= ( const CPoint & point )
     {
         x *= point.x;
@@ -362,9 +361,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator *= ( type value )
     {
         x *= value;
@@ -374,9 +373,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The multiplication operator
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CPoint operator *= ( type * pMat )
     {
         CPoint tmp;
@@ -392,9 +391,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The division operator
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CPoint operator /= ( const CPoint & point )
     {
         x /= point.x;
@@ -404,9 +403,9 @@ public:
         return *this;
     }
 
-    /************************************************************************
-    *    DESC:  The division operator
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CPoint operator /= ( type value )
     {
         x /= value;
@@ -416,9 +415,9 @@ public:
         return *this;
     }
     
-    /************************************************************************
-    *    DESC:  Set the point data
-    ************************************************************************/
+    //
+    //  DESC: Set the point data
+    //
     void set( type _x, type _y, type _z )
     {
         x = _x;
@@ -433,9 +432,9 @@ public:
         z = value;
     }
     
-    /************************************************************************
-    *    DESC:  Inc the point data
-    ************************************************************************/
+    //
+    //  DESC: Inc the point data
+    //
     void inc( type _x, type _y, type _z )
     {
         x += _x;
@@ -443,9 +442,9 @@ public:
         z += _z;
     }
 
-    /************************************************************************
-    *    DESC:  Cap the value
-    ************************************************************************/
+    //
+    //  DESC: Cap the value
+    //
     void cap( type value )
     {
         if( value > 0.0f )
@@ -508,9 +507,9 @@ public:
         }
     }
 
-    /************************************************************************
-    *    DESC:  Does this point not have any data?
-    ************************************************************************/
+    //
+    //  DESC: Does this point not have any data?
+    //
     bool isEmpty() const
     {
         // This looks at the bits of the data as an int
@@ -556,9 +555,9 @@ public:
         #endif
     }
 
-    /************************************************************************
-    *    DESC:  Check if two floating points are equil enough
-    ************************************************************************/
+    //
+    //  DESC: Check if two floating points are equil enough
+    //
     bool isEquilEnough( const CPoint & point, type range )
     {
         if( std::fabs(x - point.x) < range )
@@ -569,9 +568,9 @@ public:
         return false;
     }
 
-    /************************************************************************
-    *    DESC:  Invert the values of this point
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this point
+    //
     void invert()
     {
         x = -x;
@@ -579,9 +578,9 @@ public:
         z = -z;
     }
 
-    /************************************************************************
-    *    DESC:  Invert a copy of this point and return it
-    ************************************************************************/
+    //
+    //  DESC: Invert a copy of this point and return it
+    //
     CPoint getInvert()
     {
         CPoint tmp(*this);
@@ -590,51 +589,51 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  Invert the values of this point
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this point
+    //
     void invertX()
     {
         x = -x;
     }
 
-    /************************************************************************
-    *    DESC:  Invert the values of this point
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this point
+    //
     void invertY()
     {
         y = -y;
     }
 
-    /************************************************************************
-    *    DESC:  Invert the values of this point
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this point
+    //
     void invertZ()
     {
         z = -z;
     }
 
-    /************************************************************************
-    *    DESC:  Get the length of the point from the origin
-    ************************************************************************/
+    //
+    //  DESC: Get the length of the point from the origin
+    //
     type getLength() const
     {
         return std::sqrt( getLengthSquared() );
     }
 
 
-    /************************************************************************
-    *    DESC:  Get the length between two points
-    ************************************************************************/
+    //
+    //  DESC: Get the length between two points
+    //
     type getLength( const CPoint & point ) const
     {
         return std::sqrt( getLengthSquared( point ) );
     }
 
-    /************************************************************************
-    *    DESC:  Get the length of the point from the origin along the x and y
-    *			axis
-    ************************************************************************/
+    //
+    //  DESC: Get the length of the point from the origin along the x and y
+    //        axis
+    //
     type getLength2D() const
     {
         return std::sqrt( getLengthSquared2D() );
@@ -645,25 +644,25 @@ public:
         return std::sqrt( getLengthSquared2D( point ) );
     }
 
-    /************************************************************************
-    *    DESC:  Get the squared length between two points
-    ************************************************************************/
+    //
+    //  DESC: Get the squared length between two points
+    //
     type getLengthSquared( const CPoint & point ) const
     {
         return (*this - point).getLengthSquared();
     }
 
-    /************************************************************************
-    *    DESC:  Get the squared length of the point from the origin
-    ************************************************************************/
+    //
+    //  DESC: Get the squared length of the point from the origin
+    //
     type getLengthSquared() const
     {
         return ( x * x ) +  ( y * y ) + ( z * z );
     }
 
-    /************************************************************************
-    *    DESC:  Get the squared length of the point from the origin
-    ************************************************************************/
+    //
+    //  DESC: Get the squared length of the point from the origin
+    //
     type getLengthSquared2D() const
     {
         return ( x * x ) + ( y * y );
@@ -674,9 +673,9 @@ public:
         return (*this - point).getLengthSquared2D();
     }
 
-    /************************************************************************
-    *    DESC:  Get the dot product
-    ************************************************************************/
+    //
+    //  DESC: Get the dot product
+    //
     type getDotProduct( const CPoint & point ) const
     {
         return ( x * point.x ) + ( y * point.y ) + ( z * point.z );
@@ -689,9 +688,9 @@ public:
 
     }
 
-    /************************************************************************
-    *    DESC:  normalize this point
-    ************************************************************************/
+    //
+    //  DESC: normalize this point
+    //
     void normalize()
     {
         type length = getLength();
@@ -715,9 +714,9 @@ public:
         }
     }
 
-    /************************************************************************
-    *    DESC:  Get the cross product
-    ************************************************************************/
+    //
+    //  DESC: Get the cross product
+    //
     CPoint getCrossProduct( const CPoint & point ) const
     {
         CPoint tmp;
@@ -729,9 +728,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************
-    *    DESC:  Create a displacement vector
-    ************************************************************************/
+    //
+    //  DESC: Create a displacement vector
+    //
     CPoint getDisplacement( const CPoint & point, type amount ) const
     {
         CPoint displacement( *this - point );
@@ -741,12 +740,13 @@ public:
         return tmp;
     }
 
-    /***********************************************************************************
-    *	NEGATIVE OPERATOR
-    ***********************************************************************************/
-    /************************************************************************
-    *    DESC:  Return a copy of the point with its signs flipped
-    ************************************************************************/
+    //
+    //  NEGATIVE OPERATOR
+    //
+
+    //
+    //  DESC: Return a copy of the point with its signs flipped
+    //
     CPoint operator - () const
     {
         return CPoint(-x,-y,-z);

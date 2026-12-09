@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objmeshloader.cpp
-*
-*    DESCRIPTION:     OBJ mesh file loader for 3D mesh data
-************************************************************************/
+//
+//  FILE:  objmeshloader.cpp
+//  DESC:  OBJ mesh file loader for 3D mesh data
+//
 
 // Physical component dependency
 #include <utilities/objmeshloader.h>
@@ -18,9 +17,9 @@
 #include <utilities/genfunc.h>
 
 
-/************************************************************************
-*    desc:  Load an OBJ mesh file
-************************************************************************/
+//
+//  DESC: Load an OBJ mesh file
+//
 void CObjMeshLoader::load( const std::string & filePath )
 {
     std::ifstream file( filePath );

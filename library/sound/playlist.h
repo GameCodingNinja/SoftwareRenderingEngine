@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       playlist.h
-*
-*    DESCRIPTION:     Play list class — sequential or random playback
-*                     of a collection of sounds with anti-repeat shuffle,
-*                     or a timed script of steps (together/inOrder)
-************************************************************************/
+//
+//  FILE:  playlist.h
+//  DESC:  Play list class — sequential or random playback
+//         of a collection of sounds with anti-repeat shuffle,
+//         or a timed script of steps (together/inOrder)
+//
 
 #ifndef __playlist_h__
 #define __playlist_h__

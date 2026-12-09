@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       triangleslope.h
-*
-*    DESCRIPTION:     Triangle slope class
-************************************************************************/
+//
+//  FILE:  triangleslope.h
+//  DESC:  Triangle slope class
+//
 
 #ifndef __triangle_slope_h__
 #define __triangle_slope_h__

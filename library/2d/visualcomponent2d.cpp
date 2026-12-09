@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       visualcomponent2d.cpp
-*
-*    DESCRIPTION:     Class for handling the visual part of the sprite
-************************************************************************/
+//
+//  FILE:  visualcomponent2d.cpp
+//  DESC:  Class for handling the visual part of the sprite
+//
 
 // Physical component dependency
 #include <2d/visualcomponent2d.h>
@@ -16,9 +15,9 @@
 #include <softwareRender/softwareRender.h>
 #include <common/camera.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CVisualComponent2d::CVisualComponent2d( const CObjectData2D & objectData )
     : m_visualData( objectData.getVisualData() ),
       m_vertexBufSize( sizeof(CVertex) ),
@@ -35,17 +34,17 @@ CVisualComponent2d::CVisualComponent2d( const CObjectData2D & objectData )
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CVisualComponent2d::~CVisualComponent2d()
 {
 }
 
 
-/************************************************************************
-*    desc:  do the render
-************************************************************************/
+//
+//  DESC: do the render
+//
 void CVisualComponent2d::render( const CMatrix & modelMatrix, const CCamera & camera )
 {
     if( isActive() )
@@ -72,9 +71,9 @@ void CVisualComponent2d::render( const CMatrix & modelMatrix, const CCamera & ca
 }
 
 
-/************************************************************************
-*    desc:  Is this component active?
-************************************************************************/
+//
+//  DESC: Is this component active?
+//
 bool CVisualComponent2d::isActive()
 {
     return (m_visualData.getGenerationType() != NDefs::EGT_NULL);
@@ -82,9 +81,9 @@ bool CVisualComponent2d::isActive()
 }
 
 
-/************************************************************************
-*    desc:  Set/Get the color 
-************************************************************************/
+//
+//  DESC: Set/Get the color
+//
 void CVisualComponent2d::setColor( const CColor<float> & color )
 {
     m_color = color;
@@ -98,81 +97,81 @@ const CColor<float> & CVisualComponent2d::getColor() const
 }
 
 
-/************************************************************************
-*    desc:  Set the texture ID from index
-************************************************************************/
+//
+//  DESC: Set the texture ID from index
+//
 void CVisualComponent2d::setTexture( uint index )
 {
     m_pTexture = m_visualData.getTexture( index );
 }
 
 
-/************************************************************************
-*    desc:  Get the texture
-************************************************************************/
+//
+//  DESC: Get the texture
+//
 const CTexture * CVisualComponent2d::getTexture() const
 {
     return m_pTexture;
 }
 
 
-/************************************************************************
-*    desc:  Get the VBO
-************************************************************************/
+//
+//  DESC: Get the VBO
+//
 float * CVisualComponent2d::getVBO() const
 {
     return m_pVBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the IBO
-************************************************************************/
+//
+//  DESC: Get the IBO
+//
 uint * CVisualComponent2d::getIBO() const
 {
     return m_pIBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex count
-************************************************************************/
+//
+//  DESC: Get the vertex count
+//
 int CVisualComponent2d::getVertexCount() const
 {
     return m_vertexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the index count
-************************************************************************/
+//
+//  DESC: Get the index count
+//
 int CVisualComponent2d::getIndexCount() const
 {
     return m_IndexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the shader function
-************************************************************************/
+//
+//  DESC: Get the shader function
+//
 FragmentShaderFunc CVisualComponent2d::getShader() const
 {
     return m_visualData.getShader();
 }
 
 
-/************************************************************************
-*    desc:  Get blend alpha flag
-************************************************************************/
+//
+//  DESC: Get blend alpha flag
+//
 bool CVisualComponent2d::getBlendAlpha() const
 {
     return m_blendAlpha;
 }
 
 
-/************************************************************************
-*    desc:  Is fixed function rendering
-************************************************************************/
+//
+//  DESC: Is fixed function rendering
+//
 bool CVisualComponent2d::isFixedFunction() const
 {
     return m_fixedFunction;

@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       exceptionhandling.h
-*
-*    DESCRIPTION:     Exception handling classes
-************************************************************************/           
+//
+//  FILE:  exceptionhandling.h
+//  DESC:  Exception handling classes
+//
 
 #ifndef __exception_handling_h__
 #define __exception_handling_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       alsaaudiodevice.h
-*
-*    DESCRIPTION:     ALSA audio device implementation for Linux
-************************************************************************/
+//
+//  FILE:  alsaaudiodevice.h
+//  DESC:  ALSA audio device implementation for Linux
+//
 
 #ifndef __alsa_audio_device_h__
 #define __alsa_audio_device_h__

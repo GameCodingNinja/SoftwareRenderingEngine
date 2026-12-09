@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       iobjectdata.h
-*
-*    DESCRIPTION:     iObjectData Interface
-************************************************************************/
+//
+//  FILE:  iobjectdata.h
+//  DESC:  iObjectData Interface
+//
 
 #ifndef __iobject_data_h__
 #define __iobject_data_h__

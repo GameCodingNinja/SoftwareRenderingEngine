@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       x11window.cpp
-*
-*    DESCRIPTION:     X11 window implementation using Xlib
-************************************************************************/
+//
+//  FILE:  x11window.cpp
+//  DESC:  X11 window implementation using Xlib
+//
 
 #ifdef __linux__
 
@@ -27,11 +26,11 @@
 #include <utilities/genfunc.h>
 #include <utilities/settings.h>
 
-/************************************************************************
-*    desc:  Translate X11 keysym to engine key code
-*           For now, pass through the X11 keysym directly.
-*           A full mapping table can be added later.
-************************************************************************/
+//
+//  DESC: Translate X11 keysym to engine key code
+//        For now, pass through the X11 keysym directly.
+//        A full mapping table can be added later.
+//
 static EKeyCode TranslateKeysym(KeySym sym)
 {
     // Printable ASCII maps directly
@@ -100,9 +99,9 @@ static EKeyCode TranslateKeysym(KeySym sym)
 }
 
 
-/************************************************************************
-*    desc:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CX11Window::CX11Window() :
     m_pDisplay(nullptr),
     m_window(0),
@@ -113,9 +112,9 @@ CX11Window::CX11Window() :
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CX11Window::~CX11Window()
 {
     Destroy();
@@ -123,9 +122,9 @@ CX11Window::~CX11Window()
 }
 
 
-/************************************************************************
-*    desc:  Create the window
-************************************************************************/
+//
+//  DESC: Create the window
+//
 void CX11Window::Create(int width, int height, const char* title)
 {
     // Open the X display
@@ -194,9 +193,9 @@ void CX11Window::Create(int width, int height, const char* title)
 }
 
 
-/************************************************************************
-*    desc:  Destroy the window and free resources
-************************************************************************/
+//
+//  DESC: Destroy the window and free resources
+//
 void CX11Window::Destroy()
 {
     // Destroy framebuffer first (it references display/window/gc)
@@ -223,9 +222,9 @@ void CX11Window::Destroy()
 }
 
 
-/************************************************************************
-*    desc:  Show or hide the window
-************************************************************************/
+//
+//  DESC: Show or hide the window
+//
 void CX11Window::Show(bool visible)
 {
     if( m_pDisplay == nullptr )
@@ -245,9 +244,9 @@ void CX11Window::Show(bool visible)
 }
 
 
-/************************************************************************
-*    desc:  Set the window title
-************************************************************************/
+//
+//  DESC: Set the window title
+//
 void CX11Window::SetTitle(const std::string& title)
 {
     if( m_pDisplay == nullptr )
@@ -259,9 +258,9 @@ void CX11Window::SetTitle(const std::string& title)
 }
 
 
-/************************************************************************
-*    desc:  Set full screen mode using _NET_WM_STATE_FULLSCREEN
-************************************************************************/
+//
+//  DESC: Set full screen mode using _NET_WM_STATE_FULLSCREEN
+//
 void CX11Window::SetFullScreen(bool fullscreen)
 {
     if( m_pDisplay == nullptr || m_fullscreen == fullscreen )
@@ -294,9 +293,9 @@ void CX11Window::SetFullScreen(bool fullscreen)
 }
 
 
-/************************************************************************
-*    desc:  Poll native X11 events and push them to the event queue
-************************************************************************/
+//
+//  DESC: Poll native X11 events and push them to the event queue
+//
 void CX11Window::PollEvents()
 {
     if( m_pDisplay == nullptr )
@@ -452,9 +451,9 @@ void CX11Window::PollEvents()
 }
 
 
-/************************************************************************
-*    desc:  Get the framebuffer owned by this window
-************************************************************************/
+//
+//  DESC: Get the framebuffer owned by this window
+//
 IFrameBuffer* CX11Window::GetFrameBuffer()
 {
     return m_upFrameBuffer.get();

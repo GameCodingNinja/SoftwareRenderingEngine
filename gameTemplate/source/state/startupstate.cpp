@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       startupstate.cpp
-*
-*    DESCRIPTION:     CStartUpState Class State. Shows the startup screen
-*                     while the rest of the assets load on a thread.
-************************************************************************/
+//
+//  FILE:  startupstate.cpp
+//  DESC:  CStartUpState Class State. Shows the startup screen
+//         while the rest of the assets load on a thread.
+//
 
 // Physical component dependency
 #include "startupstate.h"
@@ -26,10 +25,10 @@
 // State event sent from the load thread when it's done, or when it failed
 constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = EVENT_USER;
 
-/************************************************************************
-*    desc:  Constructer. Load and show the startup screen, then load
-*           the rest of the assets on a thread.
-************************************************************************/
+//
+//  DESC: Constructer. Load and show the startup screen, then load
+//        the rest of the assets on a thread.
+//
 CStartUpState::CStartUpState()
     : m_orthoCam( CCameraMgr::Instance().getDefault() ),
       m_changeState(false)
@@ -46,9 +45,9 @@ CStartUpState::CStartUpState()
 }	// Constructer
 
 
-/************************************************************************
-*    desc:  Destructer
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CStartUpState::~CStartUpState()
 {
     // Wait for the load thread before freeing anything it might still use
@@ -62,13 +61,12 @@ CStartUpState::~CStartUpState()
 }	// Destructer
 
 
-/***************************************************************************
-*    desc:  Load the assets. Runs on the load thread.
-*
-*    NOTE:  Only load what the main thread doesn't touch while it runs.
-*           Sounds load on the main thread when this is done because
-*           CSoundMgr::update() walks the sound groups every frame.
-****************************************************************************/
+//
+//  DESC: Load the assets. Runs on the load thread.
+//  NOTE: Only load what the main thread doesn't touch while it runs.
+//        Sounds load on the main thread when this is done because
+//        CSoundMgr::update() walks the sound groups every frame.
+//
 void CStartUpState::AssetLoad()
 {
     try
@@ -103,9 +101,9 @@ void CStartUpState::AssetLoad()
 }   // AssetLoad
 
 
-/************************************************************************
-*    desc:  Handle events
-************************************************************************/
+//
+//  DESC: Handle events
+//
 void CStartUpState::HandleEvent( const CEvent & rEvent )
 {
     if( rEvent.type == ESE_THREAD_LOAD_COMPLETE )
@@ -126,9 +124,9 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
 }   // HandleEvent
 
 
-/***************************************************************************
-*    desc:  Transform the game objects
-****************************************************************************/
+//
+//  DESC: Transform the game objects
+//
 void CStartUpState::Transform()
 {
     m_upLogo->transform();
@@ -136,9 +134,9 @@ void CStartUpState::Transform()
 }	// Transform
 
 
-/***************************************************************************
-*    desc:  2D/3D Render of game content
-****************************************************************************/
+//
+//  DESC: 2D/3D Render of game content
+//
 void CStartUpState::render()
 {
     m_upLogo->render( m_orthoCam );
@@ -146,9 +144,9 @@ void CStartUpState::render()
 }	// Render
 
 
-/***************************************************************************
-*    desc:  Is the state done
-****************************************************************************/
+//
+//  DESC: Is the state done
+//
 bool CStartUpState::DoStateChange()
 {
     return m_changeState;

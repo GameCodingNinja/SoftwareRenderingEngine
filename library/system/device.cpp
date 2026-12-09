@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       device.cpp
-*
-*    DESCRIPTION:     Class used for window management
-************************************************************************/
+//
+//  FILE:  device.cpp
+//  DESC:  Class used for window management
+//
 
 // Physical component dependency
 #include <system/device.h>
@@ -19,23 +18,23 @@
 #include <system/iwindow.h>
 #include <system/iframebuffer.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CDevice::CDevice()
 {
 }
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CDevice::~CDevice()
 {
 }
 
-/***************************************************************************
-*   desc:  Create the window
- ****************************************************************************/
+//
+//  DESC: Create the window
+//
 void CDevice::Create()
 {
     // Get the window size
@@ -54,17 +53,17 @@ void CDevice::Create()
 }
 
 
-/***************************************************************************
-*   desc:  Show/Hide the Window
- ****************************************************************************/
+//
+//  DESC: Show/Hide the Window
+//
 void CDevice::ShowWindow( bool visible )
 {
     m_upWindow->Show( visible );
 }
 
-/***************************************************************************
-*   desc:  Set full screen or windowed mode
- ****************************************************************************/
+//
+//  DESC: Set full screen or windowed mode
+//
 void CDevice::SetFullScreen( bool fullscreen )
 {
     m_upWindow->SetFullScreen( fullscreen );
@@ -72,9 +71,9 @@ void CDevice::SetFullScreen( bool fullscreen )
     NGenFunc::PostDebugMsg( "SetFullScreen called" );
 }
 
-/***************************************************************************
-*   desc:  Handle the resolution change
- ****************************************************************************/
+//
+//  DESC: Handle the resolution change
+//
 void CDevice::HandleResolutionChange( int width, int height )
 {
     // Resize the framebuffer to the new dimensions
@@ -91,17 +90,17 @@ void CDevice::HandleResolutionChange( int width, int height )
     CCameraMgr::Instance().rebuildProjectionMatrix();
 }
 
-/***************************************************************************
-*   desc:  Get the native window
- ****************************************************************************/
+//
+//  DESC: Get the native window
+//
 IWindow * CDevice::GetNativeWindow()
 {
     return m_upWindow.get();
 }
 
-/***************************************************************************
-*   desc:  Get the frame buffer
- ****************************************************************************/
+//
+//  DESC: Get the frame buffer
+//
 IFrameBuffer * CDevice::GetFrameBuffer()
 {
     return m_upWindow->GetFrameBuffer();

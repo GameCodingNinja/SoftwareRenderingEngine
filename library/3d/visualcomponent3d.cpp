@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       visualcomponent3d.cpp
-*
-*    DESCRIPTION:     Class for handling the visual part of the sprite
-************************************************************************/
+//
+//  FILE:  visualcomponent3d.cpp
+//  DESC:  Class for handling the visual part of the sprite
+//
 
 // Physical component dependency
 #include <3d/visualcomponent3d.h>
@@ -16,9 +15,9 @@
 #include <softwareRender/softwareRender.h>
 #include <common/camera.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CVisualComponent3d::CVisualComponent3d( const CObjectData3D & objectData )
     : m_visualData( objectData.getVisualData() ),
       m_vertexBufSize( sizeof(CVertex) ),
@@ -36,16 +35,16 @@ CVisualComponent3d::CVisualComponent3d( const CObjectData3D & objectData )
 {
 }
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CVisualComponent3d::~CVisualComponent3d()
 {
 }
 
-/************************************************************************
-*    desc:  do the render
-************************************************************************/
+//
+//  DESC: do the render
+//
 void CVisualComponent3d::render( const CMatrix & modelMatrix, const CCamera & camera )
 {
     if( isActive() )
@@ -71,17 +70,17 @@ void CVisualComponent3d::render( const CMatrix & modelMatrix, const CCamera & ca
     }
 }
 
-/************************************************************************
-*    desc:  Is this component active?
-************************************************************************/
+//
+//  DESC: Is this component active?
+//
 bool CVisualComponent3d::isActive()
 {
     return (m_visualData.getGenerationType() != NDefs::EGT_NULL);
 }
 
-/************************************************************************
-*    desc:  Set/Get the color 
-************************************************************************/
+//
+//  DESC: Set/Get the color
+//
 void CVisualComponent3d::setColor( const CColor<float> & color )
 {
     m_color = color;
@@ -92,108 +91,108 @@ const CColor<float> & CVisualComponent3d::getColor() const
     return m_color;
 }
 
-/************************************************************************
-*    desc:  Set the texture ID from index
-************************************************************************/
+//
+//  DESC: Set the texture ID from index
+//
 void CVisualComponent3d::setTexture( uint index )
 {
     m_pTexture = m_visualData.getTexture( index );
 }
 
 
-/************************************************************************
-*    desc:  Get the texture
-************************************************************************/
+//
+//  DESC: Get the texture
+//
 const CTexture * CVisualComponent3d::getTexture() const
 {
     return m_pTexture;
 }
 
 
-/************************************************************************
-*    desc:  Get the VBO
-************************************************************************/
+//
+//  DESC: Get the VBO
+//
 float * CVisualComponent3d::getVBO() const
 {
     return m_pVBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the IBO
-************************************************************************/
+//
+//  DESC: Get the IBO
+//
 uint * CVisualComponent3d::getIBO() const
 {
     return m_pIBO;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex count
-************************************************************************/
+//
+//  DESC: Get the vertex count
+//
 int CVisualComponent3d::getVertexCount() const
 {
     return m_vertexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the index count
-************************************************************************/
+//
+//  DESC: Get the index count
+//
 int CVisualComponent3d::getIndexCount() const
 {
     return m_IndexCount;
 }
 
 
-/************************************************************************
-*    desc:  Get the unique verts
-************************************************************************/
+//
+//  DESC: Get the unique verts
+//
 const std::vector<CPoint<float>*> & CVisualComponent3d::getUniqueVerts() const
 {
     return m_uniqueVerts;
 }
 
 
-/************************************************************************
-*    desc:  Get the vertex to unique position mapping
-************************************************************************/
+//
+//  DESC: Get the vertex to unique position mapping
+//
 const std::vector<uint> & CVisualComponent3d::getVertToUniqueVec() const
 {
     return m_vertToUniqueVec;
 }
 
 
-/************************************************************************
-*    desc:  Get the shader function
-************************************************************************/
+//
+//  DESC: Get the shader function
+//
 FragmentShaderFunc CVisualComponent3d::getShader() const
 {
     return m_visualData.getShader();
 }
 
 
-/************************************************************************
-*    desc:  Is fixed function rendering
-************************************************************************/
+//
+//  DESC: Is fixed function rendering
+//
 bool CVisualComponent3d::isFixedFunction() const
 {
     return m_fixedFunction;
 }
 
 
-/************************************************************************
-*    desc:  Set the active lights
-************************************************************************/
+//
+//  DESC: Set the active lights
+//
 void CVisualComponent3d::setLights( const std::vector<CLight> & lights )
 {
     m_pLights = &lights;
 }
 
 
-/************************************************************************
-*    desc:  Get the active lights
-************************************************************************/
+//
+//  DESC: Get the active lights
+//
 const std::vector<CLight> * CVisualComponent3d::getLights() const
 {
     return m_pLights;

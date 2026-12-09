@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       settings.h
-*
-*    DESCRIPTION:     game settings class
-************************************************************************/
+//
+//  FILE:  settings.h
+//  DESC:  game settings class
+//
 
 #pragma once
 

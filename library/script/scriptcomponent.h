@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptcomponent.h
-*
-*    DESCRIPTION:     Class for handling the scripting
-************************************************************************/
+//
+//  FILE:  scriptcomponent.h
+//  DESC:  Class for handling the scripting
+//
 
 #ifndef __script_component_h__
 #define __script_component_h__

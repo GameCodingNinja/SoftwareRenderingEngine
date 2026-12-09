@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       normal.h
-*
-*    DESCRIPTION:     3D Normal class
-************************************************************************/  
+//
+//  FILE:  normal.h
+//  DESC:  3D Normal class
+//
 
 #ifndef __normal_h__
 #define __normal_h__

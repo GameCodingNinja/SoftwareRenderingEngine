@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       startupstate.h
-*
-*    DESCRIPTION:     CStartUp Class State. Shows the startup screen
-*                     while the rest of the assets load on a thread.
-************************************************************************/
+//
+//  FILE:  startupstate.h
+//  DESC:  CStartUp Class State. Shows the startup screen
+//         while the rest of the assets load on a thread.
+//
 
 #ifndef __start_up_state_h__
 #define __start_up_state_h__

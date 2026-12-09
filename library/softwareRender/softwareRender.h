@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       softwareRender.h
-*
-*    DESCRIPTION:     Software Rendering device
-************************************************************************/
+//
+//  FILE:  softwareRender.h
+//  DESC:  Software Rendering device
+//
 
 #ifndef __software_render_h__
 #define __software_render_h__

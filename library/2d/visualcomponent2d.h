@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       visualcomponent2d.h
-*
-*    DESCRIPTION:     Class for handling the visual part of the sprite
-************************************************************************/
+//
+//  FILE:  visualcomponent2d.h
+//  DESC:  Class for handling the visual part of the sprite
+//
 
 #ifndef __visual_component_2d_h__
 #define __visual_component_2d_h__

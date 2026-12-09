@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptcolor.h
-*
-*    DESCRIPTION:     CColor AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptcolor.h
+//  DESC:  CColor AngelScript registration
+//
 
 #ifndef __script_color_h__
 #define __script_color_h__

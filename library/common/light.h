@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       light.h
-*
-*    DESCRIPTION:     Light class for 3D lighting
-************************************************************************/
+//
+//  FILE:  light.h
+//  DESC:  Light class for 3D lighting
+//
 
 #ifndef __light_h__
 #define __light_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       windowswindow.cpp
-*
-*    DESCRIPTION:     Windows window implementation using Win32 API
-************************************************************************/
+//
+//  FILE:  windowswindow.cpp
+//  DESC:  Windows window implementation using Win32 API
+//
 
 #ifdef _WIN32
 
@@ -21,9 +20,9 @@
 #include <utilities/genfunc.h>
 
 
-/************************************************************************
-*    desc:  Static WndProc — routes messages to the instance
-************************************************************************/
+//
+//  DESC: Static WndProc — routes messages to the instance
+//
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     CWindowsWindow* pWindow = nullptr;
@@ -47,10 +46,10 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 }
 
 
-/************************************************************************
-*    desc:  Translate Win32 virtual key code to engine key code
-*           For now, pass through the VK code directly.
-************************************************************************/
+//
+//  DESC: Translate Win32 virtual key code to engine key code
+//        For now, pass through the VK code directly.
+//
 static EKeyCode TranslateVirtualKey(WPARAM vk)
 {
     // Printable ASCII: Windows VK codes for 0-9 and A-Z match ASCII uppercase.
@@ -148,10 +147,10 @@ static EKeyCode TranslateVirtualKey(WPARAM vk)
 }
 
 
-/************************************************************************
-*    desc:  Map Win32 mouse button message to button index
-*           1=left, 2=middle, 3=right
-************************************************************************/
+//
+//  DESC: Map Win32 mouse button message to button index
+//        1=left, 2=middle, 3=right
+//
 static EMouseButton MapMouseButton(UINT msg)
 {
     switch( msg )
@@ -168,9 +167,9 @@ static EMouseButton MapMouseButton(UINT msg)
 }
 
 
-/************************************************************************
-*    desc:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CWindowsWindow::CWindowsWindow() :
     m_hWnd(nullptr),
     m_hDC(nullptr),
@@ -184,9 +183,9 @@ CWindowsWindow::CWindowsWindow() :
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CWindowsWindow::~CWindowsWindow()
 {
     Destroy();
@@ -194,9 +193,9 @@ CWindowsWindow::~CWindowsWindow()
 }
 
 
-/************************************************************************
-*    desc:  Create the window
-************************************************************************/
+//
+//  DESC: Create the window
+//
 void CWindowsWindow::Create(int width, int height, const char* title)
 {
     HINSTANCE hInstance = GetModuleHandle(nullptr);
@@ -266,9 +265,9 @@ void CWindowsWindow::Create(int width, int height, const char* title)
 }
 
 
-/************************************************************************
-*    desc:  Destroy the window and free resources
-************************************************************************/
+//
+//  DESC: Destroy the window and free resources
+//
 void CWindowsWindow::Destroy()
 {
     m_upFrameBuffer.reset();
@@ -290,9 +289,9 @@ void CWindowsWindow::Destroy()
 }
 
 
-/************************************************************************
-*    desc:  Show or hide the window
-************************************************************************/
+//
+//  DESC: Show or hide the window
+//
 void CWindowsWindow::Show(bool visible)
 {
     if( m_hWnd == nullptr )
@@ -305,9 +304,9 @@ void CWindowsWindow::Show(bool visible)
 }
 
 
-/************************************************************************
-*    desc:  Set the window title
-************************************************************************/
+//
+//  DESC: Set the window title
+//
 void CWindowsWindow::SetTitle(const std::string& title)
 {
     if( m_hWnd != nullptr )
@@ -316,10 +315,10 @@ void CWindowsWindow::SetTitle(const std::string& title)
 }
 
 
-/************************************************************************
-*    desc:  Set full screen mode
-*           Saves/restores window placement and style for toggling
-************************************************************************/
+//
+//  DESC: Set full screen mode
+//        Saves/restores window placement and style for toggling
+//
 void CWindowsWindow::SetFullScreen(bool fullscreen)
 {
     if( m_hWnd == nullptr || m_fullscreen == fullscreen )
@@ -359,9 +358,9 @@ void CWindowsWindow::SetFullScreen(bool fullscreen)
 }
 
 
-/************************************************************************
-*    desc:  Poll Win32 messages and push to the event queue
-************************************************************************/
+//
+//  DESC: Poll Win32 messages and push to the event queue
+//
 void CWindowsWindow::PollEvents()
 {
     MSG msg;
@@ -375,9 +374,9 @@ void CWindowsWindow::PollEvents()
 }
 
 
-/************************************************************************
-*    desc:  Get the framebuffer owned by this window
-************************************************************************/
+//
+//  DESC: Get the framebuffer owned by this window
+//
 IFrameBuffer* CWindowsWindow::GetFrameBuffer()
 {
     return m_upFrameBuffer.get();
@@ -385,9 +384,9 @@ IFrameBuffer* CWindowsWindow::GetFrameBuffer()
 }
 
 
-/************************************************************************
-*    desc:  Handle Win32 messages — translate to engine events
-************************************************************************/
+//
+//  DESC: Handle Win32 messages — translate to engine events
+//
 LRESULT CWindowsWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     CEvent event;

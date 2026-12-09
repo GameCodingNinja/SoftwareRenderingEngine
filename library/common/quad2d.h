@@ -1,10 +1,8 @@
-/************************************************************************
-*    FILE NAME:       quad2d.h
-*
-*    NOTE: This class assumes 4 verts per quad using vert sharing.
-*
-*    DESCRIPTION:     quad 2d class
-************************************************************************/  
+//
+//  FILE:  quad2d.h
+//  NOTE: This class assumes 4 verts per quad using vert sharing.
+//  DESC:  quad 2d class
+//
 
 #ifndef __quad_2d_h__
 #define __quad_2d_h__

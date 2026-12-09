@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       sound.h
-*
-*    DESCRIPTION:     Class to hold the sound data and playback state
-************************************************************************/
+//
+//  FILE:  sound.h
+//  DESC:  Class to hold the sound data and playback state
+//
 
 #ifndef __sound_h__
 #define __sound_h__

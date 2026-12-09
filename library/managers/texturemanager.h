@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       texturemanager.h
-*
-*    DESCRIPTION:     texture class singleton
-************************************************************************/ 
+//
+//  FILE:  texturemanager.h
+//  DESC:  texture class singleton
+//
 
 #ifndef __texture_manager_h__
 #define __texture_manager_h__

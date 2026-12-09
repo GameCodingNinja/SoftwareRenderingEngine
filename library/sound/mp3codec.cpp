@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       mp3codec.cpp
-*
-*    DESCRIPTION:     MP3 codec — loads MP3 files into
-*                     interleaved F32 PCM data via minimp3
-************************************************************************/
+//
+//  FILE:  mp3codec.cpp
+//  DESC:  MP3 codec — loads MP3 files into
+//         interleaved F32 PCM data via minimp3
+//
 
 // Physical component dependency
 #include <sound/mp3codec.h>
@@ -22,9 +21,9 @@
 #include "minimp3/minimp3_ex.h"
 
 
-/************************************************************************
-*    DESC:  Load an MP3 file as interleaved F32 PCM
-************************************************************************/
+//
+//  DESC: Load an MP3 file as interleaved F32 PCM
+//
 SWavData NMp3Codec::load( const std::string & filePath )
 {
     mp3dec_t dec;
@@ -63,9 +62,9 @@ SWavData NMp3Codec::load( const std::string & filePath )
 
 namespace
 {
-    /************************************************************************
-    *    DESC:  Decodes MP3 from file bytes in memory
-    ************************************************************************/
+    //
+    //  DESC: Decodes MP3 from file bytes in memory
+    //
     class CMp3StreamDecoder : public IStreamDecoder
     {
     public:
@@ -112,9 +111,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Open a decoder over MP3 file bytes in memory
-************************************************************************/
+//
+//  DESC: Open a decoder over MP3 file bytes in memory
+//
 std::unique_ptr<IStreamDecoder> NMp3Codec::openStream( const CStreamData & spData, const std::string & filePath )
 {
     return std::make_unique<CMp3StreamDecoder>( spData, filePath );

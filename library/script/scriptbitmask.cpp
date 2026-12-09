@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptbitmask.cpp
-*
-*    DESCRIPTION:     CBitmask AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptbitmask.cpp
+//  DESC:  CBitmask AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptbitmask.h>
@@ -19,9 +18,9 @@
 
 namespace NScriptBitmask
 {
-    /************************************************************************
-    *    DESC:  The script declares these as returning int
-    ************************************************************************/
+    //
+    //  DESC: The script declares these as returning int
+    //
     int GetIncluding( uint args, CBitmask & rBitmask )
     {
         return static_cast<int>( rBitmask.GetIncluding( args ) );
@@ -32,10 +31,10 @@ namespace NScriptBitmask
         return static_cast<int>( rBitmask.GetExcluding( args ) );
     }
 
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript. CBitmask has no isEmpty(),
-    *           so the Vulkan engine's isEmpty isn't registered.
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript. CBitmask has no isEmpty(),
+    //        so the Vulkan engine's isEmpty isn't registered.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

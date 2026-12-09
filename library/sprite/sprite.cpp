@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       sprite.cpp
-*
-*    DESCRIPTION:     Sprite class
-************************************************************************/
+//
+//  FILE:  sprite.cpp
+//  DESC:  Sprite class
+//
 
 // Physical component dependency
 #include <sprite/sprite.h>
@@ -17,9 +16,9 @@
 #include <common/camera.h>
 #include <common/light.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CSprite::CSprite( const iObjectData & objectData )
     : m_objectData( objectData )
 {
@@ -33,31 +32,31 @@ CSprite::CSprite( const iObjectData & objectData )
     }
 }
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CSprite::~CSprite()
 {
 }
 
-/************************************************************************
-*    desc:  Update the sprite                                                           
-************************************************************************/
+//
+//  DESC: Update the sprite
+//
 void CSprite::Update()
 {
 }
 
-/************************************************************************
-*    desc:  Set the active lights
-************************************************************************/
+//
+//  DESC: Set the active lights
+//
 void CSprite::setLights( const std::vector<CLight> & lights )
 {
     m_upVisualComponent.get()->setLights( lights );
 }
 
-/************************************************************************
-*    desc:  do the render                                                            
-************************************************************************/
+//
+//  DESC: do the render
+//
 void CSprite::render( const CCamera & camera )
 {
     if( isVisible() )
@@ -65,18 +64,18 @@ void CSprite::render( const CCamera & camera )
 
 }
 
-/************************************************************************
-*    desc:  Get the visual component                                                            
-************************************************************************/
+//
+//  DESC: Get the visual component
+//
 iVisualComponent * CSprite::GetVisualComponent()
 {
     return m_upVisualComponent.get();
 
 }
 
-/************************************************************************
-*    desc:  Get the object data                                                            
-************************************************************************/
+//
+//  DESC: Get the object data
+//
 const iObjectData & CSprite::GetObjectData() const
 {
     return m_objectData;

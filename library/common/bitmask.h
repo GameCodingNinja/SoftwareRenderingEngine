@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       bitmask.h
-*
-*    DESCRIPTION:     Class to handle a bit mask
-************************************************************************/
+//
+//  FILE:  bitmask.h
+//  DESC:  Class to handle a bit mask
+//
 
 #ifndef __bit_mask_h__
 #define __bit_mask_h__

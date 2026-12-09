@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptparam.h
-*
-*    DESCRIPTION:     Script parameter types
-************************************************************************/
+//
+//  FILE:  scriptparam.h
+//  DESC:  Script parameter types
+//
 
 #ifndef __script_param_h__
 #define __script_param_h__

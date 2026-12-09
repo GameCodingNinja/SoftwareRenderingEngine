@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       wasapiaudiodevice.h
-*
-*    DESCRIPTION:     WASAPI audio device implementation for Windows
-************************************************************************/
+//
+//  FILE:  wasapiaudiodevice.h
+//  DESC:  WASAPI audio device implementation for Windows
+//
 
 #ifndef __wasapi_audio_device_h__
 #define __wasapi_audio_device_h__

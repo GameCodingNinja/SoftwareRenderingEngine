@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       windowfactory.h
-*
-*    DESCRIPTION:     Factory function to create the appropriate
-*                     native window based on the platform and
-*                     available display server.
-************************************************************************/
+//
+//  FILE:  windowfactory.h
+//  DESC:  Factory function to create the appropriate
+//         native window based on the platform and
+//         available display server.
+//
 
 #ifndef __windowfactory_h__
 #define __windowfactory_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       device.h
-*
-*    DESCRIPTION:     Class used for window management
-************************************************************************/
+//
+//  FILE:  device.h
+//  DESC:  Class used for window management
+//
 
 #ifndef __device_h__
 #define __device_h__

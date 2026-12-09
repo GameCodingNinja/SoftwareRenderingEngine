@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       flaccodec.h
-*
-*    DESCRIPTION:     FLAC codec — loads FLAC files into
-*                     interleaved F32 PCM data via dr_flac
-************************************************************************/
+//
+//  FILE:  flaccodec.h
+//  DESC:  FLAC codec — loads FLAC files into
+//         interleaved F32 PCM data via dr_flac
+//
 
 #ifndef __flac_codec_h__
 #define __flac_codec_h__

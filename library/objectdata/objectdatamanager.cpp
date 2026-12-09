@@ -1,9 +1,8 @@
-/************************************************************************
-*    FILE NAME:       objectdatamanager.cpp
-*
-*    DESCRIPTION:    Class that holds a map of all object data used for
-*					 later loading
-************************************************************************/
+//
+//  FILE:  objectdatamanager.cpp
+//  DESC:  Class that holds a map of all object data used for
+//         later loading
+//
 
 // Physical component dependency
 #include <objectdata/objectdatamanager.h>
@@ -21,17 +20,17 @@
 // Standard lib dependencies
 #include <cstring>
 
-/************************************************************************
-*    desc:  Constructer                                                             
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CObjectDataMgr::CObjectDataMgr()
 {
 }
 
 
-/************************************************************************
-*    desc:  Destructer                                                             
-************************************************************************/
+//
+//  DESC: Destructer
+//
 CObjectDataMgr::~CObjectDataMgr()
 {
     // Loop through the map and delete all objects
@@ -45,11 +44,10 @@ CObjectDataMgr::~CObjectDataMgr()
 }
 
 
-/************************************************************************
-*    desc:  Load all of the meshes and materials of a specific data group
-*
-*    param: string & group - specified group of meshes and materials to load
-************************************************************************/
+//
+//  DESC: Load all of the meshes and materials of a specific data group
+//  PARAM: string & group - specified group of meshes and materials to load
+//
 void CObjectDataMgr::LoadGroup( const std::string & group )
 {
     // Make sure the group we are looking has been defined in the list table file
@@ -76,11 +74,10 @@ void CObjectDataMgr::LoadGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    desc:  Load all object information from an xml
-*
-*	 param:	string & filePath - file path of the object data list XML
-************************************************************************/
+//
+//  DESC: Load all object information from an xml
+//  PARAM: string & filePath - file path of the object data list XML
+//
 void CObjectDataMgr::LoadFromXML( const std::string & group, const std::string & filePath )
 {
     // this open and parse the XML file:
@@ -99,12 +96,11 @@ void CObjectDataMgr::LoadFromXML( const std::string & group, const std::string &
 }
 
 
-/************************************************************************
-*    desc:  Load the 2D object data from node
-*
-*	 param:	string & group - group name
-*           XMLNode & mainNode - main XML node
-************************************************************************/
+//
+//  DESC: Load the 2D object data from node
+//  PARAM: string & group - group name
+//         XMLNode & mainNode - main XML node
+//
 void CObjectDataMgr::Load2D( const std::string & group, const XMLNode & mainNode )
 {
     // Get an iterator to the group
@@ -159,12 +155,11 @@ void CObjectDataMgr::Load2D( const std::string & group, const XMLNode & mainNode
 }
 
 
-/************************************************************************
-*    desc:  Load the 3D object data from node
-*
-*	 param:	string & group - group name
-*           XMLNode & mainNode - main XML node
-************************************************************************/
+//
+//  DESC: Load the 3D object data from node
+//  PARAM: string & group - group name
+//         XMLNode & mainNode - main XML node
+//
 void CObjectDataMgr::Load3D( const std::string & group, const XMLNode & mainNode )
 {
     // Get an iterator to the group
@@ -219,11 +214,10 @@ void CObjectDataMgr::Load3D( const std::string & group, const XMLNode & mainNode
 }
 
 
-/************************************************************************
-*    desc:  Free all of the meshes and materials of a specific data group
-*
-*    param: string & group - specified group of meshes and materials to load
-************************************************************************/
+//
+//  DESC: Free all of the meshes and materials of a specific data group
+//  PARAM: string & group - specified group of meshes and materials to load
+//
 void CObjectDataMgr::FreeGroup( const std::string & group )
 {
     // Make sure the group we are looking for exists
@@ -247,14 +241,12 @@ void CObjectDataMgr::FreeGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    desc:  Get a specific object's data
-*
-*    param: string & group - the group the object belongs to
-*			string & name  - name of the object
-*
-*	 ret:	iObjectData & - object data
-************************************************************************/
+//
+//  DESC: Get a specific object's data
+//  PARAM: string & group - the group the object belongs to
+//         string & name  - name of the object
+//  RET: iObjectData & - object data
+//
 const iObjectData & CObjectDataMgr::getData( const std::string & group, const std::string & name ) const
 {
     auto groupMapIter = m_pObjectDataMapMap.find( group );

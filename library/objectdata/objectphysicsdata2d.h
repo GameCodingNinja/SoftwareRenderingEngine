@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectphysics2d.h
-*
-*    DESCRIPTION:     Class containing the 2D object's physics data
-************************************************************************/
+//
+//  FILE:  objectphysics2d.h
+//  DESC:  Class containing the 2D object's physics data
+//
 
 #ifndef __object_physics_data_2d_h__
 #define __object_physics_data_2d_h__

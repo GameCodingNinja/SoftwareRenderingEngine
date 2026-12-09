@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       render2d.h
-*
-*    DESCRIPTION:     Render data passed to worker threads for
-*                     2D triangle rasterization
-************************************************************************/
+//
+//  FILE:  render2d.h
+//  DESC:  Render data passed to worker threads for
+//         2D triangle rasterization
+//
 
 #pragma once
 

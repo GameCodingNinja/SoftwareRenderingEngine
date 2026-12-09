@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       sounddefs.h
-*
-*    DESCRIPTION:     Sound system definitions, enums, and constants
-************************************************************************/
+//
+//  FILE:  sounddefs.h
+//  DESC:  Sound system definitions, enums, and constants
+//
 
 #ifndef __sound_defs_h__
 #define __sound_defs_h__

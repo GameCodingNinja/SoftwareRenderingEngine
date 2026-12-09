@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       eventqueue.h
-*
-*    DESCRIPTION:     Thread-safe event queue singleton, modeled after
-*                     the engine's internal event queue.
-************************************************************************/
+//
+//  FILE:  eventqueue.h
+//  DESC:  Thread-safe event queue singleton, modeled after
+//         the engine's internal event queue.
+//
 
 #ifndef __eventqueue_h__
 #define __eventqueue_h__

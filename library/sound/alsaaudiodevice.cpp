@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       alsaaudiodevice.cpp
-*
-*    DESCRIPTION:     ALSA audio device implementation for Linux
-************************************************************************/
+//
+//  FILE:  alsaaudiodevice.cpp
+//  DESC:  ALSA audio device implementation for Linux
+//
 
 #ifdef __linux__
 
@@ -21,9 +20,9 @@
 #include <sched.h>
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CAlsaAudioDevice::CAlsaAudioDevice() :
     m_pPcmHandle( nullptr ),
     m_callback( nullptr ),
@@ -34,18 +33,18 @@ CAlsaAudioDevice::CAlsaAudioDevice() :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CAlsaAudioDevice::~CAlsaAudioDevice()
 {
     close();
 }
 
 
-/************************************************************************
-*    DESC:  Open the ALSA PCM device
-************************************************************************/
+//
+//  DESC: Open the ALSA PCM device
+//
 void CAlsaAudioDevice::open( const SAudioSpec & spec, AudioCallback callback, void * pUserData )
 {
     m_spec = spec;
@@ -137,9 +136,9 @@ void CAlsaAudioDevice::open( const SAudioSpec & spec, AudioCallback callback, vo
 }
 
 
-/************************************************************************
-*    DESC:  Stop the audio thread and close the PCM device
-************************************************************************/
+//
+//  DESC: Stop the audio thread and close the PCM device
+//
 void CAlsaAudioDevice::close()
 {
     if( m_running )
@@ -162,18 +161,18 @@ void CAlsaAudioDevice::close()
 }
 
 
-/************************************************************************
-*    DESC:  Pause or resume audio output
-************************************************************************/
+//
+//  DESC: Pause or resume audio output
+//
 void CAlsaAudioDevice::pause( bool paused )
 {
     m_paused = paused;
 }
 
 
-/************************************************************************
-*    DESC:  Audio thread — waits for device, fills buffer, writes
-************************************************************************/
+//
+//  DESC: Audio thread — waits for device, fills buffer, writes
+//
 void CAlsaAudioDevice::audioThread()
 {
     // Attempt to set real-time thread priority (best effort)

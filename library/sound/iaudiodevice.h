@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       iaudiodevice.h
-*
-*    DESCRIPTION:     Pure virtual audio device interface
-************************************************************************/
+//
+//  FILE:  iaudiodevice.h
+//  DESC:  Pure virtual audio device interface
+//
 
 #ifndef __iaudio_device_h__
 #define __iaudio_device_h__

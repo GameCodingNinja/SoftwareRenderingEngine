@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       managerbase.h
-*
-*    DESCRIPTION:     Base class for common manager behaviors
-************************************************************************/
+//
+//  FILE:  managerbase.h
+//  DESC:  Base class for common manager behaviors
+//
 
 #ifndef __manager_base_h__
 #define __manager_base_h__

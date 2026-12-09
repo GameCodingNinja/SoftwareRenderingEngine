@@ -1,12 +1,11 @@
 
-/************************************************************************
-*    FILE NAME:       uicontrol.h
-*
-*    DESCRIPTION:     Stub class for user interface controls.
-*                     Minimal interface for CNode payload support.
-*                     Will be fleshed out when the GUI system is
-*                     implemented.
-************************************************************************/
+//
+//  FILE:  uicontrol.h
+//  DESC:  Stub class for user interface controls.
+//         Minimal interface for CNode payload support.
+//         Will be fleshed out when the GUI system is
+//         implemented.
+//
 
 #pragma once
 

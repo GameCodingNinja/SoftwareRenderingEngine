@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       iframebuffer.h
-*
-*    DESCRIPTION:     Pure virtual framebuffer interface
-************************************************************************/
+//
+//  FILE:  iframebuffer.h
+//  DESC:  Pure virtual framebuffer interface
+//
 
 #ifndef __iframebuffer_h__
 #define __iframebuffer_h__

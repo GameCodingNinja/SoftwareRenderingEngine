@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       windowswindow.h
-*
-*    DESCRIPTION:     Windows window implementation using Win32 API
-************************************************************************/
+//
+//  FILE:  windowswindow.h
+//  DESC:  Windows window implementation using Win32 API
+//
 
 #ifndef __windowswindow_h__
 #define __windowswindow_h__

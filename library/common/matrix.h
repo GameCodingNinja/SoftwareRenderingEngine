@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       matrix.h
-*
-*    DESCRIPTION:     4x4 Matrix math class
-************************************************************************/
+//
+//  FILE:  matrix.h
+//  DESC:  4x4 Matrix math class
+//
 
 #pragma once
 

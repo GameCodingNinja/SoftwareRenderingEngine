@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       iwindow.h
-*
-*    DESCRIPTION:     Pure virtual window interface
-************************************************************************/
+//
+//  FILE:  iwindow.h
+//  DESC:  Pure virtual window interface
+//
 
 #ifndef __iwindow_h__
 #define __iwindow_h__

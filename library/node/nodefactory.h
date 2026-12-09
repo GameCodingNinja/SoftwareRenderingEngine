@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       nodefactory.h
-*
-*    DESCRIPTION:     Class factory for node creation.
-*                     Creates individual nodes from CNodeData and
-*                     assembles full node trees from CNodeDataList.
-************************************************************************/
+//
+//  FILE:  nodefactory.h
+//  DESC:  Class factory for node creation.
+//         Creates individual nodes from CNodeData and
+//         assembles full node trees from CNodeDataList.
+//
 
 #pragma once
 

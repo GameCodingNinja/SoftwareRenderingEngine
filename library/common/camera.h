@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       camera.h
-*
-*    DESCRIPTION:     class that holds the camera position and rotation
-************************************************************************/
+//
+//  FILE:  camera.h
+//  DESC:  class that holds the camera position and rotation
+//
 
 #pragma once
 

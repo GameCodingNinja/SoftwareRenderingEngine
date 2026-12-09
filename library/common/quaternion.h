@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       quaternion.h
-*
-*    DESCRIPTION:     3D quaternion class
-************************************************************************/  
+//
+//  FILE:  quaternion.h
+//  DESC:  3D quaternion class
+//
 
 #ifndef __quaternion_h__
 #define __quaternion_h__
@@ -45,9 +44,9 @@ public:
     {
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set to it's identity
-    ************************************************************************/
+    //
+    //  DESC: Set to it's identity
+    //
     void Identity()
     {
         x = 0.;
@@ -56,11 +55,10 @@ public:
         w = 1.;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set a rotation point - Assuming the angles are in radians
-    *
-    *    param:  CPoint & point - point to set as rotation
-    ************************************************************************/
+    //
+    //  DESC: Set a rotation point - Assuming the angles are in radians
+    //  PARAM: CPoint & point - point to set as rotation
+    //
     void SetRotation( const CRadian<float> & radian )
     {
         /*double a = radian.x / 2.0;
@@ -107,11 +105,10 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set a rotation point - Assuming the angles are in degrees
-    *
-    *    param:  CPoint & point - point to set as rotation
-    ************************************************************************/
+    //
+    //  DESC: Set a rotation point - Assuming the angles are in degrees
+    //  PARAM: CPoint & point - point to set as rotation
+    //
     void SetRotation( const CPoint<float> & point )
     {
         // convert to a radian and pass it on
@@ -120,9 +117,9 @@ public:
                                      point.z * defs_DEG_TO_RAD) );
     }
 
-    /************************************************************************                                                             
-    *    desc:  Get the Euler angles from the quad
-    ************************************************************************/
+    //
+    //  DESC: Get the Euler angles from the quad
+    //
     CRadian<float> GetRotation() const
     {
         CRadian<float> tmp;
@@ -173,13 +170,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The equality operator 
-    *
-    *    param:  CQuaternion & quat - point to check
-    *
-    *    return: bool - true or false
-    ************************************************************************/
+    //
+    //  DESC: The equality operator
+    //  PARAM: CQuaternion & quat - point to check
+    //  RET: bool - true or false
+    //
     bool operator == ( const CQuaternion & quat ) const
     {
         if( (quat.x == x) && (quat.y == y) && (quat.z == z) && (quat.w == w) )
@@ -189,13 +184,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The inequality operator 
-    *
-    *    param:  CQuaternion & quat - quat to check
-    *
-    *    return: bool - true or false
-    ************************************************************************/
+    //
+    //  DESC: The inequality operator
+    //  PARAM: CQuaternion & quat - quat to check
+    //  RET: bool - true or false
+    //
     bool operator != ( const CQuaternion & quat ) const
     {
         if( ( quat.x != x ) || ( quat.y != y ) || ( quat.z != z ) || ( quat.w != w ) )
@@ -205,13 +198,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    *
-    *    param:  CQuaternion & quat * quat to multiply
-    *
-    *    return: CQuaternion - multiplied quat
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //  PARAM: CQuaternion & quat * quat to multiply
+    //  RET: CQuaternion - multiplied quat
+    //
     CQuaternion operator * ( const CQuaternion & quat ) const
     {
         CQuaternion tmp;
@@ -225,13 +216,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    *
-    *    param:  CQuaternion & quat * quat to multiply
-    *
-    *    return: CQuaternion - multiplied quat
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //  PARAM: CQuaternion & quat * quat to multiply
+    //  RET: CQuaternion - multiplied quat
+    //
     CQuaternion operator *= ( const CQuaternion & quat )
     {
         x = (w * quat.x) + (x * quat.w) + (y * quat.z) - (z * quat.y);
@@ -243,13 +232,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    *
-    *    param:  CQuaternion & quat * quat to add
-    *
-    *    return: CQuaternion - added quat
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //  PARAM: CQuaternion & quat * quat to add
+    //  RET: CQuaternion - added quat
+    //
     CQuaternion operator + ( const CQuaternion & quat ) const
     {
         CQuaternion tmp;
@@ -262,13 +249,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    *
-    *    param:  CQuaternion & quat * quat to add
-    *
-    *    return: CQuaternion - added point
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //  PARAM: CQuaternion & quat * quat to add
+    //  RET: CQuaternion - added point
+    //
     CQuaternion operator += ( const CQuaternion & quat )
     {
         x += quat.x;
@@ -280,13 +265,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    *
-    *    param:  CQuaternion & quat * quat to subtract
-    *
-    *    return: CQuaternion - subtracted quat
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //  PARAM: CQuaternion & quat * quat to subtract
+    //  RET: CQuaternion - subtracted quat
+    //
     CQuaternion operator - ( const CQuaternion & quat ) const
     {
         CQuaternion tmp;
@@ -299,13 +282,11 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    *
-    *    param:  CQuaternion & quat - point to add
-    *
-    *    return: CQuaternion - subtracted
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //  PARAM: CQuaternion & quat - point to add
+    //  RET: CQuaternion - subtracted
+    //
     CQuaternion operator -= ( const CQuaternion & quat )
     {
         x -= quat.x;
@@ -317,9 +298,9 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set the quaternion data
-    ************************************************************************/
+    //
+    //  DESC: Set the quaternion data
+    //
     void Set( const CPoint<float> & point )
     {
         x = point.x;
@@ -330,9 +311,9 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set the quaternion data
-    ************************************************************************/
+    //
+    //  DESC: Set the quaternion data
+    //
     void Set( double _x, double _y, double _z, double _w )
     {
         x = _x;
@@ -344,9 +325,9 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Invert the values of this quaternion
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this quaternion
+    //
     CQuaternion GetConjugate() const
     {
         CQuaternion tmp;
@@ -359,9 +340,9 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Invert the values of this quaternion
-    ************************************************************************/
+    //
+    //  DESC: Invert the values of this quaternion
+    //
     CQuaternion GetInverse() const
     {
         CQuaternion tmp;
@@ -377,22 +358,20 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Get the length of the quaternion 
-    *
-    *    return: float - length of point
-    ************************************************************************/
+    //
+    //  DESC: Get the length of the quaternion
+    //  RET: float - length of point
+    //
     double GetLengthSquared() const
     {
         return (x * x) +  (y * y) + (z * z) + (w * w);
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  Get the point 
-    *
-    *    return: CPoint - get the point
-    ************************************************************************/
+    //
+    //  DESC: Get the point
+    //  RET: CPoint - get the point
+    //
     CPoint<float> GetPoint() const
     {
         CPoint<float> tmp;
@@ -405,9 +384,9 @@ public:
 
     }
 
-    /************************************************************************                                                             
-    *    desc:  normalize this quaternion
-    ************************************************************************/
+    //
+    //  DESC: normalize this quaternion
+    //
     void Normalize()
     {
         length = sqrt( GetLengthSquared() );

@@ -1,16 +1,15 @@
 
-/************************************************************************
-*    FILE NAME:       eventqueue.cpp
-*
-*    DESCRIPTION:     Thread-safe event queue singleton
-************************************************************************/
+//
+//  FILE:  eventqueue.cpp
+//  DESC:  Thread-safe event queue singleton
+//
 
 // Physical component dependency
 #include <system/eventqueue.h>
 
-/************************************************************************
-*    desc:  Push an event onto the queue (thread-safe)
-************************************************************************/
+//
+//  DESC: Push an event onto the queue (thread-safe)
+//
 void CEventQueue::PushEvent(const CEvent& event)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
@@ -19,10 +18,10 @@ void CEventQueue::PushEvent(const CEvent& event)
 }
 
 
-/************************************************************************
-*    desc:  Pop the next event from the queue
-*           Returns true if an event was available
-************************************************************************/
+//
+//  DESC: Pop the next event from the queue
+//        Returns true if an event was available
+//
 bool CEventQueue::PollEvent(CEvent& event)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
@@ -38,9 +37,9 @@ bool CEventQueue::PollEvent(CEvent& event)
 }
 
 
-/************************************************************************
-*    desc:  Clear all pending events
-************************************************************************/
+//
+//  DESC: Clear all pending events
+//
 void CEventQueue::Clear()
 {
     std::lock_guard<std::mutex> lock(m_mutex);

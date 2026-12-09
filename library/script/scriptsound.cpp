@@ -1,16 +1,14 @@
 
-/************************************************************************
-*    FILE NAME:       scriptsound.cpp
-*
-*    DESCRIPTION:     CSoundMgr, CSound, and CPlayList AngelScript
-*                     registration. Volumes are 0.0-1.0 and times are
-*                     milliseconds, as in the JavaScript engine.
-*
-*    NOTE:            CSound and CPlayList references point into the sound
-*                     manager's group maps and die when their group is
-*                     freed, as they do in C++. A failing call becomes a
-*                     script exception through the script manager.
-************************************************************************/
+//
+//  FILE:  scriptsound.cpp
+//  DESC:  CSoundMgr, CSound, and CPlayList AngelScript
+//         registration. Volumes are 0.0-1.0 and times are
+//         milliseconds, as in the JavaScript engine.
+//  NOTE: CSound and CPlayList references point into the sound
+//        manager's group maps and die when their group is
+//        freed, as they do in C++. A failing call becomes a
+//        script exception through the script manager.
+//
 
 // Physical component dependency
 #include <script/scriptsound.h>
@@ -32,25 +30,25 @@ namespace NScriptSound
     // The sound enums are uint8_t and script enums are 32 bits, so these
     // wrappers take an int and cast it rather than read one byte of it.
 
-    /************************************************************************
-    *    DESC:  CPlayList wrappers
-    ************************************************************************/
+    //
+    //  DESC: CPlayList wrappers
+    //
     void PlayListFadeTo( float volume, uint time, int endAction, CPlayList & rPlayList )
     {
         rPlayList.fadeTo( volume, time, static_cast<NDefs::ESoundFadeEnd>(endAction) );
     }
 
-    /************************************************************************
-    *    DESC:  CSound wrappers
-    ************************************************************************/
+    //
+    //  DESC: CSound wrappers
+    //
     void SoundFadeTo( float volume, uint time, int endAction, CSound & rSound )
     {
         rSound.fadeTo( volume, time, static_cast<NDefs::ESoundFadeEnd>(endAction) );
     }
 
-    /************************************************************************
-    *    DESC:  CSoundMgr wrappers
-    ************************************************************************/
+    //
+    //  DESC: CSoundMgr wrappers
+    //
     void LoadListTable( const std::string & filePath, CSoundMgr & rSoundMgr )
     {
         rSoundMgr.LoadListTable( filePath );
@@ -121,9 +119,9 @@ namespace NScriptSound
         rSoundMgr.stopType( static_cast<NDefs::EMixBus>(type) );
     }
 
-    /************************************************************************
-    *    DESC:  Register the sound enums in the NDefs namespace
-    ************************************************************************/
+    //
+    //  DESC: Register the sound enums in the NDefs namespace
+    //
     void RegisterEnums( asIScriptEngine * pEngine )
     {
         using namespace NScriptGlobals; // Used for Throw
@@ -144,11 +142,11 @@ namespace NScriptSound
         Throw( pEngine->SetDefaultNamespace("") );
     }
 
-    /************************************************************************
-    *    DESC:  Register the classes with AngelScript. CGame owns init,
-    *           cleanup, pauseAll, and resumeAll (window focus), so they
-    *           aren't registered.
-    ************************************************************************/
+    //
+    //  DESC: Register the classes with AngelScript. CGame owns init,
+    //        cleanup, pauseAll, and resumeAll (window focus), so they
+    //        aren't registered.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

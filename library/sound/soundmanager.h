@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       soundmanager.h
-*
-*    DESCRIPTION:     Sound Manager class singleton — XML-driven group
-*                     loading, sound IDs, playlist IDs, bus routing
-************************************************************************/
+//
+//  FILE:  soundmanager.h
+//  DESC:  Sound Manager class singleton — XML-driven group
+//         loading, sound IDs, playlist IDs, bus routing
+//
 
 #ifndef __sound_manager_h__
 #define __sound_manager_h__

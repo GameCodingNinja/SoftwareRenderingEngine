@@ -1,12 +1,11 @@
 
-/************************************************************************
-*    FILE NAME:       nodedata.h
-*
-*    DESCRIPTION:     Node Data Class — holds parsed XML data for one
-*                     node in a strategy tree. Stores group, object name,
-*                     and the XMLNode for deferred loading of transforms,
-*                     scripts, etc.
-************************************************************************/
+//
+//  FILE:  nodedata.h
+//  DESC:  Node Data Class — holds parsed XML data for one
+//         node in a strategy tree. Stores group, object name,
+//         and the XMLNode for deferred loading of transforms,
+//         scripts, etc.
+//
 
 #pragma once
 

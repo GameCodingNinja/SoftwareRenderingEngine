@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       texturemanager.cpp
-*
-*    DESCRIPTION:     texture class singleton
-************************************************************************/ 
+//
+//  FILE:  texturemanager.cpp
+//  DESC:  texture class singleton
+//
 
 // Physical component dependency
 #include <managers/texturemanager.h>
@@ -13,17 +12,17 @@
 #include <utilities/genfunc.h>
 #include <soil/stb_image_aug.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CTextureMgr::CTextureMgr()
 {
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CTextureMgr::~CTextureMgr()
 {
     for( auto & mapMapIter : m_textureMapMap )
@@ -34,9 +33,9 @@ CTextureMgr::~CTextureMgr()
 }
 
 
-/************************************************************************
-*    desc:  Load the texture from file path
-************************************************************************/
+//
+//  DESC: Load the texture from file path
+//
 const CTexture & CTextureMgr::load( const std::string & group, const std::string & filePath )
 {
     // Create the map group if it doesn't already exist
@@ -80,9 +79,9 @@ const CTexture & CTextureMgr::load( const std::string & group, const std::string
 }
 
 
-/************************************************************************
-*    desc:  Delete a texture group
-************************************************************************/
+//
+//  DESC: Delete a texture group
+//
 void CTextureMgr::deleteTextureGroup( const std::string & group )
 {
     // Free the texture group if it exists

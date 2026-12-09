@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objectvisualdata3d.h
-*
-*    DESCRIPTION:     Class containing the 3D object's visual data
-************************************************************************/
+//
+//  FILE:  objectvisualdata3d.h
+//  DESC:  Class containing the 3D object's visual data
+//
 
 #ifndef __object_visual_data_3d_h__
 #define __object_visual_data_3d_h__

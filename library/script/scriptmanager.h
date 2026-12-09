@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       scriptmanager.h
-*
-*    DESCRIPTION:     Class to manage AngelScripts. Every call runs on
-*                     the main thread.
-************************************************************************/
+//
+//  FILE:  scriptmanager.h
+//  DESC:  Class to manage AngelScripts. Every call runs on
+//         the main thread.
+//
 
 #ifndef __script_manager_h__
 #define __script_manager_h__

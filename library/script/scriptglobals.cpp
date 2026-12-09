@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptglobals.cpp
-*
-*    DESCRIPTION:     Global function registration
-************************************************************************/
+//
+//  FILE:  scriptglobals.cpp
+//  DESC:  Global function registration
+//
 
 // Physical component dependency
 #include <script/scriptglobals.h>
@@ -25,10 +24,10 @@ namespace NScriptGlobals
 {
     std::default_random_engine defaultGenerator(std::random_device{}());
 
-    /************************************************************************
-    *    DESC:  Generate a random number
-    *    param: int min, int max
-    ************************************************************************/
+    //
+    //  DESC: Generate a random number
+    //  PARAM: int min, int max
+    //
     void RandInt( asIScriptGeneric * pScriptGen )
     {
         const int min = pScriptGen->GetArgDWord(0);
@@ -49,9 +48,9 @@ namespace NScriptGlobals
         pScriptGen->SetReturnFloat( randFloat(defaultGenerator) );
     }
 
-    /************************************************************************
-    *    DESC:  Throw an exception for values less then 0
-    ************************************************************************/
+    //
+    //  DESC: Throw an exception for values less then 0
+    //
     void Throw( int value )
     {
         if( value < 0 )
@@ -62,9 +61,9 @@ namespace NScriptGlobals
         }
     }
 
-    /************************************************************************
-    *    DESC:  Suspend the script to the game loop
-    ************************************************************************/
+    //
+    //  DESC: Suspend the script to the game loop
+    //
     void Suspend( asIScriptGeneric * pScriptGen )
     {
         asIScriptContext *ctx = asGetActiveContext();
@@ -74,10 +73,10 @@ namespace NScriptGlobals
             ctx->Suspend();
     }
 
-    /************************************************************************
-    *    DESC:  Dispatch Even Wrapper
-    *    PARAM: int return; int type, int code
-    ************************************************************************/
+    //
+    //  DESC: Dispatch Even Wrapper
+    //  PARAM: int return; int type, int code
+    //
     void DispatchEvent( asIScriptGeneric * pScriptGen )
     {
         const int type = pScriptGen->GetArgDWord(0);
@@ -86,10 +85,10 @@ namespace NScriptGlobals
         pScriptGen->SetReturnDWord( NGenFunc::DispatchEvent( type, code ) );
     }
 
-    /************************************************************************
-    *    DESC:  Spawn Wrapper. Runs the function on the main thread.
-    *    PARAM: const std::string & funcName, const std::string & group
-    ************************************************************************/
+    //
+    //  DESC: Spawn Wrapper. Runs the function on the main thread.
+    //  PARAM: const std::string & funcName, const std::string & group
+    //
     void Spawn( asIScriptGeneric * pScriptGen )
     {
         const std::string *funcName = reinterpret_cast<std::string*>(pScriptGen->GetArgAddress(0));
@@ -98,9 +97,9 @@ namespace NScriptGlobals
         CScriptMgr::Instance().prepareSpawn( *funcName, *group );
     }
 
-    /************************************************************************
-    *    DESC:  Register the global functions. Register the string add-on first.
-    ************************************************************************/
+    //
+    //  DESC: Register the global functions. Register the string add-on first.
+    //
     void Register()
     {
         asIScriptEngine * pEngine = CScriptMgr::Instance().getEnginePtr();

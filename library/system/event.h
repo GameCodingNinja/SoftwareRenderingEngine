@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       event.h
-*
-*    DESCRIPTION:     Custom event types and structures for the engine.
-************************************************************************/
+//
+//  FILE:  event.h
+//  DESC:  Custom event types and structures for the engine.
+//
 
 #ifndef __event_h__
 #define __event_h__
@@ -11,9 +10,9 @@
 // Standard lib dependencies
 #include <cstdint>
 
-/************************************************************************
-*    Event type enum, using hex ranges for grouping
-************************************************************************/
+//
+//  Event type enum, using hex ranges for grouping
+//
 enum EEventType : uint32_t
 {
     EVENT_NONE              = 0,
@@ -40,11 +39,11 @@ enum EEventType : uint32_t
 };
 
 
-/************************************************************************
-*    Platform-independent key codes
-*    Printable ASCII keys use their ASCII values directly (0x00–0x7F).
-*    Non-printable keys use values starting at 0x100 to avoid collision.
-************************************************************************/
+//
+//  Platform-independent key codes
+//  Printable ASCII keys use their ASCII values directly (0x00–0x7F).
+//  Non-printable keys use values starting at 0x100 to avoid collision.
+//
 enum EKeyCode : int
 {
     KEY_UNKNOWN         = 0,
@@ -186,9 +185,9 @@ enum EKeyCode : int
 };
 
 
-/************************************************************************
-*    Mouse button constants
-************************************************************************/
+//
+//  Mouse button constants
+//
 enum EMouseButton : uint8_t
 {
     MOUSE_BUTTON_LEFT   = 1,
@@ -197,9 +196,9 @@ enum EMouseButton : uint8_t
 };
 
 
-/************************************************************************
-*    Key event data
-************************************************************************/
+//
+//  Key event data
+//
 struct CKeyEvent
 {
     EEventType type;        // EVENT_KEY_DOWN or EVENT_KEY_UP
@@ -208,9 +207,9 @@ struct CKeyEvent
 };
 
 
-/************************************************************************
-*    Mouse motion event data
-************************************************************************/
+//
+//  Mouse motion event data
+//
 struct CMouseMotionEvent
 {
     EEventType type;        // EVENT_MOUSE_MOTION
@@ -221,9 +220,9 @@ struct CMouseMotionEvent
 };
 
 
-/************************************************************************
-*    Mouse button event data
-************************************************************************/
+//
+//  Mouse button event data
+//
 struct CMouseButtonEvent
 {
     EEventType type;        // EVENT_MOUSE_BUTTON_DOWN or EVENT_MOUSE_BUTTON_UP
@@ -233,9 +232,9 @@ struct CMouseButtonEvent
 };
 
 
-/************************************************************************
-*    Window resize event data
-************************************************************************/
+//
+//  Window resize event data
+//
 struct CWindowResizeEvent
 {
     EEventType type;        // EVENT_WINDOW_RESIZE
@@ -244,9 +243,9 @@ struct CWindowResizeEvent
 };
 
 
-/************************************************************************
-*    User-defined event data
-************************************************************************/
+//
+//  User-defined event data
+//
 struct CUserEvent
 {
     EEventType type;        // EVENT_USER or higher
@@ -256,11 +255,11 @@ struct CUserEvent
 };
 
 
-/************************************************************************
-*    Union of all event types
-*    The type field is shared across all sub-structs so you can
-*    check event.type then access the appropriate member.
-************************************************************************/
+//
+//  Union of all event types
+//  The type field is shared across all sub-structs so you can
+//  check event.type then access the appropriate member.
+//
 union CEvent
 {
     EEventType type;                // Event type, shared with all events

@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       nodedatalist.cpp
-*
-*    DESCRIPTION:     Based on how the XML is written, creates a node
-*                     list for easy Parent/child node creation
-************************************************************************/
+//
+//  FILE:  nodedatalist.cpp
+//  DESC:  Based on how the XML is written, creates a node
+//         list for easy Parent/child node creation
+//
 
 // Physical component dependency
 #include <node/nodedatalist.h>
@@ -15,9 +14,9 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
-/************************************************************************
-*    DESC:  Constructor — full XML parse
-************************************************************************/
+//
+//  DESC: Constructor — full XML parse
+//
 CNodeDataList::CNodeDataList(
     const XMLNode & xmlNode,
     const std::string & _defGroup,
@@ -65,9 +64,9 @@ CNodeDataList::CNodeDataList(
     loadNode( xmlNode, m_dataVec.back(), defGroup, defObjName, userId );
 }
 
-/************************************************************************
-*    DESC:  Constructor — dynamic node data generation for sprite creation
-************************************************************************/
+//
+//  DESC: Constructor — dynamic node data generation for sprite creation
+//
 CNodeDataList::CNodeDataList(
     const std::string & group,
     const std::string & objName ) :
@@ -76,15 +75,15 @@ CNodeDataList::CNodeDataList(
     m_dataVec.emplace_back( group, objName );
 }
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CNodeDataList::~CNodeDataList()
 {}
 
-/************************************************************************
-*    DESC:  Load the node data recursively
-************************************************************************/
+//
+//  DESC: Load the node data recursively
+//
 void CNodeDataList::loadNode(
     const XMLNode & xmlNode,
     CNodeData & nodeData,
@@ -107,9 +106,9 @@ void CNodeDataList::loadNode(
     }
 }
 
-/************************************************************************
-*    DESC:  Get the node data
-************************************************************************/
+//
+//  DESC: Get the node data
+//
 const std::vector<CNodeData> & CNodeDataList::getData() const
 {
     return m_dataVec;

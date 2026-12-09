@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       texture.h
-*
-*    DESCRIPTION:     Class for holding texture data.
-*                     Non-owning wrapper around stb image memory.
-*                     Pixel memory is freed by CTextureMgr::deleteTextureGroup().
-************************************************************************/
+//
+//  FILE:  texture.h
+//  DESC:  Class for holding texture data.
+//         Non-owning wrapper around stb image memory.
+//         Pixel memory is freed by CTextureMgr::deleteTextureGroup().
+//
 
 #ifndef __texture_h__
 #define __texture_h__

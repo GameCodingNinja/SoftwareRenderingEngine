@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       nodedefs.h
-*
-*    DESCRIPTION:     Node system definitions
-************************************************************************/
+//
+//  FILE:  nodedefs.h
+//  DESC:  Node system definitions
+//
 
 #pragma once
 

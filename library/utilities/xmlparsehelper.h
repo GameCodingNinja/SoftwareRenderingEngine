@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       xmlparsehelper.h
-*
-*    DESCRIPTION:     General xml parse helper functions
-************************************************************************/           
+//
+//  FILE:  xmlparsehelper.h
+//  DESC:  General xml parse helper functions
+//
 
 #ifndef __xml_parse_helper_h__
 #define __xml_parse_helper_h__

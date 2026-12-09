@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       windowfactory.cpp
-*
-*    DESCRIPTION:     Factory function to create the appropriate
-*                     native window based on the platform.
-************************************************************************/
+//
+//  FILE:  windowfactory.cpp
+//  DESC:  Factory function to create the appropriate
+//         native window based on the platform.
+//
 
 // Physical component dependency
 #include <system/windowfactory.h>
@@ -26,9 +25,9 @@
 #endif
 
 
-/************************************************************************
-*    desc:  Create a native window for the current platform
-************************************************************************/
+//
+//  DESC: Create a native window for the current platform
+//
 std::unique_ptr<IWindow> CreateNativeWindow()
 {
     #ifdef __linux__

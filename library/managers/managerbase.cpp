@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       managerbase.cpp
-*
-*    DESCRIPTION:     Base class for common manager behaviors
-************************************************************************/
+//
+//  FILE:  managerbase.cpp
+//  DESC:  Base class for common manager behaviors
+//
 
 // Physical component dependency
 #include <managers/managerbase.h>
@@ -13,27 +12,26 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CManagerBase::CManagerBase()
 {
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CManagerBase::~CManagerBase()
 {
 }
 
 
-/************************************************************************
-*    desc:  Load the data list tables
-*
-*	 param:	string & filePath - file path of the object data list XML
-************************************************************************/
+//
+//  DESC: Load the data list tables
+//  PARAM: string & filePath - file path of the object data list XML
+//
 void CManagerBase::LoadListTable( const std::string & filePath )
 {
     // this open and parse the XML file:

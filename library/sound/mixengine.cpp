@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       mixengine.cpp
-*
-*    DESCRIPTION:     Audio mix engine singleton — owns the audio device,
-*                     provides the mix callback, manages multi-bus
-*                     playback with per-channel and per-bus controls.
-************************************************************************/
+//
+//  FILE:  mixengine.cpp
+//  DESC:  Audio mix engine singleton — owns the audio device,
+//         provides the mix callback, manages multi-bus
+//         playback with per-channel and per-bus controls.
+//
 
 // Physical component dependency
 #include <sound/mixengine.h>
@@ -24,9 +23,9 @@
 #include <xmmintrin.h>
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CMixEngine::CMixEngine() :
     m_busStart{},
     m_busCount{},
@@ -38,18 +37,18 @@ CMixEngine::CMixEngine() :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CMixEngine::~CMixEngine()
 {
     shutdown();
 }
 
 
-/************************************************************************
-*    DESC:  Get the start index and channel count for a bus pool
-************************************************************************/
+//
+//  DESC: Get the start index and channel count for a bus pool
+//
 void CMixEngine::getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & count ) const
 {
     start = 0;
@@ -63,9 +62,9 @@ void CMixEngine::getBusPool( NDefs::EMixBus bus, uint16_t & start, uint16_t & co
 }
 
 
-/************************************************************************
-*    DESC:  Allocate the next channel on a bus (round-robin)
-************************************************************************/
+//
+//  DESC: Allocate the next channel on a bus (round-robin)
+//
 int CMixEngine::allocateChannel( NDefs::EMixBus bus )
 {
     uint16_t start, count;
@@ -88,10 +87,10 @@ int CMixEngine::allocateChannel( NDefs::EMixBus bus )
 }
 
 
-/************************************************************************
-*    DESC:  Get the channel a handle refers to, or nullptr if the handle
-*           is stale. Caller must hold m_mutex.
-************************************************************************/
+//
+//  DESC: Get the channel a handle refers to, or nullptr if the handle
+//        is stale. Caller must hold m_mutex.
+//
 CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & handle )
 {
     SMixChannel * pChannel = nullptr;
@@ -119,9 +118,9 @@ const CMixEngine::SMixChannel * CMixEngine::getChannel( const SSoundHandle & han
 }
 
 
-/************************************************************************
-*    DESC:  Initialize the mix engine and open the audio device
-************************************************************************/
+//
+//  DESC: Initialize the mix engine and open the audio device
+//
 void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFrames,
                        const std::array<uint16_t, NDefs::MIX_BUS_MAX> & poolSizes )
 {
@@ -168,9 +167,9 @@ void CMixEngine::init( uint32_t sampleRate, uint16_t channels, uint16_t bufferFr
 }
 
 
-/************************************************************************
-*    DESC:  Shut down the mix engine and close the audio device
-************************************************************************/
+//
+//  DESC: Shut down the mix engine and close the audio device
+//
 void CMixEngine::shutdown()
 {
     // Stop all playback FIRST under the mutex — the audio thread may
@@ -204,10 +203,10 @@ void CMixEngine::shutdown()
 }
 
 
-/************************************************************************
-*    DESC:  Play a sound on a bus. Returns a handle for per-channel
-*           control; the handle's channel is -1 if no channel was free.
-************************************************************************/
+//
+//  DESC: Play a sound on a bus. Returns a handle for per-channel
+//        control; the handle's channel is -1 if no channel was free.
+//
 SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus, bool loop, float volume, float rate )
 {
     SSoundHandle handle;
@@ -243,10 +242,10 @@ SSoundHandle CMixEngine::playSound( const SWavData & wavData, NDefs::EMixBus bus
 }
 
 
-/************************************************************************
-*    DESC:  Stream a sound on a bus. Returns a handle for per-channel
-*           control; the handle's channel is -1 if no channel was free.
-************************************************************************/
+//
+//  DESC: Stream a sound on a bus. Returns a handle for per-channel
+//        control; the handle's channel is -1 if no channel was free.
+//
 SSoundHandle CMixEngine::playStream( std::unique_ptr<IStreamDecoder> upDecoder, NDefs::EMixBus bus, bool loop, float volume )
 {
     SSoundHandle handle;
@@ -320,9 +319,9 @@ SSoundHandle CMixEngine::playStream( std::unique_ptr<IStreamDecoder> upDecoder, 
 }
 
 
-/************************************************************************
-*    DESC:  Per-channel controls. Stale handles are ignored.
-************************************************************************/
+//
+//  DESC: Per-channel controls. Stale handles are ignored.
+//
 void CMixEngine::stopChannel( const SSoundHandle & handle )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
@@ -425,10 +424,10 @@ void CMixEngine::fadeChannelTo( const SSoundHandle & handle, float target, uint3
 }
 
 
-/************************************************************************
-*    DESC:  Finish a channel's fade: set the final volume and do its end
-*           action. Caller holds m_mutex.
-************************************************************************/
+//
+//  DESC: Finish a channel's fade: set the final volume and do its end
+//        action. Caller holds m_mutex.
+//
 void CMixEngine::finishFade( SMixChannel & channel )
 {
     channel.volume = channel.fadeTarget;
@@ -446,9 +445,9 @@ void CMixEngine::finishFade( SMixChannel & channel )
 }
 
 
-/************************************************************************
-*    DESC:  Per-bus controls
-************************************************************************/
+//
+//  DESC: Per-bus controls
+//
 void CMixEngine::setBusVolume( NDefs::EMixBus bus, float volume )
 {
     if( !isValidBus( bus ) ) return;
@@ -536,9 +535,9 @@ bool CMixEngine::isBusPaused( NDefs::EMixBus bus ) const
 }
 
 
-/************************************************************************
-*    DESC:  Master volume
-************************************************************************/
+//
+//  DESC: Master volume
+//
 void CMixEngine::setMasterVolume( float volume )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
@@ -552,9 +551,9 @@ float CMixEngine::getMasterVolume() const
 }
 
 
-/************************************************************************
-*    DESC:  Global controls
-************************************************************************/
+//
+//  DESC: Global controls
+//
 void CMixEngine::pauseAll()
 {
     // mixCallback() mixes nothing while this is set, so every channel holds
@@ -590,20 +589,20 @@ bool CMixEngine::isPlaying() const
 }
 
 
-/************************************************************************
-*    DESC:  Static callback trampoline — IAudioDevice calls this
-************************************************************************/
+//
+//  DESC: Static callback trampoline — IAudioDevice calls this
+//
 void CMixEngine::audioCallback( void * pUserData, float * pBuffer, uint32_t frames )
 {
     static_cast<CMixEngine*>( pUserData )->mixCallback( pBuffer, frames );
 }
 
 
-/************************************************************************
-*    DESC:  Add frames of interleaved source samples to the output
-*           buffer. Uses SSE when source and device channel counts
-*           match, scalar path with conversion otherwise.
-************************************************************************/
+//
+//  DESC: Add frames of interleaved source samples to the output
+//        buffer. Uses SSE when source and device channel counts
+//        match, scalar path with conversion otherwise.
+//
 void CMixEngine::mixFrames( float * pDst, const float * pSrc, uint16_t srcCh, uint32_t frames, float volume ) const
 {
     const uint16_t deviceCh = m_spec.channels;
@@ -659,9 +658,9 @@ void CMixEngine::mixFrames( float * pDst, const float * pSrc, uint16_t srcCh, ui
 }
 
 
-/************************************************************************
-*    DESC:  Mix a single channel into the output buffer.
-************************************************************************/
+//
+//  DESC: Mix a single channel into the output buffer.
+//
 void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
 {
     const uint16_t deviceCh = m_spec.channels;
@@ -685,10 +684,10 @@ void CMixEngine::mixChannel( float * pBuffer, SMixChannel & channel, float effec
 }
 
 
-/************************************************************************
-*    DESC:  Mix a channel whose rate isn't 1.0. Each output frame blends
-*           the two source frames around a 16.16 fixed-point position.
-************************************************************************/
+//
+//  DESC: Mix a channel whose rate isn't 1.0. Each output frame blends
+//        the two source frames around a 16.16 fixed-point position.
+//
 void CMixEngine::mixChannelPitched( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
 {
     const uint16_t deviceCh = m_spec.channels;
@@ -793,10 +792,10 @@ void CMixEngine::mixChannelPitched( float * pBuffer, SMixChannel & channel, floa
 }
 
 
-/************************************************************************
-*    DESC:  Advance a channel's position by frames of output without
-*           mixing, looping or stopping at the end as playback would
-************************************************************************/
+//
+//  DESC: Advance a channel's position by frames of output without
+//        mixing, looping or stopping at the end as playback would
+//
 void CMixEngine::advanceChannel( SMixChannel & channel, uint32_t frames )
 {
     uint64_t remaining = static_cast<uint64_t>( frames ) * channel.rate;
@@ -818,10 +817,10 @@ void CMixEngine::advanceChannel( SMixChannel & channel, uint32_t frames )
 }
 
 
-/************************************************************************
-*    DESC:  Handle a channel reaching the end of its sound. A loop keeps
-*           any position past the end so pitched sounds stay in time.
-************************************************************************/
+//
+//  DESC: Handle a channel reaching the end of its sound. A loop keeps
+//        any position past the end so pitched sounds stay in time.
+//
 void CMixEngine::endOfSound( SMixChannel & channel )
 {
     if( channel.loopCount != 0 )
@@ -842,11 +841,11 @@ void CMixEngine::endOfSound( SMixChannel & channel )
 }
 
 
-/************************************************************************
-*    DESC:  Mix a streaming channel from its ring buffer. Nearly silent
-*           channels still consume their frames so the stream keeps time.
-*           Called on the audio thread; never blocks or allocates.
-************************************************************************/
+//
+//  DESC: Mix a streaming channel from its ring buffer. Nearly silent
+//        channels still consume their frames so the stream keeps time.
+//        Called on the audio thread; never blocks or allocates.
+//
 void CMixEngine::mixStream( float * pBuffer, SMixChannel & channel, float effectiveVol, uint32_t frames )
 {
     SStreamSlot & slot = *channel.pStream;
@@ -881,11 +880,11 @@ void CMixEngine::mixStream( float * pBuffer, SMixChannel & channel, float effect
 }
 
 
-/************************************************************************
-*    DESC:  Stream thread. Tops up the ring buffer of every active stream
-*           and frees the decoders of streams that stopped, so the audio
-*           thread never decodes or frees.
-************************************************************************/
+//
+//  DESC: Stream thread. Tops up the ring buffer of every active stream
+//        and frees the decoders of streams that stopped, so the audio
+//        thread never decodes or frees.
+//
 void CMixEngine::streamThreadLoop()
 {
     std::unique_lock<std::mutex> threadLock( m_streamThreadMutex );
@@ -919,10 +918,10 @@ void CMixEngine::streamThreadLoop()
 }
 
 
-/************************************************************************
-*    DESC:  Decode into a slot's ring until it is full, the stream ends,
-*           or at least maxFrames are written. Caller holds slot.mutex.
-************************************************************************/
+//
+//  DESC: Decode into a slot's ring until it is full, the stream ends,
+//        or at least maxFrames are written. Caller holds slot.mutex.
+//
 void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
 {
     const uint16_t srcCh = slot.channels;
@@ -984,11 +983,11 @@ void CMixEngine::fillStream( SStreamSlot & slot, uint32_t maxFrames )
 }
 
 
-/************************************************************************
-*    DESC:  Linear resample from slot.decodeBuf into slot.resampleBuf.
-*           The last source frame and the fractional position carry over
-*           to the next read so the output has no seams.
-************************************************************************/
+//
+//  DESC: Linear resample from slot.decodeBuf into slot.resampleBuf.
+//        The last source frame and the fractional position carry over
+//        to the next read so the output has no seams.
+//
 uint32_t CMixEngine::resampleStream( SStreamSlot & slot, uint32_t decodedFrames )
 {
     const uint16_t srcCh  = slot.channels;
@@ -1024,10 +1023,10 @@ uint32_t CMixEngine::resampleStream( SStreamSlot & slot, uint32_t decodedFrames 
 }
 
 
-/************************************************************************
-*    DESC:  Append frames to a slot's ring buffer, wrapping at its end,
-*           then publish them to the audio thread
-************************************************************************/
+//
+//  DESC: Append frames to a slot's ring buffer, wrapping at its end,
+//        then publish them to the audio thread
+//
 void CMixEngine::writeRing( SStreamSlot & slot, const float * pSrc, uint32_t frames )
 {
     const uint16_t srcCh = slot.channels;
@@ -1042,11 +1041,11 @@ void CMixEngine::writeRing( SStreamSlot & slot, const float * pSrc, uint32_t fra
 }
 
 
-/************************************************************************
-*    DESC:  Instance mix callback — mixes all active channels across
-*           all buses into the output buffer. Called on the audio thread.
-*           Buffer is pre-zeroed (silence).
-************************************************************************/
+//
+//  DESC: Instance mix callback — mixes all active channels across
+//        all buses into the output buffer. Called on the audio thread.
+//        Buffer is pre-zeroed (silence).
+//
 void CMixEngine::mixCallback( float * pBuffer, uint32_t frames )
 {
     // Early out if globally paused (no mutex needed — atomic)

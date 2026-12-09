@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       node.cpp
-*
-*    DESCRIPTION:     Composition-based scene graph node.
-*                     See node.h for design overview.
-************************************************************************/
+//
+//  FILE:  node.cpp
+//  DESC:  Composition-based scene graph node.
+//         See node.h for design overview.
+//
 
 // Physical component dependency
 #include <node/node.h>
@@ -21,9 +20,9 @@
 // Initialize the atomic handle counter
 std::atomic<handle16_t> CNode::m_hAtomicIter = defs_DEFAULT_HANDLE;
 
-/************************************************************************
-*    DESC:  Constructor — default group/object node
-************************************************************************/
+//
+//  DESC: Constructor — default group/object node
+//
 CNode::CNode( uint8_t nodeId, uint8_t parentId ) :
     m_handle(m_hAtomicIter++),
     m_userId(defs_DEFAULT_ID),
@@ -38,9 +37,9 @@ CNode::CNode( uint8_t nodeId, uint8_t parentId ) :
 {
 }
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CNode::~CNode()
 {
     if(m_pPayload != nullptr)
@@ -56,10 +55,10 @@ CNode::~CNode()
     }
 }
 
-/************************************************************************
-*    DESC:  Only called after node creation with all its children.
-*           Marks as head node and computes accumulated size/radius.
-************************************************************************/
+//
+//  DESC: Only called after node creation with all its children.
+//        Marks as head node and computes accumulated size/radius.
+//
 void CNode::init()
 {
     m_headNode = true;
@@ -76,9 +75,9 @@ void CNode::init()
     }
 }
 
-/************************************************************************
-*    DESC:  Add a node — finds parent by m_nodeId match, attaches child
-************************************************************************/
+//
+//  DESC: Add a node — finds parent by m_nodeId match, attaches child
+//
 bool CNode::addNode( std::unique_ptr<CNode> pNode )
 {
     // Find the parent node by the child's parent ID
@@ -94,9 +93,9 @@ bool CNode::addNode( std::unique_ptr<CNode> pNode )
     return false;
 }
 
-/************************************************************************
-*    DESC:  Push back node directly into children vector
-************************************************************************/
+//
+//  DESC: Push back node directly into children vector
+//
 void CNode::pushBackNode( std::unique_ptr<CNode> pNode )
 {
     // Allocate the branch data on the first child
@@ -106,10 +105,10 @@ void CNode::pushBackNode( std::unique_ptr<CNode> pNode )
     m_pBranch->children.push_back( std::move(pNode) );
 }
 
-/************************************************************************
-*    DESC:  Find the parent by build-time ID.
-*           NOTE: This is a recursive function
-************************************************************************/
+//
+//  DESC: Find the parent by build-time ID.
+//  NOTE: This is a recursive function
+//
 CNode * CNode::findParent( uint8_t parentId )
 {
     CNode * pResult = nullptr;
@@ -132,10 +131,10 @@ CNode * CNode::findParent( uint8_t parentId )
     return pResult;
 }
 
-/************************************************************************
-*    DESC:  Find a child by name CRC.
-*           NOTE: This is a recursive function
-************************************************************************/
+//
+//  DESC: Find a child by name CRC.
+//  NOTE: This is a recursive function
+//
 CNode * CNode::findChild( uint16_t crcName )
 {
     CNode * pResult = nullptr;
@@ -158,9 +157,9 @@ CNode * CNode::findChild( uint16_t crcName )
     return pResult;
 }
 
-/************************************************************************
-*    DESC:  Update the nodes
-************************************************************************/
+//
+//  DESC: Update the nodes
+//
 void CNode::update()
 {
     if( m_type == ENodeType::SPRITE )
@@ -174,9 +173,9 @@ void CNode::update()
             child->update();
 }
 
-/************************************************************************
-*    DESC:  Transform the nodes — head node version (no parent)
-************************************************************************/
+//
+//  DESC: Transform the nodes — head node version (no parent)
+//
 void CNode::transform()
 {
     m_pPayload->transform();
@@ -186,9 +185,9 @@ void CNode::transform()
             child->transform( *m_pPayload );
 }
 
-/************************************************************************
-*    DESC:  Transform the nodes — child version (with parent)
-************************************************************************/
+//
+//  DESC: Transform the nodes — child version (with parent)
+//
 void CNode::transform( const CObject & object )
 {
     m_pPayload->transform( object );
@@ -198,9 +197,9 @@ void CNode::transform( const CObject & object )
             child->transform( *m_pPayload );
 }
 
-/************************************************************************
-*    DESC:  Render the nodes
-************************************************************************/
+//
+//  DESC: Render the nodes
+//
 void CNode::render( const CCamera & camera )
 {
     if( m_type == ENodeType::SPRITE )
@@ -214,57 +213,57 @@ void CNode::render( const CCamera & camera )
             child->render( camera );
 }
 
-/************************************************************************
-*    DESC:  Get the unique handle
-************************************************************************/
+//
+//  DESC: Get the unique handle
+//
 handle16_t CNode::getHandle() const
 {
     return m_handle;
 }
 
-/************************************************************************
-*    DESC:  Get the user id
-************************************************************************/
+//
+//  DESC: Get the user id
+//
 int CNode::getId() const
 {
     return m_userId;
 }
 
-/************************************************************************
-*    DESC:  Get the node id
-************************************************************************/
+//
+//  DESC: Get the node id
+//
 uint8_t CNode::getNodeId() const
 {
     return m_nodeId;
 }
 
-/************************************************************************
-*    DESC:  Get the parent id
-************************************************************************/
+//
+//  DESC: Get the parent id
+//
 uint8_t CNode::getParentId() const
 {
     return m_parentId;
 }
 
-/************************************************************************
-*    DESC:  Get the node type
-************************************************************************/
+//
+//  DESC: Get the node type
+//
 ENodeType CNode::getType() const
 {
     return m_type;
 }
 
-/************************************************************************
-*    DESC:  Get the object — works for all payload types
-************************************************************************/
+//
+//  DESC: Get the object — works for all payload types
+//
 CObject * CNode::getObject()
 {
     return m_pPayload;
 }
 
-/************************************************************************
-*    DESC:  Get the sprite — returns nullptr if not a sprite node
-************************************************************************/
+//
+//  DESC: Get the sprite — returns nullptr if not a sprite node
+//
 CSprite * CNode::getSprite()
 {
     if( m_type == ENodeType::SPRITE )
@@ -273,9 +272,9 @@ CSprite * CNode::getSprite()
     return nullptr;
 }
 
-/************************************************************************
-*    DESC:  Get the control — returns nullptr if not a UI control node
-************************************************************************/
+//
+//  DESC: Get the control — returns nullptr if not a UI control node
+//
 CUIControl * CNode::getControl()
 {
     if( m_type == ENodeType::UI_CONTROL )
@@ -284,34 +283,34 @@ CUIControl * CNode::getControl()
     return nullptr;
 }
 
-/************************************************************************
-*    DESC:  Get the parent node
-************************************************************************/
+//
+//  DESC: Get the parent node
+//
 CNode * CNode::getParent()
 {
     return m_parent;
 }
 
-/************************************************************************
-*    DESC:  Get the radius
-************************************************************************/
+//
+//  DESC: Get the radius
+//
 float CNode::getRadius() const
 {
     return (m_pBranch != nullptr) ? m_pBranch->radius : 0.f;
 }
 
-/************************************************************************
-*    DESC:  Get the size
-************************************************************************/
+//
+//  DESC: Get the size
+//
 const CSize<float> & CNode::getSize() const
 {
     static const CSize<float> emptySize;
     return (m_pBranch != nullptr) ? m_pBranch->size : emptySize;
 }
 
-/************************************************************************
-*    DESC:  Set the payload — takes ownership via CObject base pointer
-************************************************************************/
+//
+//  DESC: Set the payload — takes ownership via CObject base pointer
+//
 void CNode::setPayload( CObject * pPayload )
 {
     if( m_pPayload != nullptr )
@@ -320,33 +319,33 @@ void CNode::setPayload( CObject * pPayload )
     m_pPayload = pPayload;
 }
 
-/************************************************************************
-*    DESC:  Set the node name
-************************************************************************/
+//
+//  DESC: Set the node name
+//
 void CNode::setName( const std::string & name )
 {
     m_crcName = NGenFunc::CalcCRC16( name );
 }
 
-/************************************************************************
-*    DESC:  Set the user id
-************************************************************************/
+//
+//  DESC: Set the user id
+//
 void CNode::setUserId( int16_t userId )
 {
     m_userId = userId;
 }
 
-/************************************************************************
-*    DESC:  Set the node type
-************************************************************************/
+//
+//  DESC: Set the node type
+//
 void CNode::setType( ENodeType type )
 {
     m_type = type;
 }
 
-/************************************************************************
-*    DESC:  Calculate the accumulated size from all children
-************************************************************************/
+//
+//  DESC: Calculate the accumulated size from all children
+//
 void CNode::calcSize( CNode * pNode, CSize<float> & size )
 {
     if( pNode->m_pBranch != nullptr )

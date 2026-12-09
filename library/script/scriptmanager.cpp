@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       scriptmanager.cpp
-*
-*    DESCRIPTION:     Class to manage AngelScripts. Every call runs on
-*                     the main thread.
-************************************************************************/
+//
+//  FILE:  scriptmanager.cpp
+//  DESC:  Class to manage AngelScripts. Every call runs on
+//         the main thread.
+//
 
 // Physical component dependency
 #include <script/scriptmanager.h>
@@ -21,25 +20,25 @@
 #include <exception>
 #include <memory>
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CScriptMgr::CScriptMgr()
 {
 }
 
 
-/************************************************************************
-*    DESC:  destructor
-************************************************************************/
+//
+//  DESC: destructor
+//
 CScriptMgr::~CScriptMgr()
 {
 }
 
 
-/************************************************************************
-*    DESC:  Create the script engine
-************************************************************************/
+//
+//  DESC: Create the script engine
+//
 void CScriptMgr::init()
 {
     m_pEngine = asCreateScriptEngine( ANGELSCRIPT_VERSION );
@@ -68,10 +67,10 @@ void CScriptMgr::init()
 }
 
 
-/************************************************************************
-*    DESC:  Release all contexts and shut down the script engine.
-*           Script components must recycle their contexts before this.
-************************************************************************/
+//
+//  DESC: Release all contexts and shut down the script engine.
+//        Script components must recycle their contexts before this.
+//
 void CScriptMgr::cleanup()
 {
     if( m_pEngine != nullptr )
@@ -88,9 +87,9 @@ void CScriptMgr::cleanup()
 }
 
 
-/************************************************************************
-*    DESC:  Delete all the contexts
-************************************************************************/
+//
+//  DESC: Delete all the contexts
+//
 void CScriptMgr::clear()
 {
     // Release the context pool
@@ -106,11 +105,10 @@ void CScriptMgr::clear()
 }
 
 
-/************************************************************************
-*    DESC:  Load all of the scripts of a specific group
-*
-*    param: string & group - specified group of scripts to load
-************************************************************************/
+//
+//  DESC: Load all of the scripts of a specific group
+//  PARAM: string & group - specified group of scripts to load
+//
 void CScriptMgr::loadGroup( const std::string & group )
 {
     // Make sure the group we are looking has been defined in the list table file
@@ -138,9 +136,9 @@ void CScriptMgr::loadGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Add the script to the module
-************************************************************************/
+//
+//  DESC: Add the script to the module
+//
 void CScriptMgr::addScript( asIScriptModule * pScriptModule, const std::string & filePath )
 {
     // Load the script file into a zero-terminated character array
@@ -155,9 +153,9 @@ void CScriptMgr::addScript( asIScriptModule * pScriptModule, const std::string &
 }
 
 
-/************************************************************************
-*    DESC:  Build all the scripts added to the module
-************************************************************************/
+//
+//  DESC: Build all the scripts added to the module
+//
 void CScriptMgr::buildScript( asIScriptModule * pScriptModule, const std::string & group )
 {
     // Collect this build's compiler messages for the error dialog
@@ -176,12 +174,11 @@ void CScriptMgr::buildScript( asIScriptModule * pScriptModule, const std::string
 }
 
 
-/************************************************************************
-*    DESC:  Get the script context from a managed pool
-*
-*    NOTE: The receiver of this pointer is the owner if it's still
-*          holding on to it when the game terminates
-************************************************************************/
+//
+//  DESC: Get the script context from a managed pool
+//  NOTE: The receiver of this pointer is the owner if it's still
+//        holding on to it when the game terminates
+//
 asIScriptContext * CScriptMgr::getContext()
 {
     asIScriptContext * pContext = nullptr;
@@ -209,9 +206,9 @@ asIScriptContext * CScriptMgr::getContext()
 }
 
 
-/************************************************************************
-*    DESC:  Add the script context back to the managed pool
-************************************************************************/
+//
+//  DESC: Add the script context back to the managed pool
+//
 void CScriptMgr::recycleContext( asIScriptContext * pContext )
 {
     if( m_pContextPoolVec.size() < (float)m_activeContextCounter * m_maxPoolPercentage )
@@ -223,9 +220,9 @@ void CScriptMgr::recycleContext( asIScriptContext * pContext )
 }
 
 
-/************************************************************************
-*    DESC:  Get pointer to function name
-************************************************************************/
+//
+//  DESC: Get pointer to function name
+//
 asIScriptFunction * CScriptMgr::getPtrToFunc( const std::string & group, const std::string & name )
 {
     // Create the map group if it doesn't already exist
@@ -263,9 +260,9 @@ asIScriptFunction * CScriptMgr::getPtrToFunc( const std::string & group, const s
 }
 
 
-/************************************************************************
-*    DESC:  Get a pointer to type declaration
-************************************************************************/
+//
+//  DESC: Get a pointer to type declaration
+//
 asITypeInfo * CScriptMgr::getPtrToTypeInfo( const std::string & typeDecl )
 {
     // See if this declaration pointer has already been saved
@@ -281,9 +278,9 @@ asITypeInfo * CScriptMgr::getPtrToTypeInfo( const std::string & typeDecl )
 }
 
 
-/************************************************************************
-*    DESC:  Call back to display AngelScript messages
-************************************************************************/
+//
+//  DESC: Call back to display AngelScript messages
+//
 void CScriptMgr::messageCallback( const asSMessageInfo & msg )
 {
     std::string type = "ERROR";
@@ -302,11 +299,11 @@ void CScriptMgr::messageCallback( const asSMessageInfo & msg )
 }
 
 
-/************************************************************************
-*    DESC:  Call back to turn a C++ exception thrown inside a script into
-*           a script exception. AngelScript calls it from inside its catch
-*           block, so the exception can be rethrown and caught by type.
-************************************************************************/
+//
+//  DESC: Call back to turn a C++ exception thrown inside a script into
+//        a script exception. AngelScript calls it from inside its catch
+//        block, so the exception can be rethrown and caught by type.
+//
 void CScriptMgr::translateException( asIScriptContext * pContext )
 {
     try
@@ -328,18 +325,18 @@ void CScriptMgr::translateException( asIScriptContext * pContext )
 }
 
 
-/************************************************************************
-*    DESC:  Get the pointer to the script engine
-************************************************************************/
+//
+//  DESC: Get the pointer to the script engine
+//
 asIScriptEngine * CScriptMgr::getEnginePtr()
 {
     return m_pEngine;
 }
 
 
-/************************************************************************
-*    DESC:  Free all of the scripts of a specific data group
-************************************************************************/
+//
+//  DESC: Free all of the scripts of a specific data group
+//
 void CScriptMgr::freeGroup( const std::string & group )
 {
     // Make sure the group we are looking for exists
@@ -360,9 +357,9 @@ void CScriptMgr::freeGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Prepare the script function to run
-************************************************************************/
+//
+//  DESC: Prepare the script function to run
+//
 void CScriptMgr::prepare(
     const std::string & group,
     const std::string & funcName,
@@ -434,10 +431,10 @@ void CScriptMgr::prepare(
 }
 
 
-/************************************************************************
-*    DESC:  Prepare the spawn script function to run. Without a group,
-*           it uses the module of the script that calls it.
-************************************************************************/
+//
+//  DESC: Prepare the spawn script function to run. Without a group,
+//        it uses the module of the script that calls it.
+//
 void CScriptMgr::prepareSpawn( const std::string & funcName, const std::string & group )
 {
     auto pContex = asGetActiveContext();
@@ -454,9 +451,9 @@ void CScriptMgr::prepareSpawn( const std::string & funcName, const std::string &
 }
 
 
-/************************************************************************
-*    DESC:  Update the scripts the manager owns, such as spawned ones
-************************************************************************/
+//
+//  DESC: Update the scripts the manager owns, such as spawned ones
+//
 bool CScriptMgr::update()
 {
     if( !m_pActiveContextVec.empty() )
@@ -496,10 +493,10 @@ void CScriptMgr::update( std::vector<asIScriptContext *> & pContextVec, const bo
 }
 
 
-/************************************************************************
-*    DESC:  Execute the script. Since the script can be suspended, this
-*           also continues a suspended script.
-************************************************************************/
+//
+//  DESC: Execute the script. Since the script can be suspended, this
+//        also continues a suspended script.
+//
 void CScriptMgr::executeScript( asIScriptContext * pContext )
 {
     // See if this context is still being used
@@ -537,9 +534,9 @@ void CScriptMgr::executeScript( asIScriptContext * pContext )
 }
 
 
-/************************************************************************
-*    DESC:  Set the max pool percentage
-************************************************************************/
+//
+//  DESC: Set the max pool percentage
+//
 void CScriptMgr::setMaxPoolPercentage( float poolPercentage )
 {
     m_maxPoolPercentage = poolPercentage;

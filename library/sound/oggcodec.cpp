@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       oggcodec.cpp
-*
-*    DESCRIPTION:     OGG Vorbis codec — loads OGG files into
-*                     interleaved F32 PCM data via stb_vorbis
-************************************************************************/
+//
+//  FILE:  oggcodec.cpp
+//  DESC:  OGG Vorbis codec — loads OGG files into
+//         interleaved F32 PCM data via stb_vorbis
+//
 
 // Physical component dependency
 #include <sound/oggcodec.h>
@@ -17,9 +16,9 @@
 #include "stb/stb_vorbis.c"
 
 
-/************************************************************************
-*    DESC:  Load an OGG Vorbis file as interleaved F32 PCM
-************************************************************************/
+//
+//  DESC: Load an OGG Vorbis file as interleaved F32 PCM
+//
 SWavData NOggCodec::load( const std::string & filePath )
 {
     int error = 0;
@@ -64,9 +63,9 @@ SWavData NOggCodec::load( const std::string & filePath )
 
 namespace
 {
-    /************************************************************************
-    *    DESC:  Decodes OGG Vorbis from file bytes in memory
-    ************************************************************************/
+    //
+    //  DESC: Decodes OGG Vorbis from file bytes in memory
+    //
     class COggStreamDecoder : public IStreamDecoder
     {
     public:
@@ -112,9 +111,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Open a decoder over OGG file bytes in memory
-************************************************************************/
+//
+//  DESC: Open a decoder over OGG file bytes in memory
+//
 std::unique_ptr<IStreamDecoder> NOggCodec::openStream( const CStreamData & spData, const std::string & filePath )
 {
     return std::make_unique<COggStreamDecoder>( spData, filePath );

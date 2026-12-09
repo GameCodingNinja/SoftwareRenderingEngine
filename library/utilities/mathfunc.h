@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       mathfunc.h
-*
-*    DESCRIPTION:     Math utility functions
-************************************************************************/  
+//
+//  FILE:  mathfunc.h
+//  DESC:  Math utility functions
+//
 
 #ifndef __math_func_2d_h__
 #define __math_func_2d_h__

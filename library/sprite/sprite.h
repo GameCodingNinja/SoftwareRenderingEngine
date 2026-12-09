@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       sprite.h
-*
-*    DESCRIPTION:     Sprite class
-************************************************************************/
+//
+//  FILE:  sprite.h
+//  DESC:  Sprite class
+//
 
 #ifndef __sprite_h__
 #define __sprite_h__

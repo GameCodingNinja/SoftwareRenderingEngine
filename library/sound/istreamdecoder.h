@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       istreamdecoder.h
-*
-*    DESCRIPTION:     Interface for decoding a sound a little at a time
-*                     from its compressed file bytes held in memory
-************************************************************************/
+//
+//  FILE:  istreamdecoder.h
+//  DESC:  Interface for decoding a sound a little at a time
+//         from its compressed file bytes held in memory
+//
 
 #ifndef __i_stream_decoder_h__
 #define __i_stream_decoder_h__

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       objmeshloader.h
-*
-*    DESCRIPTION:     OBJ mesh file loader for 3D mesh data
-************************************************************************/
+//
+//  FILE:  objmeshloader.h
+//  DESC:  OBJ mesh file loader for 3D mesh data
+//
 
 #ifndef __obj_mesh_loader_h__
 #define __obj_mesh_loader_h__

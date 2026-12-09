@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptdevice.cpp
-*
-*    DESCRIPTION:     CDevice AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptdevice.cpp
+//  DESC:  CDevice AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptdevice.h>
@@ -19,12 +18,12 @@
 
 namespace NScriptDevice
 {
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript. CGame creates the
-    *           device, and resizes go through EVENT_WINDOW_RESIZE, so the
-    *           Vulkan engine's create and changeResolution aren't
-    *           registered; its other methods are Vulkan only.
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript. CGame creates the
+    //        device, and resizes go through EVENT_WINDOW_RESIZE, so the
+    //        Vulkan engine's create and changeResolution aren't
+    //        registered; its other methods are Vulkan only.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

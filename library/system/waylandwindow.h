@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       waylandwindow.h
-*
-*    DESCRIPTION:     Wayland window implementation
-************************************************************************/
+//
+//  FILE:  waylandwindow.h
+//  DESC:  Wayland window implementation
+//
 
 #ifndef __waylandwindow_h__
 #define __waylandwindow_h__

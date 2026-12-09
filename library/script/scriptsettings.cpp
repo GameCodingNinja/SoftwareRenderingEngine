@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptsettings.cpp
-*
-*    DESCRIPTION:     CSettings AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptsettings.cpp
+//  DESC:  CSettings AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptsettings.h>
@@ -19,11 +18,11 @@
 
 namespace NScriptSettings
 {
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript. Register CSize first.
-    *           CSettings holds static startup values, not game save data,
-    *           so scripts can only read it.
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript. Register CSize first.
+    //        CSettings holds static startup values, not game save data,
+    //        so scripts can only read it.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

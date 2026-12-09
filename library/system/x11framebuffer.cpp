@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       x11framebuffer.cpp
-*
-*    DESCRIPTION:     X11 framebuffer implementation using XImage
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  x11framebuffer.cpp
+//  DESC:  X11 framebuffer implementation using XImage
+//         with double buffering for tear-free rendering.
+//
 
 #ifdef __linux__
 
@@ -23,9 +22,9 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
-/************************************************************************
-*    desc:  Constructor — creates two pixel buffers and XImages
-************************************************************************/
+//
+//  DESC: Constructor — creates two pixel buffers and XImages
+//
 CX11FrameBuffer::CX11FrameBuffer(Display* pDisplay, Window window, GC gc, int width, int height, bool vSync) :
     m_pDisplay(pDisplay),
     m_window(window),
@@ -82,9 +81,9 @@ CX11FrameBuffer::CX11FrameBuffer(Display* pDisplay, Window window, GC gc, int wi
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CX11FrameBuffer::~CX11FrameBuffer()
 {
     CleanupGLX();
@@ -110,9 +109,9 @@ CX11FrameBuffer::~CX11FrameBuffer()
 }
 
 
-/************************************************************************
-*    desc:  Get the raw pixel buffer (returns the back buffer)
-************************************************************************/
+//
+//  DESC: Get the raw pixel buffer (returns the back buffer)
+//
 uint32_t* CX11FrameBuffer::getPixels()
 {
     return m_pPixels[m_backIndex];
@@ -120,9 +119,9 @@ uint32_t* CX11FrameBuffer::getPixels()
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer width
-************************************************************************/
+//
+//  DESC: Get framebuffer width
+//
 int CX11FrameBuffer::getWidth() const
 {
     return m_width;
@@ -130,9 +129,9 @@ int CX11FrameBuffer::getWidth() const
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer height
-************************************************************************/
+//
+//  DESC: Get framebuffer height
+//
 int CX11FrameBuffer::getHeight() const
 {
     return m_height;
@@ -140,9 +139,9 @@ int CX11FrameBuffer::getHeight() const
 }
 
 
-/************************************************************************
-*    desc:  Clear the pixel buffer to zero (black)
-************************************************************************/
+//
+//  DESC: Clear the pixel buffer to zero (black)
+//
 void CX11FrameBuffer::Clear()
 {
     std::memset(m_pPixels[m_backIndex], 0, m_width * m_height * sizeof(uint32_t));
@@ -150,9 +149,9 @@ void CX11FrameBuffer::Clear()
 }
 
 
-/************************************************************************
-*    desc:  Resize the framebuffer to new dimensions
-************************************************************************/
+//
+//  DESC: Resize the framebuffer to new dimensions
+//
 void CX11FrameBuffer::Resize(int width, int height)
 {
     // Early out if dimensions haven't changed
@@ -218,9 +217,9 @@ void CX11FrameBuffer::Resize(int width, int height)
 }
 
 
-/************************************************************************
-*    desc:  Blit the back buffer to the window and swap
-************************************************************************/
+//
+//  DESC: Blit the back buffer to the window and swap
+//
 void CX11FrameBuffer::Flip()
 {
     // Wait for the next vblank if VSync is enabled
@@ -274,11 +273,11 @@ void CX11FrameBuffer::Flip()
 }
 
 
-/************************************************************************
-*    desc:  Initialize GLX for vblank synchronization.
-*           Dynamically loads libGL.so.1 and creates a minimal GLX
-*           context just for glXWaitVideoSyncSGI — no OpenGL rendering.
-************************************************************************/
+//
+//  DESC: Initialize GLX for vblank synchronization.
+//        Dynamically loads libGL.so.1 and creates a minimal GLX
+//        context just for glXWaitVideoSyncSGI — no OpenGL rendering.
+//
 void CX11FrameBuffer::InitGLXVSync()
 {
     // Dynamically load libGL to avoid a link-time dependency
@@ -368,9 +367,9 @@ void CX11FrameBuffer::InitGLXVSync()
 }
 
 
-/************************************************************************
-*    desc:  Clean up GLX resources
-************************************************************************/
+//
+//  DESC: Clean up GLX resources
+//
 void CX11FrameBuffer::CleanupGLX()
 {
     if( m_pGLXContext != nullptr && m_pGLLib != nullptr )

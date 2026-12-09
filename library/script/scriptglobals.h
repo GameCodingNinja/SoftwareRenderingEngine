@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptglobals.h
-*
-*    DESCRIPTION:     Global function registration
-************************************************************************/
+//
+//  FILE:  scriptglobals.h
+//  DESC:  Global function registration
+//
 
 #ifndef __script_globals_h__
 #define __script_globals_h__

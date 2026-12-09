@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       codecfactory.cpp
-*
-*    DESCRIPTION:     Codec factory — auto-detects audio format by
-*                     magic bytes and loads via the appropriate codec
-************************************************************************/
+//
+//  FILE:  codecfactory.cpp
+//  DESC:  Codec factory — auto-detects audio format by
+//         magic bytes and loads via the appropriate codec
+//
 
 // Physical component dependency
 #include <sound/codecfactory.h>
@@ -25,9 +24,9 @@
 
 namespace
 {
-    /************************************************************************
-    *    DESC:  Supported audio format types
-    ************************************************************************/
+    //
+    //  DESC: Supported audio format types
+    //
     enum EAudioFormat
     {
         FORMAT_UNKNOWN = 0,
@@ -38,9 +37,9 @@ namespace
     };
 
 
-    /************************************************************************
-    *    DESC:  Detect audio format from the first 12 bytes of a file
-    ************************************************************************/
+    //
+    //  DESC: Detect audio format from the first 12 bytes of a file
+    //
     EAudioFormat detectFormat( const uint8_t (&header)[12] )
     {
         // RIFF....WAVE → WAV
@@ -69,9 +68,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Load any supported audio file, auto-detecting format
-************************************************************************/
+//
+//  DESC: Load any supported audio file, auto-detecting format
+//
 SWavData NCodecFactory::load( const std::string & filePath )
 {
     uint8_t header[12] = {};
@@ -100,9 +99,9 @@ SWavData NCodecFactory::load( const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Read a whole audio file into memory, still compressed
-************************************************************************/
+//
+//  DESC: Read a whole audio file into memory, still compressed
+//
 CStreamData NCodecFactory::loadStreamData( const std::string & filePath )
 {
     std::ifstream file( filePath, std::ios::binary );
@@ -116,9 +115,9 @@ CStreamData NCodecFactory::loadStreamData( const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Open a decoder over file bytes in memory, auto-detecting format
-************************************************************************/
+//
+//  DESC: Open a decoder over file bytes in memory, auto-detecting format
+//
 std::unique_ptr<IStreamDecoder> NCodecFactory::openStream( const CStreamData & spData, const std::string & filePath )
 {
     uint8_t header[12] = {};

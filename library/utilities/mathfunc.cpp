@@ -1,22 +1,19 @@
-/************************************************************************
-*    FILE NAME:       collisionfunc2d.cpp
-*
-*    DESCRIPTION:     2D collision functions
-************************************************************************/  
+//
+//  FILE:  collisionfunc2d.cpp
+//  DESC:  2D collision functions
+//
 
 // Physical component dependency
 #include <utilities/mathfunc.h>
 
 namespace NMathFunc
 {
-    /************************************************************************
-    *    desc:  Calculate the dot product of the passed in values  
-    *
-    *	 param: const CPoint/CWorldPoint & p1 - point to compare
-    *			const CPoint/CWorldPoint & p2 - point to compare 
-    *
-    *	 ret:	float - result of dot product
-    ************************************************************************/
+    //
+    //  DESC: Calculate the dot product of the passed in values
+    //  PARAM: const CPoint/CWorldPoint & p1 - point to compare
+    //         const CPoint/CWorldPoint & p2 - point to compare
+    //  RET: float - result of dot product
+    //
     float DotProduct2D( const CPoint<float> & p1, const CPoint<float> & p2 )
     {
         return p1.x * p2.x + p1.y * p2.y;
@@ -24,14 +21,12 @@ namespace NMathFunc
     }
 
 
-    /************************************************************************
-    *    desc:  Calculate the cross product of the passed in values  
-    *
-    *	 param: CPoint/float - value to compare
-    *			CPoint/float - value to compare 
-    *
-    *	 ret:	float/CPoint - result of cross product
-    ************************************************************************/
+    //
+    //  DESC: Calculate the cross product of the passed in values
+    //  PARAM: CPoint/float - value to compare
+    //         CPoint/float - value to compare
+    //  RET: float/CPoint - result of cross product
+    //
     float CrossProduct2D( const CPoint<float> & p1, const CPoint<float> & p2 )
     {
         return p1.x * p2.y - p1.y * p2.x;
@@ -51,13 +46,11 @@ namespace NMathFunc
     }
 
 
-    /************************************************************************
-    *    desc:  Perform a modulus operation on the passed in floats 
-    *
-    *	 param: float v1, v2 - values to mod
-    *
-    *	 ret:	float - result
-    ************************************************************************/
+    //
+    //  DESC: Perform a modulus operation on the passed in floats
+    //  PARAM: float v1, v2 - values to mod
+    //  RET: float - result
+    //
     float Modulus( float v1, float v2 )
     {
         return v1 - v2 * floor(v1 / v2);

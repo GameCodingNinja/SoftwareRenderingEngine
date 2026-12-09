@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       timer.cpp
-*
-*    DESCRIPTION:     Timer Class
-************************************************************************/
+//
+//  FILE:  timer.cpp
+//  DESC:  Timer Class
+//
 
 // Physical component dependency
 #include <utilities/timer.h>
@@ -12,9 +11,9 @@
 #include <utilities/highresolutiontimer.h>
 
 
-/************************************************************************
-*    desc:  Constructer
-************************************************************************/
+//
+//  DESC: Constructer
+//
 CTimer::CTimer(double interval, bool startExpired)
     : timeInterval(interval),
       disabled(false)
@@ -33,17 +32,17 @@ CTimer::CTimer()
 }
 
 
-/************************************************************************
-*    desc:  destructer                                                             
-************************************************************************/
+//
+//  DESC: destructer
+//
 CTimer::~CTimer()
 {
 }
 
 
-/***************************************************************************
-*   desc:  Reset the timer to start over
-****************************************************************************/
+//
+//  DESC: Reset the timer to start over
+//
 void CTimer::Reset()
 {
     expiredTime = timeInterval + CHighResTimer::Instance().GetTime();
@@ -52,9 +51,9 @@ void CTimer::Reset()
 }
 
 
-/***************************************************************************
-*   desc:  Set the time to have expired
-****************************************************************************/
+//
+//  DESC: Set the time to have expired
+//
 void CTimer::SetExpired()
 {
     expiredTime = CHighResTimer::Instance().GetTime();
@@ -62,9 +61,9 @@ void CTimer::SetExpired()
 }
 
 
-/***************************************************************************
-*   desc:  Set the timer interval
-****************************************************************************/
+//
+//  DESC: Set the timer interval
+//
 void CTimer::Set( double interval )
 {
     timeInterval = interval;
@@ -73,12 +72,10 @@ void CTimer::Set( double interval )
 }
 
 
-/***************************************************************************
-*   desc:  Has the timer expired
-*
-*   param:  resetOnExpire - Reset the timer if it has expired
-*
-****************************************************************************/
+//
+//  DESC: Has the timer expired
+//  PARAM: resetOnExpire - Reset the timer if it has expired
+//
 bool CTimer::Expired( bool resetOnExpire )
 {
     // Has the timer been disabled
@@ -100,9 +97,9 @@ bool CTimer::Expired( bool resetOnExpire )
 }
 
 
-/***************************************************************************
-*   desc:  Disable this timer
-****************************************************************************/
+//
+//  DESC: Disable this timer
+//
 void CTimer::Disable(bool value)
 {
     disabled = value;

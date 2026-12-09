@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       audiodevicefactory.cpp
-*
-*    DESCRIPTION:     Factory function to create the appropriate
-*                     native audio device based on the platform.
-************************************************************************/
+//
+//  FILE:  audiodevicefactory.cpp
+//  DESC:  Factory function to create the appropriate
+//         native audio device based on the platform.
+//
 
 // Physical component dependency
 #include <sound/audiodevicefactory.h>
@@ -23,9 +22,9 @@
 #endif
 
 
-/************************************************************************
-*    DESC:  Create a native audio device for the current platform
-************************************************************************/
+//
+//  DESC: Create a native audio device for the current platform
+//
 std::unique_ptr<IAudioDevice> CreateAudioDevice()
 {
     #ifdef __linux__

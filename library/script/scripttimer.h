@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scripttimer.h
-*
-*    DESCRIPTION:     CTimer AngelScript registration
-************************************************************************/
+//
+//  FILE:  scripttimer.h
+//  DESC:  CTimer AngelScript registration
+//
 
 #ifndef __script_timer_h__
 #define __script_timer_h__

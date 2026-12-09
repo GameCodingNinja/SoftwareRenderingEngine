@@ -1,23 +1,17 @@
-//*****************************************************************************
-/*!
- *  \file   smartpointers.h
- *
- *  \brief  Smart pointer template classes
- *
- *****************************************************************************/
+//
+//  FILE:  smartpointers.h
+//  DESC:  Smart pointer template classes
+//
 
 #ifndef _smart_pointers_h_
 #define _smart_pointers_h_
 
 namespace NSmart
 {
-    //*****************************************************************************
-    /*!
-     *  \brief  Smart pointer for file handlers
-     *
-     *  \param  T *& ptr - A reference to a pointer of type T
-     *
-     *****************************************************************************/
+    //
+    //  DESC: Smart pointer for file handlers
+    //  PARAM: T *& ptr - A reference to a pointer of type T
+    //
     template <class T>
     class scoped_filehandle_ptr
     {
@@ -74,13 +68,10 @@ namespace NSmart
     };
 
 
-    //*****************************************************************************
-    /*!
-     *  \brief  Smart pointer for file handlers
-     *
-     *  \param  T *& ptr - A reference to a pointer of type T
-     *
-     *****************************************************************************/
+    //
+    //  DESC: Smart pointer for file handlers
+    //  PARAM: T *& ptr - A reference to a pointer of type T
+    //
     template <class T>
     class scoped_com_ptr
     {

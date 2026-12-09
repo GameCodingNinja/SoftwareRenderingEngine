@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       oggcodec.h
-*
-*    DESCRIPTION:     OGG Vorbis codec — loads OGG files into
-*                     interleaved F32 PCM data via stb_vorbis
-************************************************************************/
+//
+//  FILE:  oggcodec.h
+//  DESC:  OGG Vorbis codec — loads OGG files into
+//         interleaved F32 PCM data via stb_vorbis
+//
 
 #ifndef __ogg_codec_h__
 #define __ogg_codec_h__

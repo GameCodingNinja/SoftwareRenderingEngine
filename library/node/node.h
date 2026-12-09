@@ -1,17 +1,15 @@
 
-/************************************************************************
-*    FILE NAME:       node.h
-*
-*    DESCRIPTION:     Composition-based scene graph node.
-*                     One class handles tree structure, payload dispatch,
-*                     and recursive game loop operations. No subclasses.
-*                     Payloads (CObject, CSprite, CUIControl) are owned
-*                     via a CObject base pointer and cast by m_type.
-*
-*                     Branch-only data (children, accumulated radius/size)
-*                     is held in a lazily-allocated SBranch, kept null for
-*                     leaf nodes so a lone sprite carries no branch overhead.
-************************************************************************/
+//
+//  FILE:  node.h
+//  DESC:  Composition-based scene graph node.
+//         One class handles tree structure, payload dispatch,
+//         and recursive game loop operations. No subclasses.
+//         Payloads (CObject, CSprite, CUIControl) are owned
+//         via a CObject base pointer and cast by m_type.
+//         Branch-only data (children, accumulated radius/size)
+//         is held in a lazily-allocated SBranch, kept null for
+//         leaf nodes so a lone sprite carries no branch overhead.
+//
 
 #pragma once
 

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       cameramanager.h
-*
-*    DESCRIPTION:     camera manager class singleton
-************************************************************************/  
+//
+//  FILE:  cameramanager.h
+//  DESC:  camera manager class singleton
+//
 
 #pragma once
 

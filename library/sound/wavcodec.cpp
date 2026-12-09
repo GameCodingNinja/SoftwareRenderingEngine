@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       wavcodec.cpp
-*
-*    DESCRIPTION:     WAV file codec — loads RIFF/WAVE files into
-*                     interleaved F32 PCM data
-************************************************************************/
+//
+//  FILE:  wavcodec.cpp
+//  DESC:  WAV file codec — loads RIFF/WAVE files into
+//         interleaved F32 PCM data
+//
 
 // Physical component dependency
 #include <sound/wavcodec.h>
@@ -20,9 +19,9 @@
 
 namespace
 {
-    /************************************************************************
-    *    DESC:  RIFF/WAVE file structures
-    ************************************************************************/
+    //
+    //  DESC: RIFF/WAVE file structures
+    //
     struct SRiffHeader
     {
         char riffID[4];         // "RIFF"
@@ -48,9 +47,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Load a WAV file and return its data as interleaved F32 PCM
-************************************************************************/
+//
+//  DESC: Load a WAV file and return its data as interleaved F32 PCM
+//
 SWavData NWavCodec::load( const std::string & filePath )
 {
     std::ifstream file( filePath, std::ios::binary );
@@ -200,10 +199,10 @@ SWavData NWavCodec::load( const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Resample SWavData in-place to a target sample rate
-*           using linear interpolation. No-op if rates already match.
-************************************************************************/
+//
+//  DESC: Resample SWavData in-place to a target sample rate
+//        using linear interpolation. No-op if rates already match.
+//
 void NAudioResample::resample( SWavData & wavData, uint32_t targetSampleRate )
 {
     if( wavData.sampleRate == targetSampleRate || wavData.sampleRate == 0 || wavData.frameCount == 0 )

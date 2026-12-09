@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       vertex.h
-*
-*    DESCRIPTION:     Vertex classes for 2D and 3D rendering
-************************************************************************/  
+//
+//  FILE:  vertex.h
+//  DESC:  Vertex classes for 2D and 3D rendering
+//
 
 #ifndef __vertex_h__
 #define __vertex_h__

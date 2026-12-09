@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       wavcodec.h
-*
-*    DESCRIPTION:     WAV file codec — loads RIFF/WAVE files into
-*                     interleaved F32 PCM data
-************************************************************************/
+//
+//  FILE:  wavcodec.h
+//  DESC:  WAV file codec — loads RIFF/WAVE files into
+//         interleaved F32 PCM data
+//
 
 #ifndef __wav_codec_h__
 #define __wav_codec_h__

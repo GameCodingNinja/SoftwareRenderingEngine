@@ -1,10 +1,7 @@
-//*****************************************************************************
-/*!
- *  \file   deletefuncs.h
- *
- *  \brief  Delete functions for pointers, vectors m.m.
- *
- *****************************************************************************/
+//
+//  FILE:  deletefuncs.h
+//  DESC:  Delete functions for pointers, vectors m.m.
+//
 
 #ifndef _deletefuncs_h
 #define _deletefuncs_h
@@ -21,11 +18,10 @@
 
 namespace NDelFunc
 {
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function.
-    *
-    *  \param  T *& ptr - A reference to a pointer of type T
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function.
+    //  PARAM: T *& ptr - A reference to a pointer of type T
+    //
     template <class T>
     inline void Delete(T & ptr)
     {
@@ -39,11 +35,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Close file.
-    *
-    *  \param  T *& ptr - A reference to a pointer of type T
-    *****************************************************************************/
+    //
+    //  DESC: Close file.
+    //  PARAM: T *& ptr - A reference to a pointer of type T
+    //
     template <class T>
     inline void CloseFileHandle(T & ptr)
     {
@@ -57,11 +52,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete array  function.
-    *
-    *  \param  T *& ptr - A reference to an array pointer of type T
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete array  function.
+    //  PARAM: T *& ptr - A reference to an array pointer of type T
+    //
     template <class T>
     inline void DeleteArray(T & ptr)
     {
@@ -75,11 +69,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for vectors of pointers.
-    *
-    *  \param  vector<T> & obj - A reference to a vector of objects of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for vectors of pointers.
+    //  PARAM: vector<T> & obj - A reference to a vector of objects of type T.
+    //
     template <class T>
     inline void DeleteVectorPointers(std::vector<T> & obj)
     {
@@ -91,11 +84,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for vectors of pointers.
-    *
-    *  \param  vector<T> & obj - A reference to a vector of objects of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for vectors of pointers.
+    //  PARAM: vector<T> & obj - A reference to a vector of objects of type T.
+    //
     template <class T>
     inline void DeleteVectorPointerArrays(std::vector<T> & obj)
     {
@@ -107,11 +99,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for a deque of pointers.
-    *
-    *  \param  deque<T> & obj - A reference to a deque of objects of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for a deque of pointers.
+    //  PARAM: deque<T> & obj - A reference to a deque of objects of type T.
+    //
     template <class T>
     inline void DeleteDequePointers(std::deque<T> & obj)
     {
@@ -123,11 +114,10 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for lists of pointers.
-    *
-    *  \param  list<T> & obj - A reference to a list of objects of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for lists of pointers.
+    //  PARAM: list<T> & obj - A reference to a list of objects of type T.
+    //
     template <class T>
     inline void DeleteListPointers(std::list<T> & obj)
     {
@@ -139,14 +129,12 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for sets of pointers.
-    *
-    *			NOTE: Sets are a very unique beast and can't be deleted
-    *                in the same fashion as lists, vectors, Deques etc.
-    *
-    *  \param  list<T> & obj - A reference to a list of objects of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for sets of pointers.
+    //  NOTE: Sets are a very unique beast and can't be deleted
+    //        in the same fashion as lists, vectors, Deques etc.
+    //  PARAM: list<T> & obj - A reference to a list of objects of type T.
+    //
     template <class T>
     inline void DeleteSetPointers(std::set<T> & obj)
     {
@@ -162,13 +150,12 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for maps where the 'second' is
-    *          a pointer to an allocated object.
-    *
-    *  \param  map<T> & obj - A reference to a map where the 'second' is an object
-    *                         of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for maps where the 'second' is
+    //        a pointer to an allocated object.
+    //  PARAM: map<T> & obj - A reference to a map where the 'second' is an object
+    //                        of type T.
+    //
     template <class key, class ptr>
     inline void DeleteMapPointers(std::map<key, ptr> & obj)
     {
@@ -218,13 +205,12 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for maps where the 'second' is
-    *          a pointer to an allocated object.
-    *
-    *  \param  map<T> & obj - A reference to a map where the 'second' is an object
-    *                         of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for maps where the 'second' is
+    //        a pointer to an allocated object.
+    //  PARAM: map<T> & obj - A reference to a map where the 'second' is an object
+    //                        of type T.
+    //
     template <class key, class ptr>
     inline void DeleteUnorderedMapPointers(std::unordered_map<key, ptr> & obj)
     {
@@ -258,13 +244,12 @@ namespace NDelFunc
     }
 
 
-    /*****************************************************************************
-    *  \brief  Templetized safe-delete function for maps where the 'second' is
-    *          a pointer to an allocated object.
-    *
-    *  \param  map<T> & obj - A reference to a map where the 'second' is an object
-    *                         of type T.
-    *****************************************************************************/
+    //
+    //  DESC: Templetized safe-delete function for maps where the 'second' is
+    //        a pointer to an allocated object.
+    //  PARAM: map<T> & obj - A reference to a map where the 'second' is an object
+    //                        of type T.
+    //
     template <class key, class ptr>
     inline void ReleaseMapPointers(std::map<key, ptr> & obj)
     {

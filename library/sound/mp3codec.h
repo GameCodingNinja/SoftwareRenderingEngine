@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       mp3codec.h
-*
-*    DESCRIPTION:     MP3 codec — loads MP3 files into
-*                     interleaved F32 PCM data via minimp3
-************************************************************************/
+//
+//  FILE:  mp3codec.h
+//  DESC:  MP3 codec — loads MP3 files into
+//         interleaved F32 PCM data via minimp3
+//
 
 #ifndef __mp3_codec_h__
 #define __mp3_codec_h__

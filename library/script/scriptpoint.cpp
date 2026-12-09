@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptpoint.cpp
-*
-*    DESCRIPTION:     CPoint AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptpoint.cpp
+//  DESC:  CPoint AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptpoint.h>
@@ -22,17 +21,17 @@
 
 namespace NScriptPoint
 {
-    /************************************************************************
-     *    DESC:  Constructor
-     ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     void Constructor(void * thisPointer)
     {
         new(thisPointer) CPoint<float>();
     }
 
-    /************************************************************************
-     *    DESC:  Copy Constructor
-     ************************************************************************/
+    //
+    //  DESC: Copy Constructor
+    //
     void CopyConstructor(const CPoint<float> & other, void * pThisPointer)
     {
         new(pThisPointer) CPoint<float>(other);
@@ -48,17 +47,17 @@ namespace NScriptPoint
         new(pThisPointer) CPoint<float>(x, y);
     }
 
-    /************************************************************************
-     *    DESC:  Destructor
-     ************************************************************************/
+    //
+    //  DESC: Destructor
+    //
     void Destructor(void * pThisPointer)
     {
         ((CPoint<float>*)pThisPointer)->~CPoint();
     }
 
-    /************************************************************************
-    *    DESC:  Wrapper function due to type being a template
-    ************************************************************************/
+    //
+    //  DESC: Wrapper function due to type being a template
+    //
     void OpAssignCPoint(asIScriptGeneric *gen)
     {
         CPoint<float> * a = static_cast<CPoint<float> *>(gen->GetArgObject(0));
@@ -132,9 +131,9 @@ namespace NScriptPoint
         point.cap(value);
     }
 
-    /************************************************************************
-     *    DESC:  Register the class with AngelScript
-     ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       windowsframebuffer.cpp
-*
-*    DESCRIPTION:     Windows framebuffer implementation using DIB section
-*                     with double buffering for tear-free rendering.
-************************************************************************/
+//
+//  FILE:  windowsframebuffer.cpp
+//  DESC:  Windows framebuffer implementation using DIB section
+//         with double buffering for tear-free rendering.
+//
 
 #ifdef _WIN32
 
@@ -17,9 +16,9 @@
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>
 
-/************************************************************************
-*    desc:  Constructor — creates two DIB sections for double buffering
-************************************************************************/
+//
+//  DESC: Constructor — creates two DIB sections for double buffering
+//
 CWindowsFrameBuffer::CWindowsFrameBuffer(HWND hWnd, HDC hDC, int width, int height) :
     m_hWnd(hWnd),
     m_hDC(hDC),
@@ -73,9 +72,9 @@ CWindowsFrameBuffer::CWindowsFrameBuffer(HWND hWnd, HDC hDC, int width, int heig
 }
 
 
-/************************************************************************
-*    desc:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CWindowsFrameBuffer::~CWindowsFrameBuffer()
 {
     for( int i = 0; i < 2; ++i )
@@ -101,9 +100,9 @@ CWindowsFrameBuffer::~CWindowsFrameBuffer()
 }
 
 
-/************************************************************************
-*    desc:  Get the raw pixel buffer (returns the back buffer)
-************************************************************************/
+//
+//  DESC: Get the raw pixel buffer (returns the back buffer)
+//
 uint32_t* CWindowsFrameBuffer::getPixels()
 {
     return m_pPixels[m_backIndex];
@@ -111,9 +110,9 @@ uint32_t* CWindowsFrameBuffer::getPixels()
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer width
-************************************************************************/
+//
+//  DESC: Get framebuffer width
+//
 int CWindowsFrameBuffer::getWidth() const
 {
     return m_width;
@@ -121,9 +120,9 @@ int CWindowsFrameBuffer::getWidth() const
 }
 
 
-/************************************************************************
-*    desc:  Get framebuffer height
-************************************************************************/
+//
+//  DESC: Get framebuffer height
+//
 int CWindowsFrameBuffer::getHeight() const
 {
     return m_height;
@@ -131,9 +130,9 @@ int CWindowsFrameBuffer::getHeight() const
 }
 
 
-/************************************************************************
-*    desc:  Clear the pixel buffer to zero (black)
-************************************************************************/
+//
+//  DESC: Clear the pixel buffer to zero (black)
+//
 void CWindowsFrameBuffer::Clear()
 {
     std::memset(m_pPixels[m_backIndex], 0, m_width * m_height * sizeof(uint32_t));
@@ -141,9 +140,9 @@ void CWindowsFrameBuffer::Clear()
 }
 
 
-/************************************************************************
-*    desc:  Resize the framebuffer to new dimensions
-************************************************************************/
+//
+//  DESC: Resize the framebuffer to new dimensions
+//
 void CWindowsFrameBuffer::Resize(int width, int height)
 {
     // Early out if dimensions haven't changed
@@ -212,9 +211,9 @@ void CWindowsFrameBuffer::Resize(int width, int height)
 }
 
 
-/************************************************************************
-*    desc:  Blit the back buffer to the window and swap
-************************************************************************/
+//
+//  DESC: Blit the back buffer to the window and swap
+//
 void CWindowsFrameBuffer::Flip()
 {
     BitBlt(m_hDC, 0, 0, m_width, m_height, m_hMemDC[m_backIndex], 0, 0, SRCCOPY);

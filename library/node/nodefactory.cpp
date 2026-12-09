@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       nodefactory.cpp
-*
-*    DESCRIPTION:     Class factory for node creation
-************************************************************************/
+//
+//  FILE:  nodefactory.cpp
+//  DESC:  Class factory for node creation
+//
 
 // Physical component dependency
 #include <node/nodefactory.h>
@@ -20,9 +19,9 @@
 
 namespace NNodeFactory
 {
-    /************************************************************************
-    *    DESC:  Create a single node from node data
-    ************************************************************************/
+    //
+    //  DESC: Create a single node from node data
+    //
     std::unique_ptr<CNode> Create( const CNodeData & rNodeData )
     {
         auto upNode = std::make_unique<CNode>( rNodeData.getNodeId(), rNodeData.getParentNodeId() );
@@ -90,11 +89,11 @@ namespace NNodeFactory
         return upNode;
     }
 
-    /************************************************************************
-    *    DESC:  Create a full node tree from a node data list.
-    *           The first entry is the root node. Remaining entries are
-    *           added as children by matching parent IDs.
-    ************************************************************************/
+    //
+    //  DESC: Create a full node tree from a node data list.
+    //        The first entry is the root node. Remaining entries are
+    //        added as children by matching parent IDs.
+    //
     std::unique_ptr<CNode> Create( const CNodeDataList & rNodeDataList )
     {
         const auto & dataVec = rNodeDataList.getData();

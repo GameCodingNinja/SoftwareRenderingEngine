@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       flaccodec.cpp
-*
-*    DESCRIPTION:     FLAC codec — loads FLAC files into
-*                     interleaved F32 PCM data via dr_flac
-************************************************************************/
+//
+//  FILE:  flaccodec.cpp
+//  DESC:  FLAC codec — loads FLAC files into
+//         interleaved F32 PCM data via dr_flac
+//
 
 // Physical component dependency
 #include <sound/flaccodec.h>
@@ -18,9 +17,9 @@
 #include "dr_libs/dr_flac.h"
 
 
-/************************************************************************
-*    DESC:  Load a FLAC file as interleaved F32 PCM
-************************************************************************/
+//
+//  DESC: Load a FLAC file as interleaved F32 PCM
+//
 SWavData NFlacCodec::load( const std::string & filePath )
 {
     unsigned int channels = 0;
@@ -59,9 +58,9 @@ SWavData NFlacCodec::load( const std::string & filePath )
 
 namespace
 {
-    /************************************************************************
-    *    DESC:  Decodes FLAC from file bytes in memory
-    ************************************************************************/
+    //
+    //  DESC: Decodes FLAC from file bytes in memory
+    //
     class CFlacStreamDecoder : public IStreamDecoder
     {
     public:
@@ -103,9 +102,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Open a decoder over FLAC file bytes in memory
-************************************************************************/
+//
+//  DESC: Open a decoder over FLAC file bytes in memory
+//
 std::unique_ptr<IStreamDecoder> NFlacCodec::openStream( const CStreamData & spData, const std::string & filePath )
 {
     return std::make_unique<CFlacStreamDecoder>( spData, filePath );

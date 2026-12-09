@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scriptcolor.cpp
-*
-*    DESCRIPTION:     CColor AngelScript registration
-************************************************************************/
+//
+//  FILE:  scriptcolor.cpp
+//  DESC:  CColor AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scriptcolor.h>
@@ -24,46 +23,46 @@ namespace NScriptColor
 {
     typedef CColor<float> CColorF;
 
-    /************************************************************************
-    *    DESC:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     void Constructor(void * thisPointer)
     {
         new(thisPointer) CColorF();
     }
 
-    /************************************************************************
-    *    DESC:  Copy Constructor. Converts like the Vulkan engine's CColor
-    *           copy constructor did.
-    ************************************************************************/
+    //
+    //  DESC: Copy Constructor. Converts like the Vulkan engine's CColor
+    //        copy constructor did.
+    //
     void CopyConstructor(const CColorF & other, void * pThisPointer)
     {
         CColorF * pColor = new(pThisPointer) CColorF(other);
         pColor->convert();
     }
 
-    /************************************************************************
-    *    DESC:  Constructor from floats. Converts 0-255 values to 0-1 like the
-    *           Vulkan engine's CColor constructor did. convert() only scales
-    *           channels above 1.5, so 0-1 values pass through.
-    ************************************************************************/
+    //
+    //  DESC: Constructor from floats. Converts 0-255 values to 0-1 like the
+    //        Vulkan engine's CColor constructor did. convert() only scales
+    //        channels above 1.5, so 0-1 values pass through.
+    //
     void ConstructorFromFloats(float r, float g, float b, float a, void * pThisPointer)
     {
         CColorF * pColor = new(pThisPointer) CColorF(r, g, b, a);
         pColor->convert();
     }
 
-    /************************************************************************
-    *    DESC:  Destructor
-    ************************************************************************/
+    //
+    //  DESC: Destructor
+    //
     void Destructor(void * pThisPointer)
     {
         ((CColorF*)pThisPointer)->~CColorF();
     }
 
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       codecfactory.h
-*
-*    DESCRIPTION:     Codec factory — auto-detects audio format by
-*                     magic bytes and loads via the appropriate codec
-************************************************************************/
+//
+//  FILE:  codecfactory.h
+//  DESC:  Codec factory — auto-detects audio format by
+//         magic bytes and loads via the appropriate codec
+//
 
 #ifndef __codec_factory_h__
 #define __codec_factory_h__

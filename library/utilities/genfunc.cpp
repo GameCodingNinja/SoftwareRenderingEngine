@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       genfunc.cpp
-*
-*    DESCRIPTION:     General mutipurpose functions
-************************************************************************/           
+//
+//  FILE:  genfunc.cpp
+//  DESC:  General mutipurpose functions
+//
 
 #ifdef _WIN32
 #define STRICT
@@ -36,9 +35,9 @@
 namespace NGenFunc
 {
 
-    /************************************************************************
-    *    desc:  Count the number of occurrences of sub string
-    ************************************************************************/
+    //
+    //  DESC: Count the number of occurrences of sub string
+    //
     int CountStrOccurrence( const std::string & searchStr, const std::string & subStr )
     {
         int result = 0;
@@ -58,11 +57,11 @@ namespace NGenFunc
     }
 
 
-    /************************************************************************
-    *    desc:  Calculate a CRC-16 (CRC-16/ARC) of a string.
-    *           Matches boost::crc_16_type: poly 0x8005 reflected (0xA001),
-    *           init 0x0000, no final xor.
-    ************************************************************************/
+    //
+    //  DESC: Calculate a CRC-16 (CRC-16/ARC) of a string.
+    //        Matches boost::crc_16_type: poly 0x8005 reflected (0xA001),
+    //        init 0x0000, no final xor.
+    //
     uint16_t CalcCRC16( const std::string & str )
     {
         uint16_t crc = 0;
@@ -84,9 +83,9 @@ namespace NGenFunc
     }
 
 
-    /************************************************************************
-    *    desc:  Read in a file and return it as a buffer
-    ************************************************************************/
+    //
+    //  DESC: Read in a file and return it as a buffer
+    //
     std::shared_ptr<char[]> FileToBuf( const std::string & file, size_t & sizeInBytes )
     {
         const size_t TERMINATOR_SIZE(1);
@@ -125,11 +124,10 @@ namespace NGenFunc
     }
 
 
-    /************************************************************************
-    *    desc:  Dispatch and event
-    *
-    * _event.user.code = (code4 << 24) | (code3 << 16) | (code2 << 8) | code1;
-    ************************************************************************/
+    //
+    //  DESC: Dispatch and event
+    //        _event.user.code = (code4 << 24) | (code3 << 16) | (code2 << 8) | code1;
+    //
     int DispatchEvent( int type, int code, void * pData1, void * pData2 )
     {
         CEvent event;
@@ -144,9 +142,9 @@ namespace NGenFunc
     }
 
 
-    /************************************************************************
-    *    desc: Output string info
-    ************************************************************************/
+    //
+    //  DESC: Output string info
+    //
     void PostDebugMsg( const std::string & msg )
     {
     #ifdef _WIN32

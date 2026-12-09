@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       audiospec.h
-*
-*    DESCRIPTION:     Audio specification struct for device configuration
-************************************************************************/
+//
+//  FILE:  audiospec.h
+//  DESC:  Audio specification struct for device configuration
+//
 
 #ifndef __audio_spec_h__
 #define __audio_spec_h__

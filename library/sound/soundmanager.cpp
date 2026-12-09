@@ -1,10 +1,9 @@
 
-/************************************************************************
-*    FILE NAME:       soundmanager.cpp
-*
-*    DESCRIPTION:     Sound Manager class singleton — XML-driven group
-*                     loading, sound IDs, playlist IDs, bus routing
-************************************************************************/
+//
+//  FILE:  soundmanager.cpp
+//  DESC:  Sound Manager class singleton — XML-driven group
+//         loading, sound IDs, playlist IDs, bus routing
+//
 
 // Physical component dependency
 #include <sound/soundmanager.h>
@@ -21,9 +20,9 @@
 #include <cstring>
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CSoundMgr::CSoundMgr() :
     m_initialized( false ),
     m_allPaused( false ),
@@ -33,17 +32,17 @@ CSoundMgr::CSoundMgr() :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CSoundMgr::~CSoundMgr()
 {
 }
 
 
-/************************************************************************
-*    DESC:  Initialize the mix engine
-************************************************************************/
+//
+//  DESC: Initialize the mix engine
+//
 void CSoundMgr::init()
 {
     const CSettings & settings = CSettings::Instance();
@@ -62,9 +61,9 @@ void CSoundMgr::init()
 }
 
 
-/************************************************************************
-*    DESC:  Stop, free all sounds, and shut down the mix engine
-************************************************************************/
+//
+//  DESC: Stop, free all sounds, and shut down the mix engine
+//
 void CSoundMgr::cleanup()
 {
     if( m_initialized )
@@ -92,9 +91,9 @@ void CSoundMgr::cleanup()
 }
 
 
-/************************************************************************
-*    DESC:  Load all sounds of a specific group
-************************************************************************/
+//
+//  DESC: Load all sounds of a specific group
+//
 void CSoundMgr::loadGroup( const std::string & group )
 {
     if( !m_initialized )
@@ -122,9 +121,9 @@ void CSoundMgr::loadGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Load sounds from an XML file for a group
-************************************************************************/
+//
+//  DESC: Load sounds from an XML file for a group
+//
 void CSoundMgr::load( const std::string & group, const std::string & filePath )
 {
     // Open and parse the XML file
@@ -214,9 +213,9 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
 }
 
 
-/************************************************************************
-*    DESC:  Free a sound group
-************************************************************************/
+//
+//  DESC: Free a sound group
+//
 void CSoundMgr::freeGroup( const std::string & group )
 {
     // A playlist in another group can't be left with this group's freed sounds
@@ -280,10 +279,10 @@ void CSoundMgr::freeGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Forget a sound being freed in every channel and every script
-*           playlist, which can hold sounds from any group
-************************************************************************/
+//
+//  DESC: Forget a sound being freed in every channel and every script
+//        playlist, which can hold sounds from any group
+//
 void CSoundMgr::forgetSound( const CSound * pSound )
 {
     for( auto & channelIter : m_channelMap )
@@ -297,9 +296,9 @@ void CSoundMgr::forgetSound( const CSound * pSound )
 }
 
 
-/************************************************************************
-*    DESC:  Find a playlist, or nullptr when the ID isn't a playlist
-************************************************************************/
+//
+//  DESC: Find a playlist, or nullptr when the ID isn't a playlist
+//
 CPlayList * CSoundMgr::findPlayList( const std::string & group, const std::string & playLstID )
 {
     CPlayList * pPlayList = nullptr;
@@ -316,11 +315,11 @@ CPlayList * CSoundMgr::findPlayList( const std::string & group, const std::strin
 }
 
 
-/************************************************************************
-*    DESC:  Get a sound — checks playlists first, then individual sounds.
-*           This allows a playlist ID to be used interchangeably with
-*           a sound ID — callers don't need to know the difference.
-************************************************************************/
+//
+//  DESC: Get a sound — checks playlists first, then individual sounds.
+//        This allows a playlist ID to be used interchangeably with
+//        a sound ID — callers don't need to know the difference.
+//
 CSound & CSoundMgr::getSound( const std::string & group, const std::string & soundID )
 {
     if( !m_initialized )
@@ -356,9 +355,9 @@ CSound & CSoundMgr::getSound( const std::string & group, const std::string & sou
 }
 
 
-/************************************************************************
-*    DESC:  Get a playlist directly
-************************************************************************/
+//
+//  DESC: Get a playlist directly
+//
 CPlayList & CSoundMgr::getPlayList( const std::string & group, const std::string & playLstID )
 {
     auto playListMapIter = m_playListMapMap.find( group );
@@ -373,10 +372,10 @@ CPlayList & CSoundMgr::getPlayList( const std::string & group, const std::string
 }
 
 
-/************************************************************************
-*    DESC:  Get the sound a group and ID name: a playlist's sound played
-*           last, or the individual sound. A script playlist throws.
-************************************************************************/
+//
+//  DESC: Get the sound a group and ID name: a playlist's sound played
+//        last, or the individual sound. A script playlist throws.
+//
 CSound & CSoundMgr::getCurrentSound( const std::string & group, const std::string & soundID )
 {
     CPlayList * pPlayList = findPlayList( group, soundID );
@@ -384,9 +383,9 @@ CSound & CSoundMgr::getCurrentSound( const std::string & group, const std::strin
 }
 
 
-/************************************************************************
-*    DESC:  Play a sound. A playlist plays its next sound.
-************************************************************************/
+//
+//  DESC: Play a sound. A playlist plays its next sound.
+//
 void CSoundMgr::play( const std::string & group, const std::string & soundID, bool loop, bool resetVolume )
 {
     CPlayList * pPlayList = findPlayList( group, soundID );
@@ -397,10 +396,10 @@ void CSoundMgr::play( const std::string & group, const std::string & soundID, bo
 }
 
 
-/************************************************************************
-*    DESC:  Pause, resume, or stop a sound. A script playlist freezes,
-*           continues, or stops.
-************************************************************************/
+//
+//  DESC: Pause, resume, or stop a sound. A script playlist freezes,
+//        continues, or stops.
+//
 void CSoundMgr::pause( const std::string & group, const std::string & soundID )
 {
     CPlayList * pPlayList = findPlayList( group, soundID );
@@ -429,9 +428,9 @@ void CSoundMgr::stop( const std::string & group, const std::string & soundID )
 }
 
 
-/************************************************************************
-*    DESC:  Set/Get volume for a sound
-************************************************************************/
+//
+//  DESC: Set/Get volume for a sound
+//
 void CSoundMgr::setVolume( const std::string & group, const std::string & soundID, float volume )
 {
     getCurrentSound( group, soundID ).setVolume( volume );
@@ -443,9 +442,9 @@ float CSoundMgr::getVolume( const std::string & group, const std::string & sound
 }
 
 
-/************************************************************************
-*    DESC:  Fade a sound to the volume over time (ms)
-************************************************************************/
+//
+//  DESC: Fade a sound to the volume over time (ms)
+//
 void CSoundMgr::fadeTo( const std::string & group, const std::string & soundID, float volume, uint32_t time,
                         NDefs::ESoundFadeEnd endAction )
 {
@@ -453,9 +452,9 @@ void CSoundMgr::fadeTo( const std::string & group, const std::string & soundID, 
 }
 
 
-/************************************************************************
-*    DESC:  Is a sound playing? Is it paused?
-************************************************************************/
+//
+//  DESC: Is a sound playing? Is it paused?
+//
 bool CSoundMgr::isPlaying( const std::string & group, const std::string & soundID )
 {
     CPlayList * pPlayList = findPlayList( group, soundID );
@@ -469,10 +468,10 @@ bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID
 }
 
 
-/************************************************************************
-*    DESC:  Crossfade from one sound to another over time (ms). Either
-*           can be nullptr.
-************************************************************************/
+//
+//  DESC: Crossfade from one sound to another over time (ms). Either
+//        can be nullptr.
+//
 void CSoundMgr::crossfade( CSound * pFromSnd, CSound * pToSnd, uint32_t time,
                            NDefs::ESoundFadeEnd fromEndAction, bool loop )
 {
@@ -489,19 +488,19 @@ void CSoundMgr::crossfade( CSound * pFromSnd, CSound * pToSnd, uint32_t time,
 }
 
 
-/************************************************************************
-*    DESC:  Get the named channel, adding it the first time
-************************************************************************/
+//
+//  DESC: Get the named channel, adding it the first time
+//
 CSoundChannel & CSoundMgr::getChannel( const std::string & channel )
 {
     return m_channelMap[channel];
 }
 
 
-/************************************************************************
-*    DESC:  Make the sound the channel's sound, crossfading from the one
-*           it has over time (ms)
-************************************************************************/
+//
+//  DESC: Make the sound the channel's sound, crossfading from the one
+//        it has over time (ms)
+//
 void CSoundMgr::playOnChannel( const std::string & channel, CSound & sound, uint32_t time,
                                NDefs::ESoundFadeEnd fromEndAction, bool loop, bool reset )
 {
@@ -539,9 +538,9 @@ void CSoundMgr::playOnChannel( const std::string & channel, CSound & sound, uint
 }
 
 
-/************************************************************************
-*    DESC:  Get/Set the channel's sound (nullptr when none)
-************************************************************************/
+//
+//  DESC: Get/Set the channel's sound (nullptr when none)
+//
 CSound * CSoundMgr::getChannelSound( const std::string & channel ) const
 {
     CSound * pSound = nullptr;
@@ -559,9 +558,9 @@ void CSoundMgr::setChannelSound( const std::string & channel, CSound * pSound )
 }
 
 
-/************************************************************************
-*    DESC:  Forget the sounds saved in every channel, or in one channel
-************************************************************************/
+//
+//  DESC: Forget the sounds saved in every channel, or in one channel
+//
 void CSoundMgr::clearChannelMemory()
 {
     for( auto & iter : m_channelMap )
@@ -576,9 +575,9 @@ void CSoundMgr::clearChannelMemory( const std::string & channel )
 }
 
 
-/************************************************************************
-*    DESC:  Update timed sound behavior. Call once per frame.
-************************************************************************/
+//
+//  DESC: Update timed sound behavior. Call once per frame.
+//
 void CSoundMgr::update()
 {
     // Advance the running script playlists, unless pauseAll() stopped their
@@ -599,11 +598,11 @@ void CSoundMgr::update()
 }
 
 
-/************************************************************************
-*    DESC:  Stop a group: its running script playlists (and the sounds
-*           they hold, in any group), its sounds, and the copies its
-*           random and sequential playlists play
-************************************************************************/
+//
+//  DESC: Stop a group: its running script playlists (and the sounds
+//        they hold, in any group), its sounds, and the copies its
+//        random and sequential playlists play
+//
 void CSoundMgr::stopGroup( const std::string & group )
 {
     auto playLstMapIter = m_playListMapMap.find( group );
@@ -635,10 +634,10 @@ void CSoundMgr::stopGroup( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Pause the playing looping sounds of a group, such as when the
-*           pause menu opens. The group's running script playlists freeze.
-************************************************************************/
+//
+//  DESC: Pause the playing looping sounds of a group, such as when the
+//        pause menu opens. The group's running script playlists freeze.
+//
 void CSoundMgr::pauseLoopingSounds( const std::string & group )
 {
     // Playlists first: the sounds they pause aren't playing, so
@@ -672,10 +671,10 @@ void CSoundMgr::pauseLoopingSounds( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Resume what pauseLoopingSounds() paused, unless it was stopped
-*           or replayed since
-************************************************************************/
+//
+//  DESC: Resume what pauseLoopingSounds() paused, unless it was stopped
+//        or replayed since
+//
 void CSoundMgr::resumeLoopingSounds( const std::string & group )
 {
     auto soundMapIter = m_soundMapMap.find( group );
@@ -706,18 +705,18 @@ void CSoundMgr::resumeLoopingSounds( const std::string & group )
 }
 
 
-/************************************************************************
-*    DESC:  Is the group loaded?
-************************************************************************/
+//
+//  DESC: Is the group loaded?
+//
 bool CSoundMgr::isGroupLoaded( const std::string & group ) const
 {
     return m_soundMapMap.contains( group );
 }
 
 
-/************************************************************************
-*    DESC:  Find a loaded sound, or nullptr when there's none
-************************************************************************/
+//
+//  DESC: Find a loaded sound, or nullptr when there's none
+//
 CSound * CSoundMgr::findSound( const std::string & group, const std::string & soundID )
 {
     CSound * pSound = nullptr;
@@ -734,10 +733,10 @@ CSound * CSoundMgr::findSound( const std::string & group, const std::string & so
 }
 
 
-/************************************************************************
-*    DESC:  Turn all sound on or off. Sounds already playing keep
-*           playing; new plays and resumes are blocked while off.
-************************************************************************/
+//
+//  DESC: Turn all sound on or off. Sounds already playing keep
+//        playing; new plays and resumes are blocked while off.
+//
 void CSoundMgr::setEnabled( bool enabled )
 {
     m_enabled = enabled;
@@ -749,9 +748,9 @@ bool CSoundMgr::isEnabled() const
 }
 
 
-/************************************************************************
-*    DESC:  Turn one sound type on or off. Same rules as setEnabled().
-************************************************************************/
+//
+//  DESC: Turn one sound type on or off. Same rules as setEnabled().
+//
 void CSoundMgr::setTypeEnabled( NDefs::EMixBus type, bool enabled )
 {
     if( type < NDefs::MIX_BUS_MAX )
@@ -764,9 +763,9 @@ bool CSoundMgr::isTypeEnabled( NDefs::EMixBus type ) const
 }
 
 
-/************************************************************************
-*    DESC:  Pause, resume, or stop every sound of one type
-************************************************************************/
+//
+//  DESC: Pause, resume, or stop every sound of one type
+//
 void CSoundMgr::pauseType( NDefs::EMixBus type )
 {
     CMixEngine::Instance().pauseBus( type );
@@ -783,9 +782,9 @@ void CSoundMgr::stopType( NDefs::EMixBus type )
 }
 
 
-/************************************************************************
-*    DESC:  Stream controls. These act on the music type.
-************************************************************************/
+//
+//  DESC: Stream controls. These act on the music type.
+//
 bool CSoundMgr::isStreamPlaying() const
 {
     return CMixEngine::Instance().isBusPlaying( NDefs::MUSIC );
@@ -812,18 +811,18 @@ void CSoundMgr::resumeStream()
 }
 
 
-/************************************************************************
-*    DESC:  Stop all playing sounds
-************************************************************************/
+//
+//  DESC: Stop all playing sounds
+//
 void CSoundMgr::stopAllSound()
 {
     CMixEngine::Instance().stopAll();
 }
 
 
-/************************************************************************
-*    DESC:  Pause all playing sounds
-************************************************************************/
+//
+//  DESC: Pause all playing sounds
+//
 void CSoundMgr::pauseAll()
 {
     CMixEngine::Instance().pauseAll();
@@ -833,9 +832,9 @@ void CSoundMgr::pauseAll()
 }
 
 
-/************************************************************************
-*    DESC:  Resume all sounds paused by pauseAll
-************************************************************************/
+//
+//  DESC: Resume all sounds paused by pauseAll
+//
 void CSoundMgr::resumeAll()
 {
     CMixEngine::Instance().resumeAll();

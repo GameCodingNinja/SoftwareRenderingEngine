@@ -1,8 +1,7 @@
-/************************************************************************
-*    FILE NAME:       color.h
-*
-*    DESCRIPTION:     Color class
-************************************************************************/
+//
+//  FILE:  color.h
+//  DESC:  Color class
+//
 
 #pragma once
 
@@ -17,11 +16,10 @@
 #pragma warning(disable : 4244)
 #endif
 
-/************************************************************************
-*	Class: CColor
-*
-*	Description: Class for holding color values
-************************************************************************/
+//
+//  CLASS: CColor
+//  DESC:  Class for holding color values
+//
 template <typename type>
 class CColor
 {
@@ -29,9 +27,9 @@ public:
 
     type r, g, b, a;
 
-    /************************************************************************                                                             
-    *    desc:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     CColor():r(1),g(1),b(1),a(1){};
     CColor(type _r, type _g, type _b, type _a) : r(_r), g(_g), b(_b), a(_a)
     {}
@@ -42,9 +40,9 @@ public:
     {}
 
     
-    /************************************************************************                                                             
-    *    desc:  Get functions
-    ************************************************************************/
+    //
+    //  DESC: Get functions
+    //
     type getR() const
     { return r; }
 
@@ -57,9 +55,9 @@ public:
     type getA() const
     { return a; }
 
-    /************************************************************************                                                             
-    *    desc:  Convert from integer to decimal
-    ************************************************************************/
+    //
+    //  DESC: Convert from integer to decimal
+    //
     void convert()
 	{
         // 0.00390625f = 1 / 256;
@@ -76,9 +74,9 @@ public:
             a *= defs_RGB_TO_DEC;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Clear the values
-    ************************************************************************/
+    //
+    //  DESC: Clear the values
+    //
     void clear()
     {
         r = 0;
@@ -87,9 +85,9 @@ public:
         a = 0;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Reset the values back to 1
-    ************************************************************************/
+    //
+    //  DESC: Reset the values back to 1
+    //
     void reset()
     {
         r = 1;
@@ -98,9 +96,9 @@ public:
         a = 1;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The equality operator 
-    ************************************************************************/
+    //
+    //  DESC: The equality operator
+    //
     bool operator == ( const CColor & color ) const
     {
         if( (color.r == r) && (color.g == g) && (color.b == b) && (color.a == a) )
@@ -110,9 +108,9 @@ public:
         return false;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The inequality operator 
-    ************************************************************************/
+    //
+    //  DESC: The inequality operator
+    //
     bool operator != ( const CColor & color ) const
     {
         if( ( color.r != r ) || ( color.g != g ) || ( color.b != b ) || ( color.a != a ) )
@@ -122,13 +120,13 @@ public:
         return false;
     }
 
-    /********************************************************************************************                                                             
-    *    SUBTRACTION
-    ********************************************************************************************/
+    //
+    //  SUBTRACTION
+    //
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CColor operator - ( const CColor & color ) const
     {
         CColor tmp;
@@ -140,9 +138,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The subtraction operator 
-    ************************************************************************/
+    //
+    //  DESC: The subtraction operator
+    //
     CColor operator - ( type value ) const
     {
         CColor tmp;
@@ -154,9 +152,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator -= ( const CColor & color )
     {
         r -= color.r;
@@ -167,9 +165,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator -= ( type value )
     {
         r -= value;
@@ -180,13 +178,13 @@ public:
         return *this;
     }
 
-    /********************************************************************************************                                                             
-    *    ADDITION
-    ********************************************************************************************/
+    //
+    //  ADDITION
+    //
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator + ( const CColor & color ) const
     {
         CColor tmp;
@@ -198,9 +196,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator + ( type value ) const
     {
         CColor tmp;
@@ -212,9 +210,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator += ( const CColor & color )
     {
         r += color.r;
@@ -225,9 +223,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator += ( type value )
     {
         r += value;
@@ -238,13 +236,13 @@ public:
         return *this;
     }
 
-    /********************************************************************************************                                                             
-    *    DIVISION
-    ********************************************************************************************/
+    //
+    //  DIVISION
+    //
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CColor operator / ( const CColor & color ) const
     {
         CColor tmp;
@@ -256,9 +254,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The addition operator 
-    ************************************************************************/
+    //
+    //  DESC: The addition operator
+    //
     CColor operator / ( type value ) const
     {
         CColor tmp;
@@ -270,9 +268,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CColor operator /= ( const CColor & color )
     {
         r /= color.r;
@@ -283,9 +281,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The division operator 
-    ************************************************************************/
+    //
+    //  DESC: The division operator
+    //
     CColor operator /= ( type value )
     {
         r /= value;
@@ -296,13 +294,13 @@ public:
         return *this;
     }
 
-    /********************************************************************************************                                                             
-    *    MULTIPLICATION
-    ********************************************************************************************/
+    //
+    //  MULTIPLICATION
+    //
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CColor operator * ( const CColor & color ) const
     {
         CColor tmp;
@@ -314,9 +312,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CColor operator * ( type value ) const
     {
         CColor tmp;
@@ -328,9 +326,9 @@ public:
         return tmp;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CColor operator *= ( const CColor & color )
     {
         r *= color.r;
@@ -341,9 +339,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  The multiplication operator 
-    ************************************************************************/
+    //
+    //  DESC: The multiplication operator
+    //
     CColor operator *= ( type value )
     {
         r *= value;
@@ -354,9 +352,9 @@ public:
         return *this;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Set the point data
-    ************************************************************************/
+    //
+    //  DESC: Set the point data
+    //
     void set( type _r, type _g, type _b, type _a )
     {
         r = _r;
@@ -365,9 +363,9 @@ public:
         a = _a;
     }
 
-    /************************************************************************                                                             
-    *    desc:  HSV transformation 
-    ************************************************************************/
+    //
+    //  DESC: HSV transformation
+    //
     /*CColor TransformHSV( float hue, float sat, float val )
     {
         float VSU = val * sat * cos(hue * defs_DEG_TO_RAD);
@@ -406,9 +404,9 @@ public:
           + (.114 * val + .886 * VSU -.203 * VSW) * _b;
     }
 
-    /************************************************************************                                                             
-    *    desc:  Get a string of the color's data
-    ************************************************************************/
+    //
+    //  DESC: Get a string of the color's data
+    //
     std::string dump() const
     {
         std::string printout = "Color( " +

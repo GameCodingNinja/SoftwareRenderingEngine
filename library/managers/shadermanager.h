@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       shadermanager.h
-*
-*    DESCRIPTION:     Shader manager class singleton.
-*                     The game side registers named shader functions.
-*                     Object data looks up shaders by name at load time.
-************************************************************************/
+//
+//  FILE:  shadermanager.h
+//  DESC:  Shader manager class singleton.
+//         The game side registers named shader functions.
+//         Object data looks up shaders by name at load time.
+//
 
 #pragma once
 

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       sound.cpp
-*
-*    DESCRIPTION:     Class to hold the sound data and playback state
-************************************************************************/
+//
+//  FILE:  sound.cpp
+//  DESC:  Class to hold the sound data and playback state
+//
 
 // Physical component dependency
 #include <sound/sound.h>
@@ -36,9 +35,9 @@ namespace
 }
 
 
-/************************************************************************
-*    DESC:  Constructor
-************************************************************************/
+//
+//  DESC: Constructor
+//
 CSound::CSound() :
     m_type( EST_NULL ),
     m_bus( NDefs::EFFECT ),
@@ -55,11 +54,11 @@ CSound::CSound() :
 }
 
 
-/************************************************************************
-*    DESC:  Copy Constructor — shares the PCM data via shared_ptr. The
-*           copy gets its own idle voices, so it never controls the
-*           mixer channels of a sound the original is playing.
-************************************************************************/
+//
+//  DESC: Copy Constructor — shares the PCM data via shared_ptr. The
+//        copy gets its own idle voices, so it never controls the
+//        mixer channels of a sound the original is playing.
+//
 CSound::CSound( const CSound & sound ) :
     m_type( sound.m_type ),
     m_bus( sound.m_bus ),
@@ -79,9 +78,9 @@ CSound::CSound( const CSound & sound ) :
 }
 
 
-/************************************************************************
-*    DESC:  Destructor
-************************************************************************/
+//
+//  DESC: Destructor
+//
 CSound::~CSound()
 {
     // Don't free the sound here because copies share the data.
@@ -89,9 +88,9 @@ CSound::~CSound()
 }
 
 
-/************************************************************************
-*    DESC:  Free the sound data and stop playback
-************************************************************************/
+//
+//  DESC: Free the sound data and stop playback
+//
 void CSound::free()
 {
     stop();
@@ -100,9 +99,9 @@ void CSound::free()
 }
 
 
-/************************************************************************
-*    DESC:  Load the sound from an XML <load> node
-************************************************************************/
+//
+//  DESC: Load the sound from an XML <load> node
+//
 void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 {
     NParseHelper::checkAttributes( node,
@@ -205,9 +204,9 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 }
 
 
-/************************************************************************
-*    DESC:  Play the sound
-************************************************************************/
+//
+//  DESC: Play the sound
+//
 void CSound::play( bool loop, bool resetVolume )
 {
     if( m_spWavData || m_spStreamData )
@@ -285,9 +284,9 @@ void CSound::play( bool loop, bool resetVolume )
 }
 
 
-/************************************************************************
-*    DESC:  Resume if paused, else play
-************************************************************************/
+//
+//  DESC: Resume if paused, else play
+//
 void CSound::playOrResume( bool loop, bool resetVolume )
 {
     if( isPaused() )
@@ -297,11 +296,11 @@ void CSound::playOrResume( bool loop, bool resetVolume )
 }
 
 
-/************************************************************************
-*    DESC:  Fade from the current volume to the volume over time (ms),
-*           then do endAction. Each voice fades its channel on the audio
-*           thread, keeping its play's random volume.
-************************************************************************/
+//
+//  DESC: Fade from the current volume to the volume over time (ms),
+//        then do endAction. Each voice fades its channel on the audio
+//        thread, keeping its play's random volume.
+//
 void CSound::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction )
 {
     CMixEngine & mixEngine = CMixEngine::Instance();
@@ -323,9 +322,9 @@ void CSound::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction
 }
 
 
-/************************************************************************
-*    DESC:  Stop a running fade, keeping the volume it reached
-************************************************************************/
+//
+//  DESC: Stop a running fade, keeping the volume it reached
+//
 void CSound::cancelFade()
 {
     // Setting the volume cancels each voice's fade
@@ -333,9 +332,9 @@ void CSound::cancelFade()
 }
 
 
-/************************************************************************
-*    DESC:  Is a fade running?
-************************************************************************/
+//
+//  DESC: Is a fade running?
+//
 bool CSound::isFading() const
 {
     bool fading = false;
@@ -350,10 +349,10 @@ bool CSound::isFading() const
 }
 
 
-/************************************************************************
-*    DESC:  Pause the sound if it's playing a loop, and remember it for
-*           resumeLooping()
-************************************************************************/
+//
+//  DESC: Pause the sound if it's playing a loop, and remember it for
+//        resumeLooping()
+//
 void CSound::pauseLooping()
 {
     if( isLooping() )
@@ -364,10 +363,10 @@ void CSound::pauseLooping()
 }
 
 
-/************************************************************************
-*    DESC:  Resume the sound if pauseLooping() paused it and it wasn't
-*           stopped, replayed, or paused by the game since
-************************************************************************/
+//
+//  DESC: Resume the sound if pauseLooping() paused it and it wasn't
+//        stopped, replayed, or paused by the game since
+//
 void CSound::resumeLooping()
 {
     if( m_loopPaused && isPaused() )
@@ -377,9 +376,9 @@ void CSound::resumeLooping()
 }
 
 
-/************************************************************************
-*    DESC:  Stop every voice
-************************************************************************/
+//
+//  DESC: Stop every voice
+//
 void CSound::stop()
 {
     // Stopping cancels a running fade, keeping the volume it reached,
@@ -395,9 +394,9 @@ void CSound::stop()
 }
 
 
-/************************************************************************
-*    DESC:  Pause every voice
-************************************************************************/
+//
+//  DESC: Pause every voice
+//
 void CSound::pause()
 {
     // A pause by the game cancels the resume by resumeLooping()
@@ -409,9 +408,9 @@ void CSound::pause()
 }
 
 
-/************************************************************************
-*    DESC:  Resume every paused voice
-************************************************************************/
+//
+//  DESC: Resume every paused voice
+//
 void CSound::resume()
 {
     if( isTypeEnabled() )
@@ -422,10 +421,10 @@ void CSound::resume()
 }
 
 
-/************************************************************************
-*    DESC:  Is this sound's type enabled? Checks the all-sound switch and
-*           the switch for this sound's type.
-************************************************************************/
+//
+//  DESC: Is this sound's type enabled? Checks the all-sound switch and
+//        the switch for this sound's type.
+//
 bool CSound::isTypeEnabled() const
 {
     const CSoundMgr & soundMgr = CSoundMgr::Instance();
@@ -433,9 +432,9 @@ bool CSound::isTypeEnabled() const
 }
 
 
-/************************************************************************
-*    DESC:  Set/Get the volume (0.0–1.0)
-************************************************************************/
+//
+//  DESC: Set/Get the volume (0.0–1.0)
+//
 void CSound::setVolume( float volume )
 {
     m_volume = std::clamp( volume, 0.0f, 1.0f );
@@ -466,18 +465,18 @@ float CSound::getVolume() const
 }
 
 
-/************************************************************************
-*    DESC:  Get the volume set by defaultVolume in XML (0.0–1.0)
-************************************************************************/
+//
+//  DESC: Get the volume set by defaultVolume in XML (0.0–1.0)
+//
 float CSound::getDefaultVolume() const
 {
     return m_defaultVolume;
 }
 
 
-/************************************************************************
-*    DESC:  Is any voice playing?
-************************************************************************/
+//
+//  DESC: Is any voice playing?
+//
 bool CSound::isPlaying() const
 {
     bool playing = false;
@@ -492,9 +491,9 @@ bool CSound::isPlaying() const
 }
 
 
-/************************************************************************
-*    DESC:  Is any voice paused?
-************************************************************************/
+//
+//  DESC: Is any voice paused?
+//
 bool CSound::isPaused() const
 {
     bool paused = false;
@@ -509,9 +508,9 @@ bool CSound::isPaused() const
 }
 
 
-/************************************************************************
-*    DESC:  Is any voice playing a loop?
-************************************************************************/
+//
+//  DESC: Is any voice playing a loop?
+//
 bool CSound::isLooping() const
 {
     bool looping = false;
@@ -526,9 +525,9 @@ bool CSound::isLooping() const
 }
 
 
-/************************************************************************
-*    DESC:  Equality operator — compare by shared data pointer
-************************************************************************/
+//
+//  DESC: Equality operator — compare by shared data pointer
+//
 bool CSound::operator == ( const CSound & sound ) const
 {
     return ( (m_spWavData == sound.m_spWavData) && (m_spStreamData == sound.m_spStreamData) );

@@ -1,9 +1,8 @@
 
-/************************************************************************
-*    FILE NAME:       scripttimer.cpp
-*
-*    DESCRIPTION:     CTimer AngelScript registration
-************************************************************************/
+//
+//  FILE:  scripttimer.cpp
+//  DESC:  CTimer AngelScript registration
+//
 
 // Physical component dependency
 #include <script/scripttimer.h>
@@ -22,9 +21,9 @@
 
 namespace NScriptTimer
 {
-    /************************************************************************
-    *    DESC:  Constructor
-    ************************************************************************/
+    //
+    //  DESC: Constructor
+    //
     void Constructor(void * thisPointer)
     {
         new(thisPointer) CTimer();
@@ -35,19 +34,19 @@ namespace NScriptTimer
         new(pThisPointer) CTimer(interval, startExpired);
     }
 
-    /************************************************************************
-    *    DESC:  Destructor
-    ************************************************************************/
+    //
+    //  DESC: Destructor
+    //
     void Destructor(void * pThisPointer)
     {
         ((CTimer*)pThisPointer)->~CTimer();
     }
 
-    /************************************************************************
-    *    DESC:  Register the class with AngelScript. Scripts own their timers
-    *           and can't copy them, like C++. CTimer has no disable return
-    *           value, so the Vulkan engine's setDisableValue isn't registered.
-    ************************************************************************/
+    //
+    //  DESC: Register the class with AngelScript. Scripts own their timers
+    //        and can't copy them, like C++. CTimer has no disable return
+    //        value, so the Vulkan engine's setDisableValue isn't registered.
+    //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw

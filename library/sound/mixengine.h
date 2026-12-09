@@ -1,11 +1,10 @@
 
-/************************************************************************
-*    FILE NAME:       mixengine.h
-*
-*    DESCRIPTION:     Audio mix engine singleton — owns the audio device,
-*                     provides the mix callback, manages multi-bus
-*                     playback with per-channel and per-bus controls.
-************************************************************************/
+//
+//  FILE:  mixengine.h
+//  DESC:  Audio mix engine singleton — owns the audio device,
+//         provides the mix callback, manages multi-bus
+//         playback with per-channel and per-bus controls.
+//
 
 #ifndef __mix_engine_h__
 #define __mix_engine_h__
