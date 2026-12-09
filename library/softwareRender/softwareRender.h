@@ -51,12 +51,6 @@ public:
     // Render 3D (perspective with z-buffer)
     void render3D( const CMatrix & matrix, const CMatrix & modelViewMatrix, const CVisualComponent3d & visualComponent );
 
-    // Render 2D fixed-function (orthographic, no shader)
-    void renderFixedFunction2D( const CMatrix & matrix, const CVisualComponent2d & visualComponent );
-
-    // Render 3D fixed-function (perspective with z-buffer, no shader)
-    void renderFixedFunction3D( const CMatrix & matrix, const CVisualComponent3d & visualComponent );
-
     // Clear the z-buffer
     void clearZBuffer();
 

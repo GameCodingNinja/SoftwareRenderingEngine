@@ -68,12 +68,6 @@ public:
     // Get the shader function
     FragmentShaderFunc getShader() const;
 
-    // Get blend alpha flag
-    bool getBlendAlpha() const;
-
-    // Is fixed function rendering
-    bool isFixedFunction() const;
-
 private:
 
     // Reference to object visual data
@@ -100,12 +94,6 @@ private:
 
     // Index count
     int m_IndexCount;
-
-    // Blend alpha flag
-    bool m_blendAlpha;
-
-    // Use fixed-function rendering
-    bool m_fixedFunction;
 };
 
 #endif

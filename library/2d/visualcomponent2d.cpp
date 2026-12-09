@@ -27,9 +27,7 @@ CVisualComponent2d::CVisualComponent2d( const CObjectData2D & objectData )
       m_pVBO( m_visualData.getVBO() ),
       m_pIBO( m_visualData.getIBO() ),
       m_vertexCount( m_visualData.getVertexCount() ),
-      m_IndexCount( m_visualData.getIndexCount() ),
-      m_blendAlpha( m_visualData.getBlendAlpha() ),
-      m_fixedFunction( m_visualData.getFixedFunction() )
+      m_IndexCount( m_visualData.getIndexCount() )
 {
 }
 
@@ -61,10 +59,7 @@ void CVisualComponent2d::render( const CMatrix & modelMatrix, const CCamera & ca
             finalMatrix *= modelMatrix;
             finalMatrix.mergeMatrix( camera.getFinalMatrix() );
 
-            if( m_fixedFunction )
-                CSoftwareRender::Instance().renderFixedFunction2D( finalMatrix, *this );
-            else
-                CSoftwareRender::Instance().render2D( finalMatrix, *this );
+            CSoftwareRender::Instance().render2D( finalMatrix, *this );
         }
     }
 
@@ -159,20 +154,3 @@ FragmentShaderFunc CVisualComponent2d::getShader() const
     return m_visualData.getShader();
 }
 
-
-//
-//  DESC: Get blend alpha flag
-//
-bool CVisualComponent2d::getBlendAlpha() const
-{
-    return m_blendAlpha;
-}
-
-
-//
-//  DESC: Is fixed function rendering
-//
-bool CVisualComponent2d::isFixedFunction() const
-{
-    return m_fixedFunction;
-}

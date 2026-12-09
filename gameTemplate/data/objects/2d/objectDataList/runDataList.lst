@@ -10,7 +10,6 @@
       </mesh>
       <color r="1" g="1" b="1" a="1"/>
       <shader name="default"/>
-      <fixedFunction enable="false" blendAlpha="false"/>
     </visual>
     <physics file="" world="" type="static">
       <size width="0" height="0"/>
@@ -40,7 +39,6 @@
       <visual>
         <texture file="data/textures/run/enemy01a.png"/>
         <shader name="alphaBlend"/>
-        <fixedFunction enable="false" blendAlpha="true"/>
       </visual>
     </object>
 

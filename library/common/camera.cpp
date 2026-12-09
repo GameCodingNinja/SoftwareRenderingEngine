@@ -248,7 +248,7 @@ CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
     const CSize<float> & sizeHalf = CSettings::Instance().getSizeHalf();
 
     pos.x = (position.x - sizeHalf.w) / (ratio.w * m_scale.x);
-    pos.y = (position.y - sizeHalf.h) / (ratio.h * m_scale.y);
+    pos.y = (sizeHalf.h - position.y) / (ratio.h * m_scale.y);
 
     return pos;
 }

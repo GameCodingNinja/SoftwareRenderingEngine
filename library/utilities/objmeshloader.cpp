@@ -55,9 +55,10 @@ void CObjMeshLoader::load( const std::string & filePath )
         }
         else if( prefix == "vt" )
         {
+            // OBJ v runs up from the bottom of the image; textures load top row first
             float u, v;
             iss >> u >> v;
-            texCoords.emplace_back( u, v );
+            texCoords.emplace_back( u, 1.f - v );
         }
         else if( prefix == "vn" )
         {

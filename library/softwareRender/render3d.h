@@ -23,27 +23,12 @@ class CRender3d
 {
 public:
 
-    // Fixed-function constructor
-    CRender3d( const CTexture * pText, CSurfaceData * pSurface, int32_t * pZBuffer, const CColor<uint32_t> & color, bool applyColor ) :
-        m_pText(pText),
-        m_pSurface(pSurface),
-        m_pZBuffer(pZBuffer),
-        m_color(color),
-        m_shader(nullptr),
-        m_applyColor(applyColor)
-#ifdef LIGHTING_PHONG
-        ,m_pLights(nullptr)
-#endif
-    {
-    }
-
     CRender3d( const CTexture * pText, CSurfaceData * pSurface, int32_t * pZBuffer, const CColor<uint32_t> & color, FragmentShaderFunc shader = nullptr ) :
         m_pText(pText),
         m_pSurface(pSurface),
         m_pZBuffer(pZBuffer),
         m_color(color),
-        m_shader(shader),
-        m_applyColor(false)
+        m_shader(shader)
 #ifdef LIGHTING_PHONG
         ,m_pLights(nullptr)
 #endif
@@ -73,9 +58,6 @@ public:
     // Cached triangle Y bounds for strip binning
     float m_triYMin;
     float m_triYMax;
-
-    // Fixed-function flag
-    bool m_applyColor;
 
 #ifdef LIGHTING_PHONG
     // Light list for per-pixel lighting

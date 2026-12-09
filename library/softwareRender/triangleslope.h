@@ -45,20 +45,23 @@ public:
     {
         if( m_length == 0 )
         {
-            // Determin the next vert based on what side we are on
+            // Determin the next vert based on what side we are on.
+            // +Y is up in the world and down on the screen, so a front-facing
+            // triangle's next vert is on its left edge. The 3D rasterizer relies
+            // on this: back faces get a negative span width and are skipped.
             if( m_slopeType == EST_LEFT )
-            {
-                m_vNext = m_vTop - 1;
-
-                if( m_vNext < 0 )
-                    m_vNext = 2;
-            }
-            else
             {
                 m_vNext = m_vTop + 1;
 
                 if( m_vNext > 2 )
                     m_vNext = 0;
+            }
+            else
+            {
+                m_vNext = m_vTop - 1;
+
+                if( m_vNext < 0 )
+                    m_vNext = 2;
             }
 
             // convert each y to an int first to avoid percision errors

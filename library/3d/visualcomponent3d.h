@@ -70,9 +70,6 @@ public:
     // Get the shader function
     FragmentShaderFunc getShader() const;
 
-    // Is fixed function rendering
-    bool isFixedFunction() const;
-
     // Set the active lights
     void setLights( const std::vector<CLight> & lights );
 
@@ -105,9 +102,6 @@ private:
 
     // Index count
     int m_IndexCount;
-
-    // Use fixed-function rendering
-    bool m_fixedFunction;
 
     // Unique vertex data for optimized transforms
     const std::vector<CPoint<float>*> & m_uniqueVerts;

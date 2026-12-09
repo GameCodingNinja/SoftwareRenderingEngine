@@ -55,16 +55,16 @@ float * CVertBufMgr::createQuadVBO( const std::string & group, const std::string
     // If it's not found, create the vertex buffer and add it to the list
     if( mapIter == mapMapIter->second.end() )
     {
-        // Test VBO data
-        // UV x starts from the top left. UV y starts from the bottom right. Clockwise
-        // verts start from the bottom left. Counter clockwise
+        // +Y is up, and UV y1 is the top row of the texture, so the
+        // bottom verts (y = -0.5) take y2 and the top verts take y1.
+        // Verts start from the bottom left. Counter clockwise
         // Layout: vert(x,y,z), uv(u,v), norm(x,y,z)
         float vertexData[] =
         {
-            -0.5f, -0.5f, 0.0,  uv.x1, uv.y1,  0.0, 0.0, 1.0,
-             0.5f, -0.5f, 0.0,  uv.x2, uv.y1,  0.0, 0.0, 1.0,
-             0.5f,  0.5f, 0.0,  uv.x2, uv.y2,  0.0, 0.0, 1.0,
-            -0.5f,  0.5f, 0.0,  uv.x1, uv.y2,  0.0, 0.0, 1.0
+            -0.5f, -0.5f, 0.0,  uv.x1, uv.y2,  0.0, 0.0, 1.0,
+             0.5f, -0.5f, 0.0,  uv.x2, uv.y2,  0.0, 0.0, 1.0,
+             0.5f,  0.5f, 0.0,  uv.x2, uv.y1,  0.0, 0.0, 1.0,
+            -0.5f,  0.5f, 0.0,  uv.x1, uv.y1,  0.0, 0.0, 1.0
         };
 
         uint size = sizeof(CQuad2D) / sizeof(float);

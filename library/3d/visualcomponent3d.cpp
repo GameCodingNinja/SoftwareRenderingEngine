@@ -28,7 +28,6 @@ CVisualComponent3d::CVisualComponent3d( const CObjectData3D & objectData )
       m_pIBO( m_visualData.getIBO() ),
       m_vertexCount( m_visualData.getVertexCount() ),
       m_IndexCount( m_visualData.getIndexCount() ),
-      m_fixedFunction( m_visualData.getFixedFunction() ),
       m_uniqueVerts( m_visualData.getUniqueVerts() ),
       m_vertToUniqueVec( m_visualData.getVertToUniqueVec() ),
       m_pLights( nullptr )
@@ -63,10 +62,7 @@ void CVisualComponent3d::render( const CMatrix & modelMatrix, const CCamera & ca
         worldMatrix.setScale( m_visualData.getVertexScale() ); // Needed for 2d to pre-scale a 2d image to it's pixel size for a 3D quad
         worldMatrix *= modelMatrix;
 
-        if( m_fixedFunction )
-            CSoftwareRender::Instance().renderFixedFunction3D( mvpMatrix, *this );
-        else
-            CSoftwareRender::Instance().render3D( mvpMatrix, worldMatrix, *this );
+        CSoftwareRender::Instance().render3D( mvpMatrix, worldMatrix, *this );
     }
 }
 
@@ -169,15 +165,6 @@ const std::vector<uint> & CVisualComponent3d::getVertToUniqueVec() const
 FragmentShaderFunc CVisualComponent3d::getShader() const
 {
     return m_visualData.getShader();
-}
-
-
-//
-//  DESC: Is fixed function rendering
-//
-bool CVisualComponent3d::isFixedFunction() const
-{
-    return m_fixedFunction;
 }
 
 

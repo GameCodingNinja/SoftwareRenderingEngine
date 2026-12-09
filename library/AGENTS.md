@@ -35,7 +35,41 @@ deliberately differs from them.
 - `gui/` is for in-game UI controls; the game menu system remains separate.
 - `system/` contains platform windows, framebuffers, devices, and events.
 - `sound/` contains the custom audio engine, codecs, and platform backends.
+- `script/` contains the AngelScript manager and the script bindings.
 - `utilities/` contains settings, timing, threading, XML, and helper code.
+
+## AngelScript
+
+- AngelScript 2.39.0 lives unmodified in `../angelscript/`. The game
+  template's CMake builds it with upstream's CMake file plus an
+  `angelscript_addons` target (`scriptstdstring`, `scriptstdstring_utils`,
+  `scriptarray`), compiled with `-fno-strict-aliasing` as AngelScript
+  requires. The library links `angelscript_addons`.
+- Scripts add behavior to game objects such as GUI controls, menus, and
+  sprites, like the Vulkan engine's `data/objects/scripts/applybtn.as`. They
+  are not wired into the game loop or states, and games are not written in
+  script alone. Do not port bindings that only the Vulkan engine's
+  script-only `scriptGameTemplate` uses: camera, camera manager, object data
+  manager, script manager, stat counter, and the dictionary and math add-ons.
+- Nothing calls the bindings yet. Whoever first needs scripts calls
+  `CScriptMgr::init()`, registers the add-ons (`RegisterStdString`,
+  `RegisterScriptArray`, `RegisterStdStringUtils`), then calls each
+  `NScript*::Register()` in dependency order: globals, value types (size,
+  point, color, bitmask), timers, settings, device, and sound.
+- Script-visible names match the Vulkan engine. Never port anything that
+  depends on SDL3, boost, or another system this engine removed.
+- Scripts run on the main thread only. There is no bytecode cache.
+- Errors abort with `NExcept::CCriticalException`. A build failure lists
+  every compiler message. A C++ exception thrown inside a script becomes a
+  script exception through `SetTranslateAppExceptionCallback`, and
+  `executeScript()` rethrows it with the call stack, so bindings need no
+  try/catch of their own.
+- Register value types with `asGetTypeTraits<T>()`, never hand-written
+  flags. The autowrapper handles at most four arguments; write longer calls
+  as generic calls (see `scriptsound.cpp`).
+- `Settings` is read-only to scripts: `settings.cfg` holds static startup
+  values. Player choices such as resolution will go in a separate save file.
+- Sound volumes in scripts are 0 to 1 floats, as in the JavaScript engine.
 
 ## Node and Strategy Architecture
 
@@ -122,6 +156,14 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   black after the clear.
 - Startup resolution establishes `CSettings::m_nativeAspectRatio`; resizing
   must not change it.
+- +Y is up in 2D and 3D, as in the JavaScript engine. The screen mapping in
+  `render2D()` and `render3D()` negates Y. UV y1 is the texture's top row, the
+  OBJ loader stores `1 - v`, and data ported from the Vulkan engine (Y down)
+  gets its Y values negated.
+- `CTriangleSlope::EST_LEFT` walks to the next vertex index because screen Y is
+  inverted. `render2D()` picks slopes from each triangle's winding;
+  the 3D rasterizer does not, so back faces get a negative span width and are
+  skipped.
 - `perspectiveFovRH`, `perspectiveFovLH`, `orthographicRH`, and
   `orthographicLH` initialize their matrices themselves. Perspective builders
   explicitly set `m_33 = 0`.
@@ -246,11 +288,6 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `CGame::HandleEvent()` answers them with `CSoundMgr::pauseAll()` and
   `resumeAll()`.
 
-## Fixed-Function Pipeline
-
-Ignore the fixed-function rendering pipeline during development. It exists only
-for performance comparisons.
-
 ## Version Control
 
 - Never commit files. Leave all changes uncommitted for Howard to review and
@@ -259,6 +296,26 @@ for performance comparisons.
 ## Code Style
 
 - Use header/source pairs named `foo.h` and `foo.cpp`.
+- File and function headers use `//` lines that open and close with a bare
+  `//`. File headers put two spaces after `FILE:` and `DESC:`; function
+  headers put one space after `DESC:`, `PARAM:`, `RET:`, and `NOTE:`.
+  Continuation lines align under the text:
+
+  ```cpp
+  //
+  //  FILE:  game.cpp
+  //  DESC:  CGame class
+  //
+
+  //
+  //  DESC: Handle events
+  //  PARAM: const CEvent & rEvent - event to handle
+  //
+  ```
+
+  `../tools/convert_headers.py FILE...` converts old `/******` headers.
+  Leave third-party code alone (`sound/dr_libs`, `sound/minimp3`,
+  `sound/stb`, `utilities/xmlParser.*`, `soil/`).
 - Prefer a single exit point. Avoid guard-clause and mid-function returns when a
   positive conditional block is practical.
 - Prefer `if (ptr != nullptr) { ... }` over

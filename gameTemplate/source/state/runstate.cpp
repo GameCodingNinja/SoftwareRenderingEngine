@@ -49,8 +49,8 @@ CRunState::CRunState()
     //m_background.setScale( CPoint<float>(.5,.5,0) );
 
     m_background.setPos( CPoint<float>( -50,0,0) );
-    m_background2.setPos( CPoint<float>( 300,-300,0) );
-    m_background3.setPos( CPoint<float>( 300,300,0) );
+    m_background2.setPos( CPoint<float>( 300,300,0) );
+    m_background3.setPos( CPoint<float>( 300,-300,0) );
     m_enemy.setPos( CPoint<float>( -200,0,0) );
     m_logo.setPos( CPoint<float>( -1.5, 0, -6) );
     m_logo.setScale( CPoint<float>(2, 2, 2) );
