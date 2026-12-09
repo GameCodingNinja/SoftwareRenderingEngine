@@ -115,7 +115,10 @@ Decisions already made
 - Ambient stays as a type, in this engine only.
 - settings.cfg only holds fixed settings; nothing is saved to it. All sound
   starts on.
-- settings.cfg sets how many sounds of each type can play at once.
+- settings.cfg sets how many sounds of each type can play at once. Ambient
+  and dialog are set to 0 because they are rare; 0 means the type is not used,
+  nothing is set aside for it, and a sound file that uses it stops with an
+  error.
 - Streamed music is read from memory, not from disk while playing.
 - Only compressed files (OGG, MP3, FLAC) stream. WAV files are not compressed,
   so marking one stream="true" is an error.
@@ -125,5 +128,9 @@ Decisions already made
   or down by up to 4 octaves (4800 cents).
 - Testing uses a separate sound test screen that is removed at the end.
 - The other engines are not edited.
+- A sound script keeps running while a track it brought in on a channel is
+  still that channel's track, as in the JavaScript engine. After the boss
+  fight ends, the end script keeps holding the level music, so pausing that
+  group's looping sounds also pauses the level music.
 
-There are no open questions left. Steps 1 to 5 are done.
+There are no open questions left. Steps 1 to 6 are done.

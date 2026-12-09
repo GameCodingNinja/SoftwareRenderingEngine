@@ -15,6 +15,7 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/settings.h>
+#include <utilities/highresolutiontimer.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -206,7 +207,7 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
                         context, __FUNCTION__, __LINE__ ) );
             }
 
-            iter.first->second.loadFromNode( playListNode, context, soundMapIter->second );
+            iter.first->second.loadFromNode( playListNode, context, group );
         }
     }
 }
@@ -217,6 +218,32 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
 ************************************************************************/
 void CSoundMgr::freeGroup( const std::string & group )
 {
+    // A playlist in another group can't be left with this group's freed sounds
+    for( auto & playLstMapIter : m_playListMapMap )
+    {
+        if( playLstMapIter.first != group )
+        {
+            for( auto & playLstIter : playLstMapIter.second )
+            {
+                if( playLstIter.second.usesGroup( group ) )
+                    throw NExcept::CCriticalException( "Sound Group Error!",
+                        NGenFunc::FormatString( "Can't free sound group %s while playlist %s in group %s uses it.\n\n%s\nLine: %d",
+                            group, playLstIter.first, playLstMapIter.first, __FUNCTION__, __LINE__ ) );
+            }
+        }
+    }
+
+    // Stop the group's script playlists, and the sounds they hold in any group
+    auto runMapIter = m_playListMapMap.find( group );
+    if( runMapIter != m_playListMapMap.end() )
+    {
+        for( auto & playLstIter : runMapIter->second )
+        {
+            if( playLstIter.second.isScript() )
+                playLstIter.second.stop();
+        }
+    }
+
     // Free the sound group if it exists
     auto soundMapIter = m_soundMapMap.find( group );
     if( soundMapIter != m_soundMapMap.end() )
@@ -333,7 +360,7 @@ CPlayList & CSoundMgr::getPlayList( const std::string & group, const std::string
 
 /************************************************************************
 *    DESC:  Get the sound a group and ID name: a playlist's sound played
-*           last, or the individual sound
+*           last, or the individual sound. A script playlist throws.
 ************************************************************************/
 CSound & CSoundMgr::getCurrentSound( const std::string & group, const std::string & soundID )
 {
@@ -356,21 +383,34 @@ void CSoundMgr::play( const std::string & group, const std::string & soundID, bo
 
 
 /************************************************************************
-*    DESC:  Pause, resume, or stop a sound
+*    DESC:  Pause, resume, or stop a sound. A script playlist freezes,
+*           continues, or stops.
 ************************************************************************/
 void CSoundMgr::pause( const std::string & group, const std::string & soundID )
 {
-    getCurrentSound( group, soundID ).pause();
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    if( pPlayList != nullptr )
+        pPlayList->pause();
+    else
+        getSound( group, soundID ).pause();
 }
 
 void CSoundMgr::resume( const std::string & group, const std::string & soundID )
 {
-    getCurrentSound( group, soundID ).resume();
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    if( pPlayList != nullptr )
+        pPlayList->resume();
+    else
+        getSound( group, soundID ).resume();
 }
 
 void CSoundMgr::stop( const std::string & group, const std::string & soundID )
 {
-    getCurrentSound( group, soundID ).stop();
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    if( pPlayList != nullptr )
+        pPlayList->stop();
+    else
+        getSound( group, soundID ).stop();
 }
 
 
@@ -403,12 +443,14 @@ void CSoundMgr::fadeTo( const std::string & group, const std::string & soundID, 
 ************************************************************************/
 bool CSoundMgr::isPlaying( const std::string & group, const std::string & soundID )
 {
-    return getCurrentSound( group, soundID ).isPlaying();
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    return (pPlayList != nullptr) ? pPlayList->isPlaying() : getSound( group, soundID ).isPlaying();
 }
 
 bool CSoundMgr::isPaused( const std::string & group, const std::string & soundID )
 {
-    return getCurrentSound( group, soundID ).isPaused();
+    CPlayList * pPlayList = findPlayList( group, soundID );
+    return (pPlayList != nullptr) ? pPlayList->isPaused() : getSound( group, soundID ).isPaused();
 }
 
 
@@ -524,7 +566,122 @@ void CSoundMgr::clearChannelMemory( const std::string & channel )
 ************************************************************************/
 void CSoundMgr::update()
 {
-    // Nothing time-based yet. Script playlists will advance here.
+    // Advance the running script playlists. Their fades run on the audio thread.
+    const float elapsedTime = CHighResTimer::Instance().GetElapsedTime();
+
+    for( auto & playLstMapIter : m_playListMapMap )
+    {
+        for( auto & playLstIter : playLstMapIter.second )
+        {
+            if( playLstIter.second.isRunning() )
+                playLstIter.second.update( elapsedTime );
+        }
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Stop a group: its running script playlists (and the sounds
+*           they hold, in any group) and its sounds
+************************************************************************/
+void CSoundMgr::stopGroup( const std::string & group )
+{
+    auto playLstMapIter = m_playListMapMap.find( group );
+    if( playLstMapIter != m_playListMapMap.end() )
+    {
+        for( auto & playLstIter : playLstMapIter->second )
+        {
+            if( playLstIter.second.isRunning() )
+                playLstIter.second.stop();
+        }
+    }
+
+    auto soundMapIter = m_soundMapMap.find( group );
+    if( soundMapIter != m_soundMapMap.end() )
+    {
+        for( auto & soundIter : soundMapIter->second )
+            soundIter.second.stop();
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Pause the playing looping sounds of a group, such as when the
+*           pause menu opens. The group's running script playlists freeze.
+************************************************************************/
+void CSoundMgr::pauseLoopingSounds( const std::string & group )
+{
+    // Playlists first: the sounds they pause aren't playing, so
+    // pauseLooping() leaves them to the playlist
+    auto playLstMapIter = m_playListMapMap.find( group );
+    if( playLstMapIter != m_playListMapMap.end() )
+    {
+        for( auto & playLstIter : playLstMapIter->second )
+        {
+            if( playLstIter.second.isRunning() )
+                playLstIter.second.pause();
+        }
+    }
+
+    auto soundMapIter = m_soundMapMap.find( group );
+    if( soundMapIter != m_soundMapMap.end() )
+    {
+        for( auto & soundIter : soundMapIter->second )
+            soundIter.second.pauseLooping();
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Resume what pauseLoopingSounds() paused, unless it was stopped
+*           or replayed since
+************************************************************************/
+void CSoundMgr::resumeLoopingSounds( const std::string & group )
+{
+    auto soundMapIter = m_soundMapMap.find( group );
+    if( soundMapIter != m_soundMapMap.end() )
+    {
+        for( auto & soundIter : soundMapIter->second )
+            soundIter.second.resumeLooping();
+    }
+
+    auto playLstMapIter = m_playListMapMap.find( group );
+    if( playLstMapIter != m_playListMapMap.end() )
+    {
+        for( auto & playLstIter : playLstMapIter->second )
+        {
+            if( playLstIter.second.isRunning() )
+                playLstIter.second.resume();
+        }
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Is the group loaded?
+************************************************************************/
+bool CSoundMgr::isGroupLoaded( const std::string & group ) const
+{
+    return m_soundMapMap.contains( group );
+}
+
+
+/************************************************************************
+*    DESC:  Find a loaded sound, or nullptr when there's none
+************************************************************************/
+CSound * CSoundMgr::findSound( const std::string & group, const std::string & soundID )
+{
+    CSound * pSound = nullptr;
+
+    auto soundMapIter = m_soundMapMap.find( group );
+    if( soundMapIter != m_soundMapMap.end() )
+    {
+        auto iter = soundMapIter->second.find( soundID );
+        if( iter != soundMapIter->second.end() )
+            pSound = &iter->second;
+    }
+
+    return pSound;
 }
 
 

@@ -393,6 +393,14 @@ bool CMixEngine::isChannelPaused( const SSoundHandle & handle ) const
     return (pChannel != nullptr) && pChannel->playing && pChannel->paused;
 }
 
+bool CMixEngine::isChannelFading( const SSoundHandle & handle ) const
+{
+    std::lock_guard<std::mutex> lock( m_mutex );
+
+    const SMixChannel * pChannel = getChannel( handle );
+    return (pChannel != nullptr) && pChannel->playing && pChannel->fading;
+}
+
 void CMixEngine::fadeChannelTo( const SSoundHandle & handle, float target, uint32_t durationMs, NDefs::ESoundFadeEnd endAction )
 {
     std::lock_guard<std::mutex> lock( m_mutex );

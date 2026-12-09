@@ -44,6 +44,9 @@ CSound::CSound() :
     m_bus( NDefs::EFFECT ),
     m_voices( 1 ),
     m_playCount( 0 ),
+    m_fadeId( 0 ),
+    m_fadeEnd( NDefs::ESND_FADE_NONE ),
+    m_loopPaused( false ),
     m_pitchRange( 0.0f ),
     m_volumeRange( 0.0f ),
     m_defaultVolume( 1.0f ),
@@ -63,6 +66,9 @@ CSound::CSound( const CSound & sound ) :
     m_file( sound.m_file ),
     m_voices( sound.m_voices ),
     m_playCount( sound.m_playCount ),
+    m_fadeId( sound.m_fadeId ),
+    m_fadeEnd( sound.m_fadeEnd ),
+    m_loopPaused( sound.m_loopPaused ),
     m_pitchRange( sound.m_pitchRange ),
     m_volumeRange( sound.m_volumeRange ),
     m_defaultVolume( sound.m_defaultVolume ),
@@ -143,8 +149,14 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
             NGenFunc::FormatString( "maxVoices must be a whole number (%s).\n\n%s\nLine: %d",
                 context, __FUNCTION__, __LINE__ ) );
 
+    // A type with 0 channels in settings.cfg isn't used, so its sounds can't load
     const uint16_t typeChannels = CMixEngine::Instance().getBusChannelCount( m_bus );
-    if( (maxVoices > 1.0f) && (maxVoices > typeChannels) )
+    if( typeChannels == 0 )
+        throw NExcept::CCriticalException( "Sound Load Error!",
+            NGenFunc::FormatString( "This sound's type has 0 channels in settings.cfg <channels>; give the type channels to use it (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+
+    if( maxVoices > typeChannels )
         throw NExcept::CCriticalException( "Sound Load Error!",
             NGenFunc::FormatString( "maxVoices is %g, but this sound's type has only %d channels in settings.cfg <channels> (%s).\n\n%s\nLine: %d",
                 maxVoices, typeChannels, context, __FUNCTION__, __LINE__ ) );
@@ -200,8 +212,10 @@ void CSound::play( bool loop, bool resetVolume )
     {
         CMixEngine & mixEngine = CMixEngine::Instance();
 
-        // Playing cancels a running fade, keeping the volume it reached
-        setVolume( getVolume() );
+        // Playing cancels a running fade, keeping the volume it reached,
+        // and pauseLooping()
+        cancelFade();
+        m_loopPaused = false;
 
         // A looping play plays alone, and any play ends a paused or looping play
         bool stopAll = loop;
@@ -302,6 +316,62 @@ void CSound::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction
     // The volume the fade ends at. getVolume() reads the live volume
     // while a voice plays.
     m_volume = target;
+    m_fadeEnd = endAction;
+    ++m_fadeId;
+}
+
+
+/************************************************************************
+*    DESC:  Stop a running fade, keeping the volume it reached
+************************************************************************/
+void CSound::cancelFade()
+{
+    // Setting the volume cancels each voice's fade
+    setVolume( getVolume() );
+}
+
+
+/************************************************************************
+*    DESC:  Is a fade running?
+************************************************************************/
+bool CSound::isFading() const
+{
+    bool fading = false;
+
+    for( const SVoice & voice : m_voices )
+    {
+        if( CMixEngine::Instance().isChannelFading( voice.handle ) )
+            fading = true;
+    }
+
+    return fading;
+}
+
+
+/************************************************************************
+*    DESC:  Pause the sound if it's playing a loop, and remember it for
+*           resumeLooping()
+************************************************************************/
+void CSound::pauseLooping()
+{
+    if( isLooping() )
+    {
+        pause();
+        m_loopPaused = true;
+    }
+}
+
+
+/************************************************************************
+*    DESC:  Resume the sound if pauseLooping() paused it and it wasn't
+*           stopped, replayed, or paused by the game since
+************************************************************************/
+void CSound::resumeLooping()
+{
+    if( m_loopPaused && isPaused() )
+        resume();
+
+    m_loopPaused = false;
 }
 
 
@@ -310,8 +380,10 @@ void CSound::fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction
 ************************************************************************/
 void CSound::stop()
 {
-    // Stopping cancels a running fade, keeping the volume it reached
+    // Stopping cancels a running fade, keeping the volume it reached,
+    // and pauseLooping()
     m_volume = getVolume();
+    m_loopPaused = false;
 
     for( SVoice & voice : m_voices )
     {
@@ -326,6 +398,10 @@ void CSound::stop()
 ************************************************************************/
 void CSound::pause()
 {
+    // A pause by the game cancels the resume by resumeLooping()
+    // (pauseLooping() sets it after this)
+    m_loopPaused = false;
+
     for( const SVoice & voice : m_voices )
         CMixEngine::Instance().pauseChannel( voice.handle );
 }

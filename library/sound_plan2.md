@@ -192,9 +192,13 @@ focus.
 
   ```xml
   <sound frequency="44100" sound_channels="2" chunksize="1024">
-      <channels music="4" ambient="4" dialog="4" effect="16"/>
+      <channels music="4" ambient="0" dialog="0" effect="16"/>
   </sound>
   ```
+
+- A channel count of 0 means the game doesn't use that type: nothing is
+  allocated for it, and loading a sound of that type throws. Ambient and
+  dialog default to 0 because they are rare.
 
 - `CMixEngine::init()` takes the spec and the channel count per type from
   settings, and sizes its channel list once before the audio thread starts.
@@ -310,6 +314,31 @@ track via fade-to-pause, then resumes it from the same position.
 - Port the invaders boss swap into `gameTemplate/data/sound/` as a sample
   playlist to exercise every step type.
 
+- Implementation notes:
+  - Script steps hold `CSound *` into the group maps, found with
+    `CSoundMgr::findSound()`. Random and sequential playlists still copy their
+    sounds, and also take a `group` attribute.
+  - `CSoundMgr::update()` advances every running script with the frame's
+    elapsed time; the game calls it once per frame.
+  - `freeGroup` throws while another group's playlist uses the group, and
+    stops the group's own scripts before freeing.
+  - On a script ID, `play`, `pause`, `resume`, `stop`, `isPlaying`, and
+    `isPaused` act on the script; `setVolume`, `getVolume`, and `fadeTo`
+    throw.
+  - A script runs until every step started and it holds no sound. As in
+    JavaScript, a sound it brought in on a channel stays held while it is the
+    channel's sound, so `boss_battle_start` runs until `boss_battle_end`
+    takes the boss track off the channel, and `boss_battle_end` keeps holding
+    the restored track. Stopping, pausing, or `pauseLoopingSounds` on that
+    group then also acts on the held track.
+  - Fades run on the audio thread, so a sound paused by a frozen script holds
+    its fade. This replaces JavaScript's `fadeHold` and `loopPaused`; the
+    restore form's `fading=false` maps to `CSound::cancelFade()`.
+- Sample data: `gameTemplate/data/sound/enemySound.lst` in group `(level_1)`
+  holds the invaders `boss_alarm`, `boss_battle_start`, and
+  `boss_battle_end`, plus an `inOrder` sample `script_test` that uses the menu
+  sounds with delay, hold, loop, `<fade>`, and `<stop>` steps.
+
 **Verify:** in the sound test state, the boss start/end sample reproduces the JavaScript timing (alarm
 stops at about 7 s, previous track resumes where it paused and fades back in);
 freeing a referenced group throws; pause/resume during a script keeps timing.
@@ -340,7 +369,9 @@ None. Howard's answers, all reflected above:
 - `settings.cfg` holds only static settings. The on/off switches are in memory,
   all on at startup; a separate game save file will handle them. Per-type
   volume is not needed.
-- The channel count per type comes from `settings.cfg` (defaults 4/4/4/16).
+- The channel count per type comes from `settings.cfg` (defaults: music 4,
+  ambient 0, dialog 0, effect 16). A type with 0 channels is unused, and
+  loading a sound of it throws.
 - Streams decode from memory.
 - Audio pauses on focus loss.
 - Phases 5 and 6 use a separate sound test state, removed in Phase 7.

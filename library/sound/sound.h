@@ -59,6 +59,23 @@ public:
     // fade until resumed.
     void fadeTo( float volume, uint32_t time, NDefs::ESoundFadeEnd endAction = NDefs::ESND_FADE_NONE );
 
+    // Stop a running fade, keeping the volume it reached
+    void cancelFade();
+
+    // Is a fade running? Counts the fades started, to tell whose fade runs.
+    // Get the end action of the last fade started.
+    bool isFading() const;
+    uint32_t getFadeId() const { return m_fadeId; }
+    NDefs::ESoundFadeEnd getFadeEnd() const { return m_fadeEnd; }
+
+    // Pause the sound if it's playing a loop, and remember it for
+    // resumeLooping(). One-shot plays are left to finish.
+    void pauseLooping();
+
+    // Resume the sound if pauseLooping() paused it and it wasn't stopped,
+    // replayed, or paused by the game since
+    void resumeLooping();
+
     // Stop every voice. Cancels a running fade.
     void stop();
 
@@ -128,6 +145,13 @@ private:
 
     // Counts plays, to order the voices
     uint64_t m_playCount;
+
+    // Counts the fades started, and the end action of the last one
+    uint32_t m_fadeId;
+    NDefs::ESoundFadeEnd m_fadeEnd;
+
+    // Paused by pauseLooping()
+    bool m_loopPaused;
 
     // Each play's random pitch, up or down by up to this many cents
     // (100 cents = 1 semitone), and random volume, quieter by up to this fraction

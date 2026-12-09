@@ -65,6 +65,7 @@ public:
     void resumeChannel( const SSoundHandle & handle );
     bool isChannelPlaying( const SSoundHandle & handle ) const;
     bool isChannelPaused( const SSoundHandle & handle ) const;
+    bool isChannelFading( const SSoundHandle & handle ) const;
 
     // Set a channel's volume (0.0–1.0), canceling any fade it has
     void setChannelVolume( const SSoundHandle & handle, float volume );

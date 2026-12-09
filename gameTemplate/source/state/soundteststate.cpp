@@ -17,6 +17,7 @@
 namespace
 {
     const char * MUSIC_CHANNEL = "music";
+    const char * LEVEL_GROUP = "(level_1)";
     const char * TRACK_IDS[] = { "LOOP_Synthetic_Humanity", "LOOP_Techno_in_Space_0", "LOOP_Techno_in_Space_1",
                                  "LOOP_Techno_in_Space_2", "LOOP_City-Showdown" };
 }
@@ -31,6 +32,10 @@ CSoundTestState::CSoundTestState()
     m_nextState = EGS_SOUND_TEST;
 
     CSoundMgr & soundMgr = CSoundMgr::Instance();
+
+    // The boss music playlists and the inOrder sample. They use sounds from
+    // (music) and (menu), which are already loaded.
+    soundMgr.loadGroup( LEVEL_GROUP );
 
     for( size_t i = 0; i < m_tracks.size(); ++i )
         m_tracks[i] = &soundMgr.getSound( "(music)", TRACK_IDS[i] );
@@ -98,6 +103,36 @@ void CSoundTestState::HandleEvent( const CEvent & rEvent )
                 printStatus( "Menu select sound" );
                 break;
 
+            case KEY_B:
+                soundMgr.play( LEVEL_GROUP, "boss_battle_start" );
+                printStatus( "Boss battle start: alarm, music channel swaps to the boss track" );
+                break;
+
+            case KEY_N:
+                soundMgr.play( LEVEL_GROUP, "boss_battle_end" );
+                printStatus( "Boss battle end: the track before the boss resumes and fades in" );
+                break;
+
+            case KEY_M:
+                soundMgr.play( LEVEL_GROUP, "script_test" );
+                printStatus( "inOrder script sample" );
+                break;
+
+            case KEY_Z:
+                soundMgr.pauseLoopingSounds( LEVEL_GROUP );
+                printStatus( "Pause looping sounds of (level_1); its scripts freeze" );
+                break;
+
+            case KEY_X:
+                soundMgr.resumeLoopingSounds( LEVEL_GROUP );
+                printStatus( "Resume looping sounds of (level_1); its scripts continue" );
+                break;
+
+            case KEY_C:
+                soundMgr.stopGroup( LEVEL_GROUP );
+                printStatus( "Stop (level_1): its scripts and the sounds they hold" );
+                break;
+
             case KEY_I: printStatus( "Status" ); break;
             case KEY_H: printHelp(); break;
 
@@ -133,6 +168,11 @@ void CSoundTestState::printHelp() const
         "  S      fade the channel's track out over 1 s, then stop\n"
         "  L      fade the channel's track to 0.05 over 2 s\n"
         "  Space  play the menu select playlist\n"
+        "  B      boss battle start script (alarm stops at about 7 s)\n"
+        "  N      boss battle end script (the earlier track resumes and fades in)\n"
+        "  M      inOrder script sample (menu sounds)\n"
+        "  Z / X  pause / resume looping sounds of (level_1); its scripts freeze / continue\n"
+        "  C      stop (level_1): its scripts and the sounds they hold\n"
         "  I      print the status    H  print this help" );
 }
 
@@ -154,6 +194,17 @@ void CSoundTestState::printStatus( const std::string & action ) const
 
         status += NGenFunc::FormatString( "  %c %d %-26s %-8s volume %.2f\n",
             (pChannelSound == &track) ? '>' : ' ', static_cast<int>( i + 1 ), TRACK_IDS[i], state, track.getVolume() );
+    }
+
+    CSoundMgr & soundMgr = CSoundMgr::Instance();
+    const CSound & alarm = soundMgr.getSound( LEVEL_GROUP, "boss_alarm" );
+    status += NGenFunc::FormatString( "    alarm %-24s %-8s volume %.2f\n", "",
+        alarm.isPlaying() ? "playing" : (alarm.isPaused() ? "paused" : "stopped"), alarm.getVolume() );
+
+    for( const char * id : { "boss_battle_start", "boss_battle_end", "script_test" } )
+    {
+        status += NGenFunc::FormatString( "    script %-23s %s\n", id,
+            soundMgr.isPlaying( LEVEL_GROUP, id ) ? "running" : (soundMgr.isPaused( LEVEL_GROUP, id ) ? "frozen" : "done") );
     }
 
     NGenFunc::PostDebugMsg( status );

@@ -200,14 +200,28 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   including playlist copies, in every channel.
 - `CSoundMgr` calls that take a group and ID check playlists first; on a
   playlist they act on the sound it played last (`getCurrentSound()`), except
-  `play()`, which plays the next one. `CPlayList` holds copies of sounds with
-  their own voices, so freeing a group frees those copies too.
+  `play()`, which plays the next one. Random and sequential `CPlayList`s hold
+  copies of sounds with their own voices, so freeing a group frees those
+  copies too.
+- Script playlists (`playtype` `together` or `inOrder`) run timed `<sound>`,
+  `<fade>`, and `<stop>` steps, ported from the JavaScript `playlist.js`.
+  Their steps hold `CSound *` into the group maps (no copies), possibly from
+  another group named by `group=`, which must already be loaded.
+  `freeGroup()` throws while another group's playlist uses the group.
+  `CSoundMgr::update()` advances running scripts once per frame. A script
+  runs until every step started and it holds no sound; a sound it brought in
+  on a channel stays held while it is the channel's sound. `pause()` freezes
+  the script clock. Script IDs throw on `setVolume`, `getVolume`, and
+  `fadeTo`. `stopGroup()`, `pauseLoopingSounds()`, and
+  `resumeLoopingSounds()` also act on a group's scripts.
 - `settings.cfg` holds only static settings the game reads at startup; never
   write player choices back to it. Game saves go in a separate file. Its
   `<sound>` tag holds the device values (`frequency`, `sound_channels`,
   `chunksize`); its `<channels>` child holds the mixer channel count per type
   (`music`, `ambient`, `dialog`, `effect`). `CMixEngine` sizes its channel
-  list from them once in `init()`, before the audio thread starts.
+  list from them once in `init()`, before the audio thread starts. A count of
+  0 (the default for `ambient` and `dialog`) means the type is unused: nothing
+  is allocated for it, and loading a sound of that type throws.
 - `CSoundMgr` holds in-memory on/off switches for all sound and each type, all
   on at startup. `CSound::play()` and `resume()` do nothing while the sound's
   type or all sound is off; sounds already playing keep playing.

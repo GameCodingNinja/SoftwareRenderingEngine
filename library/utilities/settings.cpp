@@ -31,8 +31,8 @@ CSettings::CSettings() :
     m_soundChannels(2),
     m_chunkSize(1024),
     m_musicChannels(4),
-    m_ambientChannels(4),
-    m_dialogChannels(4),
+    m_ambientChannels(0),
+    m_dialogChannels(0),
     m_effectChannels(16)
 {
 }

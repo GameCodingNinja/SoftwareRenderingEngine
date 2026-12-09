@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<soundList>
+
+    <soundFiles>
+        <load id="boss_alarm" file="data/sound/level/enemy/ALARM_Military_Large_Echo_Bounce_loop_stereo.ogg" defaultVolume="0.4"/>
+    </soundFiles>
+
+    <playlistSet>
+        <!-- The invaders boss music swap. The alarm sounds, the music channel's
+             track fades out to a pause and is remembered, and the boss track
+             fades in. The alarm fades out after 5 seconds and stops at about 7. -->
+        <playList id="boss_battle_start" playtype="together">
+            <sound id="boss_alarm" loop="true">
+                <fade delay="5000" to="0" duration="2000" end="stop"/>
+            </sound>
+            <sound channel="music" rememberAs="before_boss">
+                <fade to="0" duration="2000" end="pause"/>
+            </sound>
+            <sound channel="music" group="(music)" id="LOOP_City-Showdown" loop="true" reset="true" volume="0">
+                <fade to="default" duration="2000"/>
+            </sound>
+        </playList>
+
+        <!-- The boss track fades out and stops, and the remembered track
+             resumes where it paused and fades back in -->
+        <playList id="boss_battle_end" playtype="together">
+            <sound channel="music">
+                <fade to="0" duration="2000" end="stop"/>
+            </sound>
+            <sound channel="music" restoreTo="before_boss" loop="true">
+                <fade to="default" duration="2000"/>
+            </sound>
+        </playList>
+
+        <!-- Sample inOrder script for the sound test: each step starts after
+             the one before it ends, or after its hold -->
+        <playList id="script_test" playtype="inOrder">
+            <sound group="(menu)" id="select_0"/>
+            <sound group="(menu)" id="highlight_0" delay="250" hold="1000"/>
+            <sound group="(menu)" id="highlight_1" loop="true" hold="0"/>
+            <fade group="(menu)" id="highlight_1" to="0.1" duration="1500" delay="500"/>
+            <stop group="(menu)" id="highlight_1" delay="2000"/>
+            <sound group="(menu)" id="select_1" volume="default"/>
+        </playList>
+    </playlistSet>
+
+</soundList>

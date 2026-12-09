@@ -39,10 +39,27 @@ public:
     // Load all sounds of a specific group
     void loadGroup( const std::string & group );
 
-    // Free a sound group
+    // Free a sound group. Throws while a playlist in another group uses it.
     void freeGroup( const std::string & group );
 
-    // Update timed sound behavior. Call once per frame.
+    // Stop a group: its running script playlists (and the sounds they hold,
+    // in any group) and its sounds
+    void stopGroup( const std::string & group );
+
+    // Pause the playing looping sounds of a group, such as when the pause
+    // menu opens; one-shot sounds finish. The group's running script
+    // playlists freeze. resumeLoopingSounds() resumes only those, unless
+    // they were stopped or replayed since.
+    void pauseLoopingSounds( const std::string & group );
+    void resumeLoopingSounds( const std::string & group );
+
+    // Is the group loaded?
+    bool isGroupLoaded( const std::string & group ) const;
+
+    // Find a loaded sound (not a playlist), or nullptr when there's none
+    CSound * findSound( const std::string & group, const std::string & soundID );
+
+    // Advance the running script playlists. Call once per frame.
     void update();
 
     // The calls below that take a group and sound ID check playlists first,
