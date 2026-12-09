@@ -4,10 +4,11 @@ AngelScript Planning Summary
 The software renderer can use the AngelScript system from the Vulkan engine,
 but the engine-specific script folder cannot be copied without changes.
 
-The separate AngelScript runtime is version 2.33.0. The plan recommends copying
-its source, headers, useful add-ons, version information, and documented local
-change. Old build output and the prebuilt library should not be copied. CMake
-should build it as a separate static library.
+The separate AngelScript runtime is version 2.39.0, kept unchanged as
+downloaded in the sibling angelscript/ folder. CMake builds it as a separate
+static library through upstream's own CMake file, plus a small target for the
+add-ons the engine uses. The Vulkan engine's local change to the string
+add-on is not needed in 2.39.0.
 
 The script bindings need to be selected carefully. The software renderer
 already has points, sizes, colors, bitmasks, timers, cameras, settings, object
@@ -38,11 +39,12 @@ the next phase starts. Threaded scripts are deliberately left out of the first
 version because they need a separate safety design. Main-thread execution is
 the safer starting point.
 
-The largest questions are which Vulkan repository is intended, whether to keep
-the exact old AngelScript version, where the separate library should live,
-which optional bindings belong in the first release, whether script bytecode
-should be cached, and whether any Vulkan script assets should also be adapted.
-These questions are listed in full in angelscript_plan.md.
+All twelve planning questions are answered; the answers are in the Decisions
+section of angelscript_plan.md. Phase 1 is complete: angelscript_inventory.md
+marks every Vulkan script file as copy, adapt, redesign, or defer, checks
+every binding method by method, and lists the risks and remaining questions.
+The unchanged game builds clean in Debug and Release.
 
-No implementation code or phase work was performed while preparing these
-documents.
+The only code change so far is CHighResTimer::GetElapsedTime(), which now
+returns double as in the Vulkan engine. Phase 2 waits for approval of
+Phase 1.

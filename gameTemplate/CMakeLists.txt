@@ -46,6 +46,32 @@ include_directories(
     ../
     ../library )
 
+# AngelScript runtime, built by upstream's own CMake file. Set as a cache
+# variable because its option() call predates policy CMP0077.
+set(AS_DISABLE_INSTALL ON CACHE BOOL "Disable installation of AngelScript" FORCE)
+add_subdirectory( ../angelscript/angelscript/projects/cmake ${CMAKE_CURRENT_BINARY_DIR}/angelscript )
+
+# AngelScript add-ons used by the engine's script bindings
+set(ANGELSCRIPT_ADDON_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../angelscript/add_on)
+add_library(
+    angelscript_addons STATIC
+    ${ANGELSCRIPT_ADDON_DIR}/scriptstdstring/scriptstdstring.cpp
+    ${ANGELSCRIPT_ADDON_DIR}/scriptstdstring/scriptstdstring_utils.cpp
+    ${ANGELSCRIPT_ADDON_DIR}/scriptarray/scriptarray.cpp
+    ${ANGELSCRIPT_ADDON_DIR}/scriptdictionary/scriptdictionary.cpp
+    ${ANGELSCRIPT_ADDON_DIR}/scriptmath/scriptmath.cpp )
+target_include_directories(angelscript_addons PUBLIC ${ANGELSCRIPT_ADDON_DIR})
+target_link_libraries(angelscript_addons PUBLIC angelscript)
+
+# AngelScript's docs require -fno-strict-aliasing on GCC and Clang because it
+# type-puns pointers; upstream's CMake file doesn't add it. Also silence the
+# -Wall warnings in the unmodified third-party source (GCC/Clang only).
+if(NOT MSVC)
+    set(ANGELSCRIPT_COMPILE_OPTIONS -fno-strict-aliasing -Wno-unused-but-set-variable -Wno-maybe-uninitialized)
+    target_compile_options(angelscript PRIVATE ${ANGELSCRIPT_COMPILE_OPTIONS})
+    target_compile_options(angelscript_addons PRIVATE ${ANGELSCRIPT_COMPILE_OPTIONS})
+endif()
+
 # List the directories in the order they are to be built
 add_subdirectory( ../library ${CMAKE_CURRENT_BINARY_DIR}/library )
 add_subdirectory( source )

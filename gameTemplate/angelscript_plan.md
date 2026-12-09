@@ -4,8 +4,9 @@
 
 Add the AngelScript runtime as its own static library and port only the Vulkan
 engine script support that has a real counterpart in the software-rendering
-engine. This document is a plan only. No implementation phase may begin until
-the open questions are answered and Phase 1 is explicitly approved.
+engine. The open questions are answered (see Decisions). Phase 1's inventory is
+in `angelscript_inventory.md`. No later phase begins until the user approves
+the previous one.
 
 Every phase ends with a mandatory review stop. Approval of one phase does not
 approve later phases.
@@ -18,36 +19,79 @@ approve later phases.
   - `gameTemplate/CMakeLists.txt`
   - `gameTemplate/source/CMakeLists.txt`
   - `library/CMakeLists.txt`
-- Canonical Vulkan reference named by `library/AGENTS.md`:
-  - `SDL2-Vulkan-Game-Engine/angelscript/`
-  - `SDL2-Vulkan-Game-Engine/library/script/`
-  - `SDL2-Vulkan-Game-Engine/gameTemplate/CMakeLists.txt`
-  - `SDL2-Vulkan-Game-Engine/gameTemplate/source/state/startupstate.cpp`
+- Vulkan reference for code examples (chosen by the user):
+  - `SDL3-Vulkan-Game-Engine/angelscript/`
+  - `SDL3-Vulkan-Game-Engine/library/script/`
+  - `SDL3-Vulkan-Game-Engine/gameTemplate/CMakeLists.txt`
+  - `SDL3-Vulkan-Game-Engine/gameTemplate/source/state/startupstate.cpp`
+  - `SDL3-Vulkan-Game-Engine/gameTemplate/data/objects/scripts/`
+- `SDL2-Vulkan-Game-Engine` for event and key codes, which this engine's
+  `system/event.h` mirrors
+- JavaScript reference for script behavior patterns and the sound API:
+  `javajcript-webgl-game-engine/gameTemplateSimple/`
+- AngelScript 2.39.0 (2026-11-09), already placed by the user in
+  `SoftwareRenderingEngine/angelscript/`
 
-The reference contains AngelScript 2.33.0 dated 2018-12-22. It also contains a
-local change that disables an assertion in the standard-string factory
-destructor. That local change must remain if the runtime is copied exactly.
+The SDL3 reference uses AngelScript 2.33.0 with a local change that comments
+out the assert in `~CStdStringFactory()`. This engine uses 2.39.0 instead, and
+does not need that change: 2.39.0's `CStdStringFactoryCleaner` deletes the
+factory only when its string cache is empty, so the assert cannot fire at
+shutdown.
 
-## Planning Assumptions
+## Decisions
 
-1. The phrase "the Vulkan engine" means `SDL2-Vulkan-Game-Engine`, because that
-   is the Vulkan reference explicitly named in `library/AGENTS.md`.
-2. "Makefiles" means the project's CMake build definitions. Generated
-   `Makefile` files and existing `build/` artifacts will not be copied.
-3. The proposed runtime location is
-   `SoftwareRenderingEngine/angelscript/`, beside `gameTemplate/` and
-   `library/`, matching the reference repository layout.
-4. The AngelScript source is copied as a third-party library, while engine
-   bindings are adapted to C++26 and placed in `library/script/`.
-5. The first integration will expose only APIs already implemented in the
-   software renderer. It will not add missing engine systems merely to satisfy
-   an old binding.
-6. New or substantially rewritten project code will use four spaces and no
-   tabs. Third-party AngelScript files will remain byte-for-byte copies unless
-   a C++26 or platform fix is separately reviewed.
-7. Script execution will begin on the main thread. The Vulkan engine's threaded
-   spawn path will remain deferred until ownership and thread-safety are
-   deliberately designed.
+1. **Reference engine:** `SDL3-Vulkan-Game-Engine` for bindings and scripts;
+   `SDL2-Vulkan-Game-Engine` for event and key codes; the JavaScript
+   `gameTemplateSimple` for script behavior and the sound system, including
+   its 0–1 float volumes. Nothing that depends on SDL3, boost, or other
+   systems removed from this engine is ported.
+2. **Runtime version:** AngelScript 2.39.0, as downloaded, unmodified.
+3. **Runtime location:** the sibling `SoftwareRenderingEngine/angelscript/`,
+   laid out like the upstream zip without its `sdk/` level: runtime in
+   `angelscript/angelscript/` (`include/`, `source/`, `projects/`, `lib/`),
+   add-ons in `angelscript/add_on/`.
+4. **Build method:** edit the CMake files. `add_subdirectory` upstream's
+   `angelscript/angelscript/projects/cmake/CMakeLists.txt` (static by
+   default), and compile the add-ons we use in a small target of our own.
+   No `ExternalProject`, no hard-coded archive path.
+5. **Third-party fidelity:** keep the full download unchanged, including
+   docs, samples, tests, project files, and unused add-ons, so an upgrade is
+   a straight replacement. Only the add-ons we use get compiled.
+6. **Initial bindings:** value types, utilities, managers, camera, sound, and
+   statistics. Sprite, events, UI control, and visual wait for later.
+7. **Script assets:** a new minimal smoke script, plus SDL3's `defs.as` with
+   its event and key values taken from SDL2's codes. `shared_sound_utilities.as`
+   is not ported; `CSound::fadeTo()` replaces it.
+8. **Bytecode cache:** none. Scripts compile from source at load.
+9. **Threads:** script execution stays on the main thread. `SpawnByThread`
+   is not ported.
+10. **Script API names:** keep the Vulkan engine's script names, so SDL3 `.as`
+    files port unchanged. C++ wrappers map them onto this engine's names.
+11. **Errors:** abort like Vulkan with `NExcept::CCriticalException`, and
+    rethrow C++ errors raised inside scripts with the script's call stack. The
+    build exception also carries every compiler message (section, row,
+    column, type, text), so the error dialog names the failing script and
+    line. `PostDebugMsg` only reaches stdout or `OutputDebugString`, which
+    nobody sees when the game runs without a terminal or debugger.
+12. **Platforms:** Linux Debug and Release validate each phase. Windows is
+    checked when a Windows machine is available.
+13. **Method-level choices:** the binding checklist, risks, and remaining
+    questions live in `angelscript_inventory.md`. In short: `CSettings` is
+    read-only to scripts (static startup values, not save data);
+    `invertX/Y/Z` bind their own methods, fixing SDL3's registrations;
+    methods that would bypass `CGame` (`Device.create`, `Settings.setSize`,
+    `CameraMgr.clear`, `calcElapsedTime`, `SoundMgr.init`/`cleanup`,
+    `pauseAll`/`resumeAll`) stay unbound; `CHighResTimer::GetElapsedTime()`
+    returns `double`, as in SDL3.
+
+## Planning Rules
+
+1. The first integration exposes only APIs already implemented in the
+   software renderer. It does not add missing engine systems merely to
+   satisfy an old binding.
+2. New or substantially rewritten project code uses four spaces and no tabs.
+   Third-party AngelScript files stay byte-for-byte unchanged unless a C++26
+   or platform fix is separately reviewed.
 
 ## Scope Analysis
 
@@ -57,26 +101,16 @@ exist in the current library. The port must therefore be selective.
 
 ### Runtime library
 
-Copy the complete AngelScript 2.33.0 source package needed by the reference,
-including:
+The complete AngelScript 2.39.0 download is already in
+`SoftwareRenderingEngine/angelscript/` and stays unchanged. Upstream's
+`angelscript/angelscript/projects/cmake/CMakeLists.txt` builds the runtime as
+a static library, picks the calling-convention sources per platform (x86-64
+MSVC assembly, ARM, AArch64, RISC-V), builds out of tree, and exports its
+`include/` directory as a public include path. It needs only
+`AS_DISABLE_INSTALL` set, so its `install()` rules stay out of this project.
 
-- `include/`
-- `source/`
-- `add_on/`
-- `version.txt`
-- `AngelScript Code Changes.txt`
-- a reviewed CMake definition for the separate `angelscript` static target
-
-Do not copy:
-
-- `build/`
-- prebuilt `libangelscript.a`
-- generated CMake files
-- Visual Studio solution/project files unless Windows developers explicitly
-  want to retain them
-- placeholder output folders such as `lib/delete.me`
-
-The runtime build initially needs the same add-ons used by the reference:
+Upstream's CMake file does not build add-ons. The first release compiles
+these in a small target of our own:
 
 - `scriptstdstring`
 - `scriptarray`
@@ -94,11 +128,12 @@ first, with C++26 cleanup and software-renderer adaptations:
 | --- | --- |
 | `scriptmanager.*` | Port the engine, module, function, and context lifecycle; remove unavailable settings and unsafe threaded spawning initially. |
 | `scriptcomponent.*` | Port as the per-owner prepared-script wrapper after its context ownership is verified. |
-| `bytecodestream.*` | Replace SDL file I/O with standard C++ file I/O; bytecode caching may be staged behind an explicit setting. |
-| `scriptglobals.*` | Keep random, print, suspend, and supported event dispatch helpers; replace SDL display enumeration with the software renderer's platform abstraction or omit it until that abstraction exists. |
+| `bytecodestream.*` | Defer. Only the bytecode cache uses it, and the first release compiles from source. |
+| `scriptglobals.*` | Keep random, print, suspend, spawn, and event dispatch helpers. Omit `SpawnByThread`, `UniformRandom*`, and `GetScreenResolutions` (no display-mode query yet). |
 | `scriptscriptmanager.*` | Port only operations retained by the revised manager. |
 | `scriptparam.h` | Port only parameter types supported by the revised prepare/execute API. |
-| `scriptpreparefunc.h` | Port only if it is still needed after the manager API is simplified. |
+| `scriptpreparefunc.h` | Defer. Only sprite script attachment uses it. |
+| `scripteventstub.*` | Defer. Returns with an event binding built on `system/event.h`. |
 
 ### Bindings with strong current counterparts
 
@@ -116,11 +151,13 @@ method by method:
 | `scripthighresolutiontimer.*` | `utilities/highresolutiontimer.*` | Adapt to current method capitalization and singleton lifetime. |
 | `scriptcamera.*` | `common/camera.*` | Expose only safe camera operations and preserve managed-camera references. |
 | `scriptcameramanager.*` | `managers/cameramanager.*` | Return handles/references to manager-owned cameras, never copies. |
-| `scriptsettings.*` | `utilities/settings.*` | Bind only settings present now; exclude Vulkan bytecode flags unless intentionally added. |
+| `scriptsettings.*` | `utilities/settings.*` | Read-only: bind the getters for settings present now. |
 | `scriptdevice.*` | `system/device.*` | Bind supported window operations; resolution changes must still flow through the event loop. |
 | `scriptobjectdatamanager.*` | `objectdata/objectdatamanager.*` | Adapt `LoadGroup`/`FreeGroup` capitalization and current object-data ownership. |
 | `scriptsound.*` | `sound/sound.*`, `sound/playlist.*`, `sound/soundmanager.*` | Rebuild against the finished sound API below: `bool loop`, 0–1 volumes, sound types, and manager-owned object lifetimes. |
-| `scriptstatcounter.*` | `utilities/statcounter.*` | Port only useful public counters; do not invent access to private statistics. |
+| `scriptstatcounter.*` | `utilities/statcounter.*` | Bind `incCycle`, passing the device window. Debugging aid only. |
+
+`angelscript_inventory.md` has the method-by-method checklist for each.
 
 #### Sound API to bind
 
@@ -141,9 +178,10 @@ The sound system is finished (see the Sound System section of
   and `crossfade(from, to, ms, fromEndAction, loop)`.
 - `CSoundMgr` switches and global control: `setEnabled`/`isEnabled`,
   `setTypeEnabled`/`isTypeEnabled`, `pauseType`, `resumeType`, `stopType`,
-  `stopAllSound`, `pauseAll`, `resumeAll`, and the music stream controls
+  `stopAllSound`, and the music stream controls
   `isStreamPlaying`, `isStreamPaused`, `stopStream`, `pauseStream`,
-  `resumeStream`.
+  `resumeStream`. `pauseAll`/`resumeAll` stay unbound because `CGame` drives
+  them from window focus.
 - `CSound` handles from `getSound(group, id)`: `play`, `playOrResume`,
   `fadeTo`, `stop`, `pause`, `resume`, `setVolume`, `getVolume`,
   `getDefaultVolume`, `isPlaying`, `isPaused`, `isLooping`.
@@ -185,7 +223,7 @@ scripts compile against behavior the engine cannot provide.
 
 ### Work
 
-1. Resolve every item in the Open Questions section.
+1. Record the answers to the open questions (see Decisions).
 2. Record the exact source and version of the AngelScript runtime.
 3. Produce a final file inventory for the runtime copy and for
    `library/script/`.
@@ -212,37 +250,33 @@ redesign, or defer, plus baseline build results.
 ### Mandatory review stop
 
 **STOP AFTER PHASE 1. Ask the user to review the inventory, public API, and
-answers to the open questions. Do not start Phase 2 without explicit approval.**
+recorded decisions. Do not start Phase 2 without explicit approval.**
 
 ## Phase 2 - Add the Separate AngelScript Library
 
 ### Work
 
-1. Copy the approved AngelScript runtime files into the approved sibling
-   directory.
-2. Preserve the documented standard-string factory change if the exact 2.33.0
-   fork is selected.
-3. Remove copied build outputs and other generated artifacts from the inventory.
-4. Update the AngelScript CMake target for the repository's CMake version and
-   C++26 consuming project without reformatting third-party source.
-5. Select architecture-specific calling-convention sources correctly for
-   x86-64, x86, ARM, AArch64, GCC/Clang, MinGW, and MSVC as applicable.
-6. Add the AngelScript target to the top-level build with a normal CMake target
-   dependency, include paths, and target linking. Prefer `add_subdirectory`
-   and target properties over hard-coded archive paths and an in-source
-   `ExternalProject` build.
-7. Keep the engine's `library` target separate from the third-party
+1. Set `AS_DISABLE_INSTALL` and `add_subdirectory` upstream's
+   `angelscript/angelscript/projects/cmake/` from `gameTemplate/CMakeLists.txt`,
+   with a binary directory under the game's build directory. Do not edit any
+   file under `angelscript/`.
+2. Add a small static target for the four add-ons above, linked to
+   `angelscript`, with `angelscript/add_on/` as its public include path.
+3. Link the add-on target into `library`, so the angelscript include path and
+   library flow through target properties.
+4. Keep the engine's `library` target separate from the third-party
    `angelscript` target.
-8. Build the AngelScript target alone and then build the unchanged game in
-   Debug and Release.
+5. On GCC and Clang, compile both third-party targets with
+   `-fno-strict-aliasing`, which AngelScript's docs require because it
+   type-puns pointers (upstream's CMake file doesn't add it), and silence the
+   `-Wall` warnings in their unmodified source.
+6. Build the AngelScript target alone, then build the unchanged game in Debug
+   and Release.
 
 ### Expected build files
 
-- `angelscript/CMakeLists.txt`
 - `gameTemplate/CMakeLists.txt`
-- possibly `library/CMakeLists.txt` for target-level linkage/includes
-
-The final location depends on the approved answer to Open Question 3.
+- `library/CMakeLists.txt` for target-level linkage
 
 ### Acceptance criteria
 
@@ -266,16 +300,18 @@ integration, and build logs. Do not start Phase 3 without explicit approval.**
 2. Port script-engine creation, diagnostics, module loading, registration,
    context pooling, preparation, execution, suspension, update, group release,
    and shutdown.
-3. Replace old custom smart pointers with explicit RAII ownership that calls
-   the required AngelScript `Release()` operations.
+3. Give `CScriptMgr` `init()` and `cleanup()`, called from `CGame` like
+   `CSoundMgr`; `cleanup()` releases every context and calls
+   `ShutDownAndRelease()` on the engine.
 4. Replace Boost formatting and SDL file operations with current project
    utilities or standard C++ where practical.
-5. Make failure paths compatible with the library's current exception and
-   logging conventions.
+5. Throw `NExcept::CCriticalException` on every failure. The build
+   exception carries all compiler messages, and one
+   `SetTranslateAppExceptionCallback` turns C++ errors raised inside scripts
+   into script exceptions that `executeScript()` rethrows.
 6. Keep script-engine operations on the main thread for the initial version.
-7. Add standard string and array registration. Add dictionary and math only if
-   they are part of the approved first script API.
-8. Decide and implement source-only loading or approved bytecode caching.
+7. Register the string, array, dictionary, and math add-ons.
+8. Load scripts from source only.
 9. Add only the new core `.cpp` files to `library/CMakeLists.txt`.
 10. Add a small runtime smoke test that creates the engine, compiles a trivial
     in-memory module, executes it, and releases all resources.
@@ -306,11 +342,13 @@ Add bindings in dependency order so a failed registration is easy to isolate:
 3. Engine singletons: settings, camera manager, object-data manager, device,
    sound manager, and script manager.
 4. Engine objects: camera and sound.
-5. Individually approved reduced bindings: sprite, custom events, UI control,
-   visual component, and statistics.
+5. Statistics (the `StatCounter` global).
 6. Add registration tests that check every returned AngelScript status code.
 7. Add behavior tests for constructors, operators, methods, default arguments,
    const references, and manager-owned handles.
+8. Add a round-trip test for `CSize`, `CPoint`, and `CColor` through a native
+   (`asCALL_CDECL`) function that takes and returns each by value, so a wrong
+   value-type flag fails a test.
 
 ### Binding safety rules
 
@@ -345,15 +383,16 @@ approval.**
 
 ### Work
 
-1. Register approved add-ons and engine bindings during startup in dependency
-   order.
-2. Load the script list table and initial script groups from the startup state,
-   if script assets are approved for this phase.
-3. Update active script contexts once per game update, not during rendering.
+1. Register add-ons and engine bindings in `CStartUpState` in the order in
+   `angelscript_inventory.md`, on the main thread.
+2. Load the script list table there, and load script groups after
+   `ESE_THREAD_LOAD_COMPLETE`, once the sounds are loaded.
+3. Call `CScriptMgr::update()` once per frame in `CGame::Update()`, and have
+   states update their own `CScriptComponent`s, never during rendering.
 4. Route only approved custom engine events to scripts.
 5. Release state-specific groups when states end.
-6. Clear script contexts and destroy the script engine in a defined order
-   before dependent managers are destroyed.
+6. In `CGame::~CGame()`, call `CScriptMgr::cleanup()` before
+   `CSoundMgr::cleanup()`.
 7. Add one minimal script asset that proves startup loading, function
    preparation, suspension/resumption, and a safe engine binding.
 8. Keep menus in the established GUI architecture and use scripting only as
@@ -363,8 +402,8 @@ approval.**
 ### Likely files
 
 - `source/state/startupstate.*`
-- `source/state/commonstate.*` or the single shared update owner
-- `source/game/game.*` only if custom event routing requires it
+- `source/state/runstate.*`
+- `source/game/game.*`
 - approved files under `data/objects/scripts/`
 - a script list table under the approved runtime-data location
 
@@ -420,64 +459,10 @@ approval.**
 **STOP AFTER PHASE 6. Present the final test evidence and ask the user for
 acceptance. No deferred binding or follow-up feature begins automatically.**
 
-## Open Questions
+## Risks
 
-1. **Reference engine:** Should the exact source be
-   `SDL2-Vulkan-Game-Engine`, as directed by `library/AGENTS.md`, or did
-   "the Vulkan engine" mean `SDL3-Vulkan-Game-Engine`?
-2. **Runtime version:** Should the repository preserve the exact locally
-   modified AngelScript 2.33.0 copy, or may the work upgrade to a current
-   AngelScript release? The safest interpretation of "straight copy" is the
-   exact 2.33.0 copy.
-3. **Runtime location:** Should the separate library be the sibling
-   `SoftwareRenderingEngine/angelscript/`, matching the Vulkan layout? The
-   currently declared writable workspace includes only `gameTemplate/` and
-   `library/`, so writing the sibling directory may require workspace or
-   permission changes during implementation.
-4. **Build method:** Does "add the build instructions to the makefiles" mean
-   editing the CMake source files, with CMake continuing to generate platform
-   makefiles? The recommended integration is `add_subdirectory`, not the
-   reference engine's in-source `ExternalProject` plus hard-coded archive
-   path.
-5. **Third-party fidelity:** Should old Visual Studio project files and every
-   unused add-on be retained for fidelity, or should the copy contain only
-   portable source, headers, documentation, and add-ons required by this
-   engine?
-6. **Initial binding breadth:** Should Phase 4 include the reduced sprite,
-   custom-event, minimal UI-control, and visual-component bindings, or should
-   the first release stop with value types, managers, cameras, and sound?
-7. **Script assets:** Should the first integration also port/adapt any
-   `.as` files and script list tables from the Vulkan game template, or should
-   it include only a new minimal smoke script?
-8. **Bytecode cache:** Should source scripts be compiled on startup initially,
-   or should bytecode save/load options be added to `CSettings` in the first
-   release?
-9. **Threaded scripts:** Is main-thread-only execution acceptable for the
-   first release? The reference `SpawnByThread` path needs a separate
-   thread-safety review and should not be copied blindly.
-10. **Script API naming:** Should script-visible names preserve the old
-    Vulkan API even where current C++ methods use different capitalization,
-    or should the new script API follow the software renderer's current names?
-11. **Error policy:** Should script compile/runtime failures abort startup via
-    `CCriticalException`, or should optional script groups log an error and let
-    the game continue?
-12. **Platform acceptance:** Is Linux Debug/Release validation sufficient for
-    each phase, with Windows validation deferred until a Windows environment is
-    available?
-
-## Main Risks and Mitigations
-
-| Risk | Mitigation |
-| --- | --- |
-| AngelScript 2.33.0 may expose C++26 or modern-compiler issues. | Build the isolated runtime first; keep fixes minimal and separately documented. |
-| Incorrect value-type flags can corrupt arguments or returns. | Verify concrete layouts and add constructor/operator round-trip tests for every value type. |
-| Manager-owned references can dangle in scripts. | Expose non-owning handles only where lifetime is guaranteed and test group/state shutdown order. |
-| Blindly copied bindings can reintroduce SDL, GPU, or physics dependencies. | Enforce the approved inventory and scan includes during each phase. |
-| Script contexts can leak or be released twice. | Use explicit RAII, lifecycle tests, and sanitizer runs. |
-| Threaded script execution can race managers and the AngelScript engine. | Keep first-release execution on the main thread. |
-| Bytecode can become incompatible after binding or runtime changes. | Version or disable the cache initially and fall back to source compilation. |
-| Full menu behavior could be mixed into nodes or minimal UI controls. | Keep menu bindings deferred until the established GUI/menu architecture supplies matching interfaces. |
-| Copying build artifacts can make builds machine-specific. | Copy source only and require clean out-of-source builds. |
+The numbered risk list, with each risk's status, is in
+`angelscript_inventory.md`.
 
 ## Definition of Done
 

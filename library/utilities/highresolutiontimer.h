@@ -25,7 +25,7 @@ public:
     void CalcElapsedTime();
 
     // Get the elapsed time
-    float GetElapsedTime();
+    double GetElapsedTime();
 
     // Get the FPS
     float GetFPS();
@@ -48,7 +48,7 @@ private:
     uint64_t m_lastTime;
 
     // The amount of time that has elapsed between frames
-    float m_elapsedTime;
+    double m_elapsedTime;
 
     // The frames per second
     float m_fps;

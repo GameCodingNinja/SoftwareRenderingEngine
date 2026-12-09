@@ -77,6 +77,9 @@ endif()
 # Add the files to the library
 add_library(library STATIC ${LIBRARY_SOURCES})
 
+# AngelScript and its add-ons, defined by the consuming game's CMakeLists.txt
+target_link_libraries(library PUBLIC angelscript_addons)
+
 # Suppress -Wclass-memaccess for third-party xmlParser.cpp (GCC/Clang only)
 if(NOT MSVC)
     set_source_files_properties(utilities/xmlParser.cpp PROPERTIES COMPILE_FLAGS "-Wno-class-memaccess")

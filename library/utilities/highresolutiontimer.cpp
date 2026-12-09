@@ -53,7 +53,7 @@ static uint64_t GetPerformanceFrequency()
 CHighResTimer::CHighResTimer()
     : m_inverseTimerFrequency(0.0),
       m_lastTime(0),
-      m_elapsedTime(0.0f),
+      m_elapsedTime(0.0),
       m_fps(0.0f)
 {
     // inverse it so that we can do a simple multiplication instead of division
@@ -82,15 +82,15 @@ void CHighResTimer::CalcElapsedTime()
     uint64_t time = GetPerformanceCounter();
 
     // Set the elapsed time
-    m_elapsedTime = (float)((time - m_lastTime) * m_inverseTimerFrequency);
+    m_elapsedTime = (time - m_lastTime) * m_inverseTimerFrequency;
 
     // Set the fps
-    m_fps = 1000.0f / m_elapsedTime;
+    m_fps = (float)(1000.0 / m_elapsedTime);
 
     // Catch any hickups - cap to about 10 fps
-    if( m_elapsedTime > 100.0f )
+    if( m_elapsedTime > 100.0 )
     {
-        m_elapsedTime = 100.0f;
+        m_elapsedTime = 100.0;
     }
 
     // Reset the last time
@@ -102,7 +102,7 @@ void CHighResTimer::CalcElapsedTime()
 /***************************************************************************
 *    desc:  Get the elapsed time
 ****************************************************************************/
-float CHighResTimer::GetElapsedTime()
+double CHighResTimer::GetElapsedTime()
 {
     return m_elapsedTime;
 }
