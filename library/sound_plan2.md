@@ -354,6 +354,20 @@ freeing a referenced group throws; pause/resume during a script keeps timing.
   0–128 volume and `bus` attribute) or fold it into this plan.
 - Update `library/AGENTS.md` and `gameTemplate/AGENTS.md` sound sections.
 - Leave a short note for the AngelScript plan listing the final API to bind.
+- Results:
+  - The sound test state, its `EGS_SOUND_TEST` state, and the title screen's
+    T key are gone. `(level_1)` stays as sample data that nothing loads.
+  - Valgrind isn't installed, so the check used ASan, UBSan, and
+    LeakSanitizer: the game itself (startup, title music streaming, window
+    close), and a harness on the real device that runs init, load, stream
+    crossfades, voices, scripts, free while playing, reload, and shutdown
+    twice. No reports from sound code; the only leaks are inside PipeWire's
+    ALSA plugin under `snd_pcm_open`.
+  - Linux builds. Howard built and ran Phase 5 on Windows and heard the
+    sounds through WASAPI. Phases 6 and 7 add only portable code (playlists,
+    the manager, and docs) and are not yet built on Windows.
+  - The AngelScript note is the "Sound API to bind" section in
+    `gameTemplate/angelscript_plan.md`.
 
 **Review stop.**
 

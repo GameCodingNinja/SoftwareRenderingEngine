@@ -133,4 +133,6 @@ Decisions already made
   fight ends, the end script keeps holding the level music, so pausing that
   group's looping sounds also pauses the level music.
 
-There are no open questions left. Steps 1 to 6 are done.
+There are no open questions left. Steps 1 to 7 are done. Windows was tested
+through step 5 (it built, ran, and played sound); steps 6 and 7 only add
+portable code and have not been built on Windows yet.

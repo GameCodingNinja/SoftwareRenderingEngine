@@ -119,8 +119,38 @@ method by method:
 | `scriptsettings.*` | `utilities/settings.*` | Bind only settings present now; exclude Vulkan bytecode flags unless intentionally added. |
 | `scriptdevice.*` | `system/device.*` | Bind supported window operations; resolution changes must still flow through the event loop. |
 | `scriptobjectdatamanager.*` | `objectdata/objectdatamanager.*` | Adapt `LoadGroup`/`FreeGroup` capitalization and current object-data ownership. |
-| `scriptsound.*` | `sound/sound.*`, `sound/playlist.*`, `sound/soundmanager.*` | Rebuild against the custom sound engine, current loop semantics, bus model, and manager-owned object lifetimes. |
+| `scriptsound.*` | `sound/sound.*`, `sound/playlist.*`, `sound/soundmanager.*` | Rebuild against the finished sound API below: `bool loop`, 0–1 volumes, sound types, and manager-owned object lifetimes. |
 | `scriptstatcounter.*` | `utilities/statcounter.*` | Port only useful public counters; do not invent access to private statistics. |
+
+#### Sound API to bind
+
+The sound work in `library/sound_plan2.md` is finished. Bind this API, not
+the SDL3-Vulkan engine's:
+
+- `CSoundMgr` by group and ID: `play(group, id, loop, resetVolume)`, `pause`,
+  `resume`, `stop`, `setVolume`, `getVolume`, `fadeTo(group, id, volume, ms,
+  endAction)`, `isPlaying`, `isPaused`. On a playlist ID they act on the sound
+  it played last; `play()` plays its next sound. On a script playlist
+  (`together`/`inOrder`), `play`, `pause`, `resume`, `stop`, `isPlaying`, and
+  `isPaused` act on the script, and `setVolume`, `getVolume`, and `fadeTo`
+  throw.
+- `CSoundMgr` groups: `loadGroup`, `freeGroup`, `isGroupLoaded`, `stopGroup`,
+  `pauseLoopingSounds`, `resumeLoopingSounds`.
+- `CSoundMgr` channels: `playOnChannel(channel, sound, ms, fromEndAction,
+  loop, reset)`, `getChannelSound`, `setChannelSound`, `clearChannelMemory`,
+  and `crossfade(from, to, ms, fromEndAction, loop)`.
+- `CSoundMgr` switches and global control: `setEnabled`/`isEnabled`,
+  `setTypeEnabled`/`isTypeEnabled`, `pauseType`, `resumeType`, `stopType`,
+  `stopAllSound`, `pauseAll`, `resumeAll`, and the music stream controls
+  `isStreamPlaying`, `isStreamPaused`, `stopStream`, `pauseStream`,
+  `resumeStream`.
+- `CSound` handles from `getSound(group, id)`: `play`, `playOrResume`,
+  `fadeTo`, `stop`, `pause`, `resume`, `setVolume`, `getVolume`,
+  `getDefaultVolume`, `isPlaying`, `isPaused`, `isLooping`.
+- Enums: `NDefs::EMixBus` (music, ambient, dialog, effect) and
+  `NDefs::ESoundFadeEnd` (none, pause, stop).
+- Volumes are 0–1 floats and times are milliseconds. `CSound` references
+  point into manager-owned group maps and become invalid after `freeGroup()`.
 
 ### Bindings that may be useful but need a narrower redesign
 
@@ -289,8 +319,8 @@ Add bindings in dependency order so a failed registration is easy to isolate:
 - Do not expose dangling pointers or references.
 - Cameras obtained from `CCameraMgr` remain references to managed cameras.
 - Sprite and visual handles never outlive their owning node/object data.
-- Sound wrappers respect the custom mixer, current loop-count meaning, and
-  audio-data lifetime.
+- Sound wrappers respect the custom mixer, the `bool loop` meaning, and
+  audio-data lifetime: a `CSound` reference dies with its group.
 - Device bindings do not perform resize work during rendering.
 - Scripts cannot use the node/strategy system as a replacement for menus.
 - A missing method is omitted instead of being silently stubbed.

@@ -131,10 +131,13 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 ## Sound System
 
 - `sound/` is custom engine code with no SDL or SDL_mixer dependency. See
-  `sound_plan.md` for the phased architecture plan.
+  `sound_plan2.md` for the finished design; `sound_plan.md` covers the
+  original device, codec, and mixer work and is superseded where they differ.
 - `CMixEngine` owns an `IAudioDevice`, runs a dedicated audio thread, and mixes
-  Music, Ambient, Voice, and SFX buses with independent volume/enable state plus
-  master volume.
+  one channel pool per sound type (`NDefs::EMixBus`: music, ambient, dialog,
+  effect). It also keeps a volume and enable flag per type and a master
+  volume, which `CSoundMgr` leaves at 1 and on; sound on/off goes through the
+  `CSoundMgr` switches instead.
 - `audiodevicefactory.cpp` selects ALSA on Linux and WASAPI on Windows. ALSA
   device fallback order is `pipewire`, `pulse`, `default`, then `plughw:0,0`.
 - Audio devices own the audio thread. It uses a wait/mix/write loop,
@@ -146,7 +149,8 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `_mm_mul_ps`, `_mm_add_ps`, `_mm_min_ps`, and `_mm_max_ps`.
 - WAV is built in; OGG uses stb_vorbis, MP3 uses minimp3, and FLAC uses dr_flac.
   These dependencies are bundled header-only. `NCodecFactory::load()` detects
-  formats by magic bytes and decodes the whole file.
+  formats by magic bytes and decodes the whole file; streamed sounds use
+  `loadStreamData()` and `openStream()` instead.
 - `CSoundMgr` inherits `CManagerBase` and owns sound data loaded from XML groups.
   `CSound` wraps PCM/stream data, and `CPlayList` supports sequential and random
   playback with anti-repeat shuffle.

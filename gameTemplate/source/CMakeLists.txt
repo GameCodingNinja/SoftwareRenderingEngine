@@ -7,8 +7,7 @@ if(WIN32)
         game/main.cpp
         state/commonstate.cpp
         state/startupstate.cpp
-        state/titlescreenstate.cpp
-        state/soundteststate.cpp )
+        state/titlescreenstate.cpp )
 else()
     add_executable(
         gametemplate
@@ -16,8 +15,7 @@ else()
         game/main.cpp
         state/commonstate.cpp
         state/startupstate.cpp
-        state/titlescreenstate.cpp
-        state/soundteststate.cpp )
+        state/titlescreenstate.cpp )
 endif()
 
 # List all the libraries to link against

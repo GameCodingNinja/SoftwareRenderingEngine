@@ -43,6 +43,16 @@ there rather than in this file.
   `CGame::~CGame()`.
 - Load the sound list table and required groups from `CStartUpState::Load()`.
   Runtime sound data lives in `data/sound/`.
+- `CGame` calls `CSoundMgr::update()` once per frame to run script playlists,
+  and answers window focus loss and gain with `pauseAll()` and `resumeAll()`.
+- Load a group before any group whose playlists use its sounds (for example
+  `(music)` and `(menu)` before `(level_1)`), and free them in the reverse
+  order; `freeGroup()` throws otherwise.
+- `data/settings/settings.cfg` `<sound><channels>` sets the mixer channels per
+  sound type. Ambient and dialog are 0 (unused); raise them before adding
+  sounds of those types.
+- `(level_1)` (`enemySound.lst`) holds the invaders boss music scripts as
+  sample data. Nothing loads it yet.
 
 ## Code Style
 - C++26 standard, no exceptions to this.

@@ -35,7 +35,6 @@
 // Game dependencies
 #include "../state/startupstate.h"
 #include "../state/titlescreenstate.h"
-#include "../state/soundteststate.h"
 #include "softshader.h"
 
 /************************************************************************
@@ -135,9 +134,6 @@ void CGame::DoStateChange()
 
         if( nextState == EGS_TITLE_SCREEN )
             spGameState.reset( new CTitleScreenState );
-
-        else if( nextState == EGS_SOUND_TEST )
-            spGameState.reset( new CSoundTestState );
 
         else
             throw NExcept::CCriticalException("Error Invalid game state",

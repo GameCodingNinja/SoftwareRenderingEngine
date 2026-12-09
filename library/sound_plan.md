@@ -1,5 +1,22 @@
 # Sound System Plan — `library/sound/`
 
+> **Superseded by `sound_plan2.md`.** This plan describes the original
+> device, codec, and mixer work, which still stands. The finished sound system
+> differs from it in these places; where they disagree, `sound_plan2.md` and
+> the code win:
+>
+> - Sounds use `type` (`effect`, `music`, `dialog`, `ambient`), not `bus`.
+>   `voice` and `sfx` are now `dialog` and `effect`.
+> - Volumes are 0–1 floats (`defaultVolume`, `initVolume`), not 0–128.
+> - `play()` takes `bool loop`, not a loop count. XML `loop` is `true`/`false`.
+> - Streams use `<load stream="true">` (compressed files only), not `<stream>`.
+> - There are no per-type volumes and no bus `<bus>` settings. Types have
+>   on/off switches in `CSoundMgr`, in memory only. `settings.cfg` `<sound>`
+>   holds the device values and a `<channels>` count per type, where 0 means
+>   the type is unused.
+> - Each type has its own channel pool; there is no `getNextChannel()`.
+> - There is no PulseAudio backend.
+
 ## Design Philosophy
 
 This sound system is **entirely custom code** — no SDL or SDL_mixer dependency. SDL and SDL_mixer were studied as reference material only, to understand audio concepts (device opening, codec architecture, mixing callbacks, channel management). The actual implementation is our own design, improving upon those patterns:
