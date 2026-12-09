@@ -34,7 +34,7 @@
 
 // Game dependencies
 #include "../state/startupstate.h"
-#include "../state/titlescreenstate.h"
+#include "../state/runstate.h"
 #include "softshader.h"
 
 /************************************************************************
@@ -124,21 +124,9 @@ void CGame::Init()
 ****************************************************************************/
 void CGame::DoStateChange()
 {
+    // The startup state is the only one that changes state
     if( spGameState->DoStateChange() )
-    {
-        // Get the game state we are moving to
-        const EGameState curState = spGameState->GetState();
-
-        // Get the game state we are moving to
-        const EGameState nextState = spGameState->GetNextState();
-
-        if( nextState == EGS_TITLE_SCREEN )
-            spGameState.reset( new CTitleScreenState );
-
-        else
-            throw NExcept::CCriticalException("Error Invalid game state",
-                NGenFunc::FormatString("Next state not valid (cur %d, next %d).\n\n%s\nLine: %d", curState, nextState, __FUNCTION__, __LINE__));
-    }
+        spGameState.reset( new CRunState );
 
 }   // DoStateChange */
 

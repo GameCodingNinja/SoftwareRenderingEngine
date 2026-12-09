@@ -1,40 +1,49 @@
 
 /************************************************************************
-*    FILE NAME:       titlescreenstate.cpp
+*    FILE NAME:       runstate.cpp
 *
-*    DESCRIPTION:     Class template
+*    DESCRIPTION:     CRunState Class State. Runs the game for the
+*                     rest of the session.
 ************************************************************************/
 
 // Physical component dependency
-#include "titlescreenstate.h"
+#include "runstate.h"
 
 // Game lib dependencies
 #include <objectdata/objectdata2d.h>
 #include <objectdata/objectdatamanager.h>
-#include <system/device.h>
 #include <utilities/highresolutiontimer.h>
-#include <utilities/settings.h>
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
+
+/***************************************************************************
+*    desc:  Load the run state assets. Called from the startup state
+*           after the list tables are loaded.
+****************************************************************************/
+void CRunState::Load()
+{
+    // Load all of the meshes and materials in these groups
+    CObjectDataMgr::Instance().LoadGroup( "(run)" );
+    CObjectDataMgr::Instance().LoadGroup( "(3d)" );
+
+    CLightMgr::Instance().LoadGroup( "(default)" );
+
+}   // Load
+
 
 /************************************************************************
 *    desc:  Constructer                                                             
 ************************************************************************/
-CTitleScreenState::CTitleScreenState()
-    : m_background( CObjectDataMgr::Instance().getData( "(title_screen)", "background" ) ),
-      m_background2( CObjectDataMgr::Instance().getData( "(title_screen)", "background2" ) ),
-      m_background3( CObjectDataMgr::Instance().getData( "(title_screen)", "background2" ) ),
-      m_enemy( CObjectDataMgr::Instance().getData( "(title_screen)", "enemy" ) ),
+CRunState::CRunState()
+    : m_background( CObjectDataMgr::Instance().getData( "(run)", "background" ) ),
+      m_background2( CObjectDataMgr::Instance().getData( "(run)", "background2" ) ),
+      m_background3( CObjectDataMgr::Instance().getData( "(run)", "background2" ) ),
+      m_enemy( CObjectDataMgr::Instance().getData( "(run)", "enemy" ) ),
       m_logo( CObjectDataMgr::Instance().getData( "(3d)", "logo" ) ),
       m_cube( CObjectDataMgr::Instance().getData( "(3d)", "cube" ) ),
       m_orthoCam( CCameraMgr::Instance().getDefault() ),
-      m_perspCam( CCameraMgr::Instance().get("3d") ),
-      m_allowStateChange(false)
+      m_perspCam( CCameraMgr::Instance().get("3d") )
 {
-    // Set the game states for this object
-    m_gameState = EGS_TITLE_SCREEN;
-    m_nextState = EGS_GAME_LOAD;
-
     //m_background.setRot( CPoint<float>(0,0,65) );
     //m_background.setPos( CPoint<float>(0,-400,0) );
     //m_background.setPos( CPoint<float>(-400,0,0) );
@@ -58,23 +67,11 @@ CTitleScreenState::CTitleScreenState()
 }	// Constructer
 
 
-/************************************************************************
-*    desc:  Handle events
-************************************************************************/
-void CTitleScreenState::HandleEvent( const CEvent & rEvent )
-{
-    CCommonState::HandleEvent( rEvent );
-
-}   // HandleEvent
-
-
 /***************************************************************************
 *    desc:  Update objects that require them
 ****************************************************************************/
-void CTitleScreenState::Update()
+void CRunState::Update()
 {
-    CCommonState::Update();
-
     const float elapsed = CHighResTimer::Instance().GetElapsedTime();
     //m_background.incRot( CPoint<float>(0,0,0.2f * elapsed) );
 
@@ -87,10 +84,8 @@ void CTitleScreenState::Update()
 /***************************************************************************
 *    desc:  Transform the game objects
 ****************************************************************************/
-void CTitleScreenState::Transform()
+void CRunState::Transform()
 {
-    CCommonState::Transform();
-
     m_background.transform();
     m_background2.transform();
     m_background3.transform();
@@ -98,17 +93,14 @@ void CTitleScreenState::Transform()
     m_logo.transform();
     m_cube.transform();
 
-}	// Transform */
+}	// Transform
 
 
 /***************************************************************************
 *    desc:  2D/3D Render of game content
 ****************************************************************************/
-void CTitleScreenState::render()
+void CRunState::render()
 {
-    // Render common content (menus, UI, etc.)
-    CCommonState::render();
-
     m_background.render( m_orthoCam );
     m_background2.render( m_orthoCam );
     m_background3.render( m_orthoCam );
@@ -118,26 +110,4 @@ void CTitleScreenState::render()
     m_cube.render( m_perspCam );
 
 }	// Render
-
-
-/***************************************************************************
-*    desc:  Is the state done
-****************************************************************************/
-bool CTitleScreenState::DoStateChange()
-{
-    if( m_allowStateChange )
-    {
-        m_stateMessage.Clear();
-        m_stateMessage.m_nextState = EGS_RUN;
-        m_stateMessage.m_lastState = EGS_TITLE_SCREEN;
-
-        // Unload the object data
-        m_stateMessage.m_groupUnload.push_back("(title_screen)");
-
-        return true;
-    }
-
-    return false;
-
-}	// DoStateChange */
 

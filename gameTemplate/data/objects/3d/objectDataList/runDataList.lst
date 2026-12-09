@@ -26,7 +26,7 @@
 
     <object name="logo">
       <visual>
-          <texture file="data/textures/titleScreen/logo.png"/>
+          <texture file="data/textures/run/logo.png"/>
           <shader name="default"/>
       </visual>
     </object>

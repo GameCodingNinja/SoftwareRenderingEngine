@@ -1,30 +1,34 @@
 
 /************************************************************************
-*    FILE NAME:       titlescreenstate.h
+*    FILE NAME:       runstate.h
 *
-*    DESCRIPTION:     CRunState Class State
+*    DESCRIPTION:     CRunState Class State. Runs the game for the
+*                     rest of the session.
 ************************************************************************/
 
-#ifndef __title_screen_state_h__
-#define __title_screen_state_h__
+#ifndef __run_state_h__
+#define __run_state_h__
 
 // Physical component dependency
-#include "commonstate.h"
+#include "igamestate.h"
 
 // Game lib dependencies
 #include <sprite/sprite.h>
 #include <common/camera.h>
 
 
-class CTitleScreenState : public CCommonState
+class CRunState : public iGameState
 {
 public:
 
+    // Load the run state assets. Called from the startup state.
+    static void Load();
+
     // Constructor
-    CTitleScreenState();
+    CRunState();
 
     // Destructor
-    virtual ~CTitleScreenState(){};
+    virtual ~CRunState(){};
 
     // Transform the game objects
     void Transform();
@@ -35,15 +39,9 @@ public:
     // 2D/3D Render of game content
     void render();
 
-    // Is the state done
-    bool DoStateChange();
-
-    // Handle events
-    virtual void HandleEvent( const CEvent & rEvent );
-
 private:
 
-    // title screen background
+    // Run state sprites
     CSprite m_background;
     CSprite m_background2;
     CSprite m_background3;
@@ -54,11 +52,7 @@ private:
     // Cameras (references to managed cameras so projection rebuilds propagate)
     CCamera & m_orthoCam;
     CCamera & m_perspCam;
-
-    // Allow for the state change
-    bool m_allowStateChange;
 };
 
-#endif  // __title_screen_state_h__
-
+#endif  // __run_state_h__
 

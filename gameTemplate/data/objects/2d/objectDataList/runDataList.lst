@@ -26,19 +26,19 @@
 
     <object name="background">
       <visual>
-          <texture file="data/textures/titleScreen/title_background_small.png"/>
+          <texture file="data/textures/run/title_background_small.png"/>
       </visual>
     </object>
 
     <object name="background2">
       <visual>
-        <texture file="data/textures/titleScreen/title_background_small299.png"/>
+        <texture file="data/textures/run/title_background_small299.png"/>
       </visual>
     </object>
 
     <object name="enemy">
       <visual>
-        <texture file="data/textures/titleScreen/enemy01a.png"/>
+        <texture file="data/textures/run/enemy01a.png"/>
         <shader name="alphaBlend"/>
         <fixedFunction enable="false" blendAlpha="true"/>
       </visual>
@@ -47,4 +47,3 @@
   </objectList>
 
 </objectDataList2D>
-

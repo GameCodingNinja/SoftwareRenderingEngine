@@ -13,7 +13,19 @@ there rather than in this file.
 
 ## Architecture
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
-- **`source/state/`** — Game state machine: `IGameState` interface, `CommonState`, `StartupState`, `TitleScreenState`.
+- **`source/state/`** — Two states, like the JavaScript `gameTemplateSimple`:
+  `CStartUpState` loads the `(startup)` group and draws its logo, then loads
+  the other list tables and the run state's assets (`CRunState::Load()`) on a
+  thread while the game loop keeps drawing. When the thread's
+  `ESE_THREAD_LOAD_COMPLETE` event arrives, it loads the sounds and
+  `CGame::DoStateChange()` swaps to `CRunState`, which runs for the rest of
+  the session. That is the only state change. `iGameState` is the base; there
+  is no CommonState. Add run state assets to `CRunState::Load()` and its
+  content to `CRunState`.
+- The load thread must only load what the main thread doesn't read while it
+  runs: object data, textures, and lights. Sound loads on the main thread
+  because `CSoundMgr::update()` walks the sound groups every frame. Errors on
+  the thread are caught and rethrown from the main thread.
 - **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
 
 ## Strategy and Menu Usage
@@ -41,7 +53,8 @@ there rather than in this file.
   sprite does not retain a pointer to a temporary vector.
 - Initialize `CSoundMgr` in `CGame::CGame()` and call its `cleanup()` in
   `CGame::~CGame()`.
-- Load the sound list table and required groups from `CStartUpState::Load()`.
+- Load the sound list table and required groups in `CStartUpState` when the
+  load thread finishes (`ESE_THREAD_LOAD_COMPLETE`).
   Runtime sound data lives in `data/sound/`.
 - `CGame` calls `CSoundMgr::update()` once per frame to run script playlists,
   and answers window focus loss and gain with `pauseAll()` and `resumeAll()`.

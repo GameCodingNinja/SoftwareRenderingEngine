@@ -1,7 +1,7 @@
 <listTable>
 
   <groupList groupName="(3d)">
-    <file path="data/objects/3d/objectDataList/titleScreenDataList.lst"/>
+    <file path="data/objects/3d/objectDataList/runDataList.lst"/>
   </groupList>
   
 </listTable>
