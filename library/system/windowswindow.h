@@ -47,6 +47,12 @@ public:
     // Set full screen mode
     void SetFullScreen(bool fullscreen) override;
 
+    // Set the windowed size of the client area
+    void SetSize(int width, int height) override;
+
+    // Get the size of the monitor the window is on
+    void GetDesktopSize(int & width, int & height) override;
+
     // Poll native events and push them to the event queue
     void PollEvents() override;
 

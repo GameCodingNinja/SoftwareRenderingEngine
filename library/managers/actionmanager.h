@@ -34,8 +34,12 @@ public:
         return actionMgr;
     }
 
-    // Load the keyboard and mouse mappings. The gamepad section is only read for its action names.
+    // Load the keyboard and mouse mappings, then the player's saved keys from the save file.
+    // The gamepad section is only read for its action names.
     void loadFromFile( const std::string & filePath );
+
+    // Save the player's keys (the configurable player visible bindings) to the save file
+    void saveToFile();
 
     // Get the ID of an action, resolved once so events are tested with a bit check. Throws if unknown.
     int getActionId( const std::string & actionName ) const;
@@ -78,7 +82,7 @@ public:
     // Returns the new name, or empty when the action can't be changed.
     std::string resetAction( NDefs::EDeviceId deviceId, const std::string & actionName, int keyCode, bool & configurable );
 
-    // Reset all the configurable bindings to their defaults
+    // Reset all the configurable bindings to their defaults and save them
     void resetKeyBindingsToDefault();
 
 private:
@@ -110,6 +114,9 @@ private:
 
     // Load the bindings of a playerHidden or playerVisible node
     void loadBindings( const XMLNode & node, SDevice * pDevice, bool visible );
+
+    // Copy the player's saved keys onto the configurable player visible bindings
+    void loadFromSaveFile();
 
     // Get the ID of an action, adding it if it's new
     int addAction( const std::string & actionName );

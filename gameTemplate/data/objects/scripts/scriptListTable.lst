@@ -15,6 +15,11 @@
         <file path="data/objects/scripts/shared_sprite_utilities.as"/>
         <file path="data/objects/scripts/menu.as"/>
         <file path="data/objects/scripts/confirmbtn.as"/>
+        <file path="data/objects/scripts/resolutionbtn.as"/>
+        <file path="data/objects/scripts/fullscreencheckbox.as"/>
+        <file path="data/objects/scripts/deadzoneslider.as"/>
+        <file path="data/objects/scripts/applybtn.as"/>
+        <file path="data/objects/scripts/keybindbtn.as"/>
     </groupList>
 
 </listTable>

@@ -7,6 +7,9 @@
 // Physical component dependency
 #include <utilities/settings.h>
 
+// Game lib dependencies
+#include <utilities/savefile.h>
+
 // Standard lib dependencies
 #include <string>
 #include <cstring>
@@ -20,8 +23,10 @@ CSettings::CSettings() :
     m_size(1024,768),
     m_default_size(1024,768),
     m_nativeAspectRatio(1024.f/768.f),
+    m_resolution(1024,768),
     m_fullScreen(false),
     m_vSync(true),
+    m_gamePadStickDeadZone(0),
     m_viewAngle(45.f),
     m_minZdist(5.f),
     m_maxZdist(1000.f),
@@ -50,14 +55,12 @@ CSettings::~CSettings()
 //
 void CSettings::loadFromXML( const std::string & filePath )
 {
-    m_filePath = filePath;
-
     // this open and parse the XML file:
-    m_mainNode = XMLNode::openFileHelper( filePath.c_str(), "settings" );
+    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "settings" );
 
-    if( !m_mainNode.isEmpty() )
+    if( !mainNode.isEmpty() )
     {
-        const XMLNode displayListNode = m_mainNode.getChildNode("display");
+        const XMLNode displayListNode = mainNode.getChildNode("display");
         if( !displayListNode.isEmpty() )
         {
             // Get the attributes from the "resolution" node
@@ -79,14 +82,18 @@ void CSettings::loadFromXML( const std::string & filePath )
             }
         }
 
-        // Set the native aspect ratio once from the startup resolution
+        // Set the native aspect ratio once from the settings file's resolution.
+        // The player's saved resolution doesn't change the 2D layout.
         m_nativeAspectRatio = m_size.w / m_size.h;
 
-        calcRatio();
-
-        const XMLNode deviceNode = m_mainNode.getChildNode("device");
+        const XMLNode deviceNode = mainNode.getChildNode("device");
         if( !deviceNode.isEmpty() )
         {
+            // Get the gamepad dead zone default
+            const XMLNode joypadNode = deviceNode.getChildNode("joypad");
+            if( !joypadNode.isEmpty() && joypadNode.isAttributeSet("stickDeadZone") )
+                m_gamePadStickDeadZone = std::atoi(joypadNode.getAttribute("stickDeadZone"));
+
             // Get the projection info
             const XMLNode projectionNode = deviceNode.getChildNode("projection");
             if( !projectionNode.isEmpty() )
@@ -117,7 +124,7 @@ void CSettings::loadFromXML( const std::string & filePath )
             }
         }
 
-        const XMLNode soundNode = m_mainNode.getChildNode("sound");
+        const XMLNode soundNode = mainNode.getChildNode("sound");
         if( !soundNode.isEmpty() )
         {
             if( soundNode.isAttributeSet("frequency") )
@@ -146,7 +153,41 @@ void CSettings::loadFromXML( const std::string & filePath )
                     m_effectChannels = std::clamp(std::atoi(channelsNode.getAttribute("effect")), 0, 255);
             }
         }
+
+        // The player's choices in the save file replace the defaults above
+        CSaveFile::Instance().load();
+        loadFromSaveFile();
     }
+
+    // The windowed size the player picks in the settings menu
+    m_resolution = m_size;
+
+    calcRatio();
+}
+
+
+//
+//  DESC: Load the player's choices from the save file
+//
+void CSettings::loadFromSaveFile()
+{
+    const XMLNode displayNode = CSaveFile::Instance().getNode("display");
+    if( !displayNode.isEmpty() )
+    {
+        const int width = displayNode.isAttributeSet("width") ? std::atoi(displayNode.getAttribute("width")) : 0;
+        const int height = displayNode.isAttributeSet("height") ? std::atoi(displayNode.getAttribute("height")) : 0;
+
+        // Keep the default for a size too small to use
+        if( (width >= MIN_WINDOW_SIZE) && (height >= MIN_WINDOW_SIZE) )
+            m_size = CSize<float>( width, height );
+
+        if( displayNode.isAttributeSet("fullscreen") )
+            m_fullScreen = ( std::strcmp( displayNode.getAttribute("fullscreen"), "true" ) == 0 );
+    }
+
+    const XMLNode gamepadNode = CSaveFile::Instance().getNode("gamepad");
+    if( !gamepadNode.isEmpty() && gamepadNode.isAttributeSet("stickDeadZone") )
+        m_gamePadStickDeadZone = std::atoi(gamepadNode.getAttribute("stickDeadZone"));
 }
 
 
@@ -308,6 +349,33 @@ void CSettings::setFullScreen( bool value )
 }
 
 //
+//  DESC: Get/Set the windowed size the player picked. Full screen fills
+//        the desktop instead.
+//
+const CSize<float> & CSettings::getResolution() const
+{
+    return m_resolution;
+}
+
+void CSettings::setResolution( const CSize<float> & size )
+{
+    m_resolution = size;
+}
+
+//
+//  DESC: Get/Set the gamepad stick dead zone, as a percentage
+//
+int CSettings::getGamePadStickDeadZone() const
+{
+    return m_gamePadStickDeadZone;
+}
+
+void CSettings::setGamePadStickDeadZone( int value )
+{
+    m_gamePadStickDeadZone = value;
+}
+
+//
 //  DESC: Get the sound device settings
 //
 int CSettings::getFrequency() const
@@ -357,45 +425,18 @@ NDefs::EProjectionType CSettings::getProjectionType() const
 }
 
 //
-//  DESC: Save the settings file
+//  DESC: Save the player's choices (resolution, full screen, and dead zone)
+//        to the save file. settings.cfg is never written.
 //
 void CSettings::saveSettings()
 {
-    if( !m_mainNode.isEmpty() )
-    {
-        XMLNode displayListNode = m_mainNode.getChildNode("display");
+    XMLNode displayNode = CSaveFile::Instance().replaceNode("display");
+    displayNode.addAttribute( "width", std::to_string((int)m_resolution.w).c_str() );
+    displayNode.addAttribute( "height", std::to_string((int)m_resolution.h).c_str() );
+    displayNode.addAttribute( "fullscreen", m_fullScreen ? "true" : "false" );
 
-        if( !displayListNode.isEmpty() )
-        {
-            // Get the attributes from the "resolution" node
-            XMLNode resolutionNode = displayListNode.getChildNode("resolution");
+    XMLNode gamepadNode = CSaveFile::Instance().replaceNode("gamepad");
+    gamepadNode.addAttribute( "stickDeadZone", std::to_string(m_gamePadStickDeadZone).c_str() );
 
-            {
-                std::string tmpStr = std::to_string(static_cast<int>(m_size.w));
-                resolutionNode.updateAttribute(tmpStr.c_str(), "width", "width");
-
-                tmpStr = std::to_string(static_cast<int>(m_size.h));
-                resolutionNode.updateAttribute(tmpStr.c_str(), "height", "height");
-            }
-
-            {
-                std::string tmpStr = m_fullScreen ? "true" : "false";
-                resolutionNode.updateAttribute(tmpStr.c_str(), "fullscreen", "fullscreen");
-            }
-        }
-
-        XMLNode deviceNode = m_mainNode.getChildNode("device");
-        if( !deviceNode.isEmpty() )
-        {
-            XMLNode backBufferNode = deviceNode.getChildNode("backbuffer");
-            if( !backBufferNode.isEmpty() )
-            {
-                std::string tmpStr = m_vSync ? "true" : "false";
-                backBufferNode.updateAttribute(tmpStr.c_str(), "VSync", "VSync");
-            }
-        }
-
-        // Save the settings file
-        m_mainNode.writeToFile(m_filePath.c_str(), "utf-8");
-    }
+    CSaveFile::Instance().save();
 }

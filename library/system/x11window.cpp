@@ -319,6 +319,38 @@ void CX11Window::SetFullScreen(bool fullscreen)
 
 
 //
+//  DESC: Set the windowed size. The ConfigureNotify sends the resize event.
+//        In full screen the window manager restores the size it saved
+//        when the window left, so the device sets it again after that.
+//
+void CX11Window::SetSize(int width, int height)
+{
+    if( (m_pDisplay != nullptr) && !m_fullscreen )
+    {
+        XResizeWindow(m_pDisplay, m_window, width, height);
+        XFlush(m_pDisplay);
+    }
+}
+
+
+//
+//  DESC: Get the size of the X screen the window is on
+//
+void CX11Window::GetDesktopSize(int & width, int & height)
+{
+    width = 0;
+    height = 0;
+
+    if( m_pDisplay != nullptr )
+    {
+        const int screen = DefaultScreen(m_pDisplay);
+        width = DisplayWidth(m_pDisplay, screen);
+        height = DisplayHeight(m_pDisplay, screen);
+    }
+}
+
+
+//
 //  DESC: Poll native X11 events and push them to the event queue
 //
 void CX11Window::PollEvents()

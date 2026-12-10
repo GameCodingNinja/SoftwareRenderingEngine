@@ -15,6 +15,7 @@ set(LIBRARY_SOURCES
     utilities/statcounter.cpp
     utilities/genfunc.cpp
     utilities/settings.cpp
+    utilities/savefile.cpp
     utilities/highresolutiontimer.cpp
     utilities/timer.cpp
     utilities/xmlParser.cpp
@@ -68,6 +69,8 @@ set(LIBRARY_SOURCES
     gui/uicheckbox.cpp
     gui/uislider.cpp
     gui/uiprogressbar.cpp
+    gui/uiscrollbox.cpp
+    gui/uimeter.cpp
     gui/uicontrolfactory.cpp
     gui/menu.cpp
     gui/menutree.cpp
@@ -83,6 +86,7 @@ set(LIBRARY_SOURCES
     script/scripthighresolutiontimer.cpp
     script/scriptsettings.cpp
     script/scriptdevice.cpp
+    script/scriptactionmanager.cpp
     script/scriptsound.cpp
     script/scriptsprite.cpp
     script/scripttable.cpp

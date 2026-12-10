@@ -67,10 +67,10 @@ public:
     CSize<float> getProjSize() const;
 
     // Convert a window position in pixels to orthographic coordinates
-    CPoint<float> toOrthoCoord( const CPoint<float> & position );
+    CPoint<float> toOrthoCoord( const CPoint<float> & position ) const;
 
     // Convert orthographic coordinates to a window position in pixels
-    CPoint<float> toScreenCoord( const CPoint<float> & position );
+    CPoint<float> toScreenCoord( const CPoint<float> & position ) const;
 
     // Get the rotation matrix
     const CMatrix & getRotMatrix() const final;

@@ -251,7 +251,7 @@ CSize<float> CCamera::getProjSize() const
 //        Uses the aspect-locked 2D display rect, so it accounts for the
 //        letterbox offset and resizes. +Y is up.
 //
-CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
+CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position ) const
 {
     CPoint<float> pos;
 
@@ -268,7 +268,7 @@ CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
 //  DESC: Convert orthographic coordinates to a window position in pixels.
 //        The inverse of toOrthoCoord().
 //
-CPoint<float> CCamera::toScreenCoord( const CPoint<float> & position )
+CPoint<float> CCamera::toScreenCoord( const CPoint<float> & position ) const
 {
     CPoint<float> pos;
 

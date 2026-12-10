@@ -99,8 +99,11 @@ protected:
     virtual void onLeftScroll( const CEvent & rEvent );
     virtual void onRightScroll( const CEvent & rEvent );
 
+    // Handle the mouse move for the sub controls. Returns true when the mouse is over one.
+    virtual bool onSubControlMouseMove( const CEvent & rEvent );
+
     // Deactivate the sub controls
-    void deactivateSubControl();
+    virtual void deactivateSubControl();
 
     // Is this event an action press (not a release)
     static bool isPress( const CEvent & rEvent );

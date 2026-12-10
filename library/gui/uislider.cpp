@@ -102,9 +102,14 @@ void CUISlider::loadFromNode( const XMLNode & node )
 
     const std::string context = getLoadContext();
 
+    // A slider without a range in its data, such as a scroll box's, gets it from code
+    bool rangeInData = false;
+
     const XMLNode settingsNode = node.getChildNode( "settings" );
     if( !settingsNode.isEmpty() )
     {
+        rangeInData = settingsNode.isAttributeSet( "minValue" ) || settingsNode.isAttributeSet( "maxValue" );
+
         NParseHelper::checkAttributes( settingsNode, {"orientation", "minValue", "maxValue", "incValue", "defValue", "displayValueAsInt"}, context );
 
         if( settingsNode.isAttributeSet( "orientation" ) )
@@ -127,7 +132,7 @@ void CUISlider::loadFromNode( const XMLNode & node )
         m_displayValueAsInt = NParseHelper::loadBool( settingsNode, "displayValueAsInt", false, context );
     }
 
-    if( !(m_maxValue > m_minValue) )
+    if( rangeInData && !(m_maxValue > m_minValue) )
     {
         throw NExcept::CCriticalException( "Control Load Error!",
             NGenFunc::FormatString( "A slider needs a maxValue greater than its minValue (%s).\n\n%s\nLine: %d",

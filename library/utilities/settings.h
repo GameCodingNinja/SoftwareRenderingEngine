@@ -25,10 +25,14 @@ public:
         return settings;
     }
 
-    // Save the settings file
+    // The smallest window width or height a save file can set
+    static constexpr int MIN_WINDOW_SIZE = 320;
+
+    // Save the player's choices (resolution, full screen, and dead zone) to the save file
     void saveSettings();
 
-    // Load settings data from xml file
+    // Load settings data from xml file, then the player's choices from the
+    // save file
     void loadFromXML( const std::string & filePath );
 
     // Get game window size
@@ -73,6 +77,14 @@ public:
     bool getFullScreen() const;
     void setFullScreen( bool value );
 
+    // Get/Set the windowed size the player picked. getSize() is the current window size.
+    const CSize<float> & getResolution() const;
+    void setResolution( const CSize<float> & size );
+
+    // Get/Set the gamepad stick dead zone, as a percentage
+    int getGamePadStickDeadZone() const;
+    void setGamePadStickDeadZone( int value );
+
     // Get the sound device settings
     int getFrequency() const;
     int getSoundChannels() const;
@@ -95,13 +107,10 @@ private:
     // Destructor
     virtual ~CSettings();
 
+    // Load the player's choices from the save file
+    void loadFromSaveFile();
+
 private:
-
-    // xml node
-    XMLNode m_mainNode;
-
-    // file path string
-    std::string m_filePath;
 
     // with and height of game window
     CSize<float> m_size;
@@ -122,11 +131,17 @@ private:
     // Native aspect ratio (w/h) from startup resolution — never changes
     float m_nativeAspectRatio;
 
+    // The windowed size the player picked
+    CSize<float> m_resolution;
+
     // Full screen flag loaded from file
     bool m_fullScreen;
 
     // VSync flag
     bool m_vSync;
+
+    // Gamepad stick dead zone, as a percentage
+    int m_gamePadStickDeadZone;
 
     // view angle
     float m_viewAngle;

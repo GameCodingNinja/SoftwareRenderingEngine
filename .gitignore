@@ -18,14 +18,7 @@
 /gameTemplate/gameTemplate.VC.opendb
 /gameTemplate/build/
 /gameTemplate/release/
-
-/invaders/Win32/
-/invaders/AS_DEBUG/
-/invaders/.vs/
-/invaders/invaders.sdf
-/invaders/invaders.VC.opendb
-/invaders/build/
-/invaders/release/
+/gameTemplate/data/saves/
 
 /library/build/
 
@@ -36,9 +29,6 @@
 /Box2D/Win32/
 /Box2D/Box2D.vcxproj.user
 /Box2D/build/
-
-/bulletPhysics/build3/vs2010/Win32/
-/bulletPhysics/build/
 
 /*.user
 /scriptGameTestEnvironment/build/

@@ -62,8 +62,7 @@
         </control>
 
         <!-- Settings Button -->
-        <!-- Disabled until phase 9 adds the settings menu -->
-        <control name="settings_btn" controlType="button" defaultState="disabled">
+        <control name="settings_btn" controlType="button" defaultState="inactive">
             <filePath file="data/objects/2d/menu/control/button_275x55.ctrl"/>
             <position x="0" y="35" z="0"/>
             <fontStringList>
@@ -81,8 +80,7 @@
         </control>
 
         <!-- Key Bindings Button -->
-        <!-- Disabled until phase 9 adds the key bindings menu -->
-        <control name="key_binding_btn" controlType="button" defaultState="disabled">
+        <control name="key_binding_btn" controlType="button" defaultState="inactive">
             <filePath file="data/objects/2d/menu/control/button_275x55.ctrl"/>
             <position x="0" y="-20" z="0"/>
             <fontStringList>

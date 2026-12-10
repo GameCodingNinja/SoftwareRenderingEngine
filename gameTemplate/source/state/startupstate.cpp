@@ -26,6 +26,7 @@
 #include <script/scripthighresolutiontimer.h>
 #include <script/scriptsettings.h>
 #include <script/scriptdevice.h>
+#include <script/scriptactionmanager.h>
 #include <script/scriptsound.h>
 #include <script/scriptsprite.h>
 #include <script/scriptuicontrol.h>
@@ -134,6 +135,7 @@ void CStartUpState::AssetLoad()
         NScriptHighResolutionTimer::Register();
         NScriptSettings::Register();
         NScriptDevice::Register();
+        NScriptActionManager::Register();
         NScriptSound::Register();
         NScriptSprite::Register();
         NScriptUIControl::Register();

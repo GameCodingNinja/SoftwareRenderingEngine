@@ -16,6 +16,8 @@
 #include <gui/uicheckbox.h>
 #include <gui/uislider.h>
 #include <gui/uiprogressbar.h>
+#include <gui/uiscrollbox.h>
+#include <gui/uimeter.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
 #include <script/scriptobject.h>
@@ -48,6 +50,8 @@ namespace NScriptUIControl
     CUICheckBox & asCheckBox( CUIControl & control )     { return as<CUICheckBox>( control, EControlType::CHECK_BOX, "check box" ); }
     CUISlider & asSlider( CUIControl & control )         { return as<CUISlider>( control, EControlType::SLIDER, "slider" ); }
     CUIProgressBar & asProgressBar( CUIControl & control ) { return as<CUIProgressBar>( control, EControlType::PROGRESS_BAR, "progress bar" ); }
+    CUIScrollBox & asScrollBox( CUIControl & control )   { return as<CUIScrollBox>( control, EControlType::SCROLL_BOX, "scroll box" ); }
+    CUIMeter & asMeter( CUIControl & control )           { return as<CUIMeter>( control, EControlType::METER, "meter" ); }
 
     //
     //  DESC: Wrappers
@@ -79,6 +83,17 @@ namespace NScriptUIControl
     float GetSliderPosValue( CUIControl & control )                    { return asSlider( control ).getSliderPosValue(); }
     void SetSliderMinValue( float value, CUIControl & control )        { asSlider( control ).setSliderMinValue( value ); }
     void SetSliderMaxValue( float value, CUIControl & control )        { asSlider( control ).setSliderMaxValue( value ); }
+
+    // Scroll box
+    CUIControl * GetScrollBoxControl( uint index, CUIControl & control ) { return asScrollBox( control ).getScrollBoxControl( index ); }
+
+    // Meter
+    void SetMeterValue( double amount, CUIControl & control )          { asMeter( control ).setMeterValue( amount ); }
+    void StartBangUp( double amount, CUIControl & control )            { asMeter( control ).startBangUp( amount ); }
+    void IncBangUp( double amount, CUIControl & control )              { asMeter( control ).incBangUp( amount ); }
+    void FastBang( CUIControl & control )                              { asMeter( control ).fastBang(); }
+    bool IsBanging( CUIControl & control )                             { return asMeter( control ).isBanging(); }
+    void ClearMeter( CUIControl & control )                            { asMeter( control ).clearMeter(); }
 
 
     //
@@ -139,5 +154,16 @@ namespace NScriptUIControl
         Throw( pEngine->RegisterObjectMethod("uiControl", "float getSliderPosValue() const",           WRAP_OBJ_LAST(GetSliderPosValue),         asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("uiControl", "void setSliderMinValue(float)",             WRAP_OBJ_LAST(SetSliderMinValue),         asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("uiControl", "void setSliderMaxValue(float)",             WRAP_OBJ_LAST(SetSliderMaxValue),         asCALL_GENERIC) );
+
+        // Scroll box. Null when the index is out of range.
+        Throw( pEngine->RegisterObjectMethod("uiControl", "uiControl @ getScrollBoxControl(uint)",     WRAP_OBJ_LAST(GetScrollBoxControl),       asCALL_GENERIC) );
+
+        // Meter
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void setMeterValue(double)",                WRAP_OBJ_LAST(SetMeterValue),             asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void startBangUp(double)",                  WRAP_OBJ_LAST(StartBangUp),               asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void incBangUp(double)",                    WRAP_OBJ_LAST(IncBangUp),                 asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void fastBang()",                           WRAP_OBJ_LAST(FastBang),                  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isBanging() const",                    WRAP_OBJ_LAST(IsBanging),                 asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void clearMeter()",                         WRAP_OBJ_LAST(ClearMeter),                asCALL_GENERIC) );
     }
 }

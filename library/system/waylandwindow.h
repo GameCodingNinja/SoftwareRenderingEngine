@@ -27,6 +27,7 @@ struct wl_surface;
 struct wl_seat;
 struct wl_keyboard;
 struct wl_pointer;
+struct wl_output;
 struct xdg_wm_base;
 struct xdg_surface;
 struct xdg_toplevel;
@@ -58,6 +59,12 @@ public:
     // Set full screen mode
     void SetFullScreen(bool fullscreen) override;
 
+    // Set the windowed size of the client area
+    void SetSize(int width, int height) override;
+
+    // Get the size of the output's current mode
+    void GetDesktopSize(int & width, int & height) override;
+
     // Poll native events and push them to the event queue
     void PollEvents() override;
 
@@ -80,6 +87,9 @@ public:
     void OnToplevelConfigure(struct xdg_toplevel* toplevel, int32_t width,
                              int32_t height, struct wl_array* states);
     void OnToplevelClose(struct xdg_toplevel* toplevel);
+
+    // wl_output
+    void OnOutputMode(uint32_t flags, int32_t width, int32_t height);
 
     // wl_keyboard
     void OnKeyboardKey(struct wl_keyboard* keyboard, uint32_t serial,
@@ -105,6 +115,7 @@ private:
     struct wl_seat* m_pSeat;
     struct wl_keyboard* m_pKeyboard;
     struct wl_pointer* m_pPointer;
+    struct wl_output* m_pOutput;
 
     // xdg shell
     struct xdg_wm_base* m_pWmBase;
@@ -123,6 +134,15 @@ private:
     bool m_fullscreen;
     int m_width;
     int m_height;
+
+    // The windowed size the client picks when the compositor leaves it
+    // up to the client, such as after leaving full screen
+    int m_windowedWidth;
+    int m_windowedHeight;
+
+    // The output's current mode. 0 x 0 until the compositor sends it.
+    int m_desktopWidth;
+    int m_desktopHeight;
 
     // Last known mouse position (for relative motion)
     int m_lastMouseX;

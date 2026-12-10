@@ -35,8 +35,12 @@ there rather than in this file.
   thread, so it must not play sounds or touch other main-thread state.
   `data/objects/2d/menu/` holds the menu list table, tree files, `.menu` and
   `.ctrl` files, and `menu_action.list`. `main_menu.cfg` has one tree,
-  `pause_tree`, with the pause and confirmation menus. The `(menu)` script
-  group holds `defs.as`, `uidefs.as`, `menu.as`, and `confirmbtn.as`.
+  `pause_tree`, with the pause, settings, key bindings, and confirmation
+  menus. The `(menu)` script group holds `defs.as`, `uidefs.as`, `menu.as`,
+  `confirmbtn.as`, and the settings and key binding control scripts.
+  The key binding scroll box rows must match the `playerVisible` actions in
+  `controllerMapping.cfg`. Player choices go in the save file
+  `data/saves/save.xml`, never in `settings.cfg`.
 - `CRunState` starts paused behind the pause menu: it activates `pause_tree`
   and transitions it in. Its gameplay updates stop while
   `CMenuMgr::isActive()` and start when the last menu closes. It reopens the

@@ -136,7 +136,6 @@
                     </spriteSheet>
                 </mesh>
                 <shader name="tintAlphaBlend"/>
-                <stencil mode="test_equal" ref="1"/>
             </visual>
             <size width="908" height="40"/>
         </object>
@@ -149,7 +148,6 @@
                     </spriteSheet>
                 </mesh>
                 <shader name="tintAlphaBlend"/>
-                <stencil mode="test_equal" ref="1"/>
             </visual>
             <size width="908" height="40"/>
         </object>

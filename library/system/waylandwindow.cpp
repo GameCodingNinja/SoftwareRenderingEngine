@@ -208,6 +208,35 @@ static void ToplevelWmCapabilities(void* /*data*/, struct xdg_toplevel* /*toplev
 {
 }
 
+// --- wl_output ---
+static void OutputGeometry(void* /*data*/, struct wl_output* /*output*/, int32_t /*x*/, int32_t /*y*/,
+    int32_t /*physicalWidth*/, int32_t /*physicalHeight*/, int32_t /*subpixel*/,
+    const char* /*make*/, const char* /*model*/, int32_t /*transform*/)
+{
+}
+
+static void OutputMode(void* data, struct wl_output* /*output*/, uint32_t flags,
+    int32_t width, int32_t height, int32_t /*refresh*/)
+{
+    static_cast<CWaylandWindow*>(data)->OnOutputMode(flags, width, height);
+}
+
+static void OutputDone(void* /*data*/, struct wl_output* /*output*/)
+{
+}
+
+static void OutputScale(void* /*data*/, struct wl_output* /*output*/, int32_t /*factor*/)
+{
+}
+
+static const struct wl_output_listener outputListener = {
+    OutputGeometry,
+    OutputMode,
+    OutputDone,
+    OutputScale
+};
+
+
 static const struct xdg_toplevel_listener toplevelListener = {
     ToplevelConfigure,
     ToplevelClose,
@@ -387,6 +416,7 @@ CWaylandWindow::CWaylandWindow() :
     m_pSeat(nullptr),
     m_pKeyboard(nullptr),
     m_pPointer(nullptr),
+    m_pOutput(nullptr),
     m_pWmBase(nullptr),
     m_pXdgSurface(nullptr),
     m_pToplevel(nullptr),
@@ -396,6 +426,10 @@ CWaylandWindow::CWaylandWindow() :
     m_fullscreen(false),
     m_width(0),
     m_height(0),
+    m_windowedWidth(0),
+    m_windowedHeight(0),
+    m_desktopWidth(0),
+    m_desktopHeight(0),
     m_lastMouseX(0),
     m_lastMouseY(0),
     m_wheelValue{0.f, 0.f},
@@ -422,6 +456,8 @@ void CWaylandWindow::Create(int width, int height, const char* title)
 {
     m_width = width;
     m_height = height;
+    m_windowedWidth = width;
+    m_windowedHeight = height;
 
     // Connect to the Wayland display
     m_pDisplay = wl_display_connect(nullptr);
@@ -557,6 +593,12 @@ void CWaylandWindow::Destroy()
         m_pSeat = nullptr;
     }
 
+    if( m_pOutput != nullptr )
+    {
+        wl_output_destroy(m_pOutput);
+        m_pOutput = nullptr;
+    }
+
     if( m_pWmBase != nullptr )
     {
         xdg_wm_base_destroy(m_pWmBase);
@@ -652,6 +694,44 @@ void CWaylandWindow::SetFullScreen(bool fullscreen)
 
 
 //
+//  DESC: Set the windowed size. In a floating window the next frame uses
+//        it; in full screen or maximized it's the size to go back to.
+//
+void CWaylandWindow::SetSize(int width, int height)
+{
+    m_windowedWidth = width;
+    m_windowedHeight = height;
+
+    if( (m_upFrameBuffer != nullptr) && !m_fullscreen &&
+        ((width != m_upFrameBuffer->getWidth()) || (height != m_upFrameBuffer->getHeight())) )
+    {
+        m_width = width;
+        m_height = height;
+
+        CEvent event;
+        std::memset(&event, 0, sizeof(event));
+        event.resize.type = EVENT_WINDOW_RESIZE;
+        event.resize.width = width;
+        event.resize.height = height;
+        CEventQueue::Instance().PushEvent(event);
+    }
+
+}
+
+
+//
+//  DESC: Get the size of the output's current mode. 0 x 0 until the
+//        compositor sends it.
+//
+void CWaylandWindow::GetDesktopSize(int & width, int & height)
+{
+    width = m_desktopWidth;
+    height = m_desktopHeight;
+
+}
+
+
+//
 //  DESC: Poll Wayland events and push to the event queue
 //
 void CWaylandWindow::PollEvents()
@@ -727,6 +807,13 @@ void CWaylandWindow::OnRegistryGlobal(struct wl_registry* registry,
             wl_registry_bind(registry, name, &xdg_wm_base_interface, 1));
         xdg_wm_base_add_listener(m_pWmBase, &wmBaseListener, this);
     }
+    else if( (strcmp(interface, wl_output_interface.name) == 0) && (m_pOutput == nullptr) )
+    {
+        // The first output gives the desktop size for the resolution list
+        m_pOutput = static_cast<struct wl_output*>(
+            wl_registry_bind(registry, name, &wl_output_interface, 2));
+        wl_output_add_listener(m_pOutput, &outputListener, this);
+    }
     else if( strcmp(interface, zxdg_decoration_manager_v1_interface.name) == 0 )
     {
         m_pDecorationManager = static_cast<struct zxdg_decoration_manager_v1*>(
@@ -774,13 +861,57 @@ void CWaylandWindow::OnXdgSurfaceConfigure(struct xdg_surface* surface, uint32_t
 //  DESC: xdg_toplevel configure — handle size changes
 //
 void CWaylandWindow::OnToplevelConfigure(struct xdg_toplevel* /*toplevel*/,
-    int32_t width, int32_t height, struct wl_array* /*states*/)
+    int32_t width, int32_t height, struct wl_array* states)
 {
+    // Full screen, maximized, tiled, and a drag resize set the size.
+    // Otherwise the window keeps the size the client picked: a compositor
+    // leaving full screen sends the size it saved, not the one SetSize() set.
+    bool compositorSized = false;
+    bool resizing = false;
+
+    const uint32_t * pState = static_cast<const uint32_t *>(states->data);
+    const size_t stateCount = states->size / sizeof(uint32_t);
+
+    for( size_t i = 0; i < stateCount; ++i )
+    {
+        if( pState[i] == XDG_TOPLEVEL_STATE_RESIZING )
+            resizing = true;
+
+        if( (pState[i] != XDG_TOPLEVEL_STATE_ACTIVATED) && (pState[i] != XDG_TOPLEVEL_STATE_SUSPENDED) )
+            compositorSized = true;
+    }
+
     // If width/height are 0, the compositor is letting us choose
-    if( width > 0 && height > 0 )
+    if( compositorSized && (width > 0) && (height > 0) )
     {
         m_width = width;
         m_height = height;
+
+        // A drag resize is the player picking a new windowed size
+        if( resizing )
+        {
+            m_windowedWidth = width;
+            m_windowedHeight = height;
+        }
+    }
+    else
+    {
+        m_width = m_windowedWidth;
+        m_height = m_windowedHeight;
+    }
+
+}
+
+
+//
+//  DESC: wl_output mode — record the current mode as the desktop size
+//
+void CWaylandWindow::OnOutputMode(uint32_t flags, int32_t width, int32_t height)
+{
+    if( (flags & WL_OUTPUT_MODE_CURRENT) != 0 )
+    {
+        m_desktopWidth = width;
+        m_desktopHeight = height;
     }
 
 }

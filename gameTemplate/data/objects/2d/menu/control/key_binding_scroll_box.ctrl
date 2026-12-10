@@ -35,8 +35,8 @@
 
     <scrollBoxControlList>
 
-        <!-- initial offset -->
-        <position x="0" y="-250" z="0"/>
+        <!-- The first row's offset. The rows go down from it. -->
+        <position x="0" y="250" z="0"/>
         <controlInfo height="50" visibleInScrollBox="11"/>
 
         <!-- Menu Seperator - Menu Navigation -->

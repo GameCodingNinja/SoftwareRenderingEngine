@@ -12,6 +12,7 @@
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
+#include <utilities/savefile.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -24,6 +25,10 @@ namespace
 
     // An action mask has one bit per action
     const size_t MAX_ACTIONS = 64;
+
+    // The save file node and its device children, indexed by EDeviceId
+    const char * SAVE_NODE = "keyBindings";
+    const char * SAVE_DEVICE_NODE[] = { "keyboard", "mouse" };
 }
 
 //
@@ -146,8 +151,73 @@ void CActionMgr::loadFromFile( const std::string & filePath )
     loadBindings( gamepadNode.getChildNode( "playerHidden" ), nullptr, false );
     loadBindings( gamepadNode.getChildNode( "playerVisible" ), nullptr, true );
 
+    loadFromSaveFile();
+
     for( auto & device : m_deviceAry )
         rebuildActionMasks( device );
+}
+
+
+//
+//  DESC: Copy the player's saved keys onto the configurable player visible
+//        bindings. Only those come from the save, so actions, defaults, and
+//        hidden bindings changed in the mapping file since the save still
+//        load. A saved key with no name here is skipped.
+//
+void CActionMgr::loadFromSaveFile()
+{
+    const XMLNode saveNode = CSaveFile::Instance().getNode( SAVE_NODE );
+    if( !saveNode.isEmpty() )
+    {
+        for( size_t deviceId = 0; deviceId < m_deviceAry.size(); ++deviceId )
+        {
+            const XMLNode deviceNode = saveNode.getChildNode( SAVE_DEVICE_NODE[deviceId] );
+            const int count = deviceNode.isEmpty() ? 0 : deviceNode.nChildNode( "actionMap" );
+
+            for( int i = 0; i < count; ++i )
+            {
+                const XMLNode actionNode = deviceNode.getChildNode( "actionMap", i );
+                const char * pAction = actionNode.getAttribute( "action" );
+                const char * pComponentId = actionNode.getAttribute( "componetId" );
+
+                if( (pAction != nullptr) && (pComponentId != nullptr) )
+                {
+                    SBinding * pBinding = findVisibleBinding( NDefs::EDeviceId(deviceId), pAction );
+                    const bool known = (std::strcmp( pComponentId, UNBOUND_KEYCODE_STR_ID ) == 0) ||
+                                       m_deviceAry[deviceId].keyCodeMap.contains( pComponentId );
+
+                    if( (pBinding != nullptr) && pBinding->configurable && known )
+                        pBinding->componentId = pComponentId;
+                }
+            }
+        }
+    }
+}
+
+
+//
+//  DESC: Save the configurable player visible bindings to the save file
+//
+void CActionMgr::saveToFile()
+{
+    XMLNode saveNode = CSaveFile::Instance().replaceNode( SAVE_NODE );
+
+    for( size_t deviceId = 0; deviceId < m_deviceAry.size(); ++deviceId )
+    {
+        XMLNode deviceNode = saveNode.addChild( SAVE_DEVICE_NODE[deviceId] );
+
+        for( const auto & binding : m_deviceAry[deviceId].bindingVec )
+        {
+            if( binding.visible && binding.configurable )
+            {
+                XMLNode actionNode = deviceNode.addChild( "actionMap" );
+                actionNode.addAttribute( "action", m_actionNameVec[binding.actionId].c_str() );
+                actionNode.addAttribute( "componetId", binding.componentId.c_str() );
+            }
+        }
+    }
+
+    CSaveFile::Instance().save();
 }
 
 
@@ -482,7 +552,7 @@ std::string CActionMgr::resetAction( NDefs::EDeviceId deviceId, const std::strin
 
 
 //
-//  DESC: Reset all the configurable bindings to their defaults
+//  DESC: Reset all the configurable bindings to their defaults and save them
 //
 void CActionMgr::resetKeyBindingsToDefault()
 {
@@ -496,4 +566,6 @@ void CActionMgr::resetKeyBindingsToDefault()
 
         rebuildActionMasks( device );
     }
+
+    saveToFile();
 }

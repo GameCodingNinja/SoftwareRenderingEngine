@@ -386,6 +386,56 @@ void CWindowsWindow::SetFullScreen(bool fullscreen)
 
 
 //
+//  DESC: Set the windowed size of the client area. WM_SIZE sends the
+//        resize event. In full screen it changes the saved placement,
+//        so leaving full screen restores to this size.
+//
+void CWindowsWindow::SetSize(int width, int height)
+{
+    if( m_hWnd != nullptr )
+    {
+        const LONG style = m_fullscreen ? m_savedStyle : GetWindowLong(m_hWnd, GWL_STYLE);
+
+        RECT rect = { 0, 0, width, height };
+        AdjustWindowRect(&rect, style, FALSE);
+
+        if( m_fullscreen )
+        {
+            m_savedPlacement.rcNormalPosition.right = m_savedPlacement.rcNormalPosition.left + (rect.right - rect.left);
+            m_savedPlacement.rcNormalPosition.bottom = m_savedPlacement.rcNormalPosition.top + (rect.bottom - rect.top);
+        }
+        else
+        {
+            SetWindowPos(m_hWnd, nullptr, 0, 0, rect.right - rect.left, rect.bottom - rect.top,
+                SWP_NOMOVE | SWP_NOZORDER | SWP_NOOWNERZORDER);
+        }
+    }
+}
+
+
+//
+//  DESC: Get the size of the monitor the window is on
+//
+void CWindowsWindow::GetDesktopSize(int & width, int & height)
+{
+    width = 0;
+    height = 0;
+
+    if( m_hWnd != nullptr )
+    {
+        MONITORINFO mi;
+        mi.cbSize = sizeof(mi);
+
+        if( GetMonitorInfo(MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTOPRIMARY), &mi) )
+        {
+            width = mi.rcMonitor.right - mi.rcMonitor.left;
+            height = mi.rcMonitor.bottom - mi.rcMonitor.top;
+        }
+    }
+}
+
+
+//
 //  DESC: Poll Win32 messages and push to the event queue
 //
 void CWindowsWindow::PollEvents()

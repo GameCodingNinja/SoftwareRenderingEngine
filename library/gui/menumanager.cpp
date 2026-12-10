@@ -364,7 +364,16 @@ void CMenuMgr::handleEvent( const CEvent & rEvent )
 {
     if( rEvent.type < EVENT_USER )
     {
-        if( m_allow && ((rEvent.type == EVENT_MOUSE_MOTION) || (CActionMgr::Instance().getActionMask() != 0)) )
+        // A key binding control turns actions off to capture the next key or
+        // button release. Its event script gets the raw event.
+        if( !CActionMgr::Instance().isAction() )
+        {
+            if( m_allow && isActive() &&
+                (((rEvent.type == EVENT_KEY_UP) && !rEvent.key.repeat) || (rEvent.type == EVENT_MOUSE_BUTTON_UP)) )
+                handleEventForTrees( rEvent );
+        }
+        else if( m_allow && ((rEvent.type == EVENT_MOUSE_MOTION) || (rEvent.type == EVENT_MOUSE_WHEEL) ||
+                             (CActionMgr::Instance().getActionMask() != 0)) )
         {
             NDefs::EActionPress press = NDefs::EAP_IDLE;
 
@@ -381,7 +390,7 @@ void CMenuMgr::handleEvent( const CEvent & rEvent )
             // Checked here so the first input after a menu opens isn't dropped
             else if( isActive() )
             {
-                if( rEvent.type == EVENT_MOUSE_MOTION )
+                if( (rEvent.type == EVENT_MOUSE_MOTION) || (rEvent.type == EVENT_MOUSE_WHEEL) )
                 {
                     handleEventForTrees( rEvent );
                 }

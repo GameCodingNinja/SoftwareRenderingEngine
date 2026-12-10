@@ -51,7 +51,6 @@
             <visual>
                 <mesh genType="font"/>
                 <shader name="tintAlphaBlend"/>
-                <stencil mode="test_equal" ref="1"/>
             </visual>
         </object>
 
@@ -123,16 +122,16 @@
         <object name="key_binding_button_solid">
             <visual>
                 <shader name="solidAlphaBlend"/>
-                <stencil mode="test_equal" ref="1"/>
                 <color r="25" g="54" b="84" a="0.8"/>
             </visual>
             <size width="904" height="36"/>
         </object>
 
+        <!-- An untextured quad mask with no rotation: the scroll box clips its rows to it.
+             A textured mask would need stencil write here and test_equal on the rows. -->
         <object name="key_binding_scroll_box_mask">
             <visual>
                 <shader name="solidAlphaBlend"/>
-                <stencil mode="write" ref="1"/>
                 <color r="1" g="1" b="1" a="1"/>
             </visual>
             <size width="916" height="548"/>

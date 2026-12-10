@@ -84,8 +84,10 @@ deliberately differs from them.
 - Register value types with `asGetTypeTraits<T>()`, never hand-written
   flags. The autowrapper handles at most four arguments; write longer calls
   as generic calls (see `scriptsound.cpp`).
-- `Settings` is read-only to scripts: `settings.cfg` holds static startup
-  values. Player choices such as resolution will go in a separate save file.
+- Scripts can change only the player's choices on `Settings` (full screen,
+  resolution, dead zone); `Settings.saveSettings()` and
+  `ActionMgr.saveToFile()` write them to the save file, never to
+  `settings.cfg`.
 - Sound volumes in scripts are 0 to 1 floats, as in the JavaScript engine.
 
 ## GUI
@@ -93,7 +95,7 @@ deliberately differs from them.
 - The GUI is ported from the Vulkan engine (`library/gui`), with its menu and
   control XML. `gameTemplate/gui_plan.md` holds the design decisions.
 - `CUIControl` is the control base. Label, button, sub control, button list,
-  check box, slider, and progress bar derive from it, as in Vulkan. `NUIControlFactory::create()`
+  check box, slider, progress bar, scroll box, and meter derive from it, as in Vulkan. `NUIControlFactory::create()`
   builds a control from its `controlType`; unknown types throw.
 - Controls and their sprites take the fixed script keys
   `CUIControl::SCRIPT_KEYS`, in `EControlState` order, so a state change
@@ -115,6 +117,14 @@ deliberately differs from them.
   control: unknown types, actions, or states; duplicate names; missing root,
   default, `to_menu`, or `to_tree` targets; bad slider ranges, travel, or
   label formats; bad progress bar ranges or sprite indexes.
+- A scroll box updates, transforms, renders, and sends events to only its
+  rows in view. An untextured, unrotated quad `<stencilMask>` becomes a clip
+  rect, so its rows' object data needs no stencil mode; any other mask
+  writes the stencil buffer and the rows' object data must test it. The
+  wheel scrolls only the box under the mouse.
+- While `CActionMgr::isAction()` is false (a key binding control capturing a
+  key), `CMenuMgr` sends only raw key and mouse button releases to the
+  trees, and a control's event script gets the key or button as its code.
 - Interface (HUD) trees are not ported; a tree with `interfaceTree="true"`
   throws.
 - Script bindings (`uiControl`, `CMenu`, the `MenuMgr` global) keep Vulkan's
@@ -238,8 +248,11 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   per event, before the state sees it; the state then asks
   `wasAction(id, press)` with an ID from `getActionId()`, resolved once
   instead of comparing names per event. At most 64 actions.
-- OS key repeats hit no actions. Rebinding (`resetAction()`) and
-  `resetKeyBindingsToDefault()` change the bindings in memory only.
+- OS key repeats hit no actions. Rebinding (`resetAction()`) changes the
+  bindings in memory; `saveToFile()` saves them, and
+  `resetKeyBindingsToDefault()` saves its reset. Only configurable player
+  visible bindings go in the save file, and `loadFromFile()` copies them back
+  onto the mapping, so mapping file changes still load.
 
 ## Window Resize and Projection
 
@@ -372,7 +385,12 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `fadeTo`. `stopGroup()`, `pauseLoopingSounds()`, and
   `resumeLoopingSounds()` also act on a group's scripts.
 - `settings.cfg` holds only static settings the game reads at startup; never
-  write player choices back to it. Game saves go in a separate file. Its
+  write player choices back to it. `CSaveFile` holds them in
+  `data/saves/save.xml`, which works on every platform.
+  `CSettings::loadFromXML()` reads it after `settings.cfg`; the native aspect
+  ratio still comes from `settings.cfg`. Resolution is the windowed size
+  (`getResolution()`); full screen fills the desktop. A save file of another
+  version starts over. Its
   `<sound>` tag holds the device values (`frequency`, `sound_channels`,
   `chunksize`); its `<channels>` child holds the mixer channel count per type
   (`music`, `ambient`, `dialog`, `effect`). `CMixEngine` sizes its channel

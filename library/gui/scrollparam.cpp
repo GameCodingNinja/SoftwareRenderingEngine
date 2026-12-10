@@ -23,7 +23,8 @@ void CScrollParam::loadFromNode( const XMLNode & node, const std::string & conte
     const XMLNode scrollNode = node.getChildNode( "scroll" );
     if( !scrollNode.isEmpty() )
     {
-        NParseHelper::checkAttributes( scrollNode, {"startDelay", "scrollDelay", "up", "down", "left", "right"}, context );
+        // A scroll box also reads scrollSpeed and pageSpeed
+        NParseHelper::checkAttributes( scrollNode, {"startDelay", "scrollDelay", "up", "down", "left", "right", "scrollSpeed", "pageSpeed"}, context );
 
         m_startDelay = (int)NParseHelper::loadFloat( scrollNode, "startDelay", 0, 1, 100000, context );
         m_scrollDelay = (int)NParseHelper::loadFloat( scrollNode, "scrollDelay", 0, 1, 100000, context );

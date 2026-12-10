@@ -18,6 +18,8 @@
 #include <gui/uicheckbox.h>
 #include <gui/uislider.h>
 #include <gui/uiprogressbar.h>
+#include <gui/uiscrollbox.h>
+#include <gui/uimeter.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -42,7 +44,9 @@ namespace NUIControlFactory
             {"button_list",  &createType<CUIButtonList>},
             {"check_box",    &createType<CUICheckBox>},
             {"slider",       &createType<CUISlider>},
-            {"progress_bar", &createType<CUIProgressBar>}
+            {"progress_bar", &createType<CUIProgressBar>},
+            {"scroll_box",   &createType<CUIScrollBox>},
+            {"meter",        &createType<CUIMeter>}
         };
     }
 

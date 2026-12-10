@@ -22,7 +22,9 @@
         
         <sprite objectName="control_font">
             <font fontName="dejavu_sans_reg_bold_32"/>
-            <position x="-6" y="0" z="0"/>
+            <!-- +Y is up, so the rotation turns the other way than in Vulkan
+                 and the offset moves to the right, as in the JavaScript engine -->
+            <position x="6" y="0" z="0"/>
             <rotation z="90"/>
             <scriptList>
                 <script disable="Control_Disabled" forceUpdate="true"/>

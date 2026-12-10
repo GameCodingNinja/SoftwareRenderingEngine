@@ -321,15 +321,27 @@ bool CUISubControl::onMouseMove( const CEvent & rEvent )
 {
     const bool result = CUIControl::onMouseMove( rEvent );
 
-    bool found = false;
-    for( size_t i = 0; (i < m_subControlVec.size()) && !found; ++i )
-        found = m_subControlVec[i]->onMouseMove( rEvent );
+    const bool found = onSubControlMouseMove( rEvent );
 
     // If the mouse isn't over a sub control, deactivate them
     if( result && !found )
         deactivateSubControl();
 
     return result || found;
+}
+
+
+//
+//  DESC: Handle the mouse move for the sub controls. Returns true when
+//        the mouse is over one.
+//
+bool CUISubControl::onSubControlMouseMove( const CEvent & rEvent )
+{
+    bool found = false;
+    for( size_t i = 0; (i < m_subControlVec.size()) && !found; ++i )
+        found = m_subControlVec[i]->onMouseMove( rEvent );
+
+    return found;
 }
 
 
