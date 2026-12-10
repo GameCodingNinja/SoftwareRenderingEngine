@@ -27,7 +27,7 @@ enum class ENodeType : uint8_t
 };
 
 // UI control subtype (for in-game UI controls attached to sprites, e.g., health bars)
-enum class EControlType : uint8_t
+enum class ENodeControlType : uint8_t
 {
     _NULL_ = 0,
     METER,

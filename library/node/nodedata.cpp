@@ -33,7 +33,7 @@ CNodeData::CNodeData(
         m_parentNodeId(parentNodeId),
         m_userId(userId),
         m_nodeType(ENodeType::_NULL_),
-        m_controlType(EControlType::_NULL_),
+        m_controlType(ENodeControlType::_NULL_),
         m_hasChildrenNodes(false)
 {
     // Does this node have children nodes?
@@ -76,13 +76,13 @@ CNodeData::CNodeData(
         else if( std::strcmp( childNode.getName(), "uiMeter" ) == 0 )
         {
             m_nodeType = ENodeType::UI_CONTROL;
-            m_controlType = EControlType::METER;
+            m_controlType = ENodeControlType::METER;
             break;
         }
         else if( std::strcmp( childNode.getName(), "uiProgressBar" ) == 0 )
         {
             m_nodeType = ENodeType::UI_CONTROL;
-            m_controlType = EControlType::PROGRESS_BAR;
+            m_controlType = ENodeControlType::PROGRESS_BAR;
             break;
         }
     }
@@ -107,7 +107,7 @@ CNodeData::CNodeData(
         m_parentNodeId(defs_DEFAULT_NODE_ID),
         m_userId(defs_DEFAULT_ID),
         m_nodeType(ENodeType::SPRITE),
-        m_controlType(EControlType::_NULL_),
+        m_controlType(ENodeControlType::_NULL_),
         m_hasChildrenNodes(false)
 {
 }
@@ -161,7 +161,7 @@ ENodeType CNodeData::getNodeType() const
 //
 //  DESC: Get the control type
 //
-EControlType CNodeData::getControlType() const
+ENodeControlType CNodeData::getControlType() const
 {
     return m_controlType;
 }

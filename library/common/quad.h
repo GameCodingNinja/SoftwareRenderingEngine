@@ -340,7 +340,7 @@ public:
     //  DESC: Is the point in the Quad
     //  NOTE: Fast but does not work when quad is rotated
     //
-    bool isPointInQuad( float x, float y )
+    bool isPointInQuad( float x, float y ) const
     {
         bool result(false);
         for( int i = 0, j = 3; i < 4; j = i++ )

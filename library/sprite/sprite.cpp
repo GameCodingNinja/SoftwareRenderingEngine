@@ -87,6 +87,15 @@ void CSprite::setFrame( uint index )
 
 
 //
+//  DESC: Is this a font sprite (genType font)
+//
+bool CSprite::isFontSprite() const
+{
+    return (m_pFontComponent != nullptr);
+}
+
+
+//
 //  DESC: Get the frame count and the current frame
 //
 uint CSprite::getFrameCount() const

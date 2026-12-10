@@ -32,6 +32,7 @@
 #include <managers/actionmanager.h>
 #include <sound/soundmanager.h>
 #include <script/scriptmanager.h>
+#include <gui/menumanager.h>
 
 // Game dependencies
 #include "../state/startupstate.h"
@@ -77,8 +78,9 @@ CGame::CGame()
 //
 CGame::~CGame()
 {
-    // Free the state first so its sprites recycle their script contexts
+    // Free the state and the menus first so their sprites recycle their script contexts
     spGameState.reset();
+    CMenuMgr::Instance().clear();
 
     // Shut down the script engine
     CScriptMgr::Instance().cleanup();

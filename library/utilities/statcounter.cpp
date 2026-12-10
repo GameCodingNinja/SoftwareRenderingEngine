@@ -83,7 +83,7 @@ const std::string & CStatCounter::GetStatString()
     m_statStr = NGenFunc::FormatString("fps: %d - scx: %d of %d - vis: %d",// - xObjs: %2% - cObjs: %3% - Shadows: %4% - PlayerPos: %5%x %6%y - Vid Mem Used: %7% megs
                 (int)(m_elapsedFPSCounter / (double)m_cycleCounter),
                 (m_activeContexCounter / m_cycleCounter),
-                m_scriptContexCounter,
+                m_scriptContexCounter.load(),
                 (m_vObjCounter / m_cycleCounter)
                 //% (cObjCounter / m_cycleCounter)
                 //% (shadowCounter / m_cycleCounter)

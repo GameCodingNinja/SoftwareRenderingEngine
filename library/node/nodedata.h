@@ -54,7 +54,7 @@ public:
     ENodeType getNodeType() const;
 
     // Get the control type
-    EControlType getControlType() const;
+    ENodeControlType getControlType() const;
 
     // Does this node have children?
     bool hasChildrenNodes() const;
@@ -95,7 +95,7 @@ private:
     ENodeType m_nodeType;
 
     // Control type of node
-    EControlType m_controlType;
+    ENodeControlType m_controlType;
 
     // Does this node have children nodes?
     bool m_hasChildrenNodes;

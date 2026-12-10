@@ -7,4 +7,12 @@
         <file path="data/objects/scripts/test.as"/>
     </groupList>
 
+    <!-- Menu control scripts. test_menu.as is temporary until phase 7 ports menu.as -->
+    <groupList groupName="(menu)">
+        <file path="data/objects/scripts/uidefs.as"/>
+        <file path="data/objects/scripts/shared_utilities.as"/>
+        <file path="data/objects/scripts/shared_sprite_utilities.as"/>
+        <file path="data/objects/scripts/test_menu.as"/>
+    </groupList>
+
 </listTable>

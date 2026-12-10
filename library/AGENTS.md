@@ -32,7 +32,8 @@ deliberately differs from them.
 - `sprite/`, `node/`, and `objectdata/` implement scene composition and reusable
   object creation data.
 - `managers/` contains singleton-style resource managers.
-- `gui/` is for in-game UI controls; the game menu system remains separate.
+- `gui/` contains the GUI controls and the menu system (`CMenuMgr`, menu
+  trees, menus). See GUI below.
 - `system/` contains platform windows, framebuffers, devices, and events.
 - `sound/` contains the custom audio engine, codecs, and platform backends.
 - `script/` contains the AngelScript manager and the script bindings.
@@ -55,8 +56,9 @@ deliberately differs from them.
   add-ons (`RegisterStdString`, `RegisterScriptArray`,
   `RegisterStdStringUtils`), then calls each `NScript*::Register()` in
   dependency order: globals, value types (size, point, color, bitmask),
-  timers, settings, device, sound, then sprite. The game frees its state
-  before `CScriptMgr::cleanup()` so sprites recycle their contexts first.
+  timers, settings, device, sound, sprite, then uiControl. The game frees its
+  state and calls `CMenuMgr::clear()` before `CScriptMgr::cleanup()` so
+  sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
 - Scripts run on the main thread only. There is no bytecode cache. Script
@@ -81,6 +83,36 @@ deliberately differs from them.
 - `Settings` is read-only to scripts: `settings.cfg` holds static startup
   values. Player choices such as resolution will go in a separate save file.
 - Sound volumes in scripts are 0 to 1 floats, as in the JavaScript engine.
+
+## GUI
+
+- The GUI is ported from the Vulkan engine (`library/gui`), with its menu and
+  control XML. `gameTemplate/gui_plan.md` holds the design decisions.
+- `CUIControl` is the control base. Label, button, sub control, button list,
+  check box, slider, and progress bar derive from it, as in Vulkan. `NUIControlFactory::create()`
+  builds a control from its `controlType`; unknown types throw.
+- Controls and their sprites take the fixed script keys
+  `CUIControl::SCRIPT_KEYS`, in `EControlState` order, so a state change
+  prepares its script by index.
+- Menu events (`NMenuEvent`, from 0x8000) carry no string pointers: a tree or
+  menu target is the CRC16 of its name, transition events carry their
+  `CMenu *` (null from a script means any menu), and control events carry the
+  control, which is only compared. Game state events start at 0x9000.
+- The menu routes `CONTROL_STATE_CHANGE` to its controls' `onStateChange()`;
+  a sub control routes it on to its children.
+- Collision quads are in world coordinates, Y up. Hit tests convert window
+  pixels with the menu camera: `toOrthoCoord(p) - camera.getPos()`.
+- `CMenuMgr` turns actions from `menu_action.list` into menu events, with the
+  action names resolved to `CActionMgr` IDs at load. Call its `handleEvent()`
+  after `CActionMgr::handleEvent()`. Scroll repeat runs in `update()` from
+  the frame time. Only the top menu of a tree, and menus still visible, are
+  updated and transformed; the trees render in one 2D batch.
+- Load errors throw `NExcept::CCriticalException` naming the menu, file, and
+  control: unknown types, actions, or states; duplicate names; missing root,
+  default, `to_menu`, or `to_tree` targets; bad slider ranges, travel, or
+  label formats; bad progress bar ranges or sprite indexes.
+- Interface (HUD) trees are not ported; a tree with `interfaceTree="true"`
+  throws.
 
 ## Node and Strategy Architecture
 

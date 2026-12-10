@@ -14,6 +14,7 @@
 #include <managers/lightmanager.h>
 #include <managers/fontmanager.h>
 #include <managers/actionmanager.h>
+#include <gui/menumanager.h>
 #include <sound/soundmanager.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
@@ -27,8 +28,10 @@
 #include <script/scriptdevice.h>
 #include <script/scriptsound.h>
 #include <script/scriptsprite.h>
+#include <script/scriptuicontrol.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
+#include <utilities/xmlParser.h>
 
 // Game dependencies
 #include "runstate.h"
@@ -40,8 +43,12 @@
 // Standard lib dependencies
 #include <exception>
 
-// State event sent from the load thread when it's done, or when it failed
-constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = EVENT_USER;
+// State event sent from the load thread when it's done, or when it failed.
+// Game state events start at 0x9000, after the menu events; the value matches Vulkan's.
+constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = 0x9003;
+
+// The number of steps AssetLoad() counts, which fill the loading bar
+constexpr int LOAD_STEPS = 7;
 
 //
 //  DESC: Constructer. Load and show the startup screen, then load
@@ -49,6 +56,7 @@ constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = EVENT_USER;
 //
 CStartUpState::CStartUpState()
     : m_orthoCam( CCameraMgr::Instance().getDefault() ),
+      m_loadStep(0),
       m_changeState(false)
 {
     // Load the startup screen assets
@@ -56,6 +64,13 @@ CStartUpState::CStartUpState()
     CObjectDataMgr::Instance().LoadGroup( "(startup)" );
 
     m_upLogo = std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( "(startup)", "logo" ) );
+
+    // The loading bar is part of the startup screen. It has no fonts or
+    // scripts, so it needs no init (the script engine isn't up yet).
+    m_upLoadBar = std::make_unique<CUIProgressBar>( "(startup)" );
+    m_upLoadBar->loadFromNode( XMLNode::openFileHelper( "data/objects/2d/startup/loadingbar.xml", "control" ) );
+    m_upLoadBar->setProgressBarMaxValue( LOAD_STEPS );
+    m_upLoadBar->setProgressBarValue( 0 );
 
     // No actions until the load thread has the key and mouse bindings.
     // CActionMgr::handleEvent() doesn't read the bindings while it's off.
@@ -76,8 +91,9 @@ CStartUpState::~CStartUpState()
     if( m_loadThread.joinable() )
         m_loadThread.join();
 
-    // Free the startup screen assets. The sprite goes before its data.
+    // Free the startup screen assets. The sprites go before their data.
     m_upLogo.reset();
+    m_upLoadBar.reset();
     CObjectDataMgr::Instance().FreeGroup( "(startup)" );
 
 }	// Destructer
@@ -95,9 +111,11 @@ void CStartUpState::AssetLoad()
     {
         // Load the fonts first; menus and text need them
         CFontMgr::Instance().load( "data/textures/fonts/font.lst" );
+        ++m_loadStep;
 
         // Load the key and mouse bindings
         CActionMgr::Instance().loadFromFile( "data/settings/controllerMapping.cfg" );
+        ++m_loadStep;
 
         // Create the script engine and register the bindings in dependency order.
         // Nothing runs a script until this thread is done.
@@ -116,17 +134,30 @@ void CStartUpState::AssetLoad()
         NScriptDevice::Register();
         NScriptSound::Register();
         NScriptSprite::Register();
+        NScriptUIControl::Register();
+        ++m_loadStep;
 
         // Load the list tables
         CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );
         CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );
         CScriptMgr::Instance().LoadListTable( "data/objects/scripts/scriptListTable.lst" );
+        CMenuMgr::Instance().LoadListTable( "data/objects/2d/menu/menuListTable.lst" );
+        ++m_loadStep;
 
         // Build the scripts before the objects whose script lists name them
         CScriptMgr::Instance().loadGroup( "(test)" );
+        CScriptMgr::Instance().loadGroup( "(menu)" );
+        ++m_loadStep;
 
         // Load the run state assets
         CRunState::Load();
+        ++m_loadStep;
+
+        // Load and init the menus. Init prepares the controls' scripts; none
+        // run on the main thread until the load is done.
+        CMenuMgr::Instance().loadMenuAction( "data/objects/2d/menu/menu_action.list" );
+        CMenuMgr::Instance().loadGroup( "(menu)" );
+        ++m_loadStep;
     }
     catch( NExcept::CCriticalException & ex )
     {
@@ -178,11 +209,25 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
 
 
 //
+//  DESC: Set the loading bar from the load thread's progress
+//
+void CStartUpState::Update()
+{
+    const int step = m_loadStep.load();
+
+    if( step != (int)m_upLoadBar->getProgressBarValue() )
+        m_upLoadBar->setProgressBarValue( step );
+
+}   // Update
+
+
+//
 //  DESC: Transform the game objects
 //
 void CStartUpState::Transform()
 {
     m_upLogo->transform();
+    m_upLoadBar->transform();
 
 }	// Transform
 
@@ -193,6 +238,7 @@ void CStartUpState::Transform()
 void CStartUpState::render()
 {
     m_upLogo->render( m_orthoCam );
+    m_upLoadBar->render( m_orthoCam );
 
 }	// Render
 

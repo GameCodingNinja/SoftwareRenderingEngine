@@ -103,6 +103,9 @@ public:
     // do the render
     void render( const CCamera & camera );
 
+    // Is this a font sprite (genType font)
+    bool isFontSprite() const;
+
     // Font sprites only (genType font). These throw for other sprites.
     // Load the font properties and optional fontString from a node's <font> child
     void loadFontPropFromNode( const XMLNode & node );

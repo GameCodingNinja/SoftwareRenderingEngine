@@ -239,6 +239,14 @@ const CMatrix & CCamera::getFinalMatrix() const
 }
 
 //
+//  DESC: Get the orthographic projection size
+//
+CSize<float> CCamera::getProjSize() const
+{
+    return CSize<float>( m_projWidth, m_projHeight );
+}
+
+//
 //  DESC: Convert a window position in pixels to orthographic coordinates.
 //        Uses the aspect-locked 2D display rect, so it accounts for the
 //        letterbox offset and resizes. +Y is up.

@@ -13,12 +13,14 @@
 
 // Game lib dependencies
 #include <sprite/sprite.h>
+#include <gui/uiprogressbar.h>
 #include <common/camera.h>
 
 // Standard lib dependencies
 #include <memory>
 #include <string>
 #include <thread>
+#include <atomic>
 
 class CStartUpState : public iGameState
 {
@@ -32,6 +34,9 @@ public:
 
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
+
+    // Set the loading bar from the load thread's progress
+    void Update() override;
 
     // Transform the game objects
     void Transform() override;
@@ -54,6 +59,12 @@ private:
 
     // Camera (reference to a managed camera so projection rebuilds propagate)
     CCamera & m_orthoCam;
+
+    // Loading bar under the logo
+    std::unique_ptr<CUIProgressBar> m_upLoadBar;
+
+    // Load steps the load thread has finished. The only value that crosses threads.
+    std::atomic<int> m_loadStep;
 
     // Error messages caught on the load thread, rethrown on the main thread
     std::string m_errorTitle;

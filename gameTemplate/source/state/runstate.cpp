@@ -15,6 +15,7 @@
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
 #include <managers/actionmanager.h>
+#include <gui/menumanager.h>
 #include <utilities/genfunc.h>
 #include <softwareRender/softwareRender.h>
 #include <common/fontproperties.h>
@@ -148,6 +149,11 @@ CRunState::CRunState()
         R"x(<script init="Test_LabelInit" group="(test)" prepareOnInit="true" forceUpdate="true"/>)x"
         R"x(<script blink="Test_Blink" group="(test)" prepareOnInit="true"/>)x" );
 
+
+    // Test menu (phase 6). Escape opens pause_tree's default menu.
+    CMenuMgr::Instance().activateTree( "pause_tree" );
+    CMenuMgr::Instance().allow();
+
 }	// Constructer
 
 
@@ -179,6 +185,8 @@ void CRunState::addScripts( CSprite & rSprite, const std::string & scripts )
 //
 void CRunState::HandleEvent( const CEvent & rEvent )
 {
+    CMenuMgr::Instance().handleEvent( rEvent );
+
     const CActionMgr & rActionMgr = CActionMgr::Instance();
     std::string msg;
 
@@ -246,6 +254,8 @@ void CRunState::Update()
     std::snprintf( frameStr, sizeof(frameStr), "Frame %u", ++m_frameCount );
     m_pFrameCounter->createFontString( frameStr );
 
+    CMenuMgr::Instance().update();
+
 }	// Update
 
 
@@ -272,6 +282,8 @@ void CRunState::Transform()
 
     for( auto & sprite : m_textGroup )
         sprite.transform();
+
+    CMenuMgr::Instance().transform();
 
 }	// Transform
 
@@ -315,6 +327,9 @@ void CRunState::render()
         sprite.render( m_orthoCam );
 
     rRender.end2DBatch();
+
+    // The menus draw on top in their own batch
+    CMenuMgr::Instance().render();
 
 }	// Render
 

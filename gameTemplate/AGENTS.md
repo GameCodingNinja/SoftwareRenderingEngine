@@ -14,18 +14,28 @@ there rather than in this file.
 ## Architecture
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
 - **`source/state/`** — Two states, like the JavaScript `gameTemplateSimple`:
-  `CStartUpState` loads the `(startup)` group and draws its logo, then loads
-  the fonts, the other list tables and the run state's assets (`CRunState::Load()`) on a
-  thread while the game loop keeps drawing. When the thread's
-  `ESE_THREAD_LOAD_COMPLETE` event arrives, it loads the sounds and
-  `CGame::DoStateChange()` swaps to `CRunState`, which runs for the rest of
-  the session. That is the only state change. `iGameState` is the base; there
-  is no CommonState. Add run state assets to `CRunState::Load()` and its
-  content to `CRunState`.
+  `CStartUpState` loads the `(startup)` group and draws its logo and loading
+  bar, then loads the fonts, bindings, scripts, the other list tables, the
+  run state's assets (`CRunState::Load()`) and the menus on a thread while
+  the game loop keeps drawing. Its constructor holds only the startup screen,
+  so the logo shows before any loading starts. The thread counts finished
+  steps in a `std::atomic<int>` (`LOAD_STEPS`) and the main thread sets the
+  bar from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
+  (0x9003) event arrives, it loads the sounds and `CGame::DoStateChange()`
+  swaps to `CRunState`, which runs for the rest of the session. That is the
+  only state change. `iGameState` is the base; there is no CommonState. Add
+  run state assets to `CRunState::Load()` and its content to `CRunState`.
 - The load thread must only load what the main thread doesn't read while it
   runs: object data, textures, and lights. Sound loads on the main thread
   because `CSoundMgr::update()` walks the sound groups every frame. Errors on
   the thread are caught and rethrown from the main thread.
+- Menus load and init on the thread. Init prepares the controls' scripts,
+  which is safe because no script runs on the main thread until the load
+  completes. A `prepareOnInit` script with `forceUpdate` runs on the load
+  thread, so it must not play sounds or touch other main-thread state.
+  `data/objects/2d/menu/` holds the menu list table, tree files, `.menu` and
+  `.ctrl` files, and `menu_action.list`. The `test` menus and
+  `scripts/test_menu.as` are temporary until the pause menu (phase 8).
 - **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
 
 ## Strategy and Menu Usage

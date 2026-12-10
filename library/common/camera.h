@@ -11,6 +11,7 @@
 // Game lib dependencies
 #include <common/matrix.h>
 #include <common/defs.h>
+#include <common/size.h>
 
 // Forward Declarations
 struct XMLNode;
@@ -61,6 +62,9 @@ public:
 
     // Get the final matrix
     const CMatrix & getFinalMatrix() const;
+
+    // Get the orthographic projection size
+    CSize<float> getProjSize() const;
 
     // Convert a window position in pixels to orthographic coordinates
     CPoint<float> toOrthoCoord( const CPoint<float> & position );

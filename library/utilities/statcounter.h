@@ -8,6 +8,7 @@
 
 // Standard lib dependencies
 #include <string>
+#include <atomic>
 
 // Game lib dependencies
 #include <utilities/timer.h>
@@ -64,8 +65,9 @@ private:
     // cycle counter. This counter is never reset
     size_t m_cycleCounter;
 
-    // Angle Script contex counter
-    size_t m_scriptContexCounter;
+    // Angle Script contex counter. Atomic because the load thread creates
+    // contexts while the main thread shows the stats.
+    std::atomic<size_t> m_scriptContexCounter;
     size_t m_activeContexCounter;
 
     // Stat string

@@ -60,6 +60,18 @@ set(LIBRARY_SOURCES
     node/node.cpp
     node/nodefactory.cpp
     gui/uicontrol.cpp
+    gui/uilabel.cpp
+    gui/uibutton.cpp
+    gui/scrollparam.cpp
+    gui/uisubcontrol.cpp
+    gui/uibuttonlist.cpp
+    gui/uicheckbox.cpp
+    gui/uislider.cpp
+    gui/uiprogressbar.cpp
+    gui/uicontrolfactory.cpp
+    gui/menu.cpp
+    gui/menutree.cpp
+    gui/menumanager.cpp
     script/scriptmanager.cpp
     script/scriptcomponent.cpp
     script/scriptglobals.cpp
@@ -73,7 +85,8 @@ set(LIBRARY_SOURCES
     script/scriptdevice.cpp
     script/scriptsound.cpp
     script/scriptsprite.cpp
-    script/scripttable.cpp )
+    script/scripttable.cpp
+    script/scriptuicontrol.cpp )
 
 # Linux-only source files
 if(UNIX)

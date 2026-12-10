@@ -13,6 +13,7 @@
 #include <node/nodedatalist.h>
 #include <sprite/sprite.h>
 #include <gui/uicontrol.h>
+#include <gui/uicontrolfactory.h>
 #include <objectdata/objectdatamanager.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -63,14 +64,9 @@ namespace NNodeFactory
         {
             upNode->setType( ENodeType::UI_CONTROL );
 
-            // Create the UI control based on control type
-            auto * pControl = new CUIControl( rNodeData.getGroup() );
-
-            // Load from the XML node
-            pControl->loadFromNode( rNodeData.getXMLNode() );
-
-            // Load transforms
-            pControl->loadTransFromNode( rNodeData.getXMLNode() );
+            // Create the UI control of the node's type. It loads its transforms.
+            const char * pType = (rNodeData.getControlType() == ENodeControlType::PROGRESS_BAR) ? "progress_bar" : "meter";
+            CUIControl * pControl = NUIControlFactory::create( pType, rNodeData.getXMLNode(), rNodeData.getGroup() ).release();
 
             // Init the control
             pControl->init();
