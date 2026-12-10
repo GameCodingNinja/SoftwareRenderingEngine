@@ -43,11 +43,17 @@ public:
     void setColor( const CColor<float> & color ) override;
     const CColor<float> & getColor() const override;
 
+    // Get the object data's color
+    const CColor<float> & getDefaultColor() const override;
+
     // Set the texture from index
     void setTexture( uint index ) override;
 
     // Set the frame from index (3D frames are textures)
     void setFrame( uint index ) override { setTexture( index ); }
+
+    // Get the number of frames (textures)
+    uint getFrameCount() const override;
 
     // Get the texture
     const CTexture * getTexture() const;

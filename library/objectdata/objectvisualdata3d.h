@@ -44,6 +44,9 @@ public:
     // Get the texture
     const CTexture * getTexture( uint index = 0 ) const;
 
+    // Get the number of textures
+    uint getTextureCount() const;
+
     // Get the color
     const CColor<float> & getColor() const;
 

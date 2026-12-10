@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <span>
 
 // Forward declaration(s)
 class asIScriptEngine;
@@ -91,6 +92,17 @@ public:
         const std::string & funcName,
         asIScriptContext * pContext,
         const std::vector<CScriptParam> & paramVec = std::vector<CScriptParam>() );
+
+    // Prepare a function resolved at load, without a name lookup
+    void prepare(
+        asIScriptFunction * pScriptFunc,
+        std::vector<asIScriptContext *> & pContextVec,
+        std::span<const CScriptParam> params = {} );
+
+    void prepare(
+        asIScriptFunction * pScriptFunc,
+        asIScriptContext * pContext,
+        std::span<const CScriptParam> params = {} );
 
     // Prepare the spawn script function to run
     void prepareSpawn( const std::string & funcName, const std::string & group = "" );

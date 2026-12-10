@@ -45,6 +45,11 @@ void CScriptComponent::prepare(
     CScriptMgr::Instance().prepare( group, funcName, m_pContextVec, paramVec );
 }
 
+void CScriptComponent::prepare( asIScriptFunction * pScriptFunc, std::span<const CScriptParam> params )
+{
+    CScriptMgr::Instance().prepare( pScriptFunc, m_pContextVec, params );
+}
+
 
 //
 //  DESC: Update the script

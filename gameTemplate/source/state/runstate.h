@@ -51,6 +51,9 @@ private:
     // Add a GUI test sprite from the (menu) or (run) group
     CSprite & addSprite( std::deque<CSprite> & spriteDeq, const std::string & group, const std::string & name, const CPoint<float> & pos );
 
+    // Load a script test sprite's <script> lines and prepare its init scripts
+    void addScripts( CSprite & rSprite, const std::string & scripts );
+
     // Run state sprites
     CSprite m_background;
     CSprite m_background2;

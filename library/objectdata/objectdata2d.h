@@ -47,10 +47,10 @@ public:
     const CObjectPhysicsData2D & getPhysicsData() const;
 
     // Access functions for the data name
-    const std::string & GetName() const;
+    const std::string & GetName() const override;
 
     // Access functions for the data group
-    const std::string & GetGroup() const;
+    const std::string & GetGroup() const override;
 
     // Access functions for the size
     const CSize<int> & getSize() const;

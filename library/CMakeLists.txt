@@ -71,7 +71,9 @@ set(LIBRARY_SOURCES
     script/scripthighresolutiontimer.cpp
     script/scriptsettings.cpp
     script/scriptdevice.cpp
-    script/scriptsound.cpp )
+    script/scriptsound.cpp
+    script/scriptsprite.cpp
+    script/scripttable.cpp )
 
 # Linux-only source files
 if(UNIX)

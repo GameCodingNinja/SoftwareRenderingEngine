@@ -236,6 +236,15 @@ const CTexture * CObjectVisualData3D::getTexture( uint index ) const
 
 
 //
+//  DESC: Get the number of textures
+//
+uint CObjectVisualData3D::getTextureCount() const
+{
+    return m_textureVec.size();
+}
+
+
+//
 //  DESC: Get the color
 //
 const CColor<float> & CObjectVisualData3D::getColor() const 

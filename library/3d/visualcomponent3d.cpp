@@ -87,6 +87,24 @@ const CColor<float> & CVisualComponent3d::getColor() const
     return m_color;
 }
 
+
+//
+//  DESC: Get the object data's color
+//
+const CColor<float> & CVisualComponent3d::getDefaultColor() const
+{
+    return m_visualData.getColor();
+}
+
+
+//
+//  DESC: Get the number of frames (textures)
+//
+uint CVisualComponent3d::getFrameCount() const
+{
+    return m_visualData.getTextureCount();
+}
+
 //
 //  DESC: Set the texture ID from index
 //

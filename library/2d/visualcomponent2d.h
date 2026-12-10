@@ -43,11 +43,17 @@ public:
     void setColor( const CColor<float> & color ) override;
     const CColor<float> & getColor() const override;
 
+    // Get the object data's color
+    const CColor<float> & getDefaultColor() const override;
+
     // Set the texture from index
     void setTexture( uint index ) override;
 
     // Set the frame from index: a sprite sheet glyph, otherwise a texture
     void setFrame( uint index ) override;
+
+    // Get the number of frames
+    uint getFrameCount() const override;
 
     // Set/get the active lights (no-op for 2D)
     void setLights( const std::vector<CLight> & ) override {}

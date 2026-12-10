@@ -13,9 +13,11 @@
 // Standard lib dependencies
 #include <string>
 #include <vector>
+#include <span>
 
 // Forward declaration(s)
 class asIScriptContext;
+class asIScriptFunction;
 
 class CScriptComponent
 {
@@ -35,6 +37,9 @@ public:
         const std::string & group,
         const std::string & funcName,
         const std::vector<CScriptParam> & paramVec = std::vector<CScriptParam>() );
+
+    // Prepare a function resolved at load, without a name lookup
+    void prepare( asIScriptFunction * pScriptFunc, std::span<const CScriptParam> params = {} );
 
     // Update the script
     void update( const bool forcedUpdate = false );

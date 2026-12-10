@@ -91,6 +91,15 @@ const CColor<float> & CVisualComponent2d::getColor() const
 
 
 //
+//  DESC: Get the object data's color
+//
+const CColor<float> & CVisualComponent2d::getDefaultColor() const
+{
+    return m_visualData.getColor();
+}
+
+
+//
 //  DESC: Set the texture ID from index
 //
 void CVisualComponent2d::setTexture( uint index )
@@ -108,6 +117,15 @@ void CVisualComponent2d::setFrame( uint index )
         m_pVBO = m_visualData.getFrameVBO( index );
     else
         m_pTexture = m_visualData.getTexture( index );
+}
+
+
+//
+//  DESC: Get the number of frames
+//
+uint CVisualComponent2d::getFrameCount() const
+{
+    return m_visualData.getFrameCount();
 }
 
 

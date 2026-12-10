@@ -37,11 +37,17 @@ public:
     virtual void setColor( const CColor<float> & color ) = 0;
     virtual const CColor<float> & getColor() const = 0;
 
+    // Get the object data's color
+    virtual const CColor<float> & getDefaultColor() const = 0;
+
     // Set the texture from index
     virtual void setTexture( uint index ) = 0;
 
     // Set the frame from index: a sprite sheet glyph, otherwise a texture
     virtual void setFrame( uint index ) = 0;
+
+    // Get the number of frames
+    virtual uint getFrameCount() const = 0;
 
     // Set/get the active lights
     virtual void setLights( const std::vector<CLight> & lights ) {};

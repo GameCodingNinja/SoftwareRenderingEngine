@@ -386,46 +386,66 @@ void CScriptMgr::prepare(
     asIScriptContext * pContext,
     const std::vector<CScriptParam> & paramVec )
 {
-    // Get the function pointer
-    asIScriptFunction * pScriptFunc = getPtrToFunc( group, funcName );
+    prepare( getPtrToFunc( group, funcName ), pContext, paramVec );
+}
 
+
+//
+//  DESC: Prepare a function resolved at load, without a name lookup
+//
+void CScriptMgr::prepare(
+    asIScriptFunction * pScriptFunc,
+    std::vector<asIScriptContext *> & pContextVec,
+    std::span<const CScriptParam> params )
+{
+    // Get a context from the script manager pool
+    pContextVec.push_back( getContext() );
+
+    prepare( pScriptFunc, pContextVec.back(), params );
+}
+
+void CScriptMgr::prepare(
+    asIScriptFunction * pScriptFunc,
+    asIScriptContext * pContext,
+    std::span<const CScriptParam> params )
+{
     // Prepare the function to run
     if( pContext->Prepare( pScriptFunc ) < 0 )
     {
         throw NExcept::CCriticalException("Error Preparing Script!",
-            NGenFunc::FormatString("There was an error preparing the script (%s).\n\n%s\nLine: %d", funcName, __FUNCTION__, __LINE__));
+            NGenFunc::FormatString("There was an error preparing the script (%s).\n\n%s\nLine: %d", pScriptFunc->GetName(), __FUNCTION__, __LINE__));
     }
 
     // Pass the parameters to the script function
-    for( size_t i = 0; i < paramVec.size(); ++i )
+    for( size_t i = 0; i < params.size(); ++i )
     {
         int returnVal(0);
 
-        if( paramVec[i].getType() == CScriptParam::EPT_BOOL )
+        if( params[i].getType() == CScriptParam::EPT_BOOL )
         {
-            returnVal = pContext->SetArgByte( i, paramVec[i].get<bool>() );
+            returnVal = pContext->SetArgByte( i, params[i].get<bool>() );
         }
-        else if( paramVec[i].getType() == CScriptParam::EPT_INT )
+        else if( params[i].getType() == CScriptParam::EPT_INT )
         {
-            returnVal = pContext->SetArgDWord( i, paramVec[i].get<int>() );
+            returnVal = pContext->SetArgDWord( i, params[i].get<int>() );
         }
-        else if( paramVec[i].getType() == CScriptParam::EPT_UINT )
+        else if( params[i].getType() == CScriptParam::EPT_UINT )
         {
-            returnVal = pContext->SetArgDWord( i, paramVec[i].get<uint>() );
+            returnVal = pContext->SetArgDWord( i, params[i].get<uint>() );
         }
-        else if( paramVec[i].getType() == CScriptParam::EPT_FLOAT )
+        else if( params[i].getType() == CScriptParam::EPT_FLOAT )
         {
-            returnVal = pContext->SetArgFloat( i, paramVec[i].get<float>() );
+            returnVal = pContext->SetArgFloat( i, params[i].get<float>() );
         }
-        else if( paramVec[i].getType() == CScriptParam::EPT_REG_OBJ )
+        else if( params[i].getType() == CScriptParam::EPT_REG_OBJ )
         {
-            returnVal = pContext->SetArgObject( i, paramVec[i].get<void *>() );
+            returnVal = pContext->SetArgObject( i, params[i].get<void *>() );
         }
 
         if( returnVal < 0 )
         {
             throw NExcept::CCriticalException("Error Setting Script Param!",
-                NGenFunc::FormatString("There was an error setting the script parameter (%s).\n\n%s\nLine: %d", funcName, __FUNCTION__, __LINE__));
+                NGenFunc::FormatString("There was an error setting the script parameter (%s).\n\n%s\nLine: %d", pScriptFunc->GetName(), __FUNCTION__, __LINE__));
         }
     }
 }

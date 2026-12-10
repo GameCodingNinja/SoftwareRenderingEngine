@@ -31,6 +31,7 @@
 #include <managers/shadermanager.h>
 #include <managers/actionmanager.h>
 #include <sound/soundmanager.h>
+#include <script/scriptmanager.h>
 
 // Game dependencies
 #include "../state/startupstate.h"
@@ -76,6 +77,12 @@ CGame::CGame()
 //
 CGame::~CGame()
 {
+    // Free the state first so its sprites recycle their script contexts
+    spGameState.reset();
+
+    // Shut down the script engine
+    CScriptMgr::Instance().cleanup();
+
     // Clean up the sound system before the device is destroyed
     CSoundMgr::Instance().cleanup();
 
@@ -253,6 +260,9 @@ void CGame::Update()
 {
     // Advance timed sound behavior before the state reacts to this frame
     CSoundMgr::Instance().update();
+
+    // Run the scripts the manager owns, such as spawned ones
+    CScriptMgr::Instance().update();
 
     spGameState->Update();
 

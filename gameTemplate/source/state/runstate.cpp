@@ -20,6 +20,7 @@
 #include <common/fontproperties.h>
 #include <common/ivisualcomponent.h>
 #include <common/color.h>
+#include <utilities/xmlParser.h>
 
 // Standard lib dependencies
 #include <cstdio>
@@ -138,6 +139,15 @@ CRunState::CRunState()
     m_pFrameCounter->setFontProperties( CFontProperties("dejavu_sans_bold_50", NDefs::EHA_HORZ_RIGHT) );
     m_pFrameCounter->GetVisualComponent()->setColor( CColor<float>(1, 1, 1, 1) );
 
+    // Scripts: the top button fades and pulses, the second button cycles its
+    // hue, and the "Settings" label gets its text from a script and blinks
+    addScripts( m_pauseMenu[1], R"x(<script fade="Test_FadeAndColor" group="(test)" prepareOnInit="true"/>)x" );
+    addScripts( m_pauseMenu[2], R"x(<script fade="Test_FadeAndColor" group="(test)" prepareOnInit="true"/>)x" );
+    addScripts( m_pauseMenu[3], R"x(<script hue="Test_HueCycle" group="(test)" prepareOnInit="true"/>)x" );
+    addScripts( m_textGroup[1],
+        R"x(<script init="Test_LabelInit" group="(test)" prepareOnInit="true" forceUpdate="true"/>)x"
+        R"x(<script blink="Test_Blink" group="(test)" prepareOnInit="true"/>)x" );
+
 }	// Constructer
 
 
@@ -150,6 +160,17 @@ CSprite & CRunState::addSprite( std::deque<CSprite> & spriteDeq, const std::stri
     rSprite.setPos( pos );
 
     return rSprite;
+}
+
+
+//
+//  DESC: Load a script test sprite's <script> lines and prepare its init scripts
+//
+void CRunState::addScripts( CSprite & rSprite, const std::string & scripts )
+{
+    const std::string xml = "<sprite><scriptList>" + scripts + "</scriptList></sprite>";
+    rSprite.loadScriptFromNode( XMLNode::parseString( xml.c_str(), "sprite" ) );
+    rSprite.prepareOnInit();
 }
 
 
@@ -212,6 +233,13 @@ void CRunState::Update()
 
     m_logo.incRot( CPoint<float>(0, 0.1f * elapsed, 0) );
     m_cube.incRot( CPoint<float>(0.1f * elapsed, 0.1f * elapsed, 0.1f * elapsed) );
+
+    // Run the test sprites' scripts
+    for( auto & sprite : m_pauseMenu )
+        sprite.Update();
+
+    for( auto & sprite : m_textGroup )
+        sprite.Update();
 
     // A new string every frame
     char frameStr[32];

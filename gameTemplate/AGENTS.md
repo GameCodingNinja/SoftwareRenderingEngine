@@ -53,9 +53,16 @@ there rather than in this file.
   sprite does not retain a pointer to a temporary vector.
 - Initialize `CSoundMgr` in `CGame::CGame()` and call its `cleanup()` in
   `CGame::~CGame()`.
-- `CStartUpState` loads `data/settings/controllerMapping.cfg` into
-  `CActionMgr` on the main thread before starting the load thread, because
-  the main thread checks events against the bindings while it runs.
+- Everything that can load on the load thread does, so the logo shows
+  without delay. The load thread creates the script engine, registers the
+  bindings, loads `data/objects/scripts/scriptListTable.lst`, and builds the
+  script groups before the run state's assets. Script files live in
+  `data/objects/scripts/`. The `(test)` group and `test.as` drive the run
+  state's test screen.
+- The load thread loads `data/settings/controllerMapping.cfg` into
+  `CActionMgr`. `CStartUpState` turns actions off with `enableAction(false)`
+  until the load completes, because `CActionMgr::handleEvent()` runs on the
+  main thread for every event and only reads the bindings while actions are on.
 - Load the sound list table and required groups in `CStartUpState` when the
   load thread finishes (`ESE_THREAD_LOAD_COMPLETE`).
   Runtime sound data lives in `data/sound/`.

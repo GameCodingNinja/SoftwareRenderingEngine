@@ -51,14 +51,25 @@ deliberately differs from them.
   script alone. Do not port bindings that only the Vulkan engine's
   script-only `scriptGameTemplate` uses: camera, camera manager, object data
   manager, script manager, stat counter, and the dictionary and math add-ons.
-- Nothing calls the bindings yet. Whoever first needs scripts calls
-  `CScriptMgr::init()`, registers the add-ons (`RegisterStdString`,
-  `RegisterScriptArray`, `RegisterStdStringUtils`), then calls each
-  `NScript*::Register()` in dependency order: globals, value types (size,
-  point, color, bitmask), timers, settings, device, and sound.
+- The game's startup state calls `CScriptMgr::init()`, registers the
+  add-ons (`RegisterStdString`, `RegisterScriptArray`,
+  `RegisterStdStringUtils`), then calls each `NScript*::Register()` in
+  dependency order: globals, value types (size, point, color, bitmask),
+  timers, settings, device, sound, then sprite. The game frees its state
+  before `CScriptMgr::cleanup()` so sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
-- Scripts run on the main thread only. There is no bytecode cache.
+- Scripts run on the main thread only. There is no bytecode cache. Script
+  groups may be built on the load thread, before any object whose script
+  list names them, while nothing runs a script.
+- Objects get scripts from a `<scriptList>` of `<script key="Function"/>`
+  lines with optional `group`, `prepareOnInit`, and `forceUpdate`.
+  `CScriptTable` resolves each function pointer once at load and throws on
+  bad data. Keys the owner passes as fixed keys take the index of their
+  position, so a control can prepare a state's script by index with no
+  string or map lookup; other keys follow in file order. `CSprite` owns a
+  table and a `CScriptComponent`; `CSprite::Update()` runs its scripts, and
+  a script receives the sprite as its one argument.
 - Errors abort with `NExcept::CCriticalException`. A build failure lists
   every compiler message. A C++ exception thrown inside a script becomes a
   script exception through `SetTranslateAppExceptionCallback`, and

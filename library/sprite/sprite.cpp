@@ -19,12 +19,16 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
+// AngelScript lib dependencies
+#include <angelscript.h>
+
 //
 //  DESC: Constructer
 //
 CSprite::CSprite( const iObjectData & objectData )
     : m_objectData( objectData ),
-      m_pFontComponent( nullptr )
+      m_pFontComponent( nullptr ),
+      m_frameIndex( 0 )
 {
     if( objectData.Is2D() )
     {
@@ -57,10 +61,11 @@ CSprite::~CSprite()
 }
 
 //
-//  DESC: Update the sprite
+//  DESC: Run the sprite's active scripts
 //
 void CSprite::Update()
 {
+    m_scriptComponent.update();
 }
 
 //
@@ -77,6 +82,184 @@ void CSprite::setLights( const std::vector<CLight> & lights )
 void CSprite::setFrame( uint index )
 {
     m_upVisualComponent->setFrame( index );
+    m_frameIndex = index;
+}
+
+
+//
+//  DESC: Get the frame count and the current frame
+//
+uint CSprite::getFrameCount() const
+{
+    return m_upVisualComponent->getFrameCount();
+}
+
+uint CSprite::getCurrentFrame() const
+{
+    return m_frameIndex;
+}
+
+
+//
+//  DESC: Set/Get the color
+//
+void CSprite::setColor( const CColor<float> & color )
+{
+    m_upVisualComponent->setColor( color );
+}
+
+void CSprite::setColor( float r, float g, float b, float a )
+{
+    m_upVisualComponent->setColor( CColor<float>( r, g, b, a ) );
+}
+
+const CColor<float> & CSprite::getColor() const
+{
+    return m_upVisualComponent->getColor();
+}
+
+
+//
+//  DESC: Set the color back to the object data's color, or get that color
+//
+void CSprite::setDefaultColor()
+{
+    m_upVisualComponent->setColor( m_upVisualComponent->getDefaultColor() );
+}
+
+const CColor<float> & CSprite::getDefaultColor() const
+{
+    return m_upVisualComponent->getDefaultColor();
+}
+
+
+//
+//  DESC: Set/Get the alpha. A value over 1.5 is 0-255. The alpha stops
+//        at the object data's alpha unless allowToExceed.
+//
+void CSprite::setAlpha( float alpha, bool allowToExceed )
+{
+    if( alpha > 1.5f )
+        alpha *= defs_RGB_TO_DEC;
+
+    const float defaultAlpha = getDefaultAlpha();
+    if( !allowToExceed && (alpha > defaultAlpha) )
+        alpha = defaultAlpha;
+
+    CColor<float> color = m_upVisualComponent->getColor();
+    color.a = alpha;
+    m_upVisualComponent->setColor( color );
+}
+
+float CSprite::getAlpha() const
+{
+    return m_upVisualComponent->getColor().a;
+}
+
+
+//
+//  DESC: Set the alpha back to the object data's alpha, or get that alpha
+//
+void CSprite::setDefaultAlpha()
+{
+    setAlpha( getDefaultAlpha() );
+}
+
+float CSprite::getDefaultAlpha() const
+{
+    return m_upVisualComponent->getDefaultColor().a;
+}
+
+
+//
+//  DESC: Load the scripts of a node's <scriptList>
+//
+void CSprite::loadScriptFromNode( const XMLNode & node, std::span<const std::string_view> fixedKeys )
+{
+    m_scriptTable.loadFromNode(
+        node,
+        m_objectData.GetGroup(),
+        NGenFunc::FormatString( "sprite %s, %s", m_objectData.GetName(), m_objectData.GetGroup() ),
+        fixedKeys );
+}
+
+
+//
+//  DESC: Prepare the scripts flagged prepareOnInit
+//
+void CSprite::prepareOnInit()
+{
+    for( size_t i = 0; i < m_scriptTable.size(); ++i )
+    {
+        if( m_scriptTable.get( i ).prepareOnInit )
+            prepare( i );
+    }
+}
+
+
+//
+//  DESC: Prepare a script by index or key. Returns false when there's no script.
+//
+bool CSprite::prepare( size_t index )
+{
+    bool result = false;
+
+    if( index < m_scriptTable.size() )
+    {
+        const CScriptTable::SScript & rScript = m_scriptTable.get( index );
+        if( rScript.pFunc != nullptr )
+        {
+            const CScriptParam param( static_cast<void *>(this) );
+            m_scriptComponent.prepare( rScript.pFunc, std::span( &param, 1 ) );
+
+            // Run it once now; a script that doesn't suspend finishes here
+            if( rScript.forceUpdate )
+                m_scriptComponent.update( true );
+
+            result = true;
+        }
+    }
+
+    return result;
+}
+
+bool CSprite::prepare( std::string_view key )
+{
+    const int index = m_scriptTable.find( key );
+
+    return (index >= 0) && prepare( (size_t)index );
+}
+
+
+//
+//  DESC: Stop a script if it's running and recycle it, or also restart it
+//
+bool CSprite::stopAndRecycle( std::string_view key )
+{
+    bool result = false;
+
+    const int index = m_scriptTable.find( key );
+    if( (index >= 0) && (m_scriptTable.get( index ).pFunc != nullptr) )
+    {
+        m_scriptComponent.stopAndRecycle( m_scriptTable.get( index ).pFunc->GetName() );
+        result = true;
+    }
+
+    return result;
+}
+
+bool CSprite::stopAndRestart( std::string_view key )
+{
+    return stopAndRecycle( key ) && prepare( key );
+}
+
+
+//
+//  DESC: Stop all the scripts and recycle them
+//
+void CSprite::resetAndRecycle()
+{
+    m_scriptComponent.resetAndRecycle();
 }
 
 //
