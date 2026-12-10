@@ -44,8 +44,9 @@ public:
     // Create a IBO buffer
     uint * createIBO( const std::string & group, const std::string & name, uint indexData[], int sizeInBytes );
 
-    // Creates and manages the dynamic font indicies IBO
-    uint * CreateDynamicFontIBO( const std::string & group, const std::string & name, unsigned short * pIndexData, int maxIndicies );
+    // Get the IBO all font strings share, grown to hold at least this many indexes.
+    // Growing can move it, so get it again before each draw.
+    uint * CreateDynamicFontIBO( uint indexCount );
 
     // Create a scaled frame from an image (glyph) inside a texture, plus optional extra verts
     float * createScaledFrame( const std::string & group,
@@ -81,6 +82,10 @@ private:
 
     // Map containing a group of VBO handles
     std::map< const std::string, std::map< const std::string, float * > > m_vertexBufMapMap;
+
+    // The IBO all font strings share. Each glyph quad uses the same 6 indexes
+    // offset by 4, so strings only differ in how many they read.
+    std::vector<uint> m_fontIBO;
 
     // Map containing a group of IBO handles
     std::map< const std::string, std::map< const std::string, uint * > > m_indexBufMapMap;

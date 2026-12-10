@@ -61,9 +61,16 @@ private:
     std::deque<CSprite> m_clipGroup;
     std::deque<CSprite> m_maskGroup;
 
+    // Text test: fonts, alignments, multi-line strings, and a string changed every frame
+    std::deque<CSprite> m_textGroup;
+
     // Cameras (references to managed cameras so projection rebuilds propagate)
     CCamera & m_orthoCam;
     CCamera & m_perspCam;
+
+    // The text test string changed every frame
+    CSprite * m_pFrameCounter;
+    uint m_frameCount;
 };
 
 #endif  // __run_state_h__

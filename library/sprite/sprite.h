@@ -12,6 +12,7 @@
 
 // Game lib dependencies
 #include <objectdata/iobjectdata.h>
+#include <common/size.h>
 
 // Standard lib dependencies
 #include <memory>
@@ -22,6 +23,9 @@ class CMatrix;
 class CCamera;
 class CLight;
 class iVisualComponent;
+class CVisualComponentFont;
+class CFontProperties;
+struct XMLNode;
 
 class CSprite : public CObject
 {
@@ -54,13 +58,33 @@ public:
     // do the render
     void render( const CCamera & camera );
 
+    // Font sprites only (genType font). These throw for other sprites.
+    // Load the font properties and optional fontString from a node's <font> child
+    void loadFontPropFromNode( const XMLNode & node );
+
+    // Set the font properties. The next createFontString() rebuilds.
+    void setFontProperties( const CFontProperties & fontProp );
+
+    // Build the string's mesh. Does nothing when nothing changed. A '\n' starts a new line.
+    void createFontString( const std::string & fontString );
+
+    // Get the displayed string and its size
+    const std::string & getFontString() const;
+    const CSize<float> & getFontSize() const;
+
 private:
+
+    // Get the font component. Throws if this isn't a font sprite.
+    CVisualComponentFont & getFontComponent() const;
 
     // The object data
     const iObjectData & m_objectData;
 
     // The visual part of the sprite
     std::unique_ptr<iVisualComponent> m_upVisualComponent;
+
+    // The visual component when this is a font sprite, otherwise null
+    CVisualComponentFont * m_pFontComponent;
 
     // The projection matrix
     const CMatrix m_projectionMatrix;

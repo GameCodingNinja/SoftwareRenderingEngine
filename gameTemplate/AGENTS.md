@@ -15,7 +15,7 @@ there rather than in this file.
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
 - **`source/state/`** — Two states, like the JavaScript `gameTemplateSimple`:
   `CStartUpState` loads the `(startup)` group and draws its logo, then loads
-  the other list tables and the run state's assets (`CRunState::Load()`) on a
+  the fonts, the other list tables and the run state's assets (`CRunState::Load()`) on a
   thread while the game loop keeps drawing. When the thread's
   `ESE_THREAD_LOAD_COMPLETE` event arrives, it loads the sounds and
   `CGame::DoStateChange()` swaps to `CRunState`, which runs for the rest of

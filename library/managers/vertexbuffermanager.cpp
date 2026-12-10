@@ -137,11 +137,34 @@ uint * CVertBufMgr::createIBO( const std::string & group, const std::string & na
 
 
 //
-//  DESC: Create a dynamic font IBO buffer
+//  DESC: Get the IBO all font strings share, grown to hold at least this many
+//        indexes. Growing can move it, so get it again before each draw.
+//  PARAM: uint indexCount - indexes the font string needs (6 per glyph)
 //
-uint * CVertBufMgr::CreateDynamicFontIBO( const std::string & group, const std::string & name, unsigned short * pIndexData, int maxIndicies )
+uint * CVertBufMgr::CreateDynamicFontIBO( uint indexCount )
 {
-    return nullptr;
+    const uint builtQuads = m_fontIBO.size() / 6;
+    const uint neededQuads = (indexCount + 5) / 6;
+
+    if( builtQuads < neededQuads )
+    {
+        m_fontIBO.resize( neededQuads * 6 );
+
+        for( uint quad = builtQuads; quad < neededQuads; ++quad )
+        {
+            uint * pIndex = m_fontIBO.data() + (quad * 6);
+            const uint vert = quad * 4;
+
+            pIndex[0] = vert;
+            pIndex[1] = vert + 1;
+            pIndex[2] = vert + 2;
+            pIndex[3] = vert;
+            pIndex[4] = vert + 3;
+            pIndex[5] = vert + 1;
+        }
+    }
+
+    return m_fontIBO.data();
 }
 
 

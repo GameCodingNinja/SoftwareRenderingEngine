@@ -136,6 +136,14 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   so 1:1 art lands on exact texels.
 - `CCamera::toOrthoCoord()` and `toScreenCoord()` convert between window
   pixels and orthographic coordinates through the aspect-locked display rect.
+- Text: `CFontMgr` loads the fonts in `font.lst` (BMFont `.fnt` + `.png`).
+  A 2D object with genType `font` becomes a `CVisualComponentFont`; drive it
+  through `CSprite::setFontProperties()` or `loadFontPropFromNode()`, then
+  `createFontString()`. A string's glyph quads are one mesh in reused storage,
+  rebuilt only when the string or properties change. All strings share one
+  font IBO (`CVertBufMgr::CreateDynamicFontIBO()`) that grows to the longest
+  string; it can move when it grows, so fonts get it again before each draw. `\n` breaks a line; `|`
+  is an ordinary character.
 
 ## Lighting
 

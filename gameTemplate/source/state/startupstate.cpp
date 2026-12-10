@@ -12,6 +12,7 @@
 #include <objectdata/objectdatamanager.h>
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
+#include <managers/fontmanager.h>
 #include <sound/soundmanager.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
@@ -71,6 +72,9 @@ void CStartUpState::AssetLoad()
 {
     try
     {
+        // Load the fonts first; menus and text need them
+        CFontMgr::Instance().load( "data/textures/fonts/font.lst" );
+
         // Load the list tables
         CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );
         CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );

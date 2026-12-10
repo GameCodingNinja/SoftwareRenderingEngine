@@ -75,7 +75,7 @@ public:
     EStencilMode getStencilMode() const;
     uint8_t getStencilRef() const;
 
-private:
+protected:
 
     // Reference to object visual data
     const CObjectVisualData2D & m_visualData;

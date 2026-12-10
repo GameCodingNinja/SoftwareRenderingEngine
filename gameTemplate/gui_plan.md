@@ -260,14 +260,15 @@ and with and without masks, with screenshots.
 
 ## Phase 3: Fonts and text
 
-- `CFontMgr` (list `font.lst`, `CManagerBase` pattern), `CFont` (BMFont XML:
+- `CFontMgr` (loads Vulkan's `font.lst` directly, as Vulkan does), `CFont` (BMFont XML:
   padding, line height, base, per-glyph rect, offsets, advance), and
   `CVisualComponentFont`.
 - Font properties from `<font fontName>`: horizontal and vertical alignment,
   kerning, space kerning, line wrap width and height.
 - One glyph-quad mesh per string, rebuilt only when the text changes. A real
   newline breaks the line (decision 15).
-- Copy the eight DejaVu fonts the menus use as `.fnt` + `.png` pairs.
+- Copy all 31 Vulkan fonts so games made from the template can choose any;
+  `font.lst` lists only the eleven the menus use.
 
 **Check:** a test screen of several fonts, alignments, a multi-line string,
 and a string changed every frame, with timings.

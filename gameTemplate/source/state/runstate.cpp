@@ -15,6 +15,12 @@
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
 #include <softwareRender/softwareRender.h>
+#include <common/fontproperties.h>
+#include <common/ivisualcomponent.h>
+#include <common/color.h>
+
+// Standard lib dependencies
+#include <cstdio>
 
 //
 //  DESC: Load the run state assets. Called from the startup state
@@ -43,7 +49,9 @@ CRunState::CRunState()
       m_logo( CObjectDataMgr::Instance().getData( "(3d)", "logo" ) ),
       m_cube( CObjectDataMgr::Instance().getData( "(3d)", "cube" ) ),
       m_orthoCam( CCameraMgr::Instance().getDefault() ),
-      m_perspCam( CCameraMgr::Instance().get("3d") )
+      m_perspCam( CCameraMgr::Instance().get("3d") ),
+      m_pFrameCounter( nullptr ),
+      m_frameCount( 0 )
 {
     //m_background.setRot( CPoint<float>(0,0,65) );
     //m_background.setPos( CPoint<float>(0,-400,0) );
@@ -97,6 +105,37 @@ CRunState::CRunState()
     addSprite( m_maskGroup, "(menu)", "key_binding_button_solid", mask + CPoint<float>(0, -60, 0) );
     addSprite( m_maskGroup, "(menu)", "key_binding_button_frame", mask + CPoint<float>(0, -60, 0) );
 
+    // Text: button labels on the pause menu
+    addSprite( m_textGroup, "(menu)", "label_font", menu + CPoint<float>(0, 120, 0) ).setFontProperties( CFontProperties("dejavu_sans_reg_40") );
+    m_textGroup.back().createFontString( "Continue" );
+    addSprite( m_textGroup, "(menu)", "label_font", menu + CPoint<float>(0, 50, 0) ).setFontProperties( CFontProperties("dejavu_sans_reg_40") );
+    m_textGroup.back().createFontString( "Settings" );
+
+    // Text: left, center, and right alignment around the marker line
+    const CPoint<float> align( -330, 380, 0 );
+    CSprite & rMarker = addSprite( m_textGroup, "(menu)", "28x28_button_solid", align + CPoint<float>(0, -60, 0) );
+    rMarker.setScale( CPoint<float>(2.f / 26.f, 180.f / 26.f, 1) );
+    rMarker.GetVisualComponent()->setColor( CColor<float>(1, 1, 1, 1) );
+    addSprite( m_textGroup, "(menu)", "label_font", align ).setFontProperties( CFontProperties("dejavu_sans_bold_45", NDefs::EHA_HORZ_LEFT) );
+    m_textGroup.back().createFontString( "Left aligned" );
+    addSprite( m_textGroup, "(menu)", "label_font", align + CPoint<float>(0, -60, 0) ).setFontProperties( CFontProperties("dejavu_sans_cond_45") );
+    m_textGroup.back().createFontString( "Center aligned" );
+    addSprite( m_textGroup, "(menu)", "label_font", align + CPoint<float>(0, -120, 0) ).setFontProperties( CFontProperties("dejavu_sans_reg_45", NDefs::EHA_HORZ_RIGHT) );
+    m_textGroup.back().createFontString( "Right aligned" );
+
+    // Text: real newlines, and a long line wrapped at 380 pixels
+    addSprite( m_textGroup, "(menu)", "label_font", CPoint<float>(-780, -360, 0) ).setFontProperties( CFontProperties("dejavu_sans_cond_26", NDefs::EHA_HORZ_LEFT) );
+    m_textGroup.back().createFontString( "First line\nThe second line is longer\nThird" );
+    CFontProperties wrapProp( "dejavu_sans_reg_32", NDefs::EHA_HORZ_LEFT, NDefs::EVA_VERT_TOP );
+    wrapProp.m_lineWrapWidth = 380;
+    addSprite( m_textGroup, "(menu)", "label_font", CPoint<float>(-450, -300, 0) ).setFontProperties( wrapProp );
+    m_textGroup.back().createFontString( "This sentence is long enough that it wraps at a space onto more lines." );
+
+    // Text: changed every frame
+    m_pFrameCounter = &addSprite( m_textGroup, "(menu)", "label_font", CPoint<float>(780, 420, 0) );
+    m_pFrameCounter->setFontProperties( CFontProperties("dejavu_sans_bold_50", NDefs::EHA_HORZ_RIGHT) );
+    m_pFrameCounter->GetVisualComponent()->setColor( CColor<float>(1, 1, 1, 1) );
+
 }	// Constructer
 
 
@@ -123,6 +162,11 @@ void CRunState::Update()
     m_logo.incRot( CPoint<float>(0, 0.1f * elapsed, 0) );
     m_cube.incRot( CPoint<float>(0.1f * elapsed, 0.1f * elapsed, 0.1f * elapsed) );
 
+    // A new string every frame
+    char frameStr[32];
+    std::snprintf( frameStr, sizeof(frameStr), "Frame %u", ++m_frameCount );
+    m_pFrameCounter->createFontString( frameStr );
+
 }	// Update
 
 
@@ -147,6 +191,9 @@ void CRunState::Transform()
     for( auto & sprite : m_maskGroup )
         sprite.transform();
 
+    for( auto & sprite : m_textGroup )
+        sprite.transform();
+
 }	// Transform
 
 
@@ -163,17 +210,8 @@ void CRunState::render()
     m_logo.render( m_perspCam );
     m_cube.render( m_perspCam );
 
-    // The GUI test draws render with one strip dispatch per batch
+    // The GUI test draws render with one strip dispatch
     CSoftwareRender & rRender = CSoftwareRender::Instance();
-    rRender.begin2DBatch();
-
-    for( auto & sprite : m_pauseMenu )
-        sprite.render( m_orthoCam );
-
-    for( auto & sprite : m_maskGroup )
-        sprite.render( m_orthoCam );
-
-    rRender.end2DBatch();
 
     // The clip rect is in window pixels, so convert it every frame to follow resizes
     const CPoint<float> clipTopLeft = m_orthoCam.toScreenCoord( CPoint<float>(-180, -80, 0) );
@@ -185,8 +223,19 @@ void CRunState::render()
     for( auto & sprite : m_clipGroup )
         sprite.render( m_orthoCam );
 
-    rRender.end2DBatch();
+    // The clip rect is saved with each triangle, so the batch can go on unclipped
     rRender.clearClipRect();
+
+    for( auto & sprite : m_pauseMenu )
+        sprite.render( m_orthoCam );
+
+    for( auto & sprite : m_maskGroup )
+        sprite.render( m_orthoCam );
+
+    for( auto & sprite : m_textGroup )
+        sprite.render( m_orthoCam );
+
+    rRender.end2DBatch();
 
 }	// Render
 
