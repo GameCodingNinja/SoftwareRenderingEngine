@@ -402,6 +402,11 @@ size_t CUISubControl::getSubControlCount() const
     return m_subControlVec.size();
 }
 
+size_t CUISubControl::size() const
+{
+    return m_subControlVec.size();
+}
+
 
 //
 //  DESC: Set the first inactive control to be active

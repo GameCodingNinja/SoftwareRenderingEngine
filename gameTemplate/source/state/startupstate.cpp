@@ -29,6 +29,8 @@
 #include <script/scriptsound.h>
 #include <script/scriptsprite.h>
 #include <script/scriptuicontrol.h>
+#include <script/scriptmenu.h>
+#include <script/scriptmenumanager.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/xmlParser.h>
@@ -135,6 +137,8 @@ void CStartUpState::AssetLoad()
         NScriptSound::Register();
         NScriptSprite::Register();
         NScriptUIControl::Register();
+        NScriptMenu::Register();
+        NScriptMenuManager::Register();
         ++m_loadStep;
 
         // Load the list tables

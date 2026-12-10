@@ -150,7 +150,7 @@ CRunState::CRunState()
         R"x(<script blink="Test_Blink" group="(test)" prepareOnInit="true"/>)x" );
 
 
-    // Test menu (phase 6). Escape opens pause_tree's default menu.
+    // Test menus until the pause menu (phase 8). Escape opens pause_tree's default menu.
     CMenuMgr::Instance().activateTree( "pause_tree" );
     CMenuMgr::Instance().allow();
 

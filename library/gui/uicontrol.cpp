@@ -120,29 +120,14 @@ void CUIControl::loadFromNode( const XMLNode & node )
     {
         if( actionNode.isAttributeSet( "actionType" ) )
         {
-            const std::string action = actionNode.getAttribute( "actionType" );
-
-            if( action == "to_idle" )
-                m_actionType = EControlActionType::IDLE;
-            else if( action == "to_tree" )
-                m_actionType = EControlActionType::TO_TREE;
-            else if( action == "to_menu" )
-                m_actionType = EControlActionType::TO_MENU;
-            else if( action == "back" )
-                m_actionType = EControlActionType::BACK;
-            else if( action == "close" )
-                m_actionType = EControlActionType::CLOSE;
-            else if( action == "change_focus" )
-                m_actionType = EControlActionType::CHANGE_FOCUS;
-            else if( action == "game_state_change" )
-                m_actionType = EControlActionType::GAME_STATE_CHANGE;
-            else if( action == "quit_game" )
-                m_actionType = EControlActionType::QUIT_GAME;
-            else
+            try
             {
-                throw NExcept::CCriticalException( "Control Load Error!",
-                    NGenFunc::FormatString( "Unknown actionType \"%s\" (%s).\n\n%s\nLine: %d",
-                        action, context, __FUNCTION__, __LINE__ ) );
+                setActionType( actionNode.getAttribute( "actionType" ) );
+            }
+            catch( NExcept::CCriticalException & ex )
+            {
+                throw NExcept::CCriticalException( ex.GetErrorTitle(),
+                    NGenFunc::FormatString( "%s (%s)", ex.GetErrorMsg(), context ) );
             }
         }
 
@@ -837,6 +822,32 @@ void CUIControl::setActionType( EControlActionType value )
     m_actionType = value;
 }
 
+void CUIControl::setActionType( const std::string & value )
+{
+    if( value == "to_idle" )
+        m_actionType = EControlActionType::IDLE;
+    else if( value == "to_tree" )
+        m_actionType = EControlActionType::TO_TREE;
+    else if( value == "to_menu" )
+        m_actionType = EControlActionType::TO_MENU;
+    else if( value == "back" )
+        m_actionType = EControlActionType::BACK;
+    else if( value == "close" )
+        m_actionType = EControlActionType::CLOSE;
+    else if( value == "change_focus" )
+        m_actionType = EControlActionType::CHANGE_FOCUS;
+    else if( value == "game_state_change" )
+        m_actionType = EControlActionType::GAME_STATE_CHANGE;
+    else if( value == "quit_game" )
+        m_actionType = EControlActionType::QUIT_GAME;
+    else
+    {
+        throw NExcept::CCriticalException( "Control Action Error!",
+            NGenFunc::FormatString( "Unknown actionType \"%s\".\n\n%s\nLine: %d",
+                value, __FUNCTION__, __LINE__ ) );
+    }
+}
+
 const std::string & CUIControl::getExecutionAction() const
 {
     return m_executionAction;
@@ -866,11 +877,25 @@ void CUIControl::createFontString( int stringIndex, int spriteIndex )
 
 
 //
-//  DESC: Get the control's string list
+//  DESC: Add a string to, or get, the control's string list
 //
+void CUIControl::setStringToList( const std::string & str )
+{
+    m_stringVec.push_back( str );
+}
+
 const std::vector<std::string> & CUIControl::getStringVec() const
 {
     return m_stringVec;
+}
+
+
+//
+//  DESC: The number of items. 0 for a control without any.
+//
+size_t CUIControl::size() const
+{
+    return 0;
 }
 
 

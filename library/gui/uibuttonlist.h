@@ -32,7 +32,7 @@ public:
     void setActiveIndex( int index );
 
     // Number of items in the list
-    size_t size() const;
+    size_t size() const override;
 
 protected:
 

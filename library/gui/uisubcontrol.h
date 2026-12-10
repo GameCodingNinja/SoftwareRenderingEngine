@@ -82,6 +82,7 @@ public:
 
     // Get the number of sub controls
     size_t getSubControlCount() const;
+    size_t size() const override;
 
 protected:
 

@@ -56,14 +56,18 @@ deliberately differs from them.
   add-ons (`RegisterStdString`, `RegisterScriptArray`,
   `RegisterStdStringUtils`), then calls each `NScript*::Register()` in
   dependency order: globals, value types (size, point, color, bitmask),
-  timers, settings, device, sound, sprite, then uiControl. The game frees its
+  timers, settings, device, sound, sprite, then uiControl, CMenu, and
+  CMenuMgr. The game frees its
   state and calls `CMenuMgr::clear()` before `CScriptMgr::cleanup()` so
   sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
-- Scripts run on the main thread only. There is no bytecode cache. Script
-  groups may be built on the load thread, before any object whose script
-  list names them, while nothing runs a script.
+- Scripts run on the main thread, with one exception: menus init on the
+  load thread, so a menu control's `prepareOnInit` + `forceUpdate` script
+  runs there and must not play sounds or touch other main-thread state.
+  There is no bytecode cache. Script groups may be built on the load
+  thread, before any object whose script list names them, while nothing
+  runs a script on the main thread.
 - Objects get scripts from a `<scriptList>` of `<script key="Function"/>`
   lines with optional `group`, `prepareOnInit`, and `forceUpdate`.
   `CScriptTable` resolves each function pointer once at load and throws on
@@ -113,6 +117,14 @@ deliberately differs from them.
   label formats; bad progress bar ranges or sprite indexes.
 - Interface (HUD) trees are not ported; a tree with `interfaceTree="true"`
   throws.
+- Script bindings (`uiControl`, `CMenu`, the `MenuMgr` global) keep Vulkan's
+  names. Calls that may find no control return a handle (`uiControl@`):
+  `findControl()` and `getActiveControl()`. A call for one control type,
+  such as `getToggleState()`, throws a script exception on another type.
+  `MenuMgr` binds only what menu scripts use; the game's C++ loads, updates,
+  and draws the menus. Scripts end a menu transition with
+  `DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END )`, which carries no
+  menu, so it ends the transition of every tree's top menu.
 
 ## Node and Strategy Architecture
 

@@ -86,7 +86,9 @@ set(LIBRARY_SOURCES
     script/scriptsound.cpp
     script/scriptsprite.cpp
     script/scripttable.cpp
-    script/scriptuicontrol.cpp )
+    script/scriptuicontrol.cpp
+    script/scriptmenu.cpp
+    script/scriptmenumanager.cpp )
 
 # Linux-only source files
 if(UNIX)

@@ -123,9 +123,11 @@ public:
     bool isSelected() const;
     bool isSelectable() const;
 
-    // Get/Set the type of action and the execution action
+    // Get/Set the type of action and the execution action. The string
+    // version takes the XML name, such as "to_menu", and throws on others.
     EControlActionType getActionType() const;
     void setActionType( EControlActionType value );
+    void setActionType( const std::string & value );
     const std::string & getExecutionAction() const;
     void setExecutionAction( const std::string & action );
 
@@ -134,8 +136,12 @@ public:
     void createFontString( const std::string & fontString, int spriteIndex = 0 );
     void createFontString( int stringIndex = 0, int spriteIndex = 0 );
 
-    // Get the control's string list
+    // Add a string to, or get, the control's string list
+    void setStringToList( const std::string & str );
     const std::vector<std::string> & getStringVec() const;
+
+    // The number of items: sub controls, or a button list's strings. 0 for others.
+    virtual size_t size() const;
 
     // Get the collision center in world coordinates
     const CPoint<float> & getCollisionPos() const;

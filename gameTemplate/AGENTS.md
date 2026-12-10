@@ -34,8 +34,9 @@ there rather than in this file.
   completes. A `prepareOnInit` script with `forceUpdate` runs on the load
   thread, so it must not play sounds or touch other main-thread state.
   `data/objects/2d/menu/` holds the menu list table, tree files, `.menu` and
-  `.ctrl` files, and `menu_action.list`. The `test` menus and
-  `scripts/test_menu.as` are temporary until the pause menu (phase 8).
+  `.ctrl` files, and `menu_action.list`. The `test` menus are temporary
+  until the pause menu (phase 8). The `(menu)` script group holds
+  `defs.as`, `uidefs.as`, `menu.as`, and `confirmbtn.as`.
 - **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
 
 ## Strategy and Menu Usage
