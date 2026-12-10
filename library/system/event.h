@@ -33,6 +33,7 @@ enum EEventType : uint32_t
     EVENT_MOUSE_MOTION      = 0x400,
     EVENT_MOUSE_BUTTON_DOWN = 0x401,
     EVENT_MOUSE_BUTTON_UP   = 0x402,
+    EVENT_MOUSE_WHEEL       = 0x403,
 
     // User events (0x8000 range)
     EVENT_USER              = 0x8000,
@@ -193,6 +194,17 @@ enum EMouseButton : uint8_t
     MOUSE_BUTTON_LEFT   = 1,
     MOUSE_BUTTON_MIDDLE = 2,
     MOUSE_BUTTON_RIGHT  = 3,
+
+    // Extra buttons, such as back and forward on the side of the mouse
+    MOUSE_BUTTON_X1     = 4,
+    MOUSE_BUTTON_X2     = 5,
+    MOUSE_BUTTON_X3     = 6,
+    MOUSE_BUTTON_X4     = 7,
+    MOUSE_BUTTON_X5     = 8,
+    MOUSE_BUTTON_X6     = 9,
+    MOUSE_BUTTON_X7     = 10,
+    MOUSE_BUTTON_X8     = 11,
+    MOUSE_BUTTON_MAX    = 12,
 };
 
 
@@ -233,6 +245,20 @@ struct CMouseButtonEvent
 
 
 //
+//  Mouse wheel event data. One wheel notch is 1.0; touchpads can send
+//  fractions. +y scrolls up (away from the user) and +x scrolls right.
+//
+struct CMouseWheelEvent
+{
+    EEventType type;        // EVENT_MOUSE_WHEEL
+    float x;                // Horizontal scroll
+    float y;                // Vertical scroll
+    int mouseX;             // Mouse X coordinate, relative to window
+    int mouseY;             // Mouse Y coordinate, relative to window
+};
+
+
+//
 //  Window resize event data
 //
 struct CWindowResizeEvent
@@ -266,6 +292,7 @@ union CEvent
     CKeyEvent key;                  // Keyboard event data
     CMouseMotionEvent motion;       // Mouse motion event data
     CMouseButtonEvent button;       // Mouse button event data
+    CMouseWheelEvent wheel;         // Mouse wheel event data
     CWindowResizeEvent resize;      // Window resize event data
     CUserEvent user;                // User-defined event data
 };

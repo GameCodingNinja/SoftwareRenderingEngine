@@ -34,6 +34,9 @@ public:
     // Destructor
     virtual ~CRunState(){};
 
+    // Print the actions of key, mouse button, and wheel events (input test)
+    void HandleEvent( const CEvent & rEvent ) override;
+
     // Transform the game objects
     void Transform();
 

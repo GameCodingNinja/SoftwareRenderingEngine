@@ -90,6 +90,13 @@ namespace NDefs
         EVERT_MAX,
     };
 
+    enum EActionPress
+    {
+        EAP_IDLE,
+        EAP_DOWN,
+        EAP_UP
+    };
+
     enum EDeviceId
     {
         DEVICE_NULL=-1,

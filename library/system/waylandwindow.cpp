@@ -294,13 +294,15 @@ static void PointerButton(void* data, struct wl_pointer* pointer,
     static_cast<CWaylandWindow*>(data)->OnPointerButton(pointer, serial, time, button, state);
 }
 
-static void PointerAxis(void* /*data*/, struct wl_pointer* /*pointer*/,
-    uint32_t /*time*/, uint32_t /*axis*/, wl_fixed_t /*value*/)
+static void PointerAxis(void* data, struct wl_pointer* /*pointer*/,
+    uint32_t /*time*/, uint32_t axis, wl_fixed_t value)
 {
+    static_cast<CWaylandWindow*>(data)->OnPointerAxis(axis, value);
 }
 
-static void PointerFrame(void* /*data*/, struct wl_pointer* /*pointer*/)
+static void PointerFrame(void* data, struct wl_pointer* /*pointer*/)
 {
+    static_cast<CWaylandWindow*>(data)->OnPointerFrame();
 }
 
 static void PointerAxisSource(void* /*data*/, struct wl_pointer* /*pointer*/,
@@ -313,9 +315,10 @@ static void PointerAxisStop(void* /*data*/, struct wl_pointer* /*pointer*/,
 {
 }
 
-static void PointerAxisDiscrete(void* /*data*/, struct wl_pointer* /*pointer*/,
-    uint32_t /*axis*/, int32_t /*discrete*/)
+static void PointerAxisDiscrete(void* data, struct wl_pointer* /*pointer*/,
+    uint32_t axis, int32_t discrete)
 {
+    static_cast<CWaylandWindow*>(data)->OnPointerAxisDiscrete(axis, discrete);
 }
 
 static void PointerAxisValue120(void* /*data*/, struct wl_pointer* /*pointer*/,
@@ -394,7 +397,10 @@ CWaylandWindow::CWaylandWindow() :
     m_width(0),
     m_height(0),
     m_lastMouseX(0),
-    m_lastMouseY(0)
+    m_lastMouseY(0),
+    m_wheelValue{0.f, 0.f},
+    m_wheelDiscrete{0, 0},
+    m_wheelHasDiscrete{false, false}
 {
 }
 
@@ -851,20 +857,89 @@ void CWaylandWindow::OnPointerButton(struct wl_pointer* /*pointer*/,
     event.button.type = (state == WL_POINTER_BUTTON_STATE_PRESSED)
         ? EVENT_MOUSE_BUTTON_DOWN : EVENT_MOUSE_BUTTON_UP;
 
-    // Map Linux button codes to EMouseButton
-    // BTN_LEFT=0x110, BTN_RIGHT=0x111, BTN_MIDDLE=0x112
+    // Map Linux button codes to EMouseButton. Other buttons are ignored.
     switch( button )
     {
         case 0x110: event.button.button = MOUSE_BUTTON_LEFT; break;    // BTN_LEFT
         case 0x111: event.button.button = MOUSE_BUTTON_RIGHT; break;   // BTN_RIGHT
         case 0x112: event.button.button = MOUSE_BUTTON_MIDDLE; break;  // BTN_MIDDLE
-        default:    event.button.button = static_cast<EMouseButton>(button); break;
+        case 0x113: event.button.button = MOUSE_BUTTON_X1; break;      // BTN_SIDE
+        case 0x114: event.button.button = MOUSE_BUTTON_X2; break;      // BTN_EXTRA
+        case 0x115: event.button.button = MOUSE_BUTTON_X3; break;      // BTN_FORWARD
+        case 0x116: event.button.button = MOUSE_BUTTON_X4; break;      // BTN_BACK
+        case 0x117: event.button.button = MOUSE_BUTTON_X5; break;      // BTN_TASK
+        default:    event.button.button = static_cast<EMouseButton>(0); break;
     }
 
-    event.button.x = m_lastMouseX;
-    event.button.y = m_lastMouseY;
+    if( event.button.button != 0 )
+    {
+        event.button.x = m_lastMouseX;
+        event.button.y = m_lastMouseY;
 
-    CEventQueue::Instance().PushEvent(event);
+        CEventQueue::Instance().PushEvent(event);
+    }
+
+}
+
+
+//
+//  DESC: Pointer axis (wheel or touchpad scroll). Collected until the frame event.
+//        Axis 0 is vertical, where + is down; axis 1 is horizontal, where + is right.
+//
+void CWaylandWindow::OnPointerAxis(uint32_t axis, int32_t value)
+{
+    if( axis < 2 )
+        m_wheelValue[axis] += (float)wl_fixed_to_double(value);
+
+}
+
+
+//
+//  DESC: Pointer axis in wheel notches. Sent with the axis event for a mouse wheel.
+//
+void CWaylandWindow::OnPointerAxisDiscrete(uint32_t axis, int32_t discrete)
+{
+    if( axis < 2 )
+    {
+        m_wheelDiscrete[axis] += discrete;
+        m_wheelHasDiscrete[axis] = true;
+    }
+
+}
+
+
+//
+//  DESC: Pointer frame: the end of a group of pointer events. Send the wheel
+//        scroll collected in it. A wheel sends notches; a touchpad sends only
+//        smooth amounts, where about 10 is one notch.
+//
+void CWaylandWindow::OnPointerFrame()
+{
+    float scroll[2];
+    for( int axis = 0; axis < 2; ++axis )
+        scroll[axis] = m_wheelHasDiscrete[axis] ? (float)m_wheelDiscrete[axis] : (m_wheelValue[axis] / 10.f);
+
+    if( (scroll[0] != 0.f) || (scroll[1] != 0.f) )
+    {
+        CEvent event;
+        std::memset(&event, 0, sizeof(event));
+
+        // The engine's +y scrolls up
+        event.wheel.type = EVENT_MOUSE_WHEEL;
+        event.wheel.y = -scroll[0];
+        event.wheel.x = scroll[1];
+        event.wheel.mouseX = m_lastMouseX;
+        event.wheel.mouseY = m_lastMouseY;
+
+        CEventQueue::Instance().PushEvent(event);
+    }
+
+    for( int axis = 0; axis < 2; ++axis )
+    {
+        m_wheelValue[axis] = 0.f;
+        m_wheelDiscrete[axis] = 0;
+        m_wheelHasDiscrete[axis] = false;
+    }
 
 }
 

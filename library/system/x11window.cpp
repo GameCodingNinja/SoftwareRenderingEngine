@@ -100,6 +100,31 @@ static EKeyCode TranslateKeysym(KeySym sym)
 
 
 //
+//  DESC: Map an X11 mouse button to an engine button. 1 to 3 are left,
+//        middle, and right, 4 to 7 are the wheel, and 8 and up are the extra
+//        buttons. Returns 0 for the wheel and buttons past MOUSE_BUTTON_X8.
+//
+static EMouseButton MapX11Button(unsigned int button)
+{
+    EMouseButton result = static_cast<EMouseButton>(0);
+
+    if( button == 1 )
+        result = MOUSE_BUTTON_LEFT;
+
+    else if( button == 2 )
+        result = MOUSE_BUTTON_MIDDLE;
+
+    else if( button == 3 )
+        result = MOUSE_BUTTON_RIGHT;
+
+    else if( (button >= 8) && ((button - 8 + MOUSE_BUTTON_X1) < MOUSE_BUTTON_MAX) )
+        result = static_cast<EMouseButton>(button - 8 + MOUSE_BUTTON_X1);
+
+    return result;
+}
+
+
+//
 //  DESC: Constructor
 //
 CX11Window::CX11Window() :
@@ -362,33 +387,38 @@ void CX11Window::PollEvents()
 
             case ButtonPress:
             {
-                event.button.type = EVENT_MOUSE_BUTTON_DOWN;
-                switch( xev.xbutton.button )
+                // Buttons 4 to 7 are the wheel: up, down, left, right
+                if( (xev.xbutton.button >= 4) && (xev.xbutton.button <= 7) )
                 {
-                    case 1: event.button.button = MOUSE_BUTTON_LEFT; break;
-                    case 2: event.button.button = MOUSE_BUTTON_MIDDLE; break;
-                    case 3: event.button.button = MOUSE_BUTTON_RIGHT; break;
-                    default: event.button.button = static_cast<EMouseButton>(xev.xbutton.button); break;
+                    event.wheel.type = EVENT_MOUSE_WHEEL;
+                    event.wheel.y = (xev.xbutton.button == 4) ? 1.f : ((xev.xbutton.button == 5) ? -1.f : 0.f);
+                    event.wheel.x = (xev.xbutton.button == 7) ? 1.f : ((xev.xbutton.button == 6) ? -1.f : 0.f);
+                    event.wheel.mouseX = xev.xbutton.x;
+                    event.wheel.mouseY = xev.xbutton.y;
+                    CEventQueue::Instance().PushEvent(event);
                 }
-                event.button.x = xev.xbutton.x;
-                event.button.y = xev.xbutton.y;
-                CEventQueue::Instance().PushEvent(event);
+                else if( MapX11Button(xev.xbutton.button) != 0 )
+                {
+                    event.button.type = EVENT_MOUSE_BUTTON_DOWN;
+                    event.button.button = MapX11Button(xev.xbutton.button);
+                    event.button.x = xev.xbutton.x;
+                    event.button.y = xev.xbutton.y;
+                    CEventQueue::Instance().PushEvent(event);
+                }
                 break;
             }
 
             case ButtonRelease:
             {
-                event.button.type = EVENT_MOUSE_BUTTON_UP;
-                switch( xev.xbutton.button )
+                // The wheel buttons (4 to 7) only send a press
+                if( MapX11Button(xev.xbutton.button) != 0 )
                 {
-                    case 1: event.button.button = MOUSE_BUTTON_LEFT; break;
-                    case 2: event.button.button = MOUSE_BUTTON_MIDDLE; break;
-                    case 3: event.button.button = MOUSE_BUTTON_RIGHT; break;
-                    default: event.button.button = static_cast<EMouseButton>(xev.xbutton.button); break;
+                    event.button.type = EVENT_MOUSE_BUTTON_UP;
+                    event.button.button = MapX11Button(xev.xbutton.button);
+                    event.button.x = xev.xbutton.x;
+                    event.button.y = xev.xbutton.y;
+                    CEventQueue::Instance().PushEvent(event);
                 }
-                event.button.x = xev.xbutton.x;
-                event.button.y = xev.xbutton.y;
-                CEventQueue::Instance().PushEvent(event);
                 break;
             }
 

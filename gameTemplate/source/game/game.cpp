@@ -29,6 +29,7 @@
 #include <softwareRender/softwareRender.h>
 #include <managers/cameramanager.h>
 #include <managers/shadermanager.h>
+#include <managers/actionmanager.h>
 #include <sound/soundmanager.h>
 
 // Game dependencies
@@ -187,6 +188,9 @@ bool CGame::HandleEvent( const CEvent & rEvent )
         // Sounds that were paused individually stay paused
         CSoundMgr::Instance().resumeAll();
     }
+
+    // Find the actions the event hit before the state asks about them
+    CActionMgr::Instance().handleEvent( rEvent );
 
     // Handle events
     spGameState->HandleEvent( rEvent );

@@ -282,8 +282,8 @@ and a string changed every frame, with timings.
   `controllerMapping.cfg` (`playerHidden` and `playerVisible`,
   `configurable`, `defaultId`), maps events to integer action IDs, tracks the
   last device used, ignores OS key repeat for actions, and supports rebinding
-  and reset to defaults in memory. The gamepad section is kept in the data
-  but not read until gamepad support is added.
+  and reset to defaults in memory. The gamepad section is read only for its
+  action names (`menu_back` is gamepad-only) until gamepad support is added.
 - Key names for display and rebinding ("LEFT SHIFT", "RETURN").
 - No gamepad and no saving yet. Saving rebound keys waits for the save file
   in phase 9.

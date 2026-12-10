@@ -53,6 +53,9 @@ there rather than in this file.
   sprite does not retain a pointer to a temporary vector.
 - Initialize `CSoundMgr` in `CGame::CGame()` and call its `cleanup()` in
   `CGame::~CGame()`.
+- `CStartUpState` loads `data/settings/controllerMapping.cfg` into
+  `CActionMgr` on the main thread before starting the load thread, because
+  the main thread checks events against the bindings while it runs.
 - Load the sound list table and required groups in `CStartUpState` when the
   load thread finishes (`ESE_THREAD_LOAD_COMPLETE`).
   Runtime sound data lives in `data/sound/`.

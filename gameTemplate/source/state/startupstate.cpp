@@ -13,6 +13,7 @@
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
 #include <managers/fontmanager.h>
+#include <managers/actionmanager.h>
 #include <sound/soundmanager.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
@@ -39,6 +40,10 @@ CStartUpState::CStartUpState()
     CObjectDataMgr::Instance().LoadGroup( "(startup)" );
 
     m_upLogo = std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( "(startup)", "logo" ) );
+
+    // Load the key and mouse bindings here because the main thread checks
+    // every event against them while the load thread runs
+    CActionMgr::Instance().loadFromFile( "data/settings/controllerMapping.cfg" );
 
     // Load the rest while the game loop draws the startup screen
     m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );

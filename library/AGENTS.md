@@ -172,6 +172,20 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   vector must outlive the sprite. Capture manager results using `const auto &`,
   not `auto`, to prevent dangling pointers.
 
+## Input
+
+- Windows push key, mouse button, motion, and `EVENT_MOUSE_WHEEL` events.
+  One wheel notch is 1.0; +y scrolls up and +x scrolls right. Wheel events
+  map to no actions.
+- `CActionMgr` loads the keyboard and mouse bindings of
+  `controllerMapping.cfg`. The gamepad section is read only to register its
+  action names. `CGame::HandleEvent()` calls `CActionMgr::handleEvent()` once
+  per event, before the state sees it; the state then asks
+  `wasAction(id, press)` with an ID from `getActionId()`, resolved once
+  instead of comparing names per event. At most 64 actions.
+- OS key repeats hit no actions. Rebinding (`resetAction()`) and
+  `resetKeyBindingsToDefault()` change the bindings in memory only.
+
 ## Window Resize and Projection
 
 - Windows are resizable on X11, Wayland, and Windows.

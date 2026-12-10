@@ -148,6 +148,33 @@ static EKeyCode TranslateVirtualKey(WPARAM vk)
 
 
 //
+//  DESC: Translate a key message to an engine key code. The message only
+//        says shift, ctrl, or alt, so the scan code and extended-key bit
+//        tell left from right, and the main enter key from the numpad's.
+//
+static EKeyCode TranslateKeyMessage(WPARAM vk, LPARAM lParam)
+{
+    const bool extended = (lParam & 0x01000000) != 0;
+    EKeyCode keyCode = TranslateVirtualKey(vk);
+
+    if( vk == VK_SHIFT )
+        keyCode = (MapVirtualKey((lParam >> 16) & 0xFF, MAPVK_VSC_TO_VK_EX) == VK_RSHIFT) ? KEY_RSHIFT : KEY_LSHIFT;
+
+    else if( vk == VK_CONTROL )
+        keyCode = extended ? KEY_RCTRL : KEY_LCTRL;
+
+    else if( vk == VK_MENU )
+        keyCode = extended ? KEY_RALT : KEY_LALT;
+
+    else if( (vk == VK_RETURN) && extended )
+        keyCode = KEY_KP_ENTER;
+
+    return keyCode;
+
+}
+
+
+//
 //  DESC: Map Win32 mouse button message to button index
 //        1=left, 2=middle, 3=right
 //
@@ -431,7 +458,7 @@ LRESULT CWindowsWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
         case WM_KEYDOWN:
         {
             event.key.type = EVENT_KEY_DOWN;
-            event.key.keyCode = TranslateVirtualKey(wParam);
+            event.key.keyCode = TranslateKeyMessage(wParam, lParam);
             event.key.repeat = (lParam & 0x40000000) != 0;
             CEventQueue::Instance().PushEvent(event);
             return 0;
@@ -440,10 +467,50 @@ LRESULT CWindowsWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
         case WM_KEYUP:
         {
             event.key.type = EVENT_KEY_UP;
-            event.key.keyCode = TranslateVirtualKey(wParam);
+            event.key.keyCode = TranslateKeyMessage(wParam, lParam);
             event.key.repeat = false;
             CEventQueue::Instance().PushEvent(event);
             return 0;
+        }
+
+        // Alt, F10, and keys held with alt. DefWindowProc still gets them so alt+F4 closes the window.
+        case WM_SYSKEYDOWN:
+        case WM_SYSKEYUP:
+        {
+            event.key.type = (msg == WM_SYSKEYDOWN) ? EVENT_KEY_DOWN : EVENT_KEY_UP;
+            event.key.keyCode = TranslateKeyMessage(wParam, lParam);
+            event.key.repeat = (msg == WM_SYSKEYDOWN) && ((lParam & 0x40000000) != 0);
+            CEventQueue::Instance().PushEvent(event);
+            break;
+        }
+
+        // Wheel messages give the mouse position in screen coordinates
+        case WM_MOUSEWHEEL:
+        case WM_MOUSEHWHEEL:
+        {
+            POINT point = { (short)LOWORD(lParam), (short)HIWORD(lParam) };
+            ScreenToClient(hWnd, &point);
+
+            const float notches = (float)GET_WHEEL_DELTA_WPARAM(wParam) / (float)WHEEL_DELTA;
+
+            event.wheel.type = EVENT_MOUSE_WHEEL;
+            event.wheel.y = (msg == WM_MOUSEWHEEL) ? notches : 0.f;
+            event.wheel.x = (msg == WM_MOUSEHWHEEL) ? notches : 0.f;
+            event.wheel.mouseX = point.x;
+            event.wheel.mouseY = point.y;
+            CEventQueue::Instance().PushEvent(event);
+            return 0;
+        }
+
+        case WM_XBUTTONDOWN:
+        case WM_XBUTTONUP:
+        {
+            event.button.type = (msg == WM_XBUTTONDOWN) ? EVENT_MOUSE_BUTTON_DOWN : EVENT_MOUSE_BUTTON_UP;
+            event.button.button = (GET_XBUTTON_WPARAM(wParam) == XBUTTON2) ? MOUSE_BUTTON_X2 : MOUSE_BUTTON_X1;
+            event.button.x = (short)LOWORD(lParam);
+            event.button.y = (short)HIWORD(lParam);
+            CEventQueue::Instance().PushEvent(event);
+            return TRUE;
         }
 
         case WM_MOUSEMOVE:

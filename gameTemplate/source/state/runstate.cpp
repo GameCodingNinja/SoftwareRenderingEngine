@@ -14,6 +14,8 @@
 #include <utilities/highresolutiontimer.h>
 #include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
+#include <managers/actionmanager.h>
+#include <utilities/genfunc.h>
 #include <softwareRender/softwareRender.h>
 #include <common/fontproperties.h>
 #include <common/ivisualcomponent.h>
@@ -149,6 +151,55 @@ CSprite & CRunState::addSprite( std::deque<CSprite> & spriteDeq, const std::stri
 
     return rSprite;
 }
+
+
+//
+//  DESC: Print the actions of key, mouse button, and wheel events (input test)
+//
+void CRunState::HandleEvent( const CEvent & rEvent )
+{
+    const CActionMgr & rActionMgr = CActionMgr::Instance();
+    std::string msg;
+
+    if( (rEvent.type == EVENT_KEY_DOWN) || (rEvent.type == EVENT_KEY_UP) )
+    {
+        const std::string & keyName = rActionMgr.getKeyName( NDefs::KEYBOARD, rEvent.key.keyCode );
+        msg = NGenFunc::FormatString( "%s %s (0x%x)%s",
+            (rEvent.type == EVENT_KEY_DOWN) ? "KEY DOWN" : "KEY UP",
+            keyName.empty() ? "(no name)" : keyName.c_str(), rEvent.key.keyCode,
+            rEvent.key.repeat ? " repeat" : "" );
+    }
+    else if( (rEvent.type == EVENT_MOUSE_BUTTON_DOWN) || (rEvent.type == EVENT_MOUSE_BUTTON_UP) )
+    {
+        const std::string & buttonName = rActionMgr.getKeyName( NDefs::MOUSE, rEvent.button.button );
+        msg = NGenFunc::FormatString( "%s %s (%d) at %d, %d",
+            (rEvent.type == EVENT_MOUSE_BUTTON_DOWN) ? "MOUSE DOWN" : "MOUSE UP",
+            buttonName.empty() ? "(no name)" : buttonName.c_str(), (int)rEvent.button.button,
+            rEvent.button.x, rEvent.button.y );
+    }
+    else if( rEvent.type == EVENT_MOUSE_WHEEL )
+    {
+        msg = NGenFunc::FormatString( "MOUSE WHEEL x %.2f, y %.2f at %d, %d",
+            rEvent.wheel.x, rEvent.wheel.y, rEvent.wheel.mouseX, rEvent.wheel.mouseY );
+    }
+
+    if( !msg.empty() )
+    {
+        // List the actions the event hit
+        const uint64_t mask = rActionMgr.getActionMask();
+        for( int actionId = 0; actionId < 64; ++actionId )
+        {
+            if( (mask >> actionId) & 1 )
+            {
+                msg += NGenFunc::FormatString( "  [%s %s]", rActionMgr.getActionName( actionId ).c_str(),
+                    (rActionMgr.getActionPress() == NDefs::EAP_DOWN) ? "down" : "up" );
+            }
+        }
+
+        NGenFunc::PostDebugMsg( msg );
+    }
+
+}	// HandleEvent
 
 
 //

@@ -90,6 +90,9 @@ public:
                          int32_t x, int32_t y);
     void OnPointerButton(struct wl_pointer* pointer, uint32_t serial,
                          uint32_t time, uint32_t button, uint32_t state);
+    void OnPointerAxis(uint32_t axis, int32_t value);
+    void OnPointerAxisDiscrete(uint32_t axis, int32_t discrete);
+    void OnPointerFrame();
 
 private:
 
@@ -124,6 +127,12 @@ private:
     // Last known mouse position (for relative motion)
     int m_lastMouseX;
     int m_lastMouseY;
+
+    // Wheel scroll collected until the pointer frame event, per axis
+    // (0 vertical, 1 horizontal): smooth amounts and wheel notches
+    float m_wheelValue[2];
+    int m_wheelDiscrete[2];
+    bool m_wheelHasDiscrete[2];
 };
 
 #endif

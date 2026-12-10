@@ -34,6 +34,7 @@ set(LIBRARY_SOURCES
     2d/visualcomponentfont.cpp
     2d/font.cpp
     managers/fontmanager.cpp
+    managers/actionmanager.cpp
     common/fontproperties.cpp
     3d/visualcomponent3d.cpp
     common/object.cpp
