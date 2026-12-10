@@ -150,8 +150,9 @@ CRunState::CRunState()
         R"x(<script blink="Test_Blink" group="(test)" prepareOnInit="true"/>)x" );
 
 
-    // Test menus until the pause menu (phase 8). Escape opens pause_tree's default menu.
+    // Start paused behind the pause menu. The gameplay starts when it closes.
     CMenuMgr::Instance().activateTree( "pause_tree" );
+    CMenuMgr::Instance().transitionMenu( "pause_tree" );
     CMenuMgr::Instance().allow();
 
 }	// Constructer
@@ -186,6 +187,10 @@ void CRunState::addScripts( CSprite & rSprite, const std::string & scripts )
 void CRunState::HandleEvent( const CEvent & rEvent )
 {
     CMenuMgr::Instance().handleEvent( rEvent );
+
+    // The window lost the focus: pause the game behind the pause menu
+    if( (rEvent.type == EVENT_WINDOW_FOCUS_LOST) && !CMenuMgr::Instance().isActive() )
+        CMenuMgr::Instance().transitionMenu( "pause_tree" );
 
     const CActionMgr & rActionMgr = CActionMgr::Instance();
     std::string msg;
@@ -236,25 +241,29 @@ void CRunState::HandleEvent( const CEvent & rEvent )
 //
 void CRunState::Update()
 {
-    const float elapsed = CHighResTimer::Instance().GetElapsedTime();
-    //m_background.incRot( CPoint<float>(0,0,0.2f * elapsed) );
-
-    m_logo.incRot( CPoint<float>(0, 0.1f * elapsed, 0) );
-    m_cube.incRot( CPoint<float>(0.1f * elapsed, 0.1f * elapsed, 0.1f * elapsed) );
-
-    // Run the test sprites' scripts
-    for( auto & sprite : m_pauseMenu )
-        sprite.Update();
-
-    for( auto & sprite : m_textGroup )
-        sprite.Update();
-
-    // A new string every frame
-    char frameStr[32];
-    std::snprintf( frameStr, sizeof(frameStr), "Frame %u", ++m_frameCount );
-    m_pFrameCounter->createFontString( frameStr );
-
     CMenuMgr::Instance().update();
+
+    // The gameplay stops while a menu is up
+    if( !CMenuMgr::Instance().isActive() )
+    {
+        const float elapsed = CHighResTimer::Instance().GetElapsedTime();
+        //m_background.incRot( CPoint<float>(0,0,0.2f * elapsed) );
+
+        m_logo.incRot( CPoint<float>(0, 0.1f * elapsed, 0) );
+        m_cube.incRot( CPoint<float>(0.1f * elapsed, 0.1f * elapsed, 0.1f * elapsed) );
+
+        // Run the test sprites' scripts
+        for( auto & sprite : m_pauseMenu )
+            sprite.Update();
+
+        for( auto & sprite : m_textGroup )
+            sprite.Update();
+
+        // A new string every frame
+        char frameStr[32];
+        std::snprintf( frameStr, sizeof(frameStr), "Frame %u", ++m_frameCount );
+        m_pFrameCounter->createFontString( frameStr );
+    }
 
 }	// Update
 

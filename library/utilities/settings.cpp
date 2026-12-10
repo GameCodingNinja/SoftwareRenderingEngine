@@ -159,8 +159,9 @@ void CSettings::calcRatio()
     m_screenAspectRatio.w = m_size.w / m_size.h;
     m_screenAspectRatio.h = m_size.h / m_size.w;
 
-    // NOTE: The default width is based on the current aspect ratio
-    m_default_size.w = (float)(int)std::ceil((m_screenAspectRatio.w * m_default_size.h) + 0.5);
+    // NOTE: The default width is based on the current aspect ratio, rounded
+    // to the nearest pixel so 2D art draws 1:1 when the window is the default height
+    m_default_size.w = std::floor((m_screenAspectRatio.w * m_default_size.h) + 0.5f);
 
     // Get half the size for use with screen boundaries
     m_default_size_half = m_default_size / 2.f;

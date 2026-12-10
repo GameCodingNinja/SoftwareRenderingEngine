@@ -34,9 +34,14 @@ there rather than in this file.
   completes. A `prepareOnInit` script with `forceUpdate` runs on the load
   thread, so it must not play sounds or touch other main-thread state.
   `data/objects/2d/menu/` holds the menu list table, tree files, `.menu` and
-  `.ctrl` files, and `menu_action.list`. The `test` menus are temporary
-  until the pause menu (phase 8). The `(menu)` script group holds
-  `defs.as`, `uidefs.as`, `menu.as`, and `confirmbtn.as`.
+  `.ctrl` files, and `menu_action.list`. `main_menu.cfg` has one tree,
+  `pause_tree`, with the pause and confirmation menus. The `(menu)` script
+  group holds `defs.as`, `uidefs.as`, `menu.as`, and `confirmbtn.as`.
+- `CRunState` starts paused behind the pause menu: it activates `pause_tree`
+  and transitions it in. Its gameplay updates stop while
+  `CMenuMgr::isActive()` and start when the last menu closes. It reopens the
+  pause menu on `EVENT_WINDOW_FOCUS_LOST`. It forwards events to `CMenuMgr`
+  and renders the menus last.
 - **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
 
 ## Strategy and Menu Usage
