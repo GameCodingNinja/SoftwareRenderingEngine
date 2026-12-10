@@ -24,7 +24,11 @@ CSprite::CSprite( const iObjectData & objectData )
 {
     if( objectData.Is2D() )
     {
-        m_upVisualComponent.reset( new CVisualComponent2d( static_cast<const CObjectData2D &>(objectData) ) );
+        const CObjectData2D & objectData2D = static_cast<const CObjectData2D &>(objectData);
+        m_upVisualComponent.reset( new CVisualComponent2d( objectData2D ) );
+
+        // Start with the object data's scale
+        setScale( objectData2D.GetScale() );
     }
     else if( objectData.Is3D() )
     {
@@ -52,6 +56,14 @@ void CSprite::Update()
 void CSprite::setLights( const std::vector<CLight> & lights )
 {
     m_upVisualComponent.get()->setLights( lights );
+}
+
+//
+//  DESC: Set the frame: a sprite sheet glyph, otherwise a texture
+//
+void CSprite::setFrame( uint index )
+{
+    m_upVisualComponent->setFrame( index );
 }
 
 //

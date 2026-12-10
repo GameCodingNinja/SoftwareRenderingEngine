@@ -8,6 +8,7 @@
 #pragma once
 
 #include <softwareRender/renderdefs.h>
+#include <emmintrin.h>
 
 //
 //  Built-in shaders
@@ -140,5 +141,71 @@ namespace NShader
 
         *pDBuffer = (255u << 24) | (r << 16) | (g << 8) | b;
         return true;
+    }
+
+    // (p + 1 + (p >> 8)) >> 8 approximates p / 255 in each 16-bit lane
+    inline __m128i div255Epi16( __m128i p )
+    {
+        return _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16( p, _mm_set1_epi16(1) ), _mm_srli_epi16( p, 8 ) ), 8 );
+    }
+
+    // Tint and alpha blend for GUI art: rgb = texel.rgb * color.rgb,
+    // alpha = texel.a * color.a (color.a is the fade), then blend over the destination
+    inline bool shaderTintAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    {
+        bool written(false);
+
+        const uint32_t pa = (texel >> 24) * color.a;
+        const uint32_t alpha = (pa + 1 + (pa >> 8)) >> 8;
+
+        if( alpha != 0 )
+        {
+            const __m128i zero = _mm_setzero_si128();
+
+            // Lanes are in memory order: b, g, r, a
+            const __m128i tint = _mm_set_epi16( 0, 0, 0, 0, 255, (short)color.r, (short)color.g, (short)color.b );
+            __m128i src = div255Epi16( _mm_mullo_epi16( _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)texel ), zero ), tint ) );
+
+            if( alpha != 255 )
+            {
+                const __m128i dst = _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)*pDBuffer ), zero );
+                src = div255Epi16( _mm_add_epi16(
+                    _mm_mullo_epi16( src, _mm_set1_epi16( (short)alpha ) ),
+                    _mm_mullo_epi16( dst, _mm_set1_epi16( (short)(255 - alpha) ) ) ) );
+            }
+
+            *pDBuffer = (uint32_t)_mm_cvtsi128_si32( _mm_packus_epi16( src, zero ) ) | 0xFF000000;
+            written = true;
+        }
+
+        return written;
+    }
+
+    // Solid color at color.a over the destination. The texel is not read.
+    inline bool shaderSolidAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    {
+        bool written(false);
+
+        if( color.a == 255 )
+        {
+            *pDBuffer = 0xFF000000 | (color.r << 16) | (color.g << 8) | color.b;
+            written = true;
+        }
+        else if( color.a != 0 )
+        {
+            const __m128i zero = _mm_setzero_si128();
+
+            // Lanes are in memory order: b, g, r, a
+            const __m128i src = _mm_set_epi16( 0, 0, 0, 0, 0, (short)color.r, (short)color.g, (short)color.b );
+            const __m128i dst = _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)*pDBuffer ), zero );
+            const __m128i out = div255Epi16( _mm_add_epi16(
+                _mm_mullo_epi16( src, _mm_set1_epi16( (short)color.a ) ),
+                _mm_mullo_epi16( dst, _mm_set1_epi16( (short)(255 - color.a) ) ) ) );
+
+            *pDBuffer = (uint32_t)_mm_cvtsi128_si32( _mm_packus_epi16( out, zero ) ) | 0xFF000000;
+            written = true;
+        }
+
+        return written;
     }
 }

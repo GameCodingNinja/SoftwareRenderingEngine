@@ -14,6 +14,11 @@
 // Game lib dependencies
 #include <sprite/sprite.h>
 #include <common/camera.h>
+#include <common/point.h>
+
+// Standard lib dependencies
+#include <deque>
+#include <string>
 
 
 class CRunState : public iGameState
@@ -40,6 +45,9 @@ public:
 
 private:
 
+    // Add a GUI test sprite from the (menu) or (run) group
+    CSprite & addSprite( std::deque<CSprite> & spriteDeq, const std::string & group, const std::string & name, const CPoint<float> & pos );
+
     // Run state sprites
     CSprite m_background;
     CSprite m_background2;
@@ -47,6 +55,11 @@ private:
     CSprite m_enemy;
     CSprite m_logo;
     CSprite m_cube;
+
+    // GUI test screen: a pause menu, a clipped group and a stencil masked group
+    std::deque<CSprite> m_pauseMenu;
+    std::deque<CSprite> m_clipGroup;
+    std::deque<CSprite> m_maskGroup;
 
     // Cameras (references to managed cameras so projection rebuilds propagate)
     CCamera & m_orthoCam;

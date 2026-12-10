@@ -45,22 +45,20 @@ CVisualComponent2d::~CVisualComponent2d()
 //
 void CVisualComponent2d::render( const CMatrix & modelMatrix, const CCamera & camera )
 {
-    if( isActive() )
+    // Fonts have no VBO yet
+    if( m_pVBO != nullptr )
     {
         // Increment our stat counter to keep track of what is going on.
         CStatCounter::Instance().incDisplayCounter();
 
-        // If this is a quad, we need to take into account the vertex scale
-        if( m_visualData.getGenerationType() == NDefs::EGT_QUAD )
-        {
-            // Calculate the final matrix: vertexScale * model * view * projection
-            CMatrix finalMatrix;
-            finalMatrix.setScale( m_visualData.getVertexScale() ); // Needed for 2d to pre-scale a 2d image to it's pixel size
-            finalMatrix *= modelMatrix;
-            finalMatrix.mergeMatrix( camera.getFinalMatrix() );
+        // Calculate the final matrix: vertexScale * model * view * projection
+        // The vertex scale sizes a unit quad to its pixel size; meshes built in pixels use 1
+        CMatrix finalMatrix;
+        finalMatrix.setScale( m_visualData.getVertexScale() );
+        finalMatrix *= modelMatrix;
+        finalMatrix.mergeMatrix( camera.getFinalMatrix() );
 
-            CSoftwareRender::Instance().render2D( finalMatrix, *this );
-        }
+        CSoftwareRender::Instance().render2D( finalMatrix, *this );
     }
 
 }
@@ -98,6 +96,18 @@ const CColor<float> & CVisualComponent2d::getColor() const
 void CVisualComponent2d::setTexture( uint index )
 {
     m_pTexture = m_visualData.getTexture( index );
+}
+
+
+//
+//  DESC: Set the frame from index: a sprite sheet glyph, otherwise a texture
+//
+void CVisualComponent2d::setFrame( uint index )
+{
+    if( m_visualData.getGenerationType() == NDefs::EGT_SPRITE_SHEET )
+        m_pVBO = m_visualData.getFrameVBO( index );
+    else
+        m_pTexture = m_visualData.getTexture( index );
 }
 
 
@@ -154,3 +164,16 @@ FragmentShaderFunc CVisualComponent2d::getShader() const
     return m_visualData.getShader();
 }
 
+
+//
+//  DESC: Get the stencil mode and reference value
+//
+EStencilMode CVisualComponent2d::getStencilMode() const
+{
+    return m_visualData.getStencilMode();
+}
+
+uint8_t CVisualComponent2d::getStencilRef() const
+{
+    return m_visualData.getStencilRef();
+}

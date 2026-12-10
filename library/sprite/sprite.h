@@ -48,6 +48,9 @@ public:
     // Set the active lights
     void setLights( const std::vector<CLight> & lights );
 
+    // Set the frame: a sprite sheet glyph, otherwise a texture
+    void setFrame( uint index );
+
     // do the render
     void render( const CCamera & camera );
 

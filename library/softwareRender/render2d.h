@@ -21,7 +21,13 @@ public:
         m_pText(pText),
         m_pSurface(pSurface),
         m_color(color),
-        m_shader(shader)
+        m_shader(shader),
+        m_clipX1(0),
+        m_clipY1(0),
+        m_clipX2(pSurface->w),
+        m_clipY2(pSurface->h),
+        m_stencilOp(ERasterStencil::OFF),
+        m_stencilRef(0)
     {
         if( m_shader == nullptr )
             m_shader = NShaderDefault::shaderDefault;
@@ -46,24 +52,34 @@ public:
     float m_triYMin;
     float m_triYMax;
 
-    // Cull if the projected point are outside the screen
-    bool Cull( int screenW, int screenH )
+    // Clip rect in screen pixels (x2 and y2 are exclusive), always inside the surface
+    int m_clipX1;
+    int m_clipY1;
+    int m_clipX2;
+    int m_clipY2;
+
+    // Stencil operation and reference value
+    ERasterStencil m_stencilOp;
+    uint8_t m_stencilRef;
+
+    // Cull if the projected points are outside the clip rect
+    bool Cull()
     {
         int XMinInVis(0), XMaxInVis(0), YMinInVis(0), YMaxInVis(0);
 
         // Determine location of panel's 2D points
         for( int i = 0; i < TRI; ++i )
         {
-            if( m_vec[ i ].vert.x < 0 )
+            if( m_vec[ i ].vert.x < m_clipX1 )
                 ++XMinInVis;
 
-            else if( m_vec[ i ].vert.x > screenW )
+            else if( m_vec[ i ].vert.x > m_clipX2 )
                 ++XMaxInVis;
 
-            if( m_vec[ i ].vert.y < 0 )
+            if( m_vec[ i ].vert.y < m_clipY1 )
                 ++YMinInVis;
 
-            else if( m_vec[ i ].vert.y > screenH )
+            else if( m_vec[ i ].vert.y > m_clipY2 )
                 ++YMaxInVis;
         }
 

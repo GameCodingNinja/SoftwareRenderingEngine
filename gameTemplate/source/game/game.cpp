@@ -55,6 +55,8 @@ CGame::CGame()
     CShaderMgr::Instance().registerShader( "grayscale",       NShader::shaderGrayscale );
     CShaderMgr::Instance().registerShader( "alphaBlend",      NShader::shaderAlphaBlend );
     CShaderMgr::Instance().registerShader( "colorAlphaBlend", NShader::shaderColorAlphaBlend );
+    CShaderMgr::Instance().registerShader( "tintAlphaBlend",  NShader::shaderTintAlphaBlend );
+    CShaderMgr::Instance().registerShader( "solidAlphaBlend", NShader::shaderSolidAlphaBlend );
 
     // Load the camera data early because many objects init the default camera in their constructor
     CCameraMgr::Instance().load( "data/objects/camera.lst" );
@@ -273,8 +275,9 @@ void CGame::render()
 
     m_pFrameBuffer->Clear();
 
-    // Clear the z-buffer for 3D rendering
+    // Clear the z-buffer for 3D rendering and the stencil rect 2D masks wrote
     CSoftwareRender::Instance().clearZBuffer();
+    CSoftwareRender::Instance().clearStencilBuffer();
 
     // Render game content
     spGameState->render();

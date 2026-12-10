@@ -46,6 +46,9 @@ public:
     // Set the texture from index
     void setTexture( uint index ) override;
 
+    // Set the frame from index (3D frames are textures)
+    void setFrame( uint index ) override { setTexture( index ); }
+
     // Get the texture
     const CTexture * getTexture() const;
 

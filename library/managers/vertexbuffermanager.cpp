@@ -9,6 +9,7 @@
 
 // Standard lib dependencies
 #include <cstring>
+#include <vector>
 
 // Game lib dependencies
 #include <common/quad2d.h>
@@ -146,12 +147,20 @@ uint * CVertBufMgr::CreateDynamicFontIBO( const std::string & group, const std::
 
 //
 //  DESC: Create a scaled frame
+//  PARAM: const CSize<int> & textSize - texture size
+//         const CSize<int> & glyphSize - size of the frame image inside the texture
+//         const CSize<int> & size - frame size
+//         const CRect<float> & uvOffset - top left of the frame image (x1, y1) as fractions of the texture
+//         const std::vector<CVertex> & extraVertVec - verts appended after the 16 frame verts
 //
 float * CVertBufMgr::createScaledFrame( const std::string & group,
                                      const std::string & name,
                                      const CScaledFrame & scaledFrame,
                                      const CSize<int> & textSize,
-                                     const CSize<int> & size )
+                                     const CSize<int> & glyphSize,
+                                     const CSize<int> & size,
+                                     const CRect<float> & uvOffset,
+                                     const std::vector<CVertex> & extraVertVec )
 {
     // Create the map group if it doesn't already exist
     auto mapMapIter = m_vertexBufMapMap.find( group );
@@ -167,66 +176,66 @@ float * CVertBufMgr::createScaledFrame( const std::string & group,
         // Offsets to center the mesh
         const CPoint<float> center((size.w / 2.f), (size.h / 2.f));
         const CSize<float> frameLgth( (float)size.w - (scaledFrame.m_frame.w * 2.f), (float)size.h - (scaledFrame.m_frame.h * 2.f) );
-        const CSize<float> uvLgth( textSize.w - (scaledFrame.m_frame.w * 2.f), textSize.h - (scaledFrame.m_frame.h * 2.f) );
+        const CSize<float> uvLgth( glyphSize.w - (scaledFrame.m_frame.w * 2.f), glyphSize.h - (scaledFrame.m_frame.h * 2.f) );
 
         CQuad2D quadBuf[8];
-        CVertex vertBuf[16];
+        std::vector<CVertex> vertBuf( 16 );
 
         // Left frame
         createQuad( CPoint<float>(-center.x, center.y-scaledFrame.m_frame.h),
                     CSize<float>(scaledFrame.m_frame.w, -frameLgth.h),
                     CUV<float>(0, scaledFrame.m_frame.h),
                     CSize<float>(scaledFrame.m_frame.w, uvLgth.h),
-                    textSize, size, quadBuf[0] );
+                    textSize, size, uvOffset, quadBuf[0] );
 
         // top left
         createQuad( CPoint<float>(-center.x, center.y),
                     CSize<float>(scaledFrame.m_frame.w, -scaledFrame.m_frame.h),
                     CUV<float>(0, 0),
                     CSize<float>(scaledFrame.m_frame.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[1] );
+                    textSize, size, uvOffset, quadBuf[1] );
 
         // top
         createQuad( CPoint<float>(-(center.x-scaledFrame.m_frame.w), center.y),
                     CSize<float>(frameLgth.w, -scaledFrame.m_frame.h),
                     CUV<float>(scaledFrame.m_frame.w, 0),
                     CSize<float>(uvLgth.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[2] );
+                    textSize, size, uvOffset, quadBuf[2] );
 
         // top right
         createQuad( CPoint<float>(center.x-scaledFrame.m_frame.w, center.y),
                     CSize<float>(scaledFrame.m_frame.w, -scaledFrame.m_frame.h),
                     CUV<float>(scaledFrame.m_frame.w + uvLgth.w,0),
                     CSize<float>(scaledFrame.m_frame.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[3] );
+                    textSize, size, uvOffset, quadBuf[3] );
 
         // right frame
         createQuad( CPoint<float>(center.x-scaledFrame.m_frame.w, center.y-scaledFrame.m_frame.h),
                     CSize<float>(scaledFrame.m_frame.w, -frameLgth.h),
                     CUV<float>(scaledFrame.m_frame.w + uvLgth.w, scaledFrame.m_frame.h),
                     CSize<float>(scaledFrame.m_frame.w, uvLgth.h),
-                    textSize, size, quadBuf[4] );
+                    textSize, size, uvOffset, quadBuf[4] );
 
         // bottom right
         createQuad( CPoint<float>(center.x-scaledFrame.m_frame.w, -(center.y-scaledFrame.m_frame.h)),
                     CSize<float>(scaledFrame.m_frame.w, -scaledFrame.m_frame.h),
                     CUV<float>(scaledFrame.m_frame.w + uvLgth.w, scaledFrame.m_frame.h + uvLgth.h),
                     CSize<float>(scaledFrame.m_frame.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[5] );
+                    textSize, size, uvOffset, quadBuf[5] );
 
         // bottom frame
         createQuad( CPoint<float>(-(center.x-scaledFrame.m_frame.w), -(center.y-scaledFrame.m_frame.h)),
                     CSize<float>(frameLgth.w, -scaledFrame.m_frame.h),
                     CUV<float>(scaledFrame.m_frame.w, scaledFrame.m_frame.h + uvLgth.h),
                     CSize<float>(uvLgth.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[6] );
+                    textSize, size, uvOffset, quadBuf[6] );
 
         // bottom left
         createQuad( CPoint<float>(-center.x, -(center.y-scaledFrame.m_frame.h)),
                     CSize<float>(scaledFrame.m_frame.w, -scaledFrame.m_frame.h),
                     CUV<float>(0, scaledFrame.m_frame.h + uvLgth.h),
                     CSize<float>(scaledFrame.m_frame.w, scaledFrame.m_frame.h),
-                    textSize, size, quadBuf[7] );
+                    textSize, size, uvOffset, quadBuf[7] );
 
         // Piece together the needed unique verts
         vertBuf[0] = quadBuf[0].vert[0];
@@ -246,9 +255,11 @@ float * CVertBufMgr::createScaledFrame( const std::string & group,
         vertBuf[14] = quadBuf[6].vert[0];
         vertBuf[15] = quadBuf[7].vert[0];
 
-        uint vboSize = sizeof(CVertex) * 16 / sizeof(float);
+        vertBuf.insert( vertBuf.end(), extraVertVec.begin(), extraVertVec.end() );
+
+        uint vboSize = sizeof(CVertex) * vertBuf.size() / sizeof(float);
         float * pVBO = new float[vboSize];
-        std::memcpy( pVBO, (float*)vertBuf, sizeof(CVertex) * 16 );
+        std::memcpy( pVBO, (float*)vertBuf.data(), sizeof(CVertex) * vertBuf.size() );
 
         // Insert the new vertex buffer info
         mapIter = mapMapIter->second.insert( std::make_pair(name, pVBO) ).first;
@@ -268,6 +279,7 @@ void CVertBufMgr::createQuad(
     const CSize<float> & uvSize,
     const CSize<float> & textSize,
     const CSize<float> & size,
+    const CRect<float> & uvOffset,
     CQuad2D & quadBuf )
 {
     // Check if the width or height is odd. If so, we offset 
@@ -283,26 +295,26 @@ void CVertBufMgr::createQuad(
     // Calculate the third vertex of the first face
     quadBuf.vert[0].vert.x = vert.x + additionalOffsetX;
     quadBuf.vert[0].vert.y = vert.y + additionalOffsetY + vSize.h;
-    quadBuf.vert[0].uv.u = uv.u / textSize.w;
-    quadBuf.vert[0].uv.v = (uv.v + uvSize.h) / textSize.h;
+    quadBuf.vert[0].uv.u = uvOffset.x1 + (uv.u / textSize.w);
+    quadBuf.vert[0].uv.v = uvOffset.y1 + ((uv.v + uvSize.h) / textSize.h);
 
     // Calculate the second vertex of the first face
     quadBuf.vert[1].vert.x = vert.x + additionalOffsetX + vSize.w;
     quadBuf.vert[1].vert.y = vert.y + additionalOffsetY;
-    quadBuf.vert[1].uv.u = (uv.u + uvSize.w) / textSize.w;
-    quadBuf.vert[1].uv.v = uv.v / textSize.h;
+    quadBuf.vert[1].uv.u = uvOffset.x1 + ((uv.u + uvSize.w) / textSize.w);
+    quadBuf.vert[1].uv.v = uvOffset.y1 + (uv.v / textSize.h);
 
     // Calculate the first vertex of the first face
     quadBuf.vert[2].vert.x = vert.x + additionalOffsetX;
     quadBuf.vert[2].vert.y = vert.y + additionalOffsetY;
-    quadBuf.vert[2].uv.u = uv.u / textSize.w;
-    quadBuf.vert[2].uv.v = uv.v / textSize.h;
+    quadBuf.vert[2].uv.u = uvOffset.x1 + (uv.u / textSize.w);
+    quadBuf.vert[2].uv.v = uvOffset.y1 + (uv.v / textSize.h);
 
     // Calculate the second vertex of the second face
     quadBuf.vert[3].vert.x = vert.x + additionalOffsetX + vSize.w;
     quadBuf.vert[3].vert.y = vert.y + additionalOffsetY + vSize.h;
-    quadBuf.vert[3].uv.u = (uv.u + uvSize.w) / textSize.w;
-    quadBuf.vert[3].uv.v = (uv.v + uvSize.h) / textSize.h;
+    quadBuf.vert[3].uv.u = uvOffset.x1 + ((uv.u + uvSize.w) / textSize.w);
+    quadBuf.vert[3].uv.v = uvOffset.y1 + ((uv.v + uvSize.h) / textSize.h);
 }
 
 

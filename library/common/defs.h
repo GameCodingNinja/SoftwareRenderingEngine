@@ -47,6 +47,7 @@ namespace NDefs
     {
         EGT_NULL,
         EGT_QUAD,
+        EGT_SPRITE_SHEET,
         EGT_SCALED_FRAME,
         EGT_MESH_FILE,
         EGT_FONT

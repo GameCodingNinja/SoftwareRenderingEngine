@@ -28,6 +28,8 @@ set(LIBRARY_SOURCES
     managers/shadermanager.cpp
     managers/lightmanager.cpp
     sprite/sprite.cpp
+    sprite/spritesheet.cpp
+    managers/spritesheetmanager.cpp
     2d/visualcomponent2d.cpp
     3d/visualcomponent3d.cpp
     common/object.cpp

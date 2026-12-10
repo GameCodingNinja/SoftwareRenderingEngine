@@ -9,6 +9,7 @@
 // Game lib dependencies
 #include <utilities/settings.h>
 #include <utilities/xmlParser.h>
+#include <softwareRender/softwareRender.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -238,17 +239,36 @@ const CMatrix & CCamera::getFinalMatrix() const
 }
 
 //
-//  DESC: Convert to orthographic screen coordinates
+//  DESC: Convert a window position in pixels to orthographic coordinates.
+//        Uses the aspect-locked 2D display rect, so it accounts for the
+//        letterbox offset and resizes. +Y is up.
 //
 CPoint<float> CCamera::toOrthoCoord( const CPoint<float> & position )
 {
     CPoint<float> pos;
 
-    const CSize<float> & ratio = CSettings::Instance().getScreenRatio();
-    const CSize<float> & sizeHalf = CSettings::Instance().getSizeHalf();
+    const CSize<float> & halfDisplay = CSoftwareRender::Instance().getHalfDisplay();
+    const CSize<float> & displayOffset = CSoftwareRender::Instance().getDisplayOffset();
 
-    pos.x = (position.x - sizeHalf.w) / (ratio.w * m_scale.x);
-    pos.y = (sizeHalf.h - position.y) / (ratio.h * m_scale.y);
+    pos.x = ((position.x - displayOffset.w - halfDisplay.w) / halfDisplay.w) * (m_projWidth / 2.f) / m_scale.x;
+    pos.y = ((halfDisplay.h + displayOffset.h - position.y) / halfDisplay.h) * (m_projHeight / 2.f) / m_scale.y;
+
+    return pos;
+}
+
+//
+//  DESC: Convert orthographic coordinates to a window position in pixels.
+//        The inverse of toOrthoCoord().
+//
+CPoint<float> CCamera::toScreenCoord( const CPoint<float> & position )
+{
+    CPoint<float> pos;
+
+    const CSize<float> & halfDisplay = CSoftwareRender::Instance().getHalfDisplay();
+    const CSize<float> & displayOffset = CSoftwareRender::Instance().getDisplayOffset();
+
+    pos.x = ((position.x * m_scale.x) / (m_projWidth / 2.f)) * halfDisplay.w + halfDisplay.w + displayOffset.w;
+    pos.y = -((position.y * m_scale.y) / (m_projHeight / 2.f)) * halfDisplay.h + halfDisplay.h + displayOffset.h;
 
     return pos;
 }

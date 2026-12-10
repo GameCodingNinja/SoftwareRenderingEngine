@@ -10,12 +10,14 @@
 // Standard lib dependencies
 #include <string>
 #include <map>
+#include <vector>
 
 // Game lib dependencies
 #include <common/rect.h>
 #include <common/size.h>
 #include <common/point.h>
 #include <common/defs.h>
+#include <common/vertex.h>
 
 // Forward declaration(s)
 class CScaledFrame;
@@ -45,12 +47,15 @@ public:
     // Creates and manages the dynamic font indicies IBO
     uint * CreateDynamicFontIBO( const std::string & group, const std::string & name, unsigned short * pIndexData, int maxIndicies );
 
-    // Create a scaled frame
+    // Create a scaled frame from an image (glyph) inside a texture, plus optional extra verts
     float * createScaledFrame( const std::string & group,
                               const std::string & name,
                               const CScaledFrame & scaledFrame,
                               const CSize<int> & textSize,
-                              const CSize<int> & size );
+                              const CSize<int> & glyphSize,
+                              const CSize<int> & size,
+                              const CRect<float> & uvOffset,
+                              const std::vector<CVertex> & extraVertVec );
 
     void createQuad( const CPoint<float> & vert,
                      const CSize<float> & vSize,
@@ -58,6 +63,7 @@ public:
                      const CSize<float> & uvSize,
                      const CSize<float> & textSize,
                      const CSize<float> & size,
+                     const CRect<float> & uvOffset,
                      CQuad2D & quadBuf );
 
     // Delete buffer group

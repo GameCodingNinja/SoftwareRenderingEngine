@@ -69,7 +69,20 @@ public:
     // Get the shader function (nullptr = use default)
     FragmentShaderFunc getShader() const;
 
+    // Get the stencil mode and reference value
+    EStencilMode getStencilMode() const;
+    uint8_t getStencilRef() const;
+
+    // Get the VBO of a sprite sheet frame
+    float * getFrameVBO( uint index ) const;
+
 private:
+
+    // Create a scaled frame VBO and IBO, with an optional .2dm mesh file
+    void createScaledFrame( const std::string & group, const CSize<int> & textSize, const CSize<int> & glyphSize, const CSize<int> & size, const CRect<float> & uvOffset );
+
+    // Load the verts and indexes of a .2dm mesh file
+    void loadMeshFile( const CSize<int> & textSize, const CSize<int> & size, const CRect<float> & uvOffset, uint iboOffset, std::vector<CVertex> & rVertVec, std::vector<uint> & rIboVec ) const;
 
     // Loaded texture data
     std::vector<const CTexture *> m_textureVec;
@@ -109,6 +122,17 @@ private:
 
     // Fragment shader function pointer (nullptr = use default built-in)
     FragmentShaderFunc m_shader;
+
+    // Sprite sheet XML file and the glyphs to use from it
+    std::string m_spriteSheetFile;
+    std::vector<std::string> m_glyphIDs;
+
+    // One quad VBO per sprite sheet glyph
+    std::vector<float *> m_frameVBOVec;
+
+    // Stencil mode and reference value
+    EStencilMode m_stencilMode;
+    uint8_t m_stencilRef;
 };
 
 #endif

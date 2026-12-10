@@ -62,8 +62,11 @@ public:
     // Get the final matrix
     const CMatrix & getFinalMatrix() const;
 
-    // Convert to orthographic screen coordinates
+    // Convert a window position in pixels to orthographic coordinates
     CPoint<float> toOrthoCoord( const CPoint<float> & position );
+
+    // Convert orthographic coordinates to a window position in pixels
+    CPoint<float> toScreenCoord( const CPoint<float> & position );
 
     // Get the rotation matrix
     const CMatrix & getRotMatrix() const final;

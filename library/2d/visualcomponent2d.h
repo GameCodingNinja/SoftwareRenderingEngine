@@ -46,6 +46,9 @@ public:
     // Set the texture from index
     void setTexture( uint index ) override;
 
+    // Set the frame from index: a sprite sheet glyph, otherwise a texture
+    void setFrame( uint index ) override;
+
     // Set/get the active lights (no-op for 2D)
     void setLights( const std::vector<CLight> & ) override {}
     const std::vector<CLight> * getLights() const override { return nullptr; }
@@ -67,6 +70,10 @@ public:
 
     // Get the shader function
     FragmentShaderFunc getShader() const;
+
+    // Get the stencil mode and reference value
+    EStencilMode getStencilMode() const;
+    uint8_t getStencilRef() const;
 
 private:
 

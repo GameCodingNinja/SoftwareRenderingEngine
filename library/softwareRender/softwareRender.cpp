@@ -9,9 +9,9 @@
 
 // Standard lib dependencies
 #include <cstring>
-#ifdef MATRIX_USE_SSE
-#include <xmmintrin.h>
-#endif
+#include <algorithm>
+#include <cmath>
+#include <emmintrin.h>
 
 // Game lib dependencies
 #include <common/matrix.h>
@@ -26,7 +26,8 @@
 #include <system/iframebuffer.h>
 #include <utilities/settings.h>
 
-// Render a single triangle within a screen strip
+// Render a single triangle within a screen strip, specialized for its stencil operation
+template<ERasterStencil OP>
 void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax );
 
 // Render all triangles within a screen strip (binned pointer list)
@@ -78,7 +79,14 @@ void BinTriangles( const std::vector<T> & triList, std::vector<std::vector<const
 //  DESC: Constructor
 //
 CSoftwareRender::CSoftwareRender()
+    : m_stencilIsDirty(false),
+      m_clipEnabled(false),
+      m_whiteTexel(0xFFFFFFFF),
+      m_batch2D(false)
 {
+    m_whiteTexture.m_size = CSize<int>( 1, 1 );
+    m_whiteTexture.m_pData = (uchar *)&m_whiteTexel;
+
     // Setup default lights (ambient + directional)
     CLight ambient;
     ambient.m_type = ELightType::AMBIENT;
@@ -153,6 +161,30 @@ void CSoftwareRender::setSurface( IFrameBuffer * pFrameBuffer )
 
     // Allocate z-buffer for 3D rendering
     m_zBuffer.resize( m_surfaceData.w * m_surfaceData.h, 0 );
+
+    // Allocate the stencil buffer for 2D masking. A new size starts cleared.
+    const size_t stencilSize = (size_t)m_surfaceData.w * (size_t)m_surfaceData.h;
+    if( m_stencilBuffer.size() != stencilSize )
+    {
+        m_stencilBuffer.assign( stencilSize, 0 );
+        m_stencilIsDirty = false;
+    }
+
+    m_surfaceData.stencil = m_stencilBuffer.data();
+}
+
+
+//
+//  DESC: Get the aspect-locked 2D display rect
+//
+const CSize<float> & CSoftwareRender::getHalfDisplay() const
+{
+    return m_halfDisplay;
+}
+
+const CSize<float> & CSoftwareRender::getDisplayOffset() const
+{
+    return m_displayOffset;
 }
 
 //
@@ -364,7 +396,12 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
     uint * pIBO = visualComponent.getIBO();
     const CTexture * pText = visualComponent.getTexture();
     const CColor<float> & color = visualComponent.getColor();
-    FragmentShaderFunc shader = visualComponent.getShader();
+    const EStencilMode stencilMode = visualComponent.getStencilMode();
+
+    // Untextured (solid) draws sample a white texel so the rasterizer never checks for a texture
+    const bool solid( pText == nullptr );
+    if( solid )
+        pText = &m_whiteTexture;
 
     m_transVerts2D.resize( vertCount );
     CVertex * pTrans = m_transVerts2D.data();
@@ -378,38 +415,114 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
         pTrans[i].vert.x = (pTrans[i].vert.x * m_halfDisplay.w) + m_halfDisplay.w + m_displayOffset.w;
         pTrans[i].vert.y = (-pTrans[i].vert.y * m_halfDisplay.h) + m_halfDisplay.h + m_displayOffset.h;
 
-        // Transform the UV to pixel coordinates
-        pTrans[i].uv.u = pVert[i].uv.u * pText->m_size.w;
-        pTrans[i].uv.v = pVert[i].uv.v * pText->m_size.h;
+        // Snap to 1/256 of a pixel, as GPUs do, so float error can't move an
+        // edge that should be on a pixel boundary into the neighboring pixel
+        pTrans[i].vert.x = std::nearbyint( pTrans[i].vert.x * 256.f ) * (1.f / 256.f);
+        pTrans[i].vert.y = std::nearbyint( pTrans[i].vert.y * 256.f ) * (1.f / 256.f);
+
+        // Transform the UV to pixel coordinates, snapped to 1/256 of a texel so
+        // a texel edge stored as a fraction (such as 150/168) doesn't land just
+        // short of it and sample the neighboring sprite sheet image
+        pTrans[i].uv.u = std::nearbyint( pVert[i].uv.u * pText->m_size.w * 256.f ) * (1.f / 256.f);
+        pTrans[i].uv.v = std::nearbyint( pVert[i].uv.v * pText->m_size.h * 256.f ) * (1.f / 256.f);
     }
 
     // Convert float color (0.0-1.0) to fixed-point (0-255) once per sprite
     CColor<uint32_t> color32( (uint32_t)(color.r * 255.0f), (uint32_t)(color.g * 255.0f), (uint32_t)(color.b * 255.0f), (uint32_t)(color.a * 255.0f) );
 
-    // Collect surviving triangles for strip-based rendering
-    std::vector<CRender2d> triList;
+    // Settings shared by every triangle of this draw
+    CRender2d proto( pText, &m_surfaceData, color32, visualComponent.getShader() );
+
+    if( m_clipEnabled )
+    {
+        proto.m_clipX1 = std::max( m_clipRect.x1, 0 );
+        proto.m_clipY1 = std::max( m_clipRect.y1, 0 );
+        proto.m_clipX2 = std::min( m_clipRect.x2, m_surfaceData.w );
+        proto.m_clipY2 = std::min( m_clipRect.y2, m_surfaceData.h );
+    }
+
+    proto.m_stencilRef = visualComponent.getStencilRef();
+
+    if( stencilMode == EStencilMode::WRITE )
+        proto.m_stencilOp = solid ? ERasterStencil::WRITE_SPAN : ERasterStencil::WRITE_ALPHA;
+
+    else if( stencilMode == EStencilMode::TEST_EQUAL )
+        proto.m_stencilOp = ERasterStencil::TEST_EQUAL;
+
+    else if( stencilMode == EStencilMode::TEST_NOT_EQUAL )
+        proto.m_stencilOp = ERasterStencil::TEST_NOT_EQUAL;
+
+    const bool writesStencil( stencilMode == EStencilMode::WRITE );
+
+    // Collect the visible triangles
     int triCount = indexCount / TRI;
     int vIndex(0);
 
     for( int i = 0; i < triCount; ++i )
     {
-        CRender2d render2d( pText, &m_surfaceData, color32, shader );
+        CRender2d render2d( proto );
 
         // Copy over the verts for this triangle
         for( int j = 0; j < TRI; ++j )
             render2d.m_vec[j] = pTrans[ pIBO[vIndex++] ];
 
         // Only keep visible triangles
-        if( !render2d.Cull( m_surfaceData.w, m_surfaceData.h ) )
+        if( !render2d.Cull() )
         {
             CalcTriYBounds( render2d );
-            triList.push_back( render2d );
+            m_tri2DList.push_back( render2d );
+
+            // Grow the stencil rect to clear next frame
+            if( writesStencil )
+            {
+                for( int j = 0; j < TRI; ++j )
+                {
+                    const int x = (int)render2d.m_vec[j].vert.x;
+                    const int y = (int)render2d.m_vec[j].vert.y;
+
+                    if( !m_stencilIsDirty )
+                    {
+                        m_stencilDirty = CRect<int>( x, y, x + 1, y + 1 );
+                        m_stencilIsDirty = true;
+                    }
+                    else
+                    {
+                        m_stencilDirty.x1 = std::min( m_stencilDirty.x1, x );
+                        m_stencilDirty.y1 = std::min( m_stencilDirty.y1, y );
+                        m_stencilDirty.x2 = std::max( m_stencilDirty.x2, x + 1 );
+                        m_stencilDirty.y2 = std::max( m_stencilDirty.y2, y + 1 );
+                    }
+                }
+            }
         }
     }
 
-    // Dispatch strip-rendering jobs: each thread owns a horizontal
-    // strip of the screen so there are no write conflicts
-    if( !triList.empty() )
+    if( !m_batch2D )
+        flush2D();
+}
+
+//
+//  DESC: Collect 2D draws until end2DBatch() so they render with one strip dispatch
+//
+void CSoftwareRender::begin2DBatch()
+{
+    m_batch2D = true;
+}
+
+void CSoftwareRender::end2DBatch()
+{
+    m_batch2D = false;
+    flush2D();
+}
+
+//
+//  DESC: Render the collected 2D triangles. Each thread owns a horizontal
+//        strip of the screen so there are no write conflicts, and renders
+//        its triangles in draw order.
+//
+void CSoftwareRender::flush2D()
+{
+    if( !m_tri2DList.empty() )
     {
         int screenH = m_surfaceData.h;
         size_t threads = CThreadPool::Instance().threadCount();
@@ -417,33 +530,79 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
         if( threads > 0 )
         {
             // Bin triangles into per-strip lists
-            std::vector<std::vector<const CRender2d *>> stripBins( threads );
-            BinTriangles( triList, stripBins, screenH, threads );
+            m_stripBins2D.resize( threads );
+            for( auto & bin : m_stripBins2D )
+                bin.clear();
+
+            BinTriangles( m_tri2DList, m_stripBins2D, screenH, threads );
 
             int stripH = screenH / threads;
-            std::vector<std::future<void>> futures;
+            m_futures2D.clear();
 
             for( size_t t = 0; t < threads; ++t )
             {
                 int yMin = t * stripH;
                 int yMax = (t == threads - 1) ? screenH : (t + 1) * stripH;
 
-                futures.emplace_back(
-                    CThreadPool::Instance().post( RenderStrip2d, &stripBins[t], yMin, yMax ) );
+                m_futures2D.emplace_back(
+                    CThreadPool::Instance().post( RenderStrip2d, &m_stripBins2D[t], yMin, yMax ) );
             }
 
-            for( auto & fut : futures )
+            for( auto & fut : m_futures2D )
                 fut.get();
         }
         else
         {
             // Fallback: single-threaded (build a single bin with all triangles)
-            std::vector<const CRender2d *> allTris;
-            allTris.reserve( triList.size() );
-            for( const auto & tri : triList )
-                allTris.push_back( &tri );
-            RenderStrip2d( &allTris, 0, screenH );
+            m_stripBins2D.resize( 1 );
+            m_stripBins2D[0].clear();
+            for( const auto & tri : m_tri2DList )
+                m_stripBins2D[0].push_back( &tri );
+
+            RenderStrip2d( &m_stripBins2D[0], 0, screenH );
         }
+
+        m_tri2DList.clear();
+    }
+}
+
+//
+//  DESC: Clip 2D draws to a rect in screen pixels (x2 and y2 exclusive)
+//
+void CSoftwareRender::setClipRect( const CRect<int> & rect )
+{
+    m_clipRect = rect;
+    m_clipEnabled = true;
+}
+
+void CSoftwareRender::clearClipRect()
+{
+    m_clipEnabled = false;
+}
+
+//
+//  DESC: Clear the part of the stencil buffer that 2D draws wrote since the last clear
+//
+void CSoftwareRender::clearStencilBuffer()
+{
+    if( m_stencilIsDirty )
+    {
+        const int x1 = std::max( m_stencilDirty.x1, 0 );
+        const int y1 = std::max( m_stencilDirty.y1, 0 );
+        const int x2 = std::min( m_stencilDirty.x2, m_surfaceData.w );
+        const int y2 = std::min( m_stencilDirty.y2, m_surfaceData.h );
+
+        if( (x1 < x2) && (y1 < y2) )
+        {
+            uint8_t * pRow = m_stencilBuffer.data() + (y1 * m_surfaceData.w) + x1;
+            for( int y = y1; y < y2; ++y )
+            {
+                std::memset( pRow, 0, x2 - x1 );
+                pRow += m_surfaceData.w;
+            }
+        }
+
+        m_stencilIsDirty = false;
     }
 }
 
@@ -453,182 +612,343 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
 void RenderStrip2d( const std::vector<const CRender2d *> * pTriList, int yMin, int yMax )
 {
     for( const auto * pTri : *pTriList )
-        RenderTriStrip2d( *pTri, yMin, yMax );
+    {
+        switch( pTri->m_stencilOp )
+        {
+            case ERasterStencil::OFF:
+                RenderTriStrip2d<ERasterStencil::OFF>( *pTri, yMin, yMax );
+                break;
+
+            case ERasterStencil::WRITE_SPAN:
+                RenderTriStrip2d<ERasterStencil::WRITE_SPAN>( *pTri, yMin, yMax );
+                break;
+
+            case ERasterStencil::WRITE_ALPHA:
+                RenderTriStrip2d<ERasterStencil::WRITE_ALPHA>( *pTri, yMin, yMax );
+                break;
+
+            case ERasterStencil::TEST_EQUAL:
+                RenderTriStrip2d<ERasterStencil::TEST_EQUAL>( *pTri, yMin, yMax );
+                break;
+
+            case ERasterStencil::TEST_NOT_EQUAL:
+                RenderTriStrip2d<ERasterStencil::TEST_NOT_EQUAL>( *pTri, yMin, yMax );
+                break;
+        }
+    }
 }
 
 //
 //  DESC: Render a single triangle, only writing scanlines in [yMin, yMax)
+//        inside the triangle's clip rect. OP selects the stencil work at
+//        compile time, so OFF is the plain shader loop.
 //
+template<ERasterStencil OP>
 void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
 {
-    // Define all the variables up here for speed reasons.
-    int xStart, xEnd, width, height, slopeCount(TRI);
-    int64_t fixStepU, fixStepV, fixU, fixV;
-    float u, v, stepU, stepV, step;
-    uint * pDBuffer;
+    // Limit the strip to the clip rect
+    if( yMin < render.m_clipY1 )
+        yMin = render.m_clipY1;
 
-    // Fixed point shift amount needed for UV (64-bit for precision on x64)
-    const int UV_SHIFT(32);
-    const double FIX_SCALE_UV = (double)(1LL << UV_SHIFT);
+    if( yMax > render.m_clipY2 )
+        yMax = render.m_clipY2;
 
-    // Setup local variables for faster access to data
-    uint screenW( render.m_pSurface->w );
-    uint textureW( render.m_pText->m_size.w );
-    uint textureH( render.m_pText->m_size.h );
-    uint * pPixels = (uint *)render.m_pSurface->pixels;
-    uint * pText = (uint *)render.m_pText->m_pData;
-
-    // Calculate if we need uv plotting correction. .5 is needed for odd sizes
-    double uOffset( (textureW % 2) ? 0.5 : 0.0 );
-    double vOffset( (textureH % 2) ? 0.5 : 0.0 );
-
-    // Loop to find the top vert of the triangle to extablish vertex order
-    int vTop(0);
-    for( int i = 1; i < TRI; ++i )
-        if( render.m_vec[i].vert.y < render.m_vec[vTop].vert.y )
-            vTop = i;
-
-    // Detect triangle winding order via 2D cross product.
-    // If the winding is reversed (e.g. X or Y-axis flip), swap left/right slopes
-    // so the rasterizer still produces positive scanline widths.
-    float e1x = render.m_vec[1].vert.x - render.m_vec[0].vert.x;
-    float e1y = render.m_vec[1].vert.y - render.m_vec[0].vert.y;
-    float e2x = render.m_vec[2].vert.x - render.m_vec[0].vert.x;
-    float e2y = render.m_vec[2].vert.y - render.m_vec[0].vert.y;
-
-    CTriangleSlope::ESlopeType leftType  = CTriangleSlope::EST_LEFT;
-    CTriangleSlope::ESlopeType rightType = CTriangleSlope::EST_RIGHT;
-
-    if( (e1x * e2y - e1y * e2x) > 0.0f )
+    if( yMin < yMax )
     {
-        leftType  = CTriangleSlope::EST_RIGHT;
-        rightType = CTriangleSlope::EST_LEFT;
-    }
+        // Define all the variables up here for speed reasons.
+        int xStart, xEnd, width, height, slopeCount(TRI);
+        int64_t fixU, fixV;
+        double u, v;
+        uint * pDBuffer;
 
-    // Init the slope class for managing the scan lines
-    CTriangleSlope leftSlope( render.m_vec, vTop, leftType );
-    CTriangleSlope rightSlope( render.m_vec, vTop, rightType );
-    
-    while( slopeCount > 0 )
-    {
-        // Determine if the left side needs (re)initializing
-        if( leftSlope.Init() )
-            --slopeCount;
+        // Fixed point shift amount needed for UV (64-bit for precision on x64)
+        const int UV_SHIFT(32);
+        const double FIX_SCALE_UV = (double)(1LL << UV_SHIFT);
 
-        // Determine if the right side needs (re)initializing
-        if( rightSlope.Init() )
-            --slopeCount;
+        // Setup local variables for faster access to data
+        const int clipX1( render.m_clipX1 );
+        const int clipX2( render.m_clipX2 );
+        uint screenW( render.m_pSurface->w );
+        uint textureW( render.m_pText->m_size.w );
+        uint textureH( render.m_pText->m_size.h );
+        uint * pPixels = (uint *)render.m_pSurface->pixels;
+        uint8_t * pStencil = render.m_pSurface->stencil;
+        uint * pText = (uint *)render.m_pText->m_pData;
 
-        // Will the left side or the right side define
-        // the starting point of the Y
-        if( leftSlope.m_length < rightSlope.m_length )
+        // Loop to find the top vert of the triangle to extablish vertex order
+        int vTop(0);
+        for( int i = 1; i < TRI; ++i )
+            if( render.m_vec[i].vert.y < render.m_vec[vTop].vert.y )
+                vTop = i;
+
+        // Detect triangle winding order via 2D cross product.
+        // If the winding is reversed (e.g. X or Y-axis flip), swap left/right slopes
+        // so the rasterizer still produces positive scanline widths.
+        float e1x = render.m_vec[1].vert.x - render.m_vec[0].vert.x;
+        float e1y = render.m_vec[1].vert.y - render.m_vec[0].vert.y;
+        float e2x = render.m_vec[2].vert.x - render.m_vec[0].vert.x;
+        float e2y = render.m_vec[2].vert.y - render.m_vec[0].vert.y;
+
+        CTriangleSlope::ESlopeType leftType  = CTriangleSlope::EST_LEFT;
+        CTriangleSlope::ESlopeType rightType = CTriangleSlope::EST_RIGHT;
+
+        const float cross = e1x * e2y - e1y * e2x;
+
+        if( cross > 0.0f )
         {
-            // Number of scan lines to fill
-            height = leftSlope.m_length;
-
-            // Clip to the bottom of this strip
-            if( (leftSlope.y + height) >= yMax )
-            {
-                height = yMax - leftSlope.y;
-                slopeCount = 0;
-            }
-        }
-        else
-        {
-            // Number of scan lines to fill
-            height = rightSlope.m_length;
-
-            // Clip to the bottom of this strip
-            if( (rightSlope.y + height) >= yMax )
-            {
-                height = yMax - rightSlope.y;
-                slopeCount = 0;
-            }
-        }
-
-        ////////////////////////////////////////////
-        // The real work is done from this point on.
-        // This is where we spend most of our time
-        ////////////////////////////////////////////
-
-        // Skip scanlines above this strip's range in one shot
-        if( leftSlope.y < yMin )
-        {
-            int skip = yMin - leftSlope.y;
-            if( skip > height ) skip = height;
-            leftSlope.Advance( skip );
-            rightSlope.Advance( skip );
-            height -= skip;
+            leftType  = CTriangleSlope::EST_RIGHT;
+            rightType = CTriangleSlope::EST_LEFT;
         }
 
-        // Init the y index for scanline offset accumulation (avoids per-line multiply)
-        int yIndex = leftSlope.y * (int)screenW;
+        // UV is a plane across a 2D triangle, so take its per-pixel steps from
+        // the triangle once. Each scan line samples the plane at its first
+        // pixel's center, nudged 1/1024 of a pixel inward so a texel edge that
+        // falls on a pixel center picks the texel inside the triangle. Doubles
+        // keep 1:1 steps exact, so texels don't drift a column across a span.
+        const double invCross = (cross != 0.0f) ? 1.0 / ((double)e1x * e2y - (double)e1y * e2x) : 0.0;
+        const double du1 = (double)render.m_vec[1].uv.u - render.m_vec[0].uv.u;
+        const double du2 = (double)render.m_vec[2].uv.u - render.m_vec[0].uv.u;
+        const double dv1 = (double)render.m_vec[1].uv.v - render.m_vec[0].uv.v;
+        const double dv2 = (double)render.m_vec[2].uv.v - render.m_vec[0].uv.v;
+        const double stepUX = (du1 * e2y - du2 * e1y) * invCross;
+        const double stepUY = (du2 * e1x - du1 * e2x) * invCross;
+        const double stepVX = (dv1 * e2y - dv2 * e1y) * invCross;
+        const double stepVY = (dv2 * e1x - dv1 * e2x) * invCross;
 
-        // Loop for the height of the slope
-        while( height-- > 0 )
+        const double SAMPLE_OFFSET( 0.5 + (1.0 / 1024.0) );
+        const double baseU = render.m_vec[0].uv.u + ((SAMPLE_OFFSET - render.m_vec[0].vert.x) * stepUX) + ((SAMPLE_OFFSET - render.m_vec[0].vert.y) * stepUY);
+        const double baseV = render.m_vec[0].uv.v + ((SAMPLE_OFFSET - render.m_vec[0].vert.x) * stepVX) + ((SAMPLE_OFFSET - render.m_vec[0].vert.y) * stepVY);
+
+        const int64_t fixStepU = (int64_t)(stepUX * FIX_SCALE_UV);
+        const int64_t fixStepV = (int64_t)(stepVX * FIX_SCALE_UV);
+
+        // Init the slope class for managing the scan lines
+        CTriangleSlope leftSlope( render.m_vec, vTop, leftType );
+        CTriangleSlope rightSlope( render.m_vec, vTop, rightType );
+
+        while( slopeCount > 0 )
         {
-            // Calculate initial values
-            xStart = leftSlope.m_slope.vert.x;
-            xEnd = rightSlope.m_slope.vert.x;
-            width = xEnd - xStart;
+            // Determine if the left side needs (re)initializing
+            if( leftSlope.Init() )
+                --slopeCount;
 
-            // Make sure we are within the bounds of the screen
-            if( ( width > 0 ) && ( xEnd > 0 ) && ( xStart < (int)screenW ) && (leftSlope.y < yMax) )
+            // Determine if the right side needs (re)initializing
+            if( rightSlope.Init() )
+                --slopeCount;
+
+            // Will the left side or the right side define
+            // the starting point of the Y
+            if( leftSlope.m_length < rightSlope.m_length )
             {
-                u = leftSlope.m_slope.uv.u;
-                v = leftSlope.m_slope.uv.v;
+                // Number of scan lines to fill
+                height = leftSlope.m_length;
 
-                // Create the step amounts for the scan line
-                stepU = (rightSlope.m_slope.uv.u - u) / width;
-                stepV = (rightSlope.m_slope.uv.v - v) / width;
-
-                // Clip the scan-line
-                if( xStart < 0 )
+                // Clip to the bottom of this strip
+                if( (leftSlope.y + height) >= yMax )
                 {
-                    step = -xStart;
-
-                    u += (stepU * step);
-                    v += (stepV * step);
-
-                    xStart = 0;
-                    width = xEnd;
+                    height = yMax - leftSlope.y;
+                    slopeCount = 0;
                 }
+            }
+            else
+            {
+                // Number of scan lines to fill
+                height = rightSlope.m_length;
 
-                if( xEnd > (int)screenW )
+                // Clip to the bottom of this strip
+                if( (rightSlope.y + height) >= yMax )
                 {
-                    xEnd = screenW;
-                    width = xEnd - xStart;
-                }
-
-                // Index into the starting point of the display buffers scan line
-                pDBuffer = pPixels + yIndex + xStart;
-
-                // Init the 64-bit fix point variables for speedy rendering
-                fixStepU = (int64_t)((double)stepU * FIX_SCALE_UV);
-                fixStepV = (int64_t)((double)stepV * FIX_SCALE_UV);
-                fixU = (int64_t)(((double)u + uOffset) * FIX_SCALE_UV);
-                fixV = (int64_t)(((double)v + vOffset) * FIX_SCALE_UV);
-
-                while( width-- > 0 )
-                {
-                    uint texU = (uint)(fixU >> UV_SHIFT);
-                    uint texV = (uint)(fixV >> UV_SHIFT);
-
-                    // Clamp texture coordinates
-                    if( texU >= textureW ) texU = textureW - 1;
-                    if( texV >= textureH ) texV = textureH - 1;
-
-                    render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
-
-                    ++pDBuffer;
-                    fixU += fixStepU;
-                    fixV += fixStepV;
+                    height = yMax - rightSlope.y;
+                    slopeCount = 0;
                 }
             }
 
-            leftSlope.Inc();
-            rightSlope.Inc();
-            yIndex += screenW;
+            ////////////////////////////////////////////
+            // The real work is done from this point on.
+            // This is where we spend most of our time
+            ////////////////////////////////////////////
+
+            // Skip scanlines above this strip's range in one shot
+            if( leftSlope.y < yMin )
+            {
+                int skip = yMin - leftSlope.y;
+                if( skip > height ) skip = height;
+                if( skip > 0 )
+                {
+                    leftSlope.Advance( skip );
+                    rightSlope.Advance( skip );
+                    height -= skip;
+                }
+            }
+
+            // Init the y index for scanline offset accumulation (avoids per-line multiply)
+            int yIndex = leftSlope.y * (int)screenW;
+
+            // Loop for the height of the slope
+            while( height-- > 0 )
+            {
+                // Calculate initial values
+                xStart = leftSlope.m_slope.vert.x;
+                xEnd = rightSlope.m_slope.vert.x;
+                width = xEnd - xStart;
+
+                // Make sure we are within the bounds of the clip rect
+                if( ( width > 0 ) && ( xEnd > clipX1 ) && ( xStart < clipX2 ) && (leftSlope.y < yMax) )
+                {
+                    // Clip the scan-line
+                    if( xStart < clipX1 )
+                    {
+                        xStart = clipX1;
+                        width = xEnd - xStart;
+                    }
+
+                    if( xEnd > clipX2 )
+                    {
+                        xEnd = clipX2;
+                        width = xEnd - xStart;
+                    }
+
+                    if constexpr( OP == ERasterStencil::WRITE_SPAN )
+                    {
+                        // Untextured mask: fill the span
+                        std::memset( pStencil + yIndex + xStart, render.m_stencilRef, width );
+                    }
+                    else
+                    {
+                        // Index into the starting point of the display buffers scan line
+                        pDBuffer = pPixels + yIndex + xStart;
+
+                        // UV at the first pixel, as 64-bit fixed point for speedy rendering.
+                        // A pixel center just outside the triangle's edge can land
+                        // below 0, so clamp it there.
+                        u = baseU + (xStart * stepUX) + (leftSlope.y * stepUY);
+                        v = baseV + (xStart * stepVX) + (leftSlope.y * stepVY);
+                        if( u < 0.0 ) u = 0.0;
+                        if( v < 0.0 ) v = 0.0;
+
+                        fixU = (int64_t)(u * FIX_SCALE_UV);
+                        fixV = (int64_t)(v * FIX_SCALE_UV);
+
+                        if constexpr( OP == ERasterStencil::OFF )
+                        {
+                            while( width-- > 0 )
+                            {
+                                uint texU = (uint)(fixU >> UV_SHIFT);
+                                uint texV = (uint)(fixV >> UV_SHIFT);
+
+                                // Clamp texture coordinates
+                                if( texU >= textureW ) texU = textureW - 1;
+                                if( texV >= textureH ) texV = textureH - 1;
+
+                                render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+
+                                ++pDBuffer;
+                                fixU += fixStepU;
+                                fixV += fixStepV;
+                            }
+                        }
+                        else if constexpr( OP == ERasterStencil::WRITE_ALPHA )
+                        {
+                            // Textured mask: write where the texel is not fully transparent
+                            uint8_t * pSten = pStencil + yIndex + xStart;
+                            const uint8_t ref( render.m_stencilRef );
+
+                            while( width-- > 0 )
+                            {
+                                uint texU = (uint)(fixU >> UV_SHIFT);
+                                uint texV = (uint)(fixV >> UV_SHIFT);
+
+                                // Clamp texture coordinates
+                                if( texU >= textureW ) texU = textureW - 1;
+                                if( texV >= textureH ) texV = textureH - 1;
+
+                                if( (*(pText + texV * textureW + texU) >> 24) != 0 )
+                                    *pSten = ref;
+
+                                ++pSten;
+                                fixU += fixStepU;
+                                fixV += fixStepV;
+                            }
+                        }
+                        else
+                        {
+                            // Stencil test: compare 16 stencil bytes at a time and skip
+                            // runs where no pixel passes
+                            uint8_t * pSten = pStencil + yIndex + xStart;
+                            const uint8_t ref( render.m_stencilRef );
+                            const __m128i ref16 = _mm_set1_epi8( (char)ref );
+
+                            while( width >= 16 )
+                            {
+                                int mask = _mm_movemask_epi8( _mm_cmpeq_epi8( _mm_loadu_si128( (const __m128i *)pSten ), ref16 ) );
+
+                                if constexpr( OP == ERasterStencil::TEST_NOT_EQUAL )
+                                    mask ^= 0xFFFF;
+
+                                if( mask == 0 )
+                                {
+                                    pDBuffer += 16;
+                                    fixU += fixStepU * 16;
+                                    fixV += fixStepV * 16;
+                                }
+                                else
+                                {
+                                    for( int i = 0; i < 16; ++i )
+                                    {
+                                        if( mask & (1 << i) )
+                                        {
+                                            uint texU = (uint)(fixU >> UV_SHIFT);
+                                            uint texV = (uint)(fixV >> UV_SHIFT);
+
+                                            // Clamp texture coordinates
+                                            if( texU >= textureW ) texU = textureW - 1;
+                                            if( texV >= textureH ) texV = textureH - 1;
+
+                                            render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                        }
+
+                                        ++pDBuffer;
+                                        fixU += fixStepU;
+                                        fixV += fixStepV;
+                                    }
+                                }
+
+                                pSten += 16;
+                                width -= 16;
+                            }
+
+                            while( width-- > 0 )
+                            {
+                                bool pass( *pSten == ref );
+
+                                if constexpr( OP == ERasterStencil::TEST_NOT_EQUAL )
+                                    pass = !pass;
+
+                                if( pass )
+                                {
+                                    uint texU = (uint)(fixU >> UV_SHIFT);
+                                    uint texV = (uint)(fixV >> UV_SHIFT);
+
+                                    // Clamp texture coordinates
+                                    if( texU >= textureW ) texU = textureW - 1;
+                                    if( texV >= textureH ) texV = textureH - 1;
+
+                                    render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                }
+
+                                ++pSten;
+                                ++pDBuffer;
+                                fixU += fixStepU;
+                                fixV += fixStepV;
+                            }
+                        }
+                    }
+                }
+
+                leftSlope.Inc();
+                rightSlope.Inc();
+                yIndex += screenW;
+            }
         }
     }
 }

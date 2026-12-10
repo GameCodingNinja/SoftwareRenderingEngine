@@ -42,6 +42,22 @@
       </visual>
     </object>
 
+    <!-- Stencil test: the logo's opaque pixels are the mask -->
+    <object name="logo_mask">
+      <visual>
+        <texture file="data/textures/run/logo.png"/>
+        <stencil mode="write" ref="1"/>
+      </visual>
+      <scale x="0.6" y="0.6" z="1"/>
+    </object>
+
+    <object name="masked_background">
+      <visual>
+        <texture file="data/textures/run/title_background_small.png"/>
+        <stencil mode="test_equal" ref="1"/>
+      </visual>
+    </object>
+
   </objectList>
 
 </objectDataList2D>

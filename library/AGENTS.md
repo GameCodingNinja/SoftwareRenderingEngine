@@ -114,6 +114,29 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 5. Keep inner loops tight: avoid function calls, virtual dispatch, and heap
    allocation.
 
+## 2D Rendering
+
+- Keep render paths free of per-draw options. A draw that needs something
+  different gets its own fragment shader (registered by the game in
+  `CShaderMgr`) or its own templated span loop, never a flag the common path
+  checks. GUI art uses `tintAlphaBlend`; solid fills use `solidAlphaBlend`.
+- A null texture is a solid draw: `render2D()` samples a 1×1 white texel.
+- Object data `<stencil mode="write|test_equal|test_not_equal" ref="1"/>`
+  selects the stencil state; it replaces the Vulkan stencil pipeline IDs. A
+  solid write fills spans; a textured write marks texels with nonzero alpha.
+  Stencil writes do not draw color. `RenderTriStrip2d` is templated on the
+  stencil op so unmasked draws keep the plain loop. `CGame::render()` calls
+  `clearStencilBuffer()`, which clears only the rect masks wrote.
+- `setClipRect()` (window pixels, x2/y2 exclusive) clips 2D draws until
+  `clearClipRect()`; it is the fast path for rectangular masks.
+- Wrap groups of 2D draws in `begin2DBatch()`/`end2DBatch()` so they cost one
+  strip dispatch. Draw order is kept within each strip.
+- 2D screen positions and pixel UVs are snapped to 1/256. UV is a plane per
+  triangle, sampled at each span's first pixel center (nudged 1/1024 inward),
+  so 1:1 art lands on exact texels.
+- `CCamera::toOrthoCoord()` and `toScreenCoord()` convert between window
+  pixels and orthographic coordinates through the aspect-locked display rect.
+
 ## Lighting
 
 - Gouraud (per-vertex) and Phong (per-pixel) shading are selected at compile

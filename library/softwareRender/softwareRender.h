@@ -17,6 +17,8 @@
 #include <common/size.h>
 #include <common/color.h>
 #include <common/point.h>
+#include <common/rect.h>
+#include <common/texture.h>
 #include <common/vertex.h>
 #include <common/light.h>
 #include <common/lightdefs.h>
@@ -25,7 +27,6 @@
 #include <softwareRender/render3d.h>
 
 // Forward declaration(s)
-class CTexture;
 class CMatrix;
 class IFrameBuffer;
 class CVisualComponent2d;
@@ -48,11 +49,26 @@ public:
     // Render 2D (orthographic)
     void render2D( const CMatrix & matrix, const CVisualComponent2d & visualComponent );
 
+    // Collect 2D draws until end2DBatch() so they render with one strip dispatch
+    void begin2DBatch();
+    void end2DBatch();
+
+    // Clip 2D draws to a rect in screen pixels (x2 and y2 exclusive), or stop clipping
+    void setClipRect( const CRect<int> & rect );
+    void clearClipRect();
+
     // Render 3D (perspective with z-buffer)
     void render3D( const CMatrix & matrix, const CMatrix & modelViewMatrix, const CVisualComponent3d & visualComponent );
 
     // Clear the z-buffer
     void clearZBuffer();
+
+    // Clear the part of the stencil buffer that 2D draws wrote since the last clear
+    void clearStencilBuffer();
+
+    // Get the aspect-locked 2D display rect
+    const CSize<float> & getHalfDisplay() const;
+    const CSize<float> & getDisplayOffset() const;
 
 private:
 
@@ -61,6 +77,9 @@ private:
 
     // Destructor
     ~CSoftwareRender();
+
+    // Render the collected 2D triangles
+    void flush2D();
 
     // Struct for unique transformed positions
     struct SUniqueVert
@@ -100,6 +119,25 @@ private:
 
     // Z-buffer for 3D depth testing
     std::vector<int32_t> m_zBuffer;
+
+    // Stencil buffer for 2D masking and the screen rect written since the last clear
+    std::vector<uint8_t> m_stencilBuffer;
+    CRect<int> m_stencilDirty;
+    bool m_stencilIsDirty;
+
+    // 2D clip rect in screen pixels
+    CRect<int> m_clipRect;
+    bool m_clipEnabled;
+
+    // 1x1 white texture sampled by untextured (solid) 2D draws
+    uint32_t m_whiteTexel;
+    CTexture m_whiteTexture;
+
+    // Collected 2D triangles and their per-strip bins (reused to avoid per-draw allocation)
+    std::vector<CRender2d> m_tri2DList;
+    std::vector<std::vector<const CRender2d *>> m_stripBins2D;
+    std::vector<std::future<void>> m_futures2D;
+    bool m_batch2D;
 
     // Reusable scratch buffers for transformed vertices (avoids per-draw heap allocation)
     std::vector<CVertex> m_transVerts2D;

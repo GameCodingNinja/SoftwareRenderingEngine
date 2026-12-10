@@ -20,8 +20,34 @@
 struct CSurfaceData
 {
     uint32_t* pixels = nullptr;
+    uint8_t* stencil = nullptr;
     int w = 0;
     int h = 0;
+};
+
+//
+//  Stencil mode set per object in object data
+//
+enum class EStencilMode : uint8_t
+{
+    OFF,
+    WRITE,
+    TEST_EQUAL,
+    TEST_NOT_EQUAL
+};
+
+//
+//  Stencil operation the 2D rasterizer runs for a triangle.
+//  WRITE becomes WRITE_SPAN for untextured draws (fills the span) and
+//  WRITE_ALPHA for textured draws (writes where texel alpha is not 0).
+//
+enum class ERasterStencil : uint8_t
+{
+    OFF,
+    WRITE_SPAN,
+    WRITE_ALPHA,
+    TEST_EQUAL,
+    TEST_NOT_EQUAL
 };
 
 //

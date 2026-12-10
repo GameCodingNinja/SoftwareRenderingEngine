@@ -7,5 +7,11 @@
     <groupList groupName="(run)">
       <file path="data/objects/2d/objectDataList/runDataList.lst"/>
     </groupList>
+
+    <groupList groupName="(menu)">
+      <file path="data/objects/2d/objectDataList/menuBackgrounds.lst"/>
+      <file path="data/objects/2d/objectDataList/menuButtonFrames.lst"/>
+      <file path="data/objects/2d/objectDataList/menuMisc.lst"/>
+    </groupList>
   
 </listTable>
