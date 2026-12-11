@@ -235,7 +235,8 @@ void CUISubControl::onRightScroll( const CEvent & rEvent )
 
 //
 //  DESC: Move to the next enabled sub control in a direction. Stops at
-//        the end of the links, or back at the start if they loop.
+//        the end of the links, or after visiting every node, so a loop
+//        of disabled controls can't spin forever.
 //
 void CUISubControl::navigateMenu( EAction action )
 {
@@ -243,10 +244,10 @@ void CUISubControl::navigateMenu( EAction action )
     {
         CUIControlNavNode * pNavNode = m_pActiveNode->getNode( action );
 
-        while( (pNavNode != nullptr) && (pNavNode != m_pActiveNode) && pNavNode->getControl()->isDisabled() )
+        for( size_t i = 1; (i < m_controlNodeVec.size()) && (pNavNode != nullptr) && pNavNode->getControl()->isDisabled(); ++i )
             pNavNode = pNavNode->getNode( action );
 
-        if( (pNavNode != nullptr) && (pNavNode != m_pActiveNode) )
+        if( (pNavNode != nullptr) && (pNavNode != m_pActiveNode) && !pNavNode->getControl()->isDisabled() )
         {
             m_pActiveNode = pNavNode;
 

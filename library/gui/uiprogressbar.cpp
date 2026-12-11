@@ -116,6 +116,14 @@ void CUIProgressBar::loadFromNode( const XMLNode & node )
         }
     }
 
+    // The sprites come from the .ctrl file
+    if( m_spriteVec.empty() )
+    {
+        throw NExcept::CCriticalException( "Control Load Error!",
+            NGenFunc::FormatString( "A progress bar needs sprites from its .ctrl file (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+    }
+
     setSizePos();
 }
 

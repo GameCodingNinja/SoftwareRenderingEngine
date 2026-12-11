@@ -1,0 +1,68 @@
+Strategy System - Summary
+=========================
+
+What a strategy is
+------------------
+A strategy is a collection of game things built from data. Object data says
+what a thing is made of (texture, mesh, color, shader). A strategy says how
+it's placed and how it behaves (position, rotation, scale, scripts), and it
+can group several things into one: a ship sprite with a flame sprite and a
+health bar attached, for example. The game asks a strategy to make a copy of
+that group, and the strategy keeps it updated and drawn until it's removed.
+
+The engine already has the building block, the node, but nothing uses it
+yet. This plan adds the strategy layer on top.
+
+Where it comes from
+-------------------
+- The Vulkan engine gives the code structure, the XML files, and the script
+  function names.
+- The JavaScript engine gives its bug fixes and its checks when data
+  loads.
+- Both engines have bugs that the port fixes instead of copying, such as
+  crashes when a script creates or removes things at the wrong moment, and
+  copies that leak memory when removed.
+
+Keeping it fast
+---------------
+- Nothing is looked up by name while the game runs. Names are resolved
+  when data loads, and the game keeps what it gets back.
+- Things created or removed during a frame wait until the end of the
+  frame's update, then all changes happen at once in one pass.
+- A 2D strategy draws everything in one batch instead of one draw at a
+  time.
+- Things off screen are skipped when the camera asks for it.
+
+The phases (each one stops for your review)
+-------------------------------------------
+1. Fix the node system: a memory bug when loading node trees, the wrong
+   XML used in some files, scripts not loaded on sprites, and a wrong size
+   used for culling.
+2. Build the strategy and the strategy manager, so code can create, remove,
+   update, and draw node trees. Measure frame time with 500 nodes.
+3. Load strategies and their copies from .loader files, including changing
+   a copy's position or scripts in the loader.
+4. Script functions, so scripts can spawn, find, and remove things.
+5. Move the run state's backgrounds, enemy, logo, and cube into a strategy,
+   and add a sample health bar, which also tests the meter control for the
+   first time.
+6. Clean up, document, and run a stress test with a memory checker.
+
+Left out
+--------
+Physics and AI behavior trees. Both can be added later without changing how
+strategies work.
+
+An object pool (keeping removed copies to reuse instead of making new
+ones). The JavaScript engine needs one to avoid garbage collection, which
+C++ doesn't have, and making a new copy here takes microseconds. A game
+that spawns things in bulk can add one later.
+
+Questions for you
+-----------------
+The plan ends with 11 numbered questions, each with a recommendation. The
+ones that change the most:
+- 1: Should the startup logo and loading bar become a strategy too? (The
+  recommendation is no, so nothing delays the logo.)
+- 3: How does a sprite's script find its own node, so it can remove itself?
+- 4: How a strategy hands lights to its 3D objects.
