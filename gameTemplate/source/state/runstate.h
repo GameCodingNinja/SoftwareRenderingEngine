@@ -14,11 +14,6 @@
 // Game lib dependencies
 #include <sprite/sprite.h>
 #include <common/camera.h>
-#include <common/point.h>
-
-// Standard lib dependencies
-#include <deque>
-#include <string>
 
 
 class CRunState : public iGameState
@@ -34,7 +29,7 @@ public:
     // Destructor
     virtual ~CRunState(){};
 
-    // Print the actions of key, mouse button, and wheel events (input test)
+    // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 
     // Transform the game objects
@@ -48,12 +43,6 @@ public:
 
 private:
 
-    // Add a GUI test sprite from the (menu) or (run) group
-    CSprite & addSprite( std::deque<CSprite> & spriteDeq, const std::string & group, const std::string & name, const CPoint<float> & pos );
-
-    // Load a script test sprite's <script> lines and prepare its init scripts
-    void addScripts( CSprite & rSprite, const std::string & scripts );
-
     // Run state sprites
     CSprite m_background;
     CSprite m_background2;
@@ -62,21 +51,9 @@ private:
     CSprite m_logo;
     CSprite m_cube;
 
-    // GUI test screen: a pause menu, a clipped group and a stencil masked group
-    std::deque<CSprite> m_pauseMenu;
-    std::deque<CSprite> m_clipGroup;
-    std::deque<CSprite> m_maskGroup;
-
-    // Text test: fonts, alignments, multi-line strings, and a string changed every frame
-    std::deque<CSprite> m_textGroup;
-
     // Cameras (references to managed cameras so projection rebuilds propagate)
     CCamera & m_orthoCam;
     CCamera & m_perspCam;
-
-    // The text test string changed every frame
-    CSprite * m_pFrameCounter;
-    uint m_frameCount;
 };
 
 #endif  // __run_state_h__

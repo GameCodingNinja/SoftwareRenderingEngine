@@ -151,7 +151,6 @@ void CStartUpState::AssetLoad()
         ++m_loadStep;
 
         // Build the scripts before the objects whose script lists name them
-        CScriptMgr::Instance().loadGroup( "(test)" );
         CScriptMgr::Instance().loadGroup( "(menu)" );
         ++m_loadStep;
 
@@ -180,6 +179,10 @@ void CStartUpState::AssetLoad()
         m_errorTitle = "Unknown Error";
         m_errorMsg = "Something bad happened and I'm not sure what it was.";
     }
+
+    // Free the data AngelScript keeps for this thread from running the
+    // scripts' global initializers
+    asThreadCleanup();
 
     // Let the main thread know the load is done (the event queue
     // also makes the error messages safe for it to read)

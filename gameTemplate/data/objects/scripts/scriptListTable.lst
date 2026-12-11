@@ -1,12 +1,5 @@
 <listTable>
 
-    <!-- Script test for the run state's test screen -->
-    <groupList groupName="(test)">
-        <file path="data/objects/scripts/shared_utilities.as"/>
-        <file path="data/objects/scripts/shared_sprite_utilities.as"/>
-        <file path="data/objects/scripts/test.as"/>
-    </groupList>
-
     <!-- Menu and menu control scripts -->
     <groupList groupName="(menu)">
         <file path="data/objects/scripts/defs.as"/>

@@ -77,8 +77,7 @@ there rather than in this file.
   without delay. The load thread creates the script engine, registers the
   bindings, loads `data/objects/scripts/scriptListTable.lst`, and builds the
   script groups before the run state's assets. Script files live in
-  `data/objects/scripts/`. The `(test)` group and `test.as` drive the run
-  state's test screen.
+  `data/objects/scripts/`.
 - The load thread loads `data/settings/controllerMapping.cfg` into
   `CActionMgr`. `CStartUpState` turns actions off with `enableAction(false)`
   until the load completes, because `CActionMgr::handleEvent()` runs on the

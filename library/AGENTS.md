@@ -95,8 +95,10 @@ deliberately differs from them.
 - The GUI is ported from the Vulkan engine (`library/gui`), with its menu and
   control XML. `gameTemplate/gui_plan.md` holds the design decisions.
 - `CUIControl` is the control base. Label, button, sub control, button list,
-  check box, slider, progress bar, scroll box, and meter derive from it, as in Vulkan. `NUIControlFactory::create()`
-  builds a control from its `controlType`; unknown types throw.
+  check box, slider, progress bar, scroll box, and meter derive from it, as
+  in Vulkan. `NUIControlFactory::create()` builds a control from its
+  `controlType`; unknown types throw. A meter or progress bar can also be a
+  node's `UI_CONTROL` payload; controls render with the camera they're given.
 - Controls and their sprites take the fixed script keys
   `CUIControl::SCRIPT_KEYS`, in `EControlState` order, so a state change
   prepares its script by index.
