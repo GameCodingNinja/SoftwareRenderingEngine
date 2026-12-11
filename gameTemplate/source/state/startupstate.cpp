@@ -71,7 +71,7 @@ CStartUpState::CStartUpState()
     // The loading bar is part of the startup screen. It has no fonts or
     // scripts, so it needs no init (the script engine isn't up yet).
     m_upLoadBar = std::make_unique<CUIProgressBar>( "(startup)" );
-    m_upLoadBar->loadFromNode( XMLNode::openFileHelper( "data/objects/2d/startup/loadingbar.xml", "control" ) );
+    m_upLoadBar->loadFromXML( XMLNode::openFileHelper( "data/objects/2d/startup/loadingbar.xml", "control" ) );
     m_upLoadBar->setProgressBarMaxValue( LOAD_STEPS );
     m_upLoadBar->setProgressBarValue( 0 );
 

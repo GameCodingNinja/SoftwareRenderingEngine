@@ -53,11 +53,11 @@ CUIMeter::~CUIMeter()
 
 //
 //  DESC: Load the control. Throws on bad bang range or size data.
-//  PARAM: const XMLNode & node - the control's node
+//  PARAM: const XMLNode & xmlNode - the control's node
 //
-void CUIMeter::loadFromNode( const XMLNode & node )
+void CUIMeter::loadFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadFromNode( node );
+    CUIControl::loadFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
@@ -70,7 +70,7 @@ void CUIMeter::loadFromNode( const XMLNode & node )
     }
 
     // Get the bang range info
-    const XMLNode bangRangeNode = node.getChildNode( "bangRange" );
+    const XMLNode bangRangeNode = xmlNode.getChildNode( "bangRange" );
     if( !bangRangeNode.isEmpty() )
     {
         NParseHelper::checkAttributes( bangRangeNode, {"fastBangTime", "scaleType"}, context );
@@ -149,7 +149,7 @@ void CUIMeter::loadFromNode( const XMLNode & node )
 
     // Get the max size of the font string to fit within this meter.
     // As the string gets bigger, it's scaled to fit.
-    const XMLNode sizeNode = node.getChildNode( "size" );
+    const XMLNode sizeNode = xmlNode.getChildNode( "size" );
     if( !sizeNode.isEmpty() )
     {
         NParseHelper::checkAttributes( sizeNode, {"width", "height"}, context );
@@ -169,13 +169,13 @@ void CUIMeter::loadFromNode( const XMLNode & node )
 
 //
 //  DESC: Load the .ctrl file's sprites and find the font sprite.
-//        loadFromNode() throws if there isn't one.
-//  PARAM: const XMLNode & node - the .ctrl file's node
+//        loadFromXML() throws if there isn't one.
+//  PARAM: const XMLNode & xmlNode - the .ctrl file's node
 //  NOTE: The last font sprite shows the value
 //
-void CUIMeter::loadControlFromNode( const XMLNode & node )
+void CUIMeter::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadControlFromNode( node );
+    CUIControl::loadControlFromXML( xmlNode );
 
     if( !m_fontSpriteIndexVec.empty() )
     {

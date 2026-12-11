@@ -26,7 +26,7 @@ public:
     virtual ~CUIProgressBar();
 
     // Load the control. Throws on a bad range or sprite index.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Transform the control and its mask
     void transform() override;
@@ -49,7 +49,7 @@ public:
 protected:
 
     // Load the .ctrl file's sprites and stencil mask
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
 private:
 

@@ -41,7 +41,7 @@ public:
 
     // Load the sound from an XML <load> node. Context names the file and id
     // in load error messages. Plays the sound if playOnLoad is set.
-    void loadFromNode( const XMLNode & node, const std::string & context );
+    void loadFromXML( const XMLNode & xmlNode, const std::string & context );
 
     // Play the sound on a free voice, or replace the oldest play when all
     // voices are busy, looping until stopped if loop is true. A looping play

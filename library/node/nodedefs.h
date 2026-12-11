@@ -9,13 +9,9 @@
 // Standard lib dependencies
 #include <cstdint>
 
-// Node handle type
-typedef uint16_t handle16_t;
-
 // Default values
 constexpr uint8_t defs_DEFAULT_NODE_ID = 0;
 constexpr int16_t defs_DEFAULT_ID = -1;
-constexpr handle16_t defs_DEFAULT_HANDLE = 0;
 
 // Node type
 enum class ENodeType : uint8_t

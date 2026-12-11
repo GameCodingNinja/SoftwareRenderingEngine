@@ -9,23 +9,25 @@
 
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>
+#include <utilities/xmlparsehelper.h>
 #include <utilities/genfunc.h>
 
 // Standard lib dependencies
 #include <cstring>
 
 //
-//  DESC: Constructor — full XML parse
+//  DESC: Constructor — full XML parse. The payload element (<object>,
+//        <sprite>, <uiMeter>, or <uiProgressBar>) may come before or
+//        after the child <node>s; a node must have exactly one.
 //
 CNodeData::CNodeData(
-    const XMLNode & node,
+    const XMLNode & xmlNode,
     const std::string & nodeName,
     int nodeId,
     int parentNodeId,
     const std::string & defGroup,
     const std::string & defObjName,
     int userId ) :
-        m_xmlNode( node.getChildNode() ),
         m_group(defGroup),
         m_objectName(defObjName),
         m_nodeName(nodeName),
@@ -34,64 +36,80 @@ CNodeData::CNodeData(
         m_userId(userId),
         m_nodeType(ENodeType::_NULL_),
         m_controlType(ENodeControlType::_NULL_),
-        m_hasChildrenNodes(false)
+        m_hasChildrenNodes(false),
+        m_useSizeForRadius(true)
 {
     // Does this node have children nodes?
-    if( node.nChildNode("node") > 0 )
+    if( xmlNode.nChildNode("node") > 0 )
         m_hasChildrenNodes = true;
 
-    // Get the group this sprite/object belongs to
-    if( m_xmlNode.isAttributeSet( "group" ) )
-        m_group = m_xmlNode.getAttribute( "group" );
-
-    // Get the object data name
-    // Init with the node name if no object name was specified and no default was provided
-    if( m_objectName.empty() )
-        m_objectName = nodeName;
-
-    if( m_xmlNode.isAttributeSet( "objectName" ) )
-        m_objectName = m_xmlNode.getAttribute( "objectName" );
-
-    else if( defObjName.empty() )
-        NGenFunc::PostDebugMsg(
-            NGenFunc::FormatString(
-                "Node name used for object data look-up (%s, %s)!",
-                m_group, m_objectName ) );
-
-    // Get the node type by examining child elements
-    for( int i = 0; i < node.nChildNode(); ++i )
+    // Find the payload element and the node type
+    for( int i = 0; i < xmlNode.nChildNode(); ++i )
     {
-        const XMLNode childNode = node.getChildNode( i );
+        const XMLNode childXMLNode = xmlNode.getChildNode( i );
+        const char * pName = childXMLNode.getName();
+        ENodeType type = ENodeType::_NULL_;
+        ENodeControlType controlType = ENodeControlType::_NULL_;
 
-        if( std::strcmp( childNode.getName(), "object" ) == 0 )
+        if( std::strcmp( pName, "object" ) == 0 )
         {
-            m_nodeType = ENodeType::OBJECT;
-            break;
+            type = ENodeType::OBJECT;
         }
-        else if( std::strcmp( childNode.getName(), "sprite" ) == 0 )
+        else if( std::strcmp( pName, "sprite" ) == 0 )
         {
-            m_nodeType = ENodeType::SPRITE;
-            break;
+            type = ENodeType::SPRITE;
         }
-        else if( std::strcmp( childNode.getName(), "uiMeter" ) == 0 )
+        else if( std::strcmp( pName, "uiMeter" ) == 0 )
         {
-            m_nodeType = ENodeType::UI_CONTROL;
-            m_controlType = ENodeControlType::METER;
-            break;
+            type = ENodeType::UI_CONTROL;
+            controlType = ENodeControlType::METER;
         }
-        else if( std::strcmp( childNode.getName(), "uiProgressBar" ) == 0 )
+        else if( std::strcmp( pName, "uiProgressBar" ) == 0 )
         {
-            m_nodeType = ENodeType::UI_CONTROL;
-            m_controlType = ENodeControlType::PROGRESS_BAR;
-            break;
+            type = ENodeType::UI_CONTROL;
+            controlType = ENodeControlType::PROGRESS_BAR;
+        }
+
+        if( type != ENodeType::_NULL_ )
+        {
+            if( m_nodeType != ENodeType::_NULL_ )
+                throw NExcept::CCriticalException("Node Load Error!",
+                    NGenFunc::FormatString(
+                        "Node has two payload elements, <%s> and <%s> (%s).\n\n%s\nLine: %d",
+                        m_xmlNode.getName(), pName, nodeName, __FUNCTION__, __LINE__ ));
+
+            m_nodeType = type;
+            m_controlType = controlType;
+            m_xmlNode = childXMLNode;
         }
     }
 
     if( m_nodeType == ENodeType::_NULL_ )
         throw NExcept::CCriticalException("Node Load Error!",
             NGenFunc::FormatString(
-                "Node type not defined (%s).\n\n%s\nLine: %d",
+                "Node has no <object>, <sprite>, <uiMeter>, or <uiProgressBar> element (%s).\n\n%s\nLine: %d",
                 nodeName, __FUNCTION__, __LINE__ ));
+
+    // Does this node's size count toward its head node's radius?
+    m_useSizeForRadius = NParseHelper::loadBool( m_xmlNode, "useSizeForRadiusCalc", true, nodeName );
+
+    // Get the group this sprite/object belongs to
+    if( m_xmlNode.isAttributeSet( "group" ) )
+        m_group = m_xmlNode.getAttribute( "group" );
+
+    // Get the object data name. Init with the node name if no object name
+    // was specified and no default was provided.
+    if( m_objectName.empty() )
+        m_objectName = nodeName;
+
+    if( m_xmlNode.isAttributeSet( "objectName" ) )
+        m_objectName = m_xmlNode.getAttribute( "objectName" );
+
+    else if( defObjName.empty() && (m_nodeType == ENodeType::SPRITE) )
+        NGenFunc::PostDebugMsg(
+            NGenFunc::FormatString(
+                "Node name used for object data look-up (%s, %s)!",
+                m_group, m_objectName ) );
 }
 
 //
@@ -108,7 +126,8 @@ CNodeData::CNodeData(
         m_userId(defs_DEFAULT_ID),
         m_nodeType(ENodeType::SPRITE),
         m_controlType(ENodeControlType::_NULL_),
-        m_hasChildrenNodes(false)
+        m_hasChildrenNodes(false),
+        m_useSizeForRadius(true)
 {
 }
 
@@ -172,6 +191,14 @@ ENodeControlType CNodeData::getControlType() const
 bool CNodeData::hasChildrenNodes() const
 {
     return m_hasChildrenNodes;
+}
+
+//
+//  DESC: Does this node's size count toward its head node's radius?
+//
+bool CNodeData::useSizeForRadius() const
+{
+    return m_useSizeForRadius;
 }
 
 //

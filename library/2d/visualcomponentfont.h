@@ -34,7 +34,7 @@ public:
     void render( const CMatrix & modelMatrix, const CCamera & camera ) override;
 
     // Load the font properties and optional fontString from a node's <font> child
-    void loadFontPropFromNode( const XMLNode & node );
+    void loadFontPropFromXML( const XMLNode & xmlNode );
 
     // Set/Get the font properties. The next createFontString() rebuilds.
     void setFontProperties( const CFontProperties & fontProp );

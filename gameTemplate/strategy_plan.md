@@ -1,18 +1,26 @@
 # Strategy System Plan
 
+Strategies exist so XML files define a game's sprites, not hand-written
+code: `.strategy` files say what a sprite or tree is, `.loader` files say
+which instances a state starts with, and a state's code only loads,
+activates, and deletes strategies. The startup screen and the run state
+both move their hand-built sprites into XML.
+
 Build the strategy layer on top of this engine's `CNode`. A strategy owns
 node trees made from `.strategy` templates, creates and removes them while
 the game runs, gives them a parent transform, a camera, and lights, and
 updates, transforms, and draws them. Take the C++ structure, XML formats,
 and script names from Vulkan, the bug fixes and load-time checks from the
 JavaScript engine, and keep every per-frame path free of string lookups,
-allocations, and per-node searches. The work runs in six phases. **Each phase ends with a stop for Howard's review**, and no phase
-starts until the one before it is approved.
+allocations, and per-node searches. The work runs in six phases. **Each
+phase ends with a stop for Howard's review**, and no phase starts until
+the one before it is approved.
 
 Phase 1 fixes the node system the strategy builds on. Phase 2 builds
 `CStrategy` and `CStrategyMgr`. Phase 3 adds `.loader` files. Phase 4 binds
-strategies and nodes for scripts. Phase 5 moves the run state's content
-into a strategy, with a health bar sample that finally runs `CUIMeter`.
+strategies and nodes for scripts. Phase 5 moves the startup screen and the
+run state into strategies, with a health bar sample that finally runs
+`CUIMeter`.
 Phase 6 tidies up and measures.
 
 All new code uses 4 spaces (no tabs), the `//` header style, single exit
@@ -26,10 +34,8 @@ reviews and commits each phase.
 This plan is meant to be executed in a thread that has not seen how it was
 written. Everything needed is here or in the files it names.
 
-- **Get the open questions answered first.** The last section lists 11
-  numbered questions with recommendations. Ask Howard for his answers
-  before phase 1, then rewrite the phases to match and turn the section
-  into an answered-questions table, as `gui_plan.md` does.
+- **The open questions are answered.** The last section lists Howard's
+  answers; the phases already include them.
 - **Read the guidance files.** `gameTemplate/AGENTS.md` and
   `library/AGENTS.md` (its Node and Strategy Architecture, 2D Rendering,
   GUI, and AngelScript sections matter most). Every rule there applies.
@@ -49,7 +55,12 @@ written. Everything needed is here or in the files it names.
     - Not every file follows the same pattern; don't force one onto data
       that has its own format.
     - All loading happens on the load thread after the logo shows
-      (`CStartUpState::AssetLoad()`), never in a state's constructor.
+      (`CStartUpState::AssetLoad()`), never in a state's constructor. The
+      one exception is the startup screen itself: `CStartUpState`'s
+      constructor loads `(startup)` and, after phase 5, the startup
+      strategy, so the logo can show.
+    - Games are never written in script alone, so script bindings cover
+      object behavior only; the C++ states load, update, and draw.
     - Strategy is where position, rotation, scale, and scripts live;
       object data keeps texture, mesh, color, and shader. `UI_CONTROL`
       nodes are for in-game controls such as health bars, never the menu
@@ -76,7 +87,7 @@ written. Everything needed is here or in the files it names.
 | Camera culling | `CCamera::inView`, `inViewX`, and `inViewY` and the cull type exist; nothing calls them. |
 | 2D batching | `begin2DBatch()`/`end2DBatch()` work. A 3D draw inside a batch renders at once, ahead of the batched 2D draws. |
 | Lights | `CLightMgr` groups; `CSprite::setLights()` keeps a raw pointer. The run state sets them by hand. |
-| Sprite scripts | `loadScriptFromNode`, `prepareOnInit`, `prepare`, `stopAndRecycle`, `resetAndRecycle`, script pooling, and sprite bindings work. |
+| Sprite scripts | `loadScriptFromXML`, `prepareOnInit`, `prepare`, `stopAndRecycle`, `resetAndRecycle`, script pooling, and sprite bindings work. |
 | Physics, AI behavior trees | None. Both stay out of this plan. |
 | Run state content | Three backgrounds, an enemy, a 3D logo, and a cube, built by hand in `CRunState`. |
 
@@ -147,7 +158,7 @@ These choices apply to every phase. Each one names the problem it fixes.
     `NExcept::CCriticalException` naming the file, strategy, and node:
     duplicate strategy, node template, or instance names; two nodes in one
     template with the same name CRC; a node with no payload element or with
-    two; a non-number `id`; ids outside 16 bits; more than 255 nodes in a
+    two; a non-number `id`; ids outside 16 bits; more than 256 nodes in a
     template; an unknown parent; a loader `active` other than true or false;
     a loader child override with no payload; an unknown camera or light
     group; an unknown strategy in `get` or `activateStrategy`.
@@ -223,28 +234,54 @@ These choices apply to every phase. Each one names the problem it fixes.
 
 **Goal:** a node system the strategy can trust.
 
+- `CNode` is a generic tree with only what a node needs: parent, children
+  (`getChildren()`), CRC name, ids, and its payload. `CCompositeNode : CNode`
+  (`library/node/compositenode.h`) groups objects, sprites, and controls and
+  runs them: `init()`, `update()`, `transform()`, `render()`, and
+  `calcRadius()`, with the radius as a member. One class serves one object
+  or many; most nodes hold a single sprite and never allocate a branch. The
+  factory builds `CCompositeNode`s, and `CStrategy` holds them in phase 2.
+  Its queue state (decision 5) goes in the 4 bytes of padding after the
+  radius.
+- `XMLNode` parameters and variables are named `xmlNode`, never `node`, and
+  functions that load from XML end in `FromXML` (`loadTransFromXML()`,
+  `loadScriptFromXML()`, `CUIControl::loadFromXML()`), so "node" always
+  means a `CNode`.
+
 - Fix `CNodeDataList::loadNode`: pass the parent's node ID by value, not a
   reference into the vector that grows.
-- Check the 255-node limit for every node added, not once before counting.
+- Check the node limit for every node added, not once before counting. Node
+  ids are 8 bits, so a tree holds 256 nodes and the 257th throws.
 - `CNodeData` takes the `<object>`, `<sprite>`, `<uiMeter>`, or
   `<uiProgressBar>` element as the payload XML, and throws on two payload
   elements.
-- Sprite nodes load their scripts (`loadScriptFromNode`) along with their
-  transforms. `prepareOnInit` is not run by the factory; `CNode::init()`
-  runs it once for the whole tree, so the loader in phase 3 can apply
-  overrides first (decision 13).
-- Object nodes: answer question 2 (run their scripts, or reject a
-  `<scriptList>` on an object at load).
-- Replace `calcSize` with the radius model (decision 12), reading the
-  sprite's drawn size, a font sprite's string size, and a control's size.
-  Read `useSizeForRadiusCalc` from the payload element.
-- A hidden node skips its children in `render()` (decision 11).
+- Sprite nodes load their scripts (`loadScriptFromXML`) along with their
+  transforms. `prepareOnInit` is not run by the factory;
+  `CCompositeNode::init()` runs it once for the whole tree, so the loader in
+  phase 3 can apply overrides first (decision 13).
+- Object nodes run their scripts (question 2). All script code lives in
+  `CObject` (the script table, the component, prepare, update), as in
+  Vulkan, and `CSprite`, `CUIControl`, and `CMenu` inherit it instead of
+  each keeping a copy. An object node's payload is a plain `CObject`;
+  `CCompositeNode::update()` runs its scripts, then its children (decision 17).
+- `CObject` gets a `CNode * m_pNode` back pointer, null by default, that
+  the node factory sets on each payload it creates (question 3). C++ and
+  scripts reach a sprite's node through it with no cast or search.
+- Replace `calcSize` with the radius model (decision 12) in
+  `CCompositeNode::calcRadius()`, reading the sprite's drawn size, a font
+  sprite's string size, and a control's size. `CNodeData` reads
+  `useSizeForRadiusCalc` from the payload element.
+- `CCompositeNode::render()` skips a hidden node's children (decision 11).
 - Throw at load when two nodes in one template share a name CRC.
-- Node handles: answer question 8.
+- Remove node handles (question 8): `CNode::m_handle`,
+  `m_hAtomicIter`, `getHandle()`, `handle16_t`, and
+  `defs_DEFAULT_HANDLE`. Nodes are referenced directly (decision 9).
 
 **Check:** a scratch test builds a three-level tree with a child `<node>`
-written before its `<sprite>`, a template of 256 nodes (throws), and
-sprites with scripts and `prepareOnInit`, and prints radii for asymmetric
+written before its `<sprite>`, templates of 256 nodes (loads) and 257 (throws), and
+sprites and an object node with scripts and `prepareOnInit` (each
+prepared once, and the object node's script running each update), checks
+every payload's node pointer, and prints radii for asymmetric
 child offsets against values worked out by hand. The scratch test is
 deleted afterwards. Release and debug build clean.
 
@@ -260,24 +297,33 @@ deleted afterwards. Release and debug build clean.
       `lights`, and a root `<object>` for the strategy's own transform).
     - `create(dataName, instanceName = "", makeActive = true, group = "")`
       returns the new head `CNode *`. A name with no template builds a
-      single-sprite node from object data when a group is given (question
-      6).
+      single-sprite node from the object data of that name (question 6).
+      The group comes from the call, the loader, or `defaultGroup`; with
+      none, `create` throws naming the strategy and node.
     - `activateNode`, `deactivateNode`, `destroy(CNode *)`, `clear()`,
       `getNode(instanceName)`, `setCamera`, `getCamera`.
-    - `update()`, `transform()`, `render()` and `render(const CCamera &)`
-      for an extra pass with another camera (question 7).
+    - `update()`, `transform()`, `render()` with the strategy's camera,
+      and `render(const CCamera &)` for an extra pass with another camera,
+      such as wrap-around or radar (question 7). Both share one body;
+      the game state makes the extra calls, so nothing is stored or
+      checked per frame.
     - Queues, node states, one-pass removal (decisions 3 to 6).
     - Culling (decision 11) and 2D batching (decision 10).
-    - Lights (question 4) are set on 3D sprite nodes at creation, captured
-      with `const auto &` from `CLightMgr`.
+    - Lights come from a `lights="(group)"` attribute on the `.strategy`
+      root or the loader `<strategy>` (question 4) and are set on every 3D
+      sprite node at creation, captured with `const auto &` from
+      `CLightMgr`.
 - `library/strategy/strategymanager.h/.cpp`: `CStrategyMgr : CManagerBase`.
     - `LoadListTable`, `addStrategy(name)` (loads the files the list table
       gives that name; a name with no files makes an empty strategy, which
       `create` fills at run time), `activateStrategy`,
-      `deactivateStrategy`, `deleteStrategy`, `getStrategy`, `clear`.
+      `deactivateStrategy`, `deleteStrategy`, `getStrategy`, `clear`,
+      and Vulkan's list forms `activateStrategyLst`,
+      `deactivateStrategyLst`, and `deleteStrategyLst` (a state activates
+      and deletes its strategies in one call).
     - `update()`, `transform()`, `render()` over active strategies in
       activation order, with strategy-level changes queued during a pass
-      (decision 7).
+      (decision 7). No z sort (question 5).
     - The strategies are owned in the manager's map; the active list holds
       pointers into it.
 - Add both to CMake and `library/AGENTS.md`.
@@ -286,8 +332,10 @@ deleted afterwards. Release and debug build clean.
 from a script every frame (including creating from a node's own first
 update, double activate, deactivate then destroy, and clear then create),
 with no leak under AddressSanitizer and the active count matching what was
-expected each frame. Frame time with 500 2D nodes batched and unbatched, and
-with half of them culled. The scratch strategy is removed afterwards.
+expected each frame. Frame time with 500 2D nodes batched and unbatched,
+with half of them culled, and 500 single-sprite nodes against 500 bare
+sprites (the cost of one class for one object or many). The scratch
+strategy is removed afterwards.
 
 **Stop: Howard reviews the strategy core and the frame times.**
 
@@ -296,14 +344,17 @@ with half of them culled. The scratch strategy is removed afterwards.
 **Goal:** strategies and their instances built from data.
 
 - `library/strategy/strategyloader.h/.cpp`: `CStrategyLoader : CManagerBase`
-  with `load(file)`, `loadGroup(group)`, and the loader list table
-  (question 11).
+  with `load(file)`, `loadGroup(group)`, `loadGroupLst`, and the loader
+  list table (question 11). The list table has the strategy list table's
+  shape and maps a group such as `-run-` to `.loader` files, so states
+  load instances by group name and a game can reload part of a level
+  (JavaScript Invaders' `-reloadlevel1-`). A missing file throws at load.
 - `<strategy name camera defaultName defaultGroup defaultId lights
   activate>` and `<node name group instance active id>`, with head
   overrides (a payload element in the loader `<node>`) and child overrides
   (a child `<node name>` with its own payload element), as in Vulkan.
 - Overrides reload transforms, visibility, frame, and `<script prepare>`
-  entries without running `init()` a second time; the radius is
+  entries without running `CCompositeNode::init()` a second time; the radius is
   recalculated after them (decisions 12 and 13).
 - `id` applies to the head and its children (decision 15).
 - All load checks from decision 14 that concern loaders.
@@ -317,9 +368,9 @@ each throw with the file and node named.
 
 ## Phase 4: Script bindings
 
-**Goal:** scripts can spawn, find, and remove nodes.
+**Goal:** scripts can spawn, find, and remove nodes (question 10).
 
-- Bind `CNode` (`getSprite`, `getObject`, `getControl`, `getType`,
+- Bind only object behavior: `CNode` (`getSprite`, `getObject`, `getControl`, `getType`,
   `getId`, `getParent`, `findChild(string)`), `CStrategy` (`create`,
   `destroy`, `activateNode`, `deactivateNode`, `getNode`,
   `setCamera`, `clear`, and the `CObject` transform calls), and
@@ -329,7 +380,13 @@ each throw with the file and node named.
 - Calls that can find nothing return handles (`CNode@`), as the GUI
   bindings do. Name lookups exist but scripts are expected to keep the
   handle.
-- A sprite's script reaching its own node: answer question 3.
+- `CSprite.getNode()` and `CObject.getNode()` return the payload's node
+  pointer as a `CNode@`, null when the object isn't in a node
+  (question 3).
+- Not bound, because only Vulkan's script-only games use them:
+  `loadListTable`, `loadStrategy`, `createActorStrategy`, and
+  `StrategyMgr.update`/`transform`/`clear`. Also dropped: Vulkan's
+  `setCommandBuffer`, its broken `next()`, and `getHandle()`.
 - Register after the sprite and UI control bindings in the startup state.
 
 **Check:** a scratch script spawns shots from a sprite, moves them, and
@@ -338,29 +395,45 @@ script exception naming it. Removed afterwards.
 
 **Stop: Howard reviews the bindings.**
 
-## Phase 5: The run state as a strategy
+## Phase 5: The startup screen and run state as strategies
 
-**Goal:** the game template uses strategies the way `gameTemplateSimple`
-does.
+**Goal:** the game template defines its sprites in XML, the way the
+Vulkan template and `gameTemplateSimple` do.
 
-- `data/objects/strategy/`: the strategy list table, a `run.strategy` with
-  the backgrounds, enemy, 3D logo and cube (with the lights), and a
-  `run.loader` that creates them, all Y up.
-- `CRunState::Load()` loads the run strategies on the load thread;
-  the constructor activates them and runs one strategy update so the
+- The startup screen is a `_startup_` strategy, as in the Vulkan template
+  (question 1). `CStartUpState`'s constructor loads `(startup)`, the
+  strategy list table, and `state/startup.loader` on the main thread
+  before the first frame. The logo is a node with no template, like
+  Vulkan's `waffles`; the loading bar is a `uiProgressBar` node in a small
+  `state/startup.strategy`, like JavaScript's. The state finds the bar's
+  node once, keeps the pointer, and sets it from `m_loadStep` each frame.
+  `m_upLogo` and `m_upLoadBar` go away, and the destructor deletes
+  `_startup_` before freeing `(startup)`.
+- `data/objects/strategy/run/run.loader` creates a `_run_` strategy, all
+  Y up. As in `gameTemplateSimple`, single sprites (backgrounds, enemy,
+  3D logo, cube) need no template: the loader names their object data
+  and the strategy builds them (question 6). Only trees, such as the
+  health bar, get a `.strategy` file in the list table.
+- `CRunState::Load()` loads the `-run-` loader group on the load thread;
+  the constructor activates `_run_` and runs one strategy update so the
   nodes exist behind the pause menu. Update skips the strategies while a
   menu is up; transform always runs; render draws strategies, then menus.
 - `CRunState` loses its hand-built sprites.
-- Sample content per question 9 (a health bar tree: a sprite with a
-  `uiProgressBar` and a `uiMeter` child), which is also the first run of
-  `CUIMeter`.
-- The startup screen per question 1.
+- Sample content (question 9): `run/healthbar.strategy`, a tree next to
+  the enemy with a `uiProgressBar` child (like Invaders' `UIShieldBar`)
+  and a `uiMeter` child (like Pachinko's win meter). A short sprite
+  script drains the bar and bangs up the meter. It is the template's
+  first `.strategy` tree, first `UI_CONTROL` node, and first run of
+  `CUIMeter`. Its art (`progress_frame`, `progress_solid`, `meter_font`)
+  goes in the `(run)` object data, since `(startup)` is freed with the
+  startup state.
 - Update `gameTemplate/AGENTS.md`.
 
-**Check:** the run state looks as it does today (before and after
-screenshots), the 3D objects are lit the same way, the pause menu still
-pauses the strategy, and frame time is no worse with the menu open or
-closed.
+**Check:** the startup screen and run state look as they do today
+(before and after screenshots), the loading bar fills, the health bar
+drains and the meter counts, the 3D objects are lit the same way, the
+pause menu still pauses the strategy, and frame time is no worse with the
+menu open or closed.
 
 **Stop: Howard reviews the template.**
 
@@ -368,7 +441,7 @@ closed.
 
 - Add a Strategy section to `library/AGENTS.md`; update
   `gameTemplate/AGENTS.md` and `roadmap.md` (strategies done; physics, AI,
-  and anything deferred by the answers listed).
+  z sort, and anything else deferred by the answers).
 - Run the node stress test the roadmap has never run (500+ nodes, deep and
   wide trees) under AddressSanitizer, and record frame times.
 
@@ -383,9 +456,11 @@ closed.
 Both live under `~/Development/`. Never edit them unless Howard asks for a
 fix there too.
 
-**Vulkan, `SDL2-Vulkan-Game-Engine` (commit `35dc5a3`).** The source of
-structure, XML, and script names. The `file:line` references in this plan
-are to this commit.
+**Vulkan, `SDL2-Vulkan-Game-Engine/gameTemplate/` (commit `35dc5a3`).**
+The source of direction: structure, XML, script names, and how states
+load, activate, and delete strategies (`level1state.cpp`,
+`startupstate.cpp`). The `file:line` references in this plan are to this
+commit.
 
 | File | Lines | What it holds |
 |---|---|---|
@@ -400,8 +475,11 @@ are to this commit.
 Vulkan's Y axis points down: negate Y in any position copied from it.
 
 **JavaScript, `javajcript-webgl-game-engine` (commit `57a1feb`).** The source
-of fixes and checks. Its list tables are JSON; its `.strategy`
-and `.loader` files are XML, the same as Vulkan's.
+of fixes and checks, and in `gameTemplateSimple/` the newest template
+layout. It runs in a browser, so its goals don't all carry over: skip its
+object pool (garbage collection), promise chains, JSON list tables,
+`raw-loader` imports, startup asset counts, and mobile paths. Its
+`.strategy` and `.loader` files are XML, the same as Vulkan's.
 
 | File | What to take from it |
 |---|---|
@@ -443,8 +521,8 @@ name maps to one or more `.strategy` files):
 
 ```xml
 <listTable>
-    <groupList groupName="_run_">
-        <file path="data/objects/strategy/run.strategy"/>
+    <groupList groupName="_health_bar_">
+        <file path="data/objects/strategy/run/healthbar.strategy"/>
     </groupList>
 </listTable>
 ```
@@ -475,11 +553,13 @@ name maps to one or more `.strategy` files):
 
 - Root attributes: `defaultGroup`, `defaultObjectName`, `defaultId`,
   `defaultCamera`, and this plan's `lights` (question 4).
+- A loader `<node>` whose name has no template builds a single sprite
+  from that object data (question 6), as Vulkan's `startup.loader` does.
 - `<node>`: `name` (required, unique), `id`, `defaultGroup`,
   `defaultObjectName`, `defaultId`.
 - Payload: `group`, `objectName` (defaults to `defaultObjectName`, then the
   node name), `visible`, `useSizeForRadiusCalc`, transforms, `<scriptList>`.
-  A UI control payload is read by `CUIControl::loadFromNode`.
+  A UI control payload is read by `CUIControl::loadFromXML`.
 
 `.loader` file (creates instances):
 
@@ -541,43 +621,20 @@ These worked during the GUI port.
 
 ---
 
-## Open questions
+## Answered questions
 
-1. **Startup screen as a strategy?** `gameTemplateSimple` draws its logo
-   and loading bar as a `_startup_` strategy. Doing that here means the
-   main thread loads a list table and a strategy before the logo shows.
-   Recommendation: keep the startup screen as it is; only the run state
-   moves to strategies.
-2. **Scripts on object nodes?** Vulkan loads them and never runs them.
-   Recommendation: run them, in the same update order as sprites; an object
-   node is how a tree groups behavior that isn't one sprite's.
-3. **How does a sprite's script reach its node** (to remove itself, as
-   Invaders and Pachinko do)? (a) a node pointer on `CObject`, set by the
-   factory, 8 bytes per object; (b) scripts only get nodes from `create`
-   and `getNode`. Recommendation: (a).
-4. **How does a strategy pass lights?** Neither engine does it.
-   Recommendation: a `lights="(default)"` attribute on the `.strategy` root
-   or the loader `<strategy>`, set on every 3D sprite node at creation.
-5. **Sort strategies by z?** Both engines have `sort()`; only Invaders
-   calls it. Recommendation: wait until a game needs it; render order stays
-   activation order.
-6. **Nodes with no template?** Both engines build a one-sprite node from
-   object data when a name has no template. This engine has no
-   `findGroup`, so the group must be given. Recommendation: keep it,
-   requiring a group (attribute or default), and throw otherwise.
-7. **Extra camera pass?** Vulkan's extra camera and JavaScript's
-   `render(overrideCamera)` draw a strategy again with another camera
-   (wrap-around, radar). Recommendation: keep `render(const CCamera &)`; it
-   costs nothing when unused.
-8. **Node handles?** With nodes referenced directly (decision 9),
-   `CNode::m_handle` and its atomic counter have no use. Recommendation:
-   remove them.
-9. **Sample content in the template?** Recommendation: a health bar tree
-    (sprite, progress bar, meter) next to the enemy, like the fonts the
-    template keeps for choice; it also tests `CUIMeter`.
-10. **Script bindings: how much?** Recommendation: what sprite scripts
-    need to spawn and remove nodes (phase 4), not the manager's load and
-    update calls, which the C++ states own.
-11. **Loader list table and load groups?** Invaders uses them to reload a
-    level. Recommendation: include them (phase 3); they are small and use
-    `CManagerBase`.
+No questions remain open.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Startup screen as a strategy? | Yes, as the Vulkan template does: a `_startup_` strategy loaded in `CStartUpState`'s constructor (phase 5). |
+| 2 | Scripts on object nodes? | Run them, in the same update order as sprites (phase 1). |
+| 3 | How does a sprite's script reach its node? | A `CNode *` back pointer on `CObject`, set by the node factory (phases 1 and 4). |
+| 4 | How does a strategy pass lights? | A `lights` attribute on the `.strategy` root or loader `<strategy>`, set on every 3D sprite node at creation (phase 2). |
+| 5 | Sort strategies by z? | No, not until a game needs it. Render order is activation order. |
+| 6 | Nodes with no template? | Yes: a single sprite from object data, with a group required (phases 2 and 3). |
+| 7 | Extra camera pass? | Keep `render(const CCamera &)`; the game state makes the extra calls (phase 2). |
+| 8 | Node handles? | Remove them (phase 1). |
+| 9 | Sample content? | A health bar tree with a progress bar and a meter next to the enemy (phase 5). |
+| 10 | Script bindings: how much? | Object behavior only: spawn, find, activate, and remove nodes and strategies. The software renderer never runs a fully scripted game (phase 4). |
+| 11 | Loader list table and load groups? | Include them (phase 3). |

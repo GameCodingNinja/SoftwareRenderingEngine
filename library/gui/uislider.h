@@ -19,7 +19,7 @@ public:
     CUISlider( const std::string & group );
 
     // Load the control. Throws on a bad range, travel distance, or label format.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Init the control and its sub controls, then place the button
     void init() override;
@@ -47,7 +47,7 @@ public:
 protected:
 
     // Load the .ctrl file. Throws without the button.
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
     // Handle the select action
     bool handleSelectAction( const CSelectMsgCracker & msgCracker ) override;

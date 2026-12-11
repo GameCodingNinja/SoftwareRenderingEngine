@@ -31,7 +31,7 @@ public:
     ~CObjectData2D();
 
     // Load the object data from the passed in node
-    void loadFromNode( const XMLNode & node, const std::string & group, const std::string & name );
+    void loadFromXML( const XMLNode & xmlNode, const std::string & group, const std::string & name );
 
     // Create the objects from data
     void createFromData( const std::string & group );

@@ -74,9 +74,9 @@ CUIScrollBox::~CUIScrollBox()
 //
 //  DESC: Load the control. Throws without a slider, mask, or row height.
 //
-void CUIScrollBox::loadFromNode( const XMLNode & node )
+void CUIScrollBox::loadFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadFromNode( node );
+    CUISubControl::loadFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
@@ -86,7 +86,7 @@ void CUIScrollBox::loadFromNode( const XMLNode & node )
 
     getSlider().setSliderPosValue();
 
-    const XMLNode scrollNode = node.getChildNode( "scroll" );
+    const XMLNode scrollNode = xmlNode.getChildNode( "scroll" );
     if( !scrollNode.isEmpty() )
     {
         m_scrollSpeed = NParseHelper::loadFloat( scrollNode, "scrollSpeed", m_scrollSpeed, FLT_MIN, FLT_MAX, context );
@@ -101,9 +101,9 @@ void CUIScrollBox::loadFromNode( const XMLNode & node )
 //
 //  DESC: Load the .ctrl file's sprites, slider, rows, and mask
 //
-void CUIScrollBox::loadControlFromNode( const XMLNode & node )
+void CUIScrollBox::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadControlFromNode( node );
+    CUISubControl::loadControlFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
@@ -114,7 +114,7 @@ void CUIScrollBox::loadControlFromNode( const XMLNode & node )
                 context, __FUNCTION__, __LINE__ ) );
     }
 
-    const XMLNode stencilMaskNode = node.getChildNode( "stencilMask" );
+    const XMLNode stencilMaskNode = xmlNode.getChildNode( "stencilMask" );
     if( stencilMaskNode.isEmpty() || !stencilMaskNode.isAttributeSet( "objectName" ) )
     {
         throw NExcept::CCriticalException( "Control Load Error!",
@@ -124,9 +124,9 @@ void CUIScrollBox::loadControlFromNode( const XMLNode & node )
 
     m_upStencilMaskSprite = std::make_unique<CSprite>(
         CObjectDataMgr::Instance().getData( getGroup(), stencilMaskNode.getAttribute( "objectName" ) ) );
-    m_upStencilMaskSprite->loadTransFromNode( stencilMaskNode );
+    m_upStencilMaskSprite->loadTransFromXML( stencilMaskNode );
 
-    const XMLNode listNode = node.getChildNode( "scrollBoxControlList" );
+    const XMLNode listNode = xmlNode.getChildNode( "scrollBoxControlList" );
     if( !listNode.isEmpty() )
     {
         // The first row's offset
@@ -150,7 +150,7 @@ void CUIScrollBox::loadControlFromNode( const XMLNode & node )
         m_scrollControlVec.reserve( count );
 
         for( int i = 0; i < count; ++i )
-            addScrollControlFromNode( listNode.getChildNode( "control", i ) );
+            addScrollControlFromXML( listNode.getChildNode( "control", i ) );
     }
 }
 
@@ -158,9 +158,9 @@ void CUIScrollBox::loadControlFromNode( const XMLNode & node )
 //
 //  DESC: Add a row from its node. Rows go down from the first one (+Y is up).
 //
-void CUIScrollBox::addScrollControlFromNode( const XMLNode & node )
+void CUIScrollBox::addScrollControlFromXML( const XMLNode & xmlNode )
 {
-    m_scrollControlVec.push_back( NUIControlFactory::create( node, getGroup() ) );
+    m_scrollControlVec.push_back( NUIControlFactory::create( xmlNode, getGroup() ) );
     CUIControl * pCtrl = m_scrollControlVec.back().get();
 
     CPoint<float> pos( m_initialOffset );

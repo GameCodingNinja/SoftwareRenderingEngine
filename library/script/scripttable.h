@@ -41,8 +41,8 @@ public:
     // its position, so the owner can prepare it with no lookup; other keys
     // follow in file order. A script without a group attribute uses defaultGroup.
     // The script groups must be loaded first. Throws on bad data, naming context.
-    void loadFromNode(
-        const XMLNode & node,
+    void loadFromXML(
+        const XMLNode & xmlNode,
         const std::string & defaultGroup,
         const std::string & context,
         std::span<const std::string_view> fixedKeys = {} );

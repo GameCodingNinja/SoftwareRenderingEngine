@@ -10,12 +10,18 @@
 #include <common/point.h>
 #include <common/bitmask.h>
 #include <common/matrix.h>
+#include <script/scripttable.h>
+#include <script/scriptcomponent.h>
 
 // Standard lib dependencies
 #include <cstdint>
+#include <string>
+#include <string_view>
+#include <span>
 
 // Forward declaration(s)
 struct XMLNode;
+class CNode;
 
 class CObject
 {
@@ -44,8 +50,11 @@ public:
     CObject();
     virtual ~CObject();
 
-    // Load the transform data from node
-    void loadTransFromNode( const XMLNode & node );
+    CObject(const CObject&) = delete;
+    CObject& operator=(const CObject&) = delete;
+
+    // Load the visibility and transform data from node
+    void loadTransFromXML( const XMLNode & xmlNode );
 
     // Set/Get the object's position
     void setPos( const CPoint<float> & position );
@@ -94,6 +103,42 @@ public:
 
     // Is the object visible
     bool isVisible() const;
+
+    // Set/Get the node that owns this object as its payload. Null when the
+    // object isn't in a node. CNode::setPayload() sets it.
+    void setNode( CNode * pNode );
+    CNode * getNode() const;
+
+public: // script related members
+
+    // Load the scripts of a node's <scriptList>. Fixed keys take the index of
+    // their position, for prepare( index ). A script without a group attribute
+    // uses defaultGroup. Context names the object in load errors.
+    void loadScriptFromXML(
+        const XMLNode & xmlNode,
+        const std::string & defaultGroup,
+        const std::string & context,
+        std::span<const std::string_view> fixedKeys = {} );
+
+    // Prepare the scripts flagged prepareOnInit
+    void prepareOnInit();
+
+    // Prepare a script by index or key. A script receives this object as its
+    // first argument; the event form also passes the type and code. Returns
+    // false when there's no script.
+    bool prepare( size_t index );
+    bool prepare( size_t index, uint type, int code );
+    bool prepare( std::string_view key );
+
+    // Stop a script if it's running and recycle it, or also restart it
+    bool stopAndRecycle( std::string_view key );
+    bool stopAndRestart( std::string_view key );
+
+    // Stop all the scripts and recycle them
+    void resetAndRecycle();
+
+    // Run the active scripts
+    void update();
 
 public: // transform related members
     
@@ -160,6 +205,13 @@ protected:
 
     // Translated position
     CPoint<float> m_transPos;
+
+    // The node that owns this object as its payload, or null. Not owned.
+    CNode * m_pNode;
+
+    // The scripts and their running contexts
+    CScriptTable m_scriptTable;
+    CScriptComponent m_scriptComponent;
 
 protected: // transform related members
 

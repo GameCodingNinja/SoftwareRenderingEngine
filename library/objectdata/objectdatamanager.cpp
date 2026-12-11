@@ -118,7 +118,7 @@ void CObjectDataMgr::Load2D( const std::string & group, const XMLNode & mainNode
 
     // If there's no default node then we just use the defaults set in the data classes
     if( !defaultNode.isEmpty() )
-            defaultData.loadFromNode( defaultNode, "", "" );
+            defaultData.loadFromXML( defaultNode, "", "" );
 
 
     //////////////////////////////////////////////
@@ -146,7 +146,7 @@ void CObjectDataMgr::Load2D( const std::string & group, const XMLNode & mainNode
         }
 
         // Load in the object data
-        static_cast<CObjectData2D *>(iter.first->second)->loadFromNode( objectNode, group, name );
+        static_cast<CObjectData2D *>(iter.first->second)->loadFromXML( objectNode, group, name );
 
         // Create it from the data
         static_cast<CObjectData2D *>(iter.first->second)->createFromData( group );
@@ -177,7 +177,7 @@ void CObjectDataMgr::Load3D( const std::string & group, const XMLNode & mainNode
 
     // If there's no default node then we just use the defaults set in the data classes
     if( !defaultNode.isEmpty() )
-            defaultData.loadFromNode( defaultNode, "", "" );
+            defaultData.loadFromXML( defaultNode, "", "" );
 
 
     //////////////////////////////////////////////
@@ -205,7 +205,7 @@ void CObjectDataMgr::Load3D( const std::string & group, const XMLNode & mainNode
         }
 
         // Load in the object data
-        static_cast<CObjectData3D *>(iter.first->second)->loadFromNode( objectNode, group, name );
+        static_cast<CObjectData3D *>(iter.first->second)->loadFromXML( objectNode, group, name );
 
         // Create it from the data
         static_cast<CObjectData3D *>(iter.first->second)->createFromData( group );

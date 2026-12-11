@@ -9,13 +9,18 @@
 // Game lib dependencies
 #include <utilities/xmlparsehelper.h>
 #include <common/defs.h>
+#include <script/scriptparam.h>
+
+// AngelScript lib dependencies
+#include <angelscript.h>
 
 //
 //  DESC: Constructor / Destructor
 //
 CObject::CObject() :
     m_parameters(VISIBLE),
-    m_scale(1,1,1)
+    m_scale(1,1,1),
+    m_pNode(nullptr)
 {
 }
 
@@ -23,21 +28,25 @@ CObject::~CObject()
 {}
 
 //
-//  DESC: Load the transform data from node
+//  DESC: Load the visibility and transform data from node
 //
-void CObject::loadTransFromNode( const XMLNode & node )
+void CObject::loadTransFromXML( const XMLNode & xmlNode )
 {
     bool loadedFlag;
 
-    CPoint<float> pos = NParseHelper::loadPosition( node, loadedFlag );
+    // Visible unless the node says otherwise
+    if( xmlNode.isAttributeSet( "visible" ) )
+        setVisible( NParseHelper::loadBool( xmlNode, "visible", true, xmlNode.getName() ) );
+
+    CPoint<float> pos = NParseHelper::loadPosition( xmlNode, loadedFlag );
     if( loadedFlag )
         setPos( pos );
 
-    CPoint<float> rot = NParseHelper::loadRotation( node, loadedFlag );
+    CPoint<float> rot = NParseHelper::loadRotation( xmlNode, loadedFlag );
     if( loadedFlag )
         setRot( rot );
 
-    CPoint<float> scale = NParseHelper::loadScale( node, loadedFlag );
+    CPoint<float> scale = NParseHelper::loadScale( xmlNode, loadedFlag );
     if( loadedFlag )
         setScale( scale );
 }
@@ -248,6 +257,147 @@ void CObject::setVisible( bool value )
 bool CObject::isVisible() const
 {
     return m_parameters.IsSet( VISIBLE );
+}
+
+//
+//  DESC: Set/Get the node that owns this object as its payload
+//
+void CObject::setNode( CNode * pNode )
+{
+    m_pNode = pNode;
+}
+
+CNode * CObject::getNode() const
+{
+    return m_pNode;
+}
+
+//
+//  DESC: Load the scripts of a node's <scriptList>
+//
+void CObject::loadScriptFromXML(
+    const XMLNode & xmlNode,
+    const std::string & defaultGroup,
+    const std::string & context,
+    std::span<const std::string_view> fixedKeys )
+{
+    m_scriptTable.loadFromXML( xmlNode, defaultGroup, context, fixedKeys );
+}
+
+//
+//  DESC: Prepare the scripts flagged prepareOnInit
+//
+void CObject::prepareOnInit()
+{
+    for( size_t i = 0; i < m_scriptTable.size(); ++i )
+    {
+        if( m_scriptTable.get( i ).prepareOnInit )
+            prepare( i );
+    }
+}
+
+//
+//  DESC: Prepare a script by index. It receives this object.
+//
+bool CObject::prepare( size_t index )
+{
+    bool result = false;
+
+    if( index < m_scriptTable.size() )
+    {
+        const CScriptTable::SScript & rScript = m_scriptTable.get( index );
+        if( rScript.pFunc != nullptr )
+        {
+            const CScriptParam param( static_cast<void *>(this) );
+            m_scriptComponent.prepare( rScript.pFunc, std::span( &param, 1 ) );
+
+            // Run it once now; a script that doesn't suspend finishes here
+            if( rScript.forceUpdate )
+                m_scriptComponent.update( true );
+
+            result = true;
+        }
+    }
+
+    return result;
+}
+
+//
+//  DESC: Prepare a script by index for an event. It receives this object,
+//        the event type, and the event code.
+//
+bool CObject::prepare( size_t index, uint type, int code )
+{
+    bool result = false;
+
+    if( index < m_scriptTable.size() )
+    {
+        const CScriptTable::SScript & rScript = m_scriptTable.get( index );
+        if( rScript.pFunc != nullptr )
+        {
+            const CScriptParam paramAry[] = { CScriptParam( static_cast<void *>(this) ), CScriptParam( type ), CScriptParam( code ) };
+            m_scriptComponent.prepare( rScript.pFunc, std::span( paramAry ) );
+
+            // Run it once now; a script that doesn't suspend finishes here
+            if( rScript.forceUpdate )
+                m_scriptComponent.update( true );
+
+            result = true;
+        }
+    }
+
+    return result;
+}
+
+//
+//  DESC: Prepare a script by key
+//
+bool CObject::prepare( std::string_view key )
+{
+    const int index = m_scriptTable.find( key );
+
+    return (index >= 0) && prepare( (size_t)index );
+}
+
+//
+//  DESC: Stop a script if it's running and recycle it
+//
+bool CObject::stopAndRecycle( std::string_view key )
+{
+    bool result = false;
+
+    const int index = m_scriptTable.find( key );
+    if( (index >= 0) && (m_scriptTable.get( index ).pFunc != nullptr) )
+    {
+        m_scriptComponent.stopAndRecycle( m_scriptTable.get( index ).pFunc->GetName() );
+        result = true;
+    }
+
+    return result;
+}
+
+//
+//  DESC: Stop a script if it's running, recycle it, and restart it
+//
+bool CObject::stopAndRestart( std::string_view key )
+{
+    return stopAndRecycle( key ) && prepare( key );
+}
+
+//
+//  DESC: Stop all the scripts and recycle them
+//
+void CObject::resetAndRecycle()
+{
+    m_scriptComponent.resetAndRecycle();
+}
+
+//
+//  DESC: Run the active scripts
+//
+void CObject::update()
+{
+    m_scriptComponent.update();
 }
 
 //

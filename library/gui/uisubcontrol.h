@@ -87,7 +87,7 @@ public:
 protected:
 
     // Load the .ctrl file's sprites and sub controls
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
     // Handle action, scroll, and tab events while active
     virtual void onUpAction( const CEvent & rEvent );

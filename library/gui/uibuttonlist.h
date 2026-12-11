@@ -19,7 +19,7 @@ public:
     CUIButtonList( const std::string & group );
 
     // Load the control. Throws without the dec and inc buttons.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Set the first inactive control to be active
     bool activateFirstInactiveControl() override;
@@ -37,7 +37,7 @@ public:
 protected:
 
     // Load the .ctrl file
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
 private:
 

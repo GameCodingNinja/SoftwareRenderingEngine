@@ -14,8 +14,6 @@
 #include <objectdata/iobjectdata.h>
 #include <common/size.h>
 #include <common/color.h>
-#include <script/scriptcomponent.h>
-#include <script/scripttable.h>
 
 // Standard lib dependencies
 #include <memory>
@@ -51,8 +49,9 @@ public:
     // Get the visual component
     iVisualComponent * GetVisualComponent();
 
-    // Run the sprite's active scripts
-    void Update();
+    // Get the drawn size times the scale: a font sprite's string size,
+    // otherwise its object data's size
+    CSize<float> getSize() const;
 
     // Set the active lights
     void setLights( const std::vector<CLight> & lights );
@@ -84,21 +83,8 @@ public:
 
     // Load the scripts of a node's <scriptList>. Fixed keys take the index of
     // their position, for prepare( index ). The default group is the object data's.
-    void loadScriptFromNode( const XMLNode & node, std::span<const std::string_view> fixedKeys = {} );
-
-    // Prepare the scripts flagged prepareOnInit
-    void prepareOnInit();
-
-    // Prepare a script by index or key. Returns false when there's no script.
-    bool prepare( size_t index );
-    bool prepare( std::string_view key );
-
-    // Stop a script if it's running and recycle it, or also restart it
-    bool stopAndRecycle( std::string_view key );
-    bool stopAndRestart( std::string_view key );
-
-    // Stop all the scripts and recycle them
-    void resetAndRecycle();
+    // The other script calls are CObject's.
+    void loadScriptFromXML( const XMLNode & xmlNode, std::span<const std::string_view> fixedKeys = {} );
 
     // do the render
     void render( const CCamera & camera );
@@ -108,7 +94,7 @@ public:
 
     // Font sprites only (genType font). These throw for other sprites.
     // Load the font properties and optional fontString from a node's <font> child
-    void loadFontPropFromNode( const XMLNode & node );
+    void loadFontPropFromXML( const XMLNode & xmlNode );
 
     // Set the font properties. The next createFontString() rebuilds.
     void setFontProperties( const CFontProperties & fontProp );
@@ -133,10 +119,6 @@ private:
 
     // The visual component when this is a font sprite, otherwise null
     CVisualComponentFont * m_pFontComponent;
-
-    // The scripts and their running contexts
-    CScriptTable m_scriptTable;
-    CScriptComponent m_scriptComponent;
 
     // The current frame
     uint m_frameIndex;

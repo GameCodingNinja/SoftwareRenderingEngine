@@ -24,10 +24,10 @@ void CSpriteSheet::load( const std::string & filePath )
 {
     m_filePath = filePath;
 
-    const XMLNode node = XMLNode::openFileHelper( filePath.c_str(), "spriteSheet" );
+    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "spriteSheet" );
 
-    m_size.w = std::atoi( node.getAttribute( "width" ) );
-    m_size.h = std::atoi( node.getAttribute( "height" ) );
+    m_size.w = std::atoi( xmlNode.getAttribute( "width" ) );
+    m_size.h = std::atoi( xmlNode.getAttribute( "height" ) );
 
     if( (m_size.w <= 0) || (m_size.h <= 0) )
     {
@@ -35,9 +35,9 @@ void CSpriteSheet::load( const std::string & filePath )
             NGenFunc::FormatString("Sprite sheet size is missing (%s).\n\n%s\nLine: %d", filePath.c_str(), __FUNCTION__, __LINE__));
     }
 
-    for( int i = 0; i < node.nChildNode("rect"); ++i )
+    for( int i = 0; i < xmlNode.nChildNode("rect"); ++i )
     {
-        const XMLNode rectNode = node.getChildNode( "rect", i );
+        const XMLNode rectNode = xmlNode.getChildNode( "rect", i );
 
         const CSize<int> glyphSize( std::atoi( rectNode.getAttribute( "x2" ) ), std::atoi( rectNode.getAttribute( "y2" ) ) );
 

@@ -21,16 +21,16 @@ struct XMLNode;
 namespace NUIControlFactory
 {
     // Create and load a control from its node. Throws on an unknown controlType.
-    std::unique_ptr<CUIControl> create( const XMLNode & node, const std::string & group );
+    std::unique_ptr<CUIControl> create( const XMLNode & xmlNode, const std::string & group );
 
     // Create and load a control of a type, such as "progress_bar", from a node
     // that doesn't name its type. Throws on an unknown type.
-    std::unique_ptr<CUIControl> create( const std::string & type, const XMLNode & node, const std::string & group );
+    std::unique_ptr<CUIControl> create( const std::string & type, const XMLNode & xmlNode, const std::string & group );
 
     // Link the nav node of the control in this node, found by its own name,
     // to the nodes its <navigate> names. Throws on a name that isn't there.
     void loadNavigation(
-        const XMLNode & node,
+        const XMLNode & xmlNode,
         const std::map<std::string, CUIControlNavNode *> & navNodeMap,
         const std::string & context );
 }

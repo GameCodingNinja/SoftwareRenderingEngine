@@ -59,40 +59,42 @@ CUIControl::~CUIControl()
 //
 //  DESC: Load the control from its node and its <filePath> .ctrl file
 //
-void CUIControl::loadFromNode( const XMLNode & node )
+void CUIControl::loadFromXML( const XMLNode & xmlNode )
 {
-    if( node.isAttributeSet( "name" ) )
-        m_name = node.getAttribute( "name" );
+    if( xmlNode.isAttributeSet( "name" ) )
+        m_name = xmlNode.getAttribute( "name" );
 
-    if( node.isAttributeSet( "faction" ) )
-        m_faction = node.getAttribute( "faction" );
+    if( xmlNode.isAttributeSet( "faction" ) )
+        m_faction = xmlNode.getAttribute( "faction" );
 
-    const XMLNode filePathNode = node.getChildNode( "filePath" );
+    const XMLNode filePathNode = xmlNode.getChildNode( "filePath" );
     if( !filePathNode.isEmpty() )
         m_ctrlFile = filePathNode.getAttribute( "file" );
 
     const std::string context = getLoadContext();
 
-    NParseHelper::checkAttributes( node, {"controlType", "name", "faction", "defaultState", "mouseSelectDown", "mouseOnlyCtrl"}, context );
+    // group and useSizeForRadiusCalc are read by the node system when the control is a node's payload
+    NParseHelper::checkAttributes( xmlNode, {"controlType", "name", "faction", "defaultState", "mouseSelectDown", "mouseOnlyCtrl",
+                                          "visible", "group", "useSizeForRadiusCalc"}, context );
 
     // Load the transform data and the dynamic offset
-    loadTransFromNode( node );
-    m_dynamicOffset = NParseHelper::loadDynamicOffset( node );
+    loadTransFromXML( xmlNode );
+    m_dynamicOffset = NParseHelper::loadDynamicOffset( xmlNode );
     setDynamicPos();
 
     // The control's strings. A font sprite shows the string of its index.
-    const XMLNode stringListNode = node.getChildNode( "fontStringList" );
+    const XMLNode stringListNode = xmlNode.getChildNode( "fontStringList" );
     for( int i = 0; i < stringListNode.nChildNode( "string" ); ++i )
         m_stringVec.push_back( stringListNode.getChildNode( "string", i ).getAttribute( "text" ) );
 
     // Load the .ctrl file's sprites
     if( !m_ctrlFile.empty() )
-        loadControlFromNode( XMLNode::openFileHelper( m_ctrlFile.c_str(), "UIControl" ) );
+        loadControlFromXML( XMLNode::openFileHelper( m_ctrlFile.c_str(), "UIControl" ) );
 
     // Set the default state
-    if( node.isAttributeSet( "defaultState" ) )
+    if( xmlNode.isAttributeSet( "defaultState" ) )
     {
-        const std::string state = node.getAttribute( "defaultState" );
+        const std::string state = xmlNode.getAttribute( "defaultState" );
 
         if( state == "inactive" )
             m_defaultState = EControlState::INACTIVE;
@@ -111,11 +113,11 @@ void CUIControl::loadFromNode( const XMLNode & node )
     }
 
     // Set if mouse selection is the down message
-    if( NParseHelper::loadBool( node, "mouseSelectDown", false, context ) )
+    if( NParseHelper::loadBool( xmlNode, "mouseSelectDown", false, context ) )
         m_mouseSelectType = NDefs::EAP_DOWN;
 
     // Set up the action
-    const XMLNode actionNode = node.getChildNode( "action" );
+    const XMLNode actionNode = xmlNode.getChildNode( "action" );
     if( !actionNode.isEmpty() )
     {
         if( actionNode.isAttributeSet( "actionType" ) )
@@ -136,15 +138,15 @@ void CUIControl::loadFromNode( const XMLNode & node )
     }
 
     // Load the control's scripts
-    m_scriptTable.loadFromNode( node, m_group, context, SCRIPT_KEYS );
+    loadScriptFromXML( xmlNode, m_group, context, SCRIPT_KEYS );
     m_hasEventScript = (m_scriptTable.size() > (size_t)EControlState::EVENT) &&
                        (m_scriptTable.get( (size_t)EControlState::EVENT ).pFunc != nullptr);
 
     // Load the scroll data
-    m_scrollParam.loadFromNode( node, context );
+    m_scrollParam.loadFromXML( xmlNode, context );
 
     // Get the size modifier of the collision rect
-    const CRect<int> rect = NParseHelper::loadRect( node );
+    const CRect<int> rect = NParseHelper::loadRect( xmlNode );
     m_sizeModifier = CRect<float>( rect.x1, rect.y1, rect.x2, rect.y2 );
 
     // Init to the default state
@@ -155,22 +157,22 @@ void CUIControl::loadFromNode( const XMLNode & node )
 //
 //  DESC: Load the .ctrl file's sprites
 //
-void CUIControl::loadControlFromNode( const XMLNode & node )
+void CUIControl::loadControlFromXML( const XMLNode & xmlNode )
 {
-    const XMLNode spriteListNode = node.getChildNode( "spriteList" );
+    const XMLNode spriteListNode = xmlNode.getChildNode( "spriteList" );
     size_t fontSpriteCount = 0;
 
     for( int i = 0; i < spriteListNode.nChildNode( "sprite" ); ++i )
-        loadSpriteFromNode( spriteListNode.getChildNode( "sprite", i ), fontSpriteCount );
+        loadSpriteFromXML( spriteListNode.getChildNode( "sprite", i ), fontSpriteCount );
 }
 
 
 //
 //  DESC: Load a sprite of the .ctrl file's <spriteList>
 //
-void CUIControl::loadSpriteFromNode( const XMLNode & node, size_t & fontSpriteCount )
+void CUIControl::loadSpriteFromXML( const XMLNode & xmlNode, size_t & fontSpriteCount )
 {
-    const iObjectData & objectData = CObjectDataMgr::Instance().getData( m_group, node.getAttribute( "objectName" ) );
+    const iObjectData & objectData = CObjectDataMgr::Instance().getData( m_group, xmlNode.getAttribute( "objectName" ) );
     if( !objectData.Is2D() )
     {
         throw NExcept::CCriticalException( "Control Load Error!",
@@ -181,12 +183,12 @@ void CUIControl::loadSpriteFromNode( const XMLNode & node, size_t & fontSpriteCo
     m_spriteVec.push_back( std::make_unique<CSprite>( objectData ) );
     CSprite & rSprite = *m_spriteVec.back();
 
-    rSprite.loadTransFromNode( node );
-    rSprite.loadScriptFromNode( node, SCRIPT_KEYS );
+    rSprite.loadTransFromXML( xmlNode );
+    rSprite.loadScriptFromXML( xmlNode, SCRIPT_KEYS );
 
     if( rSprite.isFontSprite() )
     {
-        rSprite.loadFontPropFromNode( node );
+        rSprite.loadFontPropFromXML( xmlNode );
         m_fontSpriteIndexVec.push_back( m_spriteVec.size() - 1 );
         ++fontSpriteCount;
     }
@@ -226,18 +228,7 @@ void CUIControl::init()
     for( auto & upSprite : m_spriteVec )
         upSprite->prepareOnInit();
 
-    for( size_t i = 0; i < m_scriptTable.size(); ++i )
-    {
-        const CScriptTable::SScript & rScript = m_scriptTable.get( i );
-        if( rScript.prepareOnInit && (rScript.pFunc != nullptr) )
-        {
-            const CScriptParam param( static_cast<void *>(this) );
-            m_scriptComponent.prepare( rScript.pFunc, std::span( &param, 1 ) );
-
-            if( rScript.forceUpdate )
-                m_scriptComponent.update( true );
-        }
-    }
+    prepareOnInit();
 }
 
 
@@ -246,10 +237,10 @@ void CUIControl::init()
 //
 void CUIControl::update()
 {
-    m_scriptComponent.update();
+    CObject::update();
 
     for( auto & upSprite : m_spriteVec )
-        upSprite->Update();
+        upSprite->update();
 }
 
 
@@ -615,23 +606,11 @@ void CUIControl::prepareSpriteScript( EControlState controlState )
 //
 void CUIControl::prepareControlScript( EControlState controlState, uint type, int code )
 {
-    const size_t index = (size_t)controlState;
-
-    if( index < m_scriptTable.size() )
-    {
-        const CScriptTable::SScript & rScript = m_scriptTable.get( index );
-        if( rScript.pFunc != nullptr )
-        {
-            const CScriptParam paramAry[] = { CScriptParam( static_cast<void *>(this) ), CScriptParam( type ), CScriptParam( code ) };
-            const size_t paramCount = (controlState == EControlState::EVENT) ? 3 : 1;
-
-            m_scriptComponent.prepare( rScript.pFunc, std::span( paramAry, paramCount ) );
-
-            // Run it once now; a script that doesn't suspend finishes here
-            if( rScript.forceUpdate )
-                m_scriptComponent.update( true );
-        }
-    }
+    // Only the event script gets the event's type and code
+    if( controlState == EControlState::EVENT )
+        prepare( (size_t)controlState, type, code );
+    else
+        prepare( (size_t)controlState );
 }
 
 

@@ -22,13 +22,13 @@
 //  DESC: Load the <scriptList> child of a node. Each fixed key takes the
 //        index of its position; other keys follow in file order.
 //
-void CScriptTable::loadFromNode(
-    const XMLNode & node,
+void CScriptTable::loadFromXML(
+    const XMLNode & xmlNode,
     const std::string & defaultGroup,
     const std::string & context,
     std::span<const std::string_view> fixedKeys )
 {
-    const XMLNode scriptListNode = node.getChildNode( "scriptList" );
+    const XMLNode scriptListNode = xmlNode.getChildNode( "scriptList" );
     if( !scriptListNode.isEmpty() )
     {
         m_scriptVec.clear();

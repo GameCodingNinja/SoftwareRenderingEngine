@@ -47,19 +47,19 @@ CObjectData3D::~CObjectData3D()
 //
 //  DESC: Load the object data from the passed in node
 //
-void CObjectData3D::loadFromNode( const XMLNode & node, const std::string & group, const std::string & name )
+void CObjectData3D::loadFromXML( const XMLNode & xmlNode, const std::string & group, const std::string & name )
 {
     m_name = name;
     m_group = group;
 
     // Load the scale
-    m_scale = NParseHelper::loadScale( node );
+    m_scale = NParseHelper::loadScale( xmlNode );
 
     // Load the size
-    m_size = NParseHelper::loadSize( node );
+    m_size = NParseHelper::loadSize( xmlNode );
 
     // Load the visual data
-    m_visualData.loadFromNode( node );
+    m_visualData.loadFromXML( xmlNode );
 
 }
 

@@ -40,18 +40,18 @@ CUISubControl::~CUISubControl()
 //
 //  DESC: Load the .ctrl file's sprites and sub controls
 //
-void CUISubControl::loadControlFromNode( const XMLNode & node )
+void CUISubControl::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadControlFromNode( node );
+    CUIControl::loadControlFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
     // Does this sub control respond to select? The default is false.
-    const XMLNode settingsNode = node.getChildNode( "subControlSettings" );
+    const XMLNode settingsNode = xmlNode.getChildNode( "subControlSettings" );
     if( !settingsNode.isEmpty() )
         m_respondsToSelectMsg = NParseHelper::loadBool( settingsNode, "respondsToSelectMsg", false, context );
 
-    const XMLNode controlListNode = node.getChildNode( "subControlList" );
+    const XMLNode controlListNode = xmlNode.getChildNode( "subControlList" );
     if( !controlListNode.isEmpty() )
     {
         std::map<std::string, CUIControlNavNode *> navNodeMap;

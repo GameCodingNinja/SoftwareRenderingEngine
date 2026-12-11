@@ -36,14 +36,14 @@ CFontProperties::CFontProperties(
 //  DESC: Load from a <font fontName> node with optional <attributes>
 //        and <alignment> children. Throws if the font isn't loaded.
 //
-void CFontProperties::loadFromNode( const XMLNode & node )
+void CFontProperties::loadFromXML( const XMLNode & xmlNode )
 {
-    if( node.isAttributeSet( "fontName" ) )
-        m_fontName = node.getAttribute( "fontName" );
+    if( xmlNode.isAttributeSet( "fontName" ) )
+        m_fontName = xmlNode.getAttribute( "fontName" );
 
     CFontMgr::Instance().getFont( m_fontName );
 
-    const XMLNode attrNode = node.getChildNode( "attributes" );
+    const XMLNode attrNode = xmlNode.getChildNode( "attributes" );
     if( !attrNode.isEmpty() )
     {
         if( attrNode.isAttributeSet( "kerning" ) )
@@ -59,7 +59,7 @@ void CFontProperties::loadFromNode( const XMLNode & node )
             m_lineWrapHeight = std::atof( attrNode.getAttribute( "lineWrapHeight" ) );
     }
 
-    const XMLNode alignmentNode = node.getChildNode( "alignment" );
+    const XMLNode alignmentNode = xmlNode.getChildNode( "alignment" );
     if( !alignmentNode.isEmpty() )
     {
         m_hAlign = NParseHelper::loadHorzAlignment( alignmentNode, NDefs::EHA_HORZ_CENTER );

@@ -38,20 +38,20 @@ CCameraMgr::~CCameraMgr()
 void CCameraMgr::load( const std::string & filePath )
 {
     // Open and parse the XML file:
-    const XMLNode node = XMLNode::openFileHelper(filePath.c_str(), "cameraList");
+    const XMLNode xmlNode = XMLNode::openFileHelper(filePath.c_str(), "cameraList");
 
-    if( !node.isEmpty() )
+    if( !xmlNode.isEmpty() )
     {
-        const XMLNode defaultNode = node.getChildNode("default");
+        const XMLNode defaultNode = xmlNode.getChildNode("default");
         if( !defaultNode.isEmpty() )
         {
-            m_defCamera.loadFromNode( defaultNode );
+            m_defCamera.loadFromXML( defaultNode );
             m_defCamera.init();
         }
 
-        for( int i = 0; i < node.nChildNode( "camera" ); ++i )
+        for( int i = 0; i < xmlNode.nChildNode( "camera" ); ++i )
         {
-            XMLNode cameraNode = node.getChildNode( "camera", i );
+            XMLNode cameraNode = xmlNode.getChildNode( "camera", i );
 
             // Get the id of the camera
             const std::string id = cameraNode.getAttribute( "id" );

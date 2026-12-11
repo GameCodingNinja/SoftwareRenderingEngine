@@ -42,7 +42,7 @@ CObjectPhysicsData2D::~CObjectPhysicsData2D()
 //
 //  DESC: Load thes object data from node
 //
-void CObjectPhysicsData2D::loadFromNode( const XMLNode & objectNode )
+void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectNode )
 {
     const XMLNode physicsNode = objectNode.getChildNode( "physics" );
 

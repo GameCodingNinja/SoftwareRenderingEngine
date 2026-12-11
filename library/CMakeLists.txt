@@ -60,6 +60,7 @@ set(LIBRARY_SOURCES
     node/nodedatalist.cpp
     node/node.cpp
     node/nodefactory.cpp
+    node/compositenode.cpp
     gui/uicontrol.cpp
     gui/uilabel.cpp
     gui/uibutton.cpp

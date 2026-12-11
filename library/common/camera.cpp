@@ -31,7 +31,7 @@ CCamera::CCamera() :
     init();
 }
 
-CCamera::CCamera( const XMLNode & node ) :
+CCamera::CCamera( const XMLNode & xmlNode ) :
     m_projType(NDefs::EPT_PERSPECTIVE),
     m_angle(CSettings::Instance().getViewAngle()),
     m_minZDist(CSettings::Instance().getMinZdist()),
@@ -40,7 +40,7 @@ CCamera::CCamera( const XMLNode & node ) :
     m_projHeight(CSettings::Instance().getDefaultSize().h),
     m_cullType(CULL_NULL)
 {
-    loadFromNode( node );
+    loadFromXML( xmlNode );
     init();
 }
 
@@ -78,35 +78,35 @@ CCamera::~CCamera()
 //
 //  DESC: Load the camera data from an XML node
 //
-void CCamera::loadFromNode( const XMLNode & node )
+void CCamera::loadFromXML( const XMLNode & xmlNode )
 {
-    if( node.isAttributeSet("minZDist") )
-        m_minZDist = std::atof(node.getAttribute("minZDist"));
+    if( xmlNode.isAttributeSet("minZDist") )
+        m_minZDist = std::atof(xmlNode.getAttribute("minZDist"));
 
-    if( node.isAttributeSet("maxZDist") )
-        m_maxZDist = std::atof(node.getAttribute("maxZDist"));
+    if( xmlNode.isAttributeSet("maxZDist") )
+        m_maxZDist = std::atof(xmlNode.getAttribute("maxZDist"));
 
-    if( node.isAttributeSet("view_angle") )
-        m_angle = std::atof(node.getAttribute("view_angle")) * defs_DEG_TO_RAD;
+    if( xmlNode.isAttributeSet("view_angle") )
+        m_angle = std::atof(xmlNode.getAttribute("view_angle")) * defs_DEG_TO_RAD;
 
-    if( node.isAttributeSet("projWidth") )
-        m_projWidth = std::atof(node.getAttribute("projWidth"));
+    if( xmlNode.isAttributeSet("projWidth") )
+        m_projWidth = std::atof(xmlNode.getAttribute("projWidth"));
 
-    if( node.isAttributeSet("projHeight") )
-        m_projHeight = std::atof(node.getAttribute("projHeight"));
+    if( xmlNode.isAttributeSet("projHeight") )
+        m_projHeight = std::atof(xmlNode.getAttribute("projHeight"));
 
-    if( node.isAttributeSet("projectType") )
+    if( xmlNode.isAttributeSet("projectType") )
     {
-        if( std::strcmp( node.getAttribute("projectType"), "orthographic" ) == 0 )
+        if( std::strcmp( xmlNode.getAttribute("projectType"), "orthographic" ) == 0 )
             m_projType = NDefs::EPT_ORTHOGRAPHIC;
 
-        else if( std::strcmp( node.getAttribute("projectType"), "perspective" ) == 0 )
+        else if( std::strcmp( xmlNode.getAttribute("projectType"), "perspective" ) == 0 )
             m_projType = NDefs::EPT_PERSPECTIVE;
     }
 
-    if( node.isAttributeSet("cull") )
+    if( xmlNode.isAttributeSet("cull") )
     {
-        std::string cullStr = node.getAttribute("cull");
+        std::string cullStr = xmlNode.getAttribute("cull");
         if( cullStr == "CULL_FULL" )
             m_cullType = CULL_FULL;
         else if( cullStr == "cull_x_only" )
@@ -116,7 +116,7 @@ void CCamera::loadFromNode( const XMLNode & node )
     }
 
     // Load the transform data
-    loadTransFromNode( node );
+    loadTransFromXML( xmlNode );
 
     if( m_parameters.IsSet( TRANSFORM ) )
         invertPos();

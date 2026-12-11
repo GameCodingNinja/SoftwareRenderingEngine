@@ -1,7 +1,8 @@
 
 //
 //  FILE:  scriptsprite.cpp
-//  DESC:  CSprite AngelScript registration. Colors and alpha
+//  DESC:  CSprite AngelScript registration, and the CObject
+//         type that object node scripts receive. Colors and alpha
 //         are 0.0-1.0; an alpha over 1.5 is read as 0-255.
 //  NOTE:  Font calls on a sprite that isn't a font throw, which
 //         becomes a script exception through the script manager.
@@ -14,6 +15,7 @@
 #include <sprite/sprite.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
+#include <script/scriptobject.h>
 
 // AngelScript lib dependencies
 #include <angelscript.h>
@@ -22,13 +24,17 @@
 namespace NScriptSprite
 {
     //
-    //  DESC: Register the class with AngelScript. Register CColor first.
+    //  DESC: Register the class with AngelScript. Register CColor and CPoint first.
     //
     void Register()
     {
         using namespace NScriptGlobals; // Used for Throw
 
         asIScriptEngine * pEngine = CScriptMgr::Instance().getEnginePtr();
+
+        // The object an object node's script receives: visibility and transforms
+        Throw( pEngine->RegisterObjectType( "CObject", 0, asOBJ_REF|asOBJ_NOCOUNT) );
+        NScriptObject::Register( pEngine, "CObject" );
 
         // Register type
         Throw( pEngine->RegisterObjectType( "CSprite", 0, asOBJ_REF|asOBJ_NOCOUNT) );

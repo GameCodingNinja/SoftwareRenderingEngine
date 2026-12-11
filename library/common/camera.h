@@ -30,7 +30,7 @@ public:
 
     // Constructor
     CCamera();
-    CCamera( const XMLNode & node );
+    CCamera( const XMLNode & xmlNode );
     CCamera( float minZDist, float maxZDist );
     CCamera( float angle, float minZDist, float maxZDist );
 
@@ -38,7 +38,7 @@ public:
     virtual ~CCamera();
 
     // Load the camera data from an XML node
-    void loadFromNode( const XMLNode & node );
+    void loadFromXML( const XMLNode & xmlNode );
 
     // Init the camera
     void init( NDefs::EProjectionType projType, float angle, float minZDist, float maxZDist );

@@ -8,7 +8,7 @@
 #include <node/nodefactory.h>
 
 // Game lib dependencies
-#include <node/node.h>
+#include <node/compositenode.h>
 #include <node/nodedata.h>
 #include <node/nodedatalist.h>
 #include <sprite/sprite.h>
@@ -21,11 +21,12 @@
 namespace NNodeFactory
 {
     //
-    //  DESC: Create a single node from node data
+    //  DESC: Create a single node from node data. Scripts are loaded, not
+    //        prepared; CCompositeNode::init() prepares them.
     //
-    std::unique_ptr<CNode> Create( const CNodeData & rNodeData )
+    std::unique_ptr<CCompositeNode> Create( const CNodeData & rNodeData )
     {
-        auto upNode = std::make_unique<CNode>( rNodeData.getNodeId(), rNodeData.getParentNodeId() );
+        auto upNode = std::make_unique<CCompositeNode>( rNodeData.getNodeId(), rNodeData.getParentNodeId() );
 
         // Set the user id
         upNode->setUserId( rNodeData.getUserId() );
@@ -43,36 +44,39 @@ namespace NNodeFactory
                 CObjectDataMgr::Instance().getData(
                     rNodeData.getGroup(), rNodeData.getObjectName() ) );
 
-            // Load transforms (position, rotation, scale) from the XML node
-            pSprite->loadTransFromNode( rNodeData.getXMLNode() );
-
-            // Set the sprite as the payload
+            // Set the sprite as the payload first so it's freed if loading throws
             upNode->setPayload( pSprite );
+
+            // Load visibility, transforms, scripts, and a font sprite's font
+            pSprite->loadTransFromXML( rNodeData.getXMLNode() );
+            pSprite->loadScriptFromXML( rNodeData.getXMLNode() );
+
+            if( pSprite->isFontSprite() )
+                pSprite->loadFontPropFromXML( rNodeData.getXMLNode() );
         }
         else if( rNodeData.getNodeType() == ENodeType::OBJECT )
         {
             upNode->setType( ENodeType::OBJECT );
 
-            // Create the object and load transforms
+            // Create the object and set it as the payload
             auto * pObject = new CObject;
-            pObject->loadTransFromNode( rNodeData.getXMLNode() );
-
-            // Set the object as the payload
             upNode->setPayload( pObject );
+
+            // Load visibility, transforms, and scripts
+            pObject->loadTransFromXML( rNodeData.getXMLNode() );
+            pObject->loadScriptFromXML(
+                rNodeData.getXMLNode(),
+                rNodeData.getGroup(),
+                NGenFunc::FormatString( "object node %s, %s", rNodeData.getNodeName(), rNodeData.getGroup() ) );
         }
         else if( rNodeData.getNodeType() == ENodeType::UI_CONTROL )
         {
             upNode->setType( ENodeType::UI_CONTROL );
 
             // Create the UI control of the node's type. It loads its transforms.
+            // CCompositeNode::init() inits it.
             const char * pType = (rNodeData.getControlType() == ENodeControlType::PROGRESS_BAR) ? "progress_bar" : "meter";
-            CUIControl * pControl = NUIControlFactory::create( pType, rNodeData.getXMLNode(), rNodeData.getGroup() ).release();
-
-            // Init the control
-            pControl->init();
-
-            // Set the control as the payload
-            upNode->setPayload( pControl );
+            upNode->setPayload( NUIControlFactory::create( pType, rNodeData.getXMLNode(), rNodeData.getGroup() ).release() );
         }
         else
         {
@@ -88,9 +92,10 @@ namespace NNodeFactory
     //
     //  DESC: Create a full node tree from a node data list.
     //        The first entry is the root node. Remaining entries are
-    //        added as children by matching parent IDs.
+    //        added as children by matching parent IDs. Call init() on the
+    //        head once any overrides are applied.
     //
-    std::unique_ptr<CNode> Create( const CNodeDataList & rNodeDataList )
+    std::unique_ptr<CCompositeNode> Create( const CNodeDataList & rNodeDataList )
     {
         const auto & dataVec = rNodeDataList.getData();
 
@@ -113,9 +118,6 @@ namespace NNodeFactory
                         dataVec[i].getNodeName(), __FUNCTION__, __LINE__ ));
             }
         }
-
-        // Initialize the head node — marks as head, computes accumulated size/radius
-        upHeadNode->init();
 
         return upHeadNode;
     }

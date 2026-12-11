@@ -19,9 +19,6 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
-// AngelScript lib dependencies
-#include <angelscript.h>
-
 //
 //  DESC: Constructer
 //
@@ -61,11 +58,32 @@ CSprite::~CSprite()
 }
 
 //
-//  DESC: Run the sprite's active scripts
+//  DESC: Get the drawn size times the scale: a font sprite's string size,
+//        otherwise its object data's size
 //
-void CSprite::Update()
+CSize<float> CSprite::getSize() const
 {
-    m_scriptComponent.update();
+    CSize<float> size;
+
+    if( m_pFontComponent != nullptr )
+    {
+        size = m_pFontComponent->getFontSize();
+    }
+    else if( m_objectData.Is2D() )
+    {
+        const CSize<int> & dataSize = static_cast<const CObjectData2D &>(m_objectData).getSize();
+        size = CSize<float>( dataSize.w, dataSize.h );
+    }
+    else if( m_objectData.Is3D() )
+    {
+        const CSize<int> & dataSize = static_cast<const CObjectData3D &>(m_objectData).getSize();
+        size = CSize<float>( dataSize.w, dataSize.h );
+    }
+
+    size.w *= m_scale.x;
+    size.h *= m_scale.y;
+
+    return size;
 }
 
 //
@@ -183,92 +201,13 @@ float CSprite::getDefaultAlpha() const
 //
 //  DESC: Load the scripts of a node's <scriptList>
 //
-void CSprite::loadScriptFromNode( const XMLNode & node, std::span<const std::string_view> fixedKeys )
+void CSprite::loadScriptFromXML( const XMLNode & xmlNode, std::span<const std::string_view> fixedKeys )
 {
-    m_scriptTable.loadFromNode(
-        node,
+    CObject::loadScriptFromXML(
+        xmlNode,
         m_objectData.GetGroup(),
         NGenFunc::FormatString( "sprite %s, %s", m_objectData.GetName(), m_objectData.GetGroup() ),
         fixedKeys );
-}
-
-
-//
-//  DESC: Prepare the scripts flagged prepareOnInit
-//
-void CSprite::prepareOnInit()
-{
-    for( size_t i = 0; i < m_scriptTable.size(); ++i )
-    {
-        if( m_scriptTable.get( i ).prepareOnInit )
-            prepare( i );
-    }
-}
-
-
-//
-//  DESC: Prepare a script by index or key. Returns false when there's no script.
-//
-bool CSprite::prepare( size_t index )
-{
-    bool result = false;
-
-    if( index < m_scriptTable.size() )
-    {
-        const CScriptTable::SScript & rScript = m_scriptTable.get( index );
-        if( rScript.pFunc != nullptr )
-        {
-            const CScriptParam param( static_cast<void *>(this) );
-            m_scriptComponent.prepare( rScript.pFunc, std::span( &param, 1 ) );
-
-            // Run it once now; a script that doesn't suspend finishes here
-            if( rScript.forceUpdate )
-                m_scriptComponent.update( true );
-
-            result = true;
-        }
-    }
-
-    return result;
-}
-
-bool CSprite::prepare( std::string_view key )
-{
-    const int index = m_scriptTable.find( key );
-
-    return (index >= 0) && prepare( (size_t)index );
-}
-
-
-//
-//  DESC: Stop a script if it's running and recycle it, or also restart it
-//
-bool CSprite::stopAndRecycle( std::string_view key )
-{
-    bool result = false;
-
-    const int index = m_scriptTable.find( key );
-    if( (index >= 0) && (m_scriptTable.get( index ).pFunc != nullptr) )
-    {
-        m_scriptComponent.stopAndRecycle( m_scriptTable.get( index ).pFunc->GetName() );
-        result = true;
-    }
-
-    return result;
-}
-
-bool CSprite::stopAndRestart( std::string_view key )
-{
-    return stopAndRecycle( key ) && prepare( key );
-}
-
-
-//
-//  DESC: Stop all the scripts and recycle them
-//
-void CSprite::resetAndRecycle()
-{
-    m_scriptComponent.resetAndRecycle();
 }
 
 //
@@ -316,9 +255,9 @@ CVisualComponentFont & CSprite::getFontComponent() const
 //
 //  DESC: Load the font properties and optional fontString from a node's <font> child
 //
-void CSprite::loadFontPropFromNode( const XMLNode & node )
+void CSprite::loadFontPropFromXML( const XMLNode & xmlNode )
 {
-    getFontComponent().loadFontPropFromNode( node );
+    getFontComponent().loadFontPropFromXML( xmlNode );
 }
 
 //

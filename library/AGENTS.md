@@ -73,9 +73,13 @@ deliberately differs from them.
   `CScriptTable` resolves each function pointer once at load and throws on
   bad data. Keys the owner passes as fixed keys take the index of their
   position, so a control can prepare a state's script by index with no
-  string or map lookup; other keys follow in file order. `CSprite` owns a
-  table and a `CScriptComponent`; `CSprite::Update()` runs its scripts, and
-  a script receives the sprite as its one argument.
+  string or map lookup; other keys follow in file order. All script code
+  lives in `CObject`, as in Vulkan: it owns the table and a
+  `CScriptComponent`, prepares a script by index or key (passing itself,
+  plus the type and code for an event), and `CObject::update()` runs them.
+  `CSprite`, `CUIControl`, and `CMenu` inherit it; a script receives the
+  object as its first argument, typed as the script class (`CSprite &`,
+  `uiControl &`, `CMenu &`, or `CObject &` for an object node).
 - Errors abort with `NExcept::CCriticalException`. A build failure lists
   every compiler message. A C++ exception thrown inside a script becomes a
   script exception through `SetTranslateAppExceptionCallback`, and
@@ -93,7 +97,7 @@ deliberately differs from them.
 ## GUI
 
 - The GUI is ported from the Vulkan engine (`library/gui`), with its menu and
-  control XML. `gameTemplate/gui_plan.md` holds the design decisions.
+  control XML.
 - `CUIControl` is the control base. Label, button, sub control, button list,
   check box, slider, progress bar, scroll box, and meter derive from it, as
   in Vulkan. `NUIControlFactory::create()` builds a control from its
@@ -140,17 +144,49 @@ deliberately differs from them.
 
 ## Node and Strategy Architecture
 
-- `CNode` is a composition-based scene graph node, not a subclass hierarchy. It
-  owns its payload (`CObject`, `CSprite`, or `CUIControl`) through a raw
-  `CObject *` that starts as `nullptr`, is cast to the derived type by
-  `m_type`, and is freed in the destructor. Do not use `std::variant`,
-  `std::visit`, or lambdas for payload dispatch.
+- `CNode` is a generic tree with only what a node needs: parent, children
+  (`getChildren()`, a span), CRC name, ids, and one payload. It owns its
+  payload (`CObject`, `CSprite`, or `CUIControl`) through a raw `CObject *`
+  that starts as `nullptr`, is cast to the derived type by `m_type`, and is
+  freed in the destructor.
+- `CCompositeNode : CNode` groups CObjects, CSprites, and UI controls into
+  one game construct and runs them: `init()`, `update()`, `transform()`,
+  `render()`, and `calcRadius()`. It is one class for one object or many;
+  most hold a single sprite, and a node with no children never allocates
+  its branch. Do not bring back Vulkan's class per payload type or leaf
+  and branch classes. Its methods are not virtual; `~CNode()` is virtual
+  only so children owned as `CNode` delete correctly. Every node in a
+  composite tree is a `CCompositeNode` (the factory makes them), so its
+  walks `static_cast` their children. Do not use `std::variant`,
+  `std::visit`, or lambdas for payload dispatch. Nodes are referenced by
+  pointer; they have no handles.
+- `CNode::setPayload()` sets the payload's `CObject::getNode()` back pointer,
+  so a sprite, object, or control reaches its node with no cast or search.
+  Objects that aren't payloads keep it null.
+- An object node's payload is a plain `CObject`. Its scripts receive it as
+  a `CObject &` (registered with the sprite bindings).
+  `CCompositeNode::update()` runs every payload's scripts, then its children.
+- The factory loads payloads (visibility, transforms, scripts, a font
+  sprite's font) but prepares nothing. `CCompositeNode::init()` runs once on
+  a head after any overrides: it prepares every `prepareOnInit` script and
+  inits the UI controls.
+- `CCompositeNode::calcRadius()` follows JavaScript: a head's radius covers
+  its own payload plus every child whose node data sets
+  `useSizeForRadiusCalc` (default true, kept on `CNodeData`); a child at
+  offset x from the head with width w counts as `2|x| + w`, times the head's
+  scale. A node's id is its index in the `CNodeDataList`. The radius lives on
+  the `CCompositeNode`; `CNode` has none.
+- `CCompositeNode::render()` skips a hidden node and its children.
+- `CNodeData` takes the one `<object>`, `<sprite>`, `<uiMeter>`, or
+  `<uiProgressBar>` element as the payload wherever it sits among the child
+  `<node>`s; none or two throws. A tree holds at most 256 nodes (8-bit ids),
+  and two named nodes in one tree can't share a name CRC.
 - Node names are stored only as `uint16_t m_crcName`, computed with
   `NGenFunc::CalcCRC16()`. `findChild()` takes the CRC; there is no
   `getName()`.
-- Children, accumulated radius, and size live in a lazily allocated `SBranch`
-  created when a node gets its first child, so leaf nodes carry no branch
-  overhead. `m_parent` stays on every node.
+- Children live in a lazily allocated `SBranch` created when a node gets its
+  first child, so leaf nodes carry no branch overhead. `m_parent` stays on
+  every node.
 - The node system is used by the strategy layer. Strategy combines objects,
   sprites, and in-game UI controls and defines instance/render behavior such as
   position, rotation, scale, and scripts.
@@ -205,7 +241,7 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   pixels and orthographic coordinates through the aspect-locked display rect.
 - Text: `CFontMgr` loads the fonts in `font.lst` (BMFont `.fnt` + `.png`).
   A 2D object with genType `font` becomes a `CVisualComponentFont`; drive it
-  through `CSprite::setFontProperties()` or `loadFontPropFromNode()`, then
+  through `CSprite::setFontProperties()` or `loadFontPropFromXML()`, then
   `createFontString()`. A string's glyph quads are one mesh in reused storage,
   rebuilt only when the string or properties change. All strings share one
   font IBO (`CVertBufMgr::CreateDynamicFontIBO()`) that grows to the longest
@@ -436,6 +472,9 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `../tools/convert_headers.py FILE...` converts old `/******` headers.
   Leave third-party code alone (`sound/dr_libs`, `sound/minimp3`,
   `sound/stb`, `utilities/xmlParser.*`, `soil/`).
+- Name `XMLNode` parameters and variables `xmlNode` (or `childXMLNode` and
+  the like), never `node`, which means a `CNode`. Functions that load from
+  XML end in `FromXML`, such as `loadTransFromXML()`.
 - Prefer a single exit point. Avoid guard-clause and mid-function returns when a
   positive conditional block is practical.
 - Prefer `if (ptr != nullptr) { ... }` over

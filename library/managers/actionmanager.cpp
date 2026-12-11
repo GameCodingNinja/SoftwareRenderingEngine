@@ -225,13 +225,13 @@ void CActionMgr::saveToFile()
 //  DESC: Load the bindings of a playerHidden or playerVisible node.
 //        A null device only adds the action names.
 //
-void CActionMgr::loadBindings( const XMLNode & node, SDevice * pDevice, bool visible )
+void CActionMgr::loadBindings( const XMLNode & xmlNode, SDevice * pDevice, bool visible )
 {
-    const int count = node.isEmpty() ? 0 : node.nChildNode( "actionMap" );
+    const int count = xmlNode.isEmpty() ? 0 : xmlNode.nChildNode( "actionMap" );
 
     for( int i = 0; i < count; ++i )
     {
-        const XMLNode actionNode = node.getChildNode( "actionMap", i );
+        const XMLNode actionNode = xmlNode.getChildNode( "actionMap", i );
 
         SBinding binding;
         binding.actionId = addAction( actionNode.getAttribute( "action" ) );

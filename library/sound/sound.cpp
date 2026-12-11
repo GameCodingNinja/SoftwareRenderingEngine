@@ -102,23 +102,23 @@ void CSound::free()
 //
 //  DESC: Load the sound from an XML <load> node
 //
-void CSound::loadFromNode( const XMLNode & node, const std::string & context )
+void CSound::loadFromXML( const XMLNode & xmlNode, const std::string & context )
 {
-    NParseHelper::checkAttributes( node,
+    NParseHelper::checkAttributes( xmlNode,
         { "id", "file", "stream", "defaultVolume", "initVolume", "type", "playOnLoad", "loop",
           "maxVoices", "pitchRange", "volumeRange" },
         context );
 
-    if( !node.isAttributeSet( "file" ) )
+    if( !xmlNode.isAttributeSet( "file" ) )
         throw NExcept::CCriticalException( "Sound Load Error!",
             NGenFunc::FormatString( "Sound is missing the file attribute (%s).\n\n%s\nLine: %d",
                 context, __FUNCTION__, __LINE__ ) );
 
     // Type selects the mix bus. Defaults to effect.
     m_bus = NDefs::EFFECT;
-    if( node.isAttributeSet( "type" ) )
+    if( xmlNode.isAttributeSet( "type" ) )
     {
-        const char * type = node.getAttribute( "type" );
+        const char * type = xmlNode.getAttribute( "type" );
 
         if( std::strcmp( type, "music" ) == 0 )
             m_bus = NDefs::MUSIC;
@@ -134,17 +134,17 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
                     type, context, __FUNCTION__, __LINE__ ) );
     }
 
-    m_type = NParseHelper::loadBool( node, "stream", false, context ) ? EST_STREAM : EST_LOADED;
+    m_type = NParseHelper::loadBool( xmlNode, "stream", false, context ) ? EST_STREAM : EST_LOADED;
 
-    m_defaultVolume = NParseHelper::loadFloat( node, "defaultVolume", 1.0f, 0.0f, 1.0f, context );
-    m_volume = NParseHelper::loadFloat( node, "initVolume", m_defaultVolume, 0.0f, 1.0f, context );
+    m_defaultVolume = NParseHelper::loadFloat( xmlNode, "defaultVolume", 1.0f, 0.0f, 1.0f, context );
+    m_volume = NParseHelper::loadFloat( xmlNode, "initVolume", m_defaultVolume, 0.0f, 1.0f, context );
 
-    const bool playOnLoad = NParseHelper::loadBool( node, "playOnLoad", false, context );
-    const bool loop = NParseHelper::loadBool( node, "loop", false, context );
+    const bool playOnLoad = NParseHelper::loadBool( xmlNode, "playOnLoad", false, context );
+    const bool loop = NParseHelper::loadBool( xmlNode, "loop", false, context );
 
     // How many plays of the sound can overlap. A sound can't use more mixer
     // channels than its type has in settings.cfg <channels>.
-    const float maxVoices = NParseHelper::loadFloat( node, "maxVoices", 1.0f, 1.0f, std::numeric_limits<float>::max(), context );
+    const float maxVoices = NParseHelper::loadFloat( xmlNode, "maxVoices", 1.0f, 1.0f, std::numeric_limits<float>::max(), context );
     if( maxVoices != std::floor( maxVoices ) )
         throw NExcept::CCriticalException( "Sound Load Error!",
             NGenFunc::FormatString( "maxVoices must be a whole number (%s).\n\n%s\nLine: %d",
@@ -167,8 +167,8 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
 
     // Each play's pitch is random within +/- pitchRange cents, up to 4 octaves.
     // Each play is quieter by a random fraction of up to volumeRange.
-    m_pitchRange = NParseHelper::loadFloat( node, "pitchRange", 0.0f, 0.0f, 4800.0f, context );
-    m_volumeRange = NParseHelper::loadFloat( node, "volumeRange", 0.0f, 0.0f, 1.0f, context );
+    m_pitchRange = NParseHelper::loadFloat( xmlNode, "pitchRange", 0.0f, 0.0f, 4800.0f, context );
+    m_volumeRange = NParseHelper::loadFloat( xmlNode, "volumeRange", 0.0f, 0.0f, 1.0f, context );
 
     // A stream plays one copy at the normal pitch
     if( (m_type == EST_STREAM) && ((m_voices.size() != 1) || (m_pitchRange != 0.0f) || (m_volumeRange != 0.0f)) )
@@ -176,7 +176,7 @@ void CSound::loadFromNode( const XMLNode & node, const std::string & context )
             NGenFunc::FormatString( "A streamed sound can't have maxVoices, pitchRange, or volumeRange (%s).\n\n%s\nLine: %d",
                 context, __FUNCTION__, __LINE__ ) );
 
-    m_file = node.getAttribute( "file" );
+    m_file = xmlNode.getAttribute( "file" );
 
     if( m_type == EST_STREAM )
     {

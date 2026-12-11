@@ -47,13 +47,13 @@ CUIProgressBar::~CUIProgressBar()
 //
 //  DESC: Load the control. Throws on a bad range or sprite index.
 //
-void CUIProgressBar::loadFromNode( const XMLNode & node )
+void CUIProgressBar::loadFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadFromNode( node );
+    CUIControl::loadFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
-    const XMLNode rangeNode = node.getChildNode( "range" );
+    const XMLNode rangeNode = xmlNode.getChildNode( "range" );
     if( !rangeNode.isEmpty() )
     {
         NParseHelper::checkAttributes( rangeNode, {"cur", "min", "max"}, context );
@@ -71,7 +71,7 @@ void CUIProgressBar::loadFromNode( const XMLNode & node )
     }
 
     // Vulkan's spelling of the node name
-    const XMLNode orientNode = node.getChildNode( "orentation" );
+    const XMLNode orientNode = xmlNode.getChildNode( "orentation" );
     if( !orientNode.isEmpty() )
     {
         NParseHelper::checkAttributes( orientNode, {"type", "alignment"}, context );
@@ -132,13 +132,13 @@ void CUIProgressBar::loadFromNode( const XMLNode & node )
 //  DESC: Load the .ctrl file's sprites and stencil mask. Without a mask
 //        object, the bar scales the sprite at spriteIndex.
 //
-void CUIProgressBar::loadControlFromNode( const XMLNode & node )
+void CUIProgressBar::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadControlFromNode( node );
+    CUIControl::loadControlFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
-    const XMLNode maskNode = node.getChildNode( "stencilMask" );
+    const XMLNode maskNode = xmlNode.getChildNode( "stencilMask" );
     if( !maskNode.isEmpty() )
     {
         NParseHelper::checkAttributes( maskNode, {"objectName", "spriteIndex"}, context );
@@ -158,7 +158,7 @@ void CUIProgressBar::loadControlFromNode( const XMLNode & node )
     if( !objectName.empty() )
     {
         m_upStencilMaskSprite = std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( getGroup(), objectName ) );
-        m_upStencilMaskSprite->loadTransFromNode( maskNode );
+        m_upStencilMaskSprite->loadTransFromXML( maskNode );
         pScaled = m_upStencilMaskSprite.get();
     }
 

@@ -38,47 +38,47 @@ namespace
     }
 
     // Throw if this form of an element has an attribute it doesn't take
-    void checkNotAttributes( const XMLNode & node, std::initializer_list<const char *> notAllowed,
+    void checkNotAttributes( const XMLNode & xmlNode, std::initializer_list<const char *> notAllowed,
                              const char * what, const std::string & context )
     {
         for( const char * name : notAllowed )
         {
-            if( node.isAttributeSet( name ) )
+            if( xmlNode.isAttributeSet( name ) )
                 throwLoadError( NGenFunc::FormatString( "Playlist %s doesn't take %s", what, name ), context );
         }
     }
 
     // Get a number attribute within [minValue, maxValue], or the default
     // when it's not set. A required attribute throws when it's not set.
-    float loadNumber( const XMLNode & node, const char * name, float defaultValue, float minValue, float maxValue,
+    float loadNumber( const XMLNode & xmlNode, const char * name, float defaultValue, float minValue, float maxValue,
                       bool required, const std::string & context )
     {
-        if( required && !node.isAttributeSet( name ) )
-            throwLoadError( NGenFunc::FormatString( "Playlist <%s> needs a %s attribute", node.getName(), name ), context );
+        if( required && !xmlNode.isAttributeSet( name ) )
+            throwLoadError( NGenFunc::FormatString( "Playlist <%s> needs a %s attribute", xmlNode.getName(), name ), context );
 
-        return NParseHelper::loadFloat( node, name, defaultValue, minValue, maxValue, context );
+        return NParseHelper::loadFloat( xmlNode, name, defaultValue, minValue, maxValue, context );
     }
 
     // Get a volume attribute: 0 to 1, or "default" for the sound's defaultVolume
-    float loadVolume( const XMLNode & node, const char * name, float defaultValue, float defaultMarker,
+    float loadVolume( const XMLNode & xmlNode, const char * name, float defaultValue, float defaultMarker,
                       bool required, const std::string & context )
     {
         float volume = defaultMarker;
 
-        if( !node.isAttributeSet( name ) || (std::strcmp( node.getAttribute( name ), "default" ) != 0) )
-            volume = loadNumber( node, name, defaultValue, 0.0f, 1.0f, required, context );
+        if( !xmlNode.isAttributeSet( name ) || (std::strcmp( xmlNode.getAttribute( name ), "default" ) != 0) )
+            volume = loadNumber( xmlNode, name, defaultValue, 0.0f, 1.0f, required, context );
 
         return volume;
     }
 
     // Get a fade end action: none, pause, or stop
-    NDefs::ESoundFadeEnd loadEndAction( const XMLNode & node, const char * name, const std::string & context )
+    NDefs::ESoundFadeEnd loadEndAction( const XMLNode & xmlNode, const char * name, const std::string & context )
     {
         NDefs::ESoundFadeEnd end = NDefs::ESND_FADE_NONE;
 
-        if( node.isAttributeSet( name ) )
+        if( xmlNode.isAttributeSet( name ) )
         {
-            const char * value = node.getAttribute( name );
+            const char * value = xmlNode.getAttribute( name );
 
             if( std::strcmp( value, "none" ) == 0 )
                 end = NDefs::ESND_FADE_NONE;
@@ -88,7 +88,7 @@ namespace
                 end = NDefs::ESND_FADE_STOP;
             else
                 throwLoadError( NGenFunc::FormatString( "Playlist <%s> %s must be none, pause, or stop, not \"%s\"",
-                    node.getName(), name, value ), context );
+                    xmlNode.getName(), name, value ), context );
         }
 
         return end;
@@ -124,14 +124,14 @@ CPlayList::~CPlayList()
 //
 //  DESC: Load the playlist from an XML node
 //
-void CPlayList::loadFromNode( const XMLNode & node, const std::string & context, const std::string & group )
+void CPlayList::loadFromXML( const XMLNode & xmlNode, const std::string & context, const std::string & group )
 {
     m_group = group;
-    m_id = node.isAttributeSet( "id" ) ? node.getAttribute( "id" ) : "";
+    m_id = xmlNode.isAttributeSet( "id" ) ? xmlNode.getAttribute( "id" ) : "";
 
-    NParseHelper::checkAttributes( node, { "id", "playtype" }, context );
+    NParseHelper::checkAttributes( xmlNode, { "id", "playtype" }, context );
 
-    const char * playType = node.isAttributeSet( "playtype" ) ? node.getAttribute( "playtype" ) : "";
+    const char * playType = xmlNode.isAttributeSet( "playtype" ) ? xmlNode.getAttribute( "playtype" ) : "";
 
     if( std::strcmp( playType, "random" ) == 0 )
         m_type = EST_RANDOM;
@@ -145,12 +145,12 @@ void CPlayList::loadFromNode( const XMLNode & node, const std::string & context,
         throwLoadError( NGenFunc::FormatString(
             "Playlist playtype must be random, sequential, together, or inOrder, not \"%s\"", playType ), context );
 
-    if( node.nChildNode() == 0 )
+    if( xmlNode.nChildNode() == 0 )
         throwLoadError( "Playlist has no sounds", context );
 
-    for( int i = 0; i < node.nChildNode(); ++i )
+    for( int i = 0; i < xmlNode.nChildNode(); ++i )
     {
-        const XMLNode childNode = node.getChildNode( i );
+        const XMLNode childNode = xmlNode.getChildNode( i );
 
         if( isScript() )
         {
@@ -198,26 +198,26 @@ void CPlayList::loadFromNode( const XMLNode & node, const std::string & context,
 //        hold (inOrder): start the next step this long after this one,
 //            instead of when its sound ends.
 //
-CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & context )
+CPlayList::SStep CPlayList::loadStep( const XMLNode & xmlNode, const std::string & context )
 {
     SStep step;
-    const char * tag = node.getName();
+    const char * tag = xmlNode.getName();
 
     if( std::strcmp( tag, "sound" ) == 0 )
     {
-        NParseHelper::checkAttributes( node,
+        NParseHelper::checkAttributes( xmlNode,
             { "id", "group", "channel", "restoreTo", "rememberAs", "loop", "reset", "volume", "delay", "hold" }, context );
 
-        const bool hasChannel = node.isAttributeSet( "channel" );
-        const bool hasId = node.isAttributeSet( "id" );
-        const bool hasRestoreTo = node.isAttributeSet( "restoreTo" );
-        step.restoreTo = hasRestoreTo ? node.getAttribute( "restoreTo" ) : "";
-        step.rememberAs = node.isAttributeSet( "rememberAs" ) ? node.getAttribute( "rememberAs" ) : "";
+        const bool hasChannel = xmlNode.isAttributeSet( "channel" );
+        const bool hasId = xmlNode.isAttributeSet( "id" );
+        const bool hasRestoreTo = xmlNode.isAttributeSet( "restoreTo" );
+        step.restoreTo = hasRestoreTo ? xmlNode.getAttribute( "restoreTo" ) : "";
+        step.rememberAs = xmlNode.isAttributeSet( "rememberAs" ) ? xmlNode.getAttribute( "rememberAs" ) : "";
 
         if( !hasChannel )
         {
             step.form = ESOUND_PLAIN;
-            checkNotAttributes( node, { "restoreTo", "rememberAs" }, "<sound> without a channel", context );
+            checkNotAttributes( xmlNode, { "restoreTo", "rememberAs" }, "<sound> without a channel", context );
         }
         else if( hasId && hasRestoreTo )
         {
@@ -226,28 +226,28 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
         else if( hasId )
         {
             step.form = ESOUND_IN;
-            checkNotAttributes( node, { "rememberAs" }, "channel <sound> with an id", context );
+            checkNotAttributes( xmlNode, { "rememberAs" }, "channel <sound> with an id", context );
         }
         else if( hasRestoreTo )
         {
             step.form = ESOUND_RESTORE;
-            checkNotAttributes( node, { "group", "rememberAs" }, "channel <sound restoreTo>", context );
+            checkNotAttributes( xmlNode, { "group", "rememberAs" }, "channel <sound restoreTo>", context );
         }
         else
         {
             step.form = ESOUND_OUT;
-            checkNotAttributes( node, { "group", "loop", "reset", "volume" },
+            checkNotAttributes( xmlNode, { "group", "loop", "reset", "volume" },
                 "channel <sound> taking the channel's sound off (no id or restoreTo)", context );
         }
 
         if( (step.form == ESOUND_PLAIN) || (step.form == ESOUND_IN) )
-            step.pSound = findSound( node, context );
+            step.pSound = findSound( xmlNode, context );
 
         // Get the channel and register its names now, so saving during the
         // game adds nothing to the maps
         if( hasChannel )
         {
-            step.pChannel = &CSoundMgr::Instance().getChannel( node.getAttribute( "channel" ) );
+            step.pChannel = &CSoundMgr::Instance().getChannel( xmlNode.getAttribute( "channel" ) );
 
             if( !step.rememberAs.empty() )
                 step.pChannel->registerName( step.rememberAs );
@@ -256,14 +256,14 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
                 step.pChannel->registerName( step.restoreTo );
         }
 
-        step.loop = NParseHelper::loadBool( node, "loop", false, context );
-        step.reset = NParseHelper::loadBool( node, "reset", false, context );
-        step.volume = loadVolume( node, "volume", (step.form == ESOUND_RESTORE) ? KEEP_VOLUME : DEFAULT_VOLUME,
+        step.loop = NParseHelper::loadBool( xmlNode, "loop", false, context );
+        step.reset = NParseHelper::loadBool( xmlNode, "reset", false, context );
+        step.volume = loadVolume( xmlNode, "volume", (step.form == ESOUND_RESTORE) ? KEEP_VOLUME : DEFAULT_VOLUME,
                                   DEFAULT_VOLUME, false, context );
 
-        for( int i = 0; i < node.nChildNode(); ++i )
+        for( int i = 0; i < xmlNode.nChildNode(); ++i )
         {
-            const XMLNode fadeNode = node.getChildNode( i );
+            const XMLNode fadeNode = xmlNode.getChildNode( i );
 
             if( std::strcmp( fadeNode.getName(), "fade" ) != 0 )
                 throwLoadError( NGenFunc::FormatString( "A playlist <sound> can only hold <fade> points, not <%s>",
@@ -284,23 +284,23 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
     }
     else
     {
-        if( node.nChildNode() > 0 )
+        if( xmlNode.nChildNode() > 0 )
             throwLoadError( NGenFunc::FormatString( "A playlist <%s> step can't hold elements", tag ), context );
 
         if( std::strcmp( tag, "fade" ) == 0 )
         {
-            NParseHelper::checkAttributes( node, { "id", "group", "to", "duration", "end", "delay", "hold" }, context );
+            NParseHelper::checkAttributes( xmlNode, { "id", "group", "to", "duration", "end", "delay", "hold" }, context );
             step.type = ESTEP_FADE;
-            step.pSound = findSound( node, context );
-            step.to = loadVolume( node, "to", 0.0f, DEFAULT_VOLUME, true, context );
-            step.duration = static_cast<uint32_t>( loadNumber( node, "duration", 0.0f, 0.0f, NO_MAX, false, context ) );
-            step.end = loadEndAction( node, "end", context );
+            step.pSound = findSound( xmlNode, context );
+            step.to = loadVolume( xmlNode, "to", 0.0f, DEFAULT_VOLUME, true, context );
+            step.duration = static_cast<uint32_t>( loadNumber( xmlNode, "duration", 0.0f, 0.0f, NO_MAX, false, context ) );
+            step.end = loadEndAction( xmlNode, "end", context );
         }
         else if( std::strcmp( tag, "stop" ) == 0 )
         {
-            NParseHelper::checkAttributes( node, { "id", "group", "delay", "hold" }, context );
+            NParseHelper::checkAttributes( xmlNode, { "id", "group", "delay", "hold" }, context );
             step.type = ESTEP_STOP;
-            step.pSound = findSound( node, context );
+            step.pSound = findSound( xmlNode, context );
         }
         else
         {
@@ -308,12 +308,12 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
         }
     }
 
-    step.delay = loadNumber( node, "delay", 0.0f, 0.0f, NO_MAX, false, context );
+    step.delay = loadNumber( xmlNode, "delay", 0.0f, 0.0f, NO_MAX, false, context );
 
-    if( node.isAttributeSet( "hold" ) && (m_type != EST_IN_ORDER) )
+    if( xmlNode.isAttributeSet( "hold" ) && (m_type != EST_IN_ORDER) )
         throwLoadError( "hold only works in an inOrder playlist", context );
 
-    step.hold = loadNumber( node, "hold", -1.0f, 0.0f, NO_MAX, false, context );
+    step.hold = loadNumber( xmlNode, "hold", -1.0f, 0.0f, NO_MAX, false, context );
 
     return step;
 }
@@ -323,13 +323,13 @@ CPlayList::SStep CPlayList::loadStep( const XMLNode & node, const std::string & 
 //  DESC: Find the sound a playlist element names, in its group or the
 //        playlist's group. The group has to be loaded already.
 //
-CSound * CPlayList::findSound( const XMLNode & node, const std::string & context )
+CSound * CPlayList::findSound( const XMLNode & xmlNode, const std::string & context )
 {
-    if( !node.isAttributeSet( "id" ) || (node.getAttribute( "id" )[0] == '\0') )
-        throwLoadError( NGenFunc::FormatString( "Playlist <%s> needs a sound id", node.getName() ), context );
+    if( !xmlNode.isAttributeSet( "id" ) || (xmlNode.getAttribute( "id" )[0] == '\0') )
+        throwLoadError( NGenFunc::FormatString( "Playlist <%s> needs a sound id", xmlNode.getName() ), context );
 
-    const std::string id = node.getAttribute( "id" );
-    const std::string group = node.isAttributeSet( "group" ) ? node.getAttribute( "group" ) : m_group;
+    const std::string id = xmlNode.getAttribute( "id" );
+    const std::string group = xmlNode.isAttributeSet( "group" ) ? xmlNode.getAttribute( "group" ) : m_group;
 
     if( !CSoundMgr::Instance().isGroupLoaded( group ) )
         throwLoadError( NGenFunc::FormatString( "Playlist sound group %s isn't loaded; load it before this one (sound %s)",

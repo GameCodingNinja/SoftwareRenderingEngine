@@ -42,7 +42,7 @@ public:
     // Load the playlist from an XML <playList> node in a group. Its sounds
     // come from that group or the group a step names, which must already be
     // loaded. Context names the file and id in load error messages.
-    void loadFromNode( const XMLNode & node, const std::string & context, const std::string & group );
+    void loadFromXML( const XMLNode & xmlNode, const std::string & context, const std::string & group );
 
     // Does the playlist run a script (together/inOrder)?
     bool isScript() const;
@@ -164,11 +164,11 @@ private:
     };
 
     // Load a script step
-    SStep loadStep( const XMLNode & node, const std::string & context );
+    SStep loadStep( const XMLNode & xmlNode, const std::string & context );
 
     // Find the sound a playlist element names, in its group or the
     // playlist's group
-    CSound * findSound( const XMLNode & node, const std::string & context );
+    CSound * findSound( const XMLNode & xmlNode, const std::string & context );
 
     // Start the steps and fade points that are due. Returns true when the
     // script is done: every step started and no sound held.

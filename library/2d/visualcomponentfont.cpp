@@ -45,12 +45,12 @@ void CVisualComponentFont::render( const CMatrix & modelMatrix, const CCamera & 
 //
 //  DESC: Load the font properties and optional fontString from a node's <font> child
 //
-void CVisualComponentFont::loadFontPropFromNode( const XMLNode & node )
+void CVisualComponentFont::loadFontPropFromXML( const XMLNode & xmlNode )
 {
-    const XMLNode fontNode = node.getChildNode( "font" );
+    const XMLNode fontNode = xmlNode.getChildNode( "font" );
     if( !fontNode.isEmpty() )
     {
-        m_fontProp.loadFromNode( fontNode );
+        m_fontProp.loadFromXML( fontNode );
         m_rebuild = true;
 
         if( fontNode.isAttributeSet( "fontString" ) )

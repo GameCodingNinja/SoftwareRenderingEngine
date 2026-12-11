@@ -26,9 +26,9 @@ CUICheckBox::CUICheckBox( const std::string & group ) :
 //
 //  DESC: Load the control. Throws without a check mark sprite.
 //
-void CUICheckBox::loadFromNode( const XMLNode & node )
+void CUICheckBox::loadFromXML( const XMLNode & xmlNode )
 {
-    CUIControl::loadFromNode( node );
+    CUIControl::loadFromXML( xmlNode );
 
     if( m_spriteVec.empty() )
     {

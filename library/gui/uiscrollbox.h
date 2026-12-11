@@ -40,7 +40,7 @@ public:
     virtual ~CUIScrollBox();
 
     // Load the control. Throws without a slider, mask, or row height.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Init the control, its sub controls, and its rows
     void init() override;
@@ -92,7 +92,7 @@ public:
 protected:
 
     // Load the .ctrl file's sprites, slider, rows, and mask
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
     // Handle the select action
     bool handleSelectAction( const CSelectMsgCracker & msgCracker ) override;
@@ -112,7 +112,7 @@ protected:
 private:
 
     // Add a row from its node
-    void addScrollControlFromNode( const XMLNode & node );
+    void addScrollControlFromXML( const XMLNode & xmlNode );
 
     // Get the slider
     CUISlider & getSlider() const;

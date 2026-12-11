@@ -30,7 +30,7 @@ public:
         float kerning = 0.f );
 
     // Load from a <font fontName> node with optional <attributes> and <alignment> children
-    void loadFromNode( const XMLNode & node );
+    void loadFromXML( const XMLNode & xmlNode );
 
     // Font to use
     std::string m_fontName;

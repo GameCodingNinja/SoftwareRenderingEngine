@@ -34,7 +34,7 @@ public:
     ~CObjectVisualData2D();
 
     // Load thes object data from node
-    void loadFromNode( const XMLNode & objectNode );
+    void loadFromXML( const XMLNode & objectNode );
 
     // Create the object from data
     void createFromData( const std::string & group, CSize<int> & rSize );

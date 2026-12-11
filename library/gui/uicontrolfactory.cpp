@@ -54,30 +54,30 @@ namespace NUIControlFactory
     //
     //  DESC: Create and load a control from its node. Throws on an unknown controlType.
     //
-    std::unique_ptr<CUIControl> create( const XMLNode & node, const std::string & group )
+    std::unique_ptr<CUIControl> create( const XMLNode & xmlNode, const std::string & group )
     {
-        const char * pType = node.getAttribute( "controlType" );
+        const char * pType = xmlNode.getAttribute( "controlType" );
 
-        return create( (pType != nullptr) ? pType : "", node, group );
+        return create( (pType != nullptr) ? pType : "", xmlNode, group );
     }
 
 
     //
     //  DESC: Create and load a control of a type from a node that doesn't name its type
     //
-    std::unique_ptr<CUIControl> create( const std::string & type, const XMLNode & node, const std::string & group )
+    std::unique_ptr<CUIControl> create( const std::string & type, const XMLNode & xmlNode, const std::string & group )
     {
         auto iter = creatorMap.find( type );
         if( iter == creatorMap.end() )
         {
-            const char * pName = node.getAttribute( "name" );
+            const char * pName = xmlNode.getAttribute( "name" );
             throw NExcept::CCriticalException( "Control Load Error!",
                 NGenFunc::FormatString( "Unknown controlType \"%s\" (control \"%s\").\n\n%s\nLine: %d",
                     type, (pName != nullptr) ? pName : "", __FUNCTION__, __LINE__ ) );
         }
 
         std::unique_ptr<CUIControl> upControl = iter->second( group );
-        upControl->loadFromNode( node );
+        upControl->loadFromXML( xmlNode );
 
         return upControl;
     }
@@ -88,14 +88,14 @@ namespace NUIControlFactory
     //        name, to the nodes its <navigate> names
     //
     void loadNavigation(
-        const XMLNode & node,
+        const XMLNode & xmlNode,
         const std::map<std::string, CUIControlNavNode *> & navNodeMap,
         const std::string & context )
     {
-        const XMLNode navNode = node.getChildNode( "navigate" );
+        const XMLNode navNode = xmlNode.getChildNode( "navigate" );
         if( !navNode.isEmpty() )
         {
-            const char * pName = node.getAttribute( "name" );
+            const char * pName = xmlNode.getAttribute( "name" );
             auto ownIter = navNodeMap.find( (pName != nullptr) ? pName : "" );
             if( ownIter == navNodeMap.end() )
             {

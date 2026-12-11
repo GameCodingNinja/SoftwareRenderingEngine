@@ -18,9 +18,9 @@
 //
 //  DESC: Load the scroll data from the node's <scroll> child
 //
-void CScrollParam::loadFromNode( const XMLNode & node, const std::string & context )
+void CScrollParam::loadFromXML( const XMLNode & xmlNode, const std::string & context )
 {
-    const XMLNode scrollNode = node.getChildNode( "scroll" );
+    const XMLNode scrollNode = xmlNode.getChildNode( "scroll" );
     if( !scrollNode.isEmpty() )
     {
         // A scroll box also reads scrollSpeed and pageSpeed

@@ -166,7 +166,7 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
         }
 
         // Load the sound file
-        iter.first->second.loadFromNode( loadNode, context );
+        iter.first->second.loadFromXML( loadNode, context );
     }
 
     // Get the node to the play lists
@@ -207,7 +207,7 @@ void CSoundMgr::load( const std::string & group, const std::string & filePath )
                         context, __FUNCTION__, __LINE__ ) );
             }
 
-            iter.first->second.loadFromNode( playListNode, context, group );
+            iter.first->second.loadFromXML( playListNode, context, group );
         }
     }
 }

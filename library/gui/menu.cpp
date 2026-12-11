@@ -63,9 +63,9 @@ void CMenu::load( const std::string & filePath )
         const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "menu" );
         const std::string context = NGenFunc::FormatString( "menu \"%s\", %s", m_name, filePath );
 
-        m_scriptTable.loadFromNode( mainNode, m_group, context, SCRIPT_KEYS );
+        loadScriptFromXML( mainNode, m_group, context, SCRIPT_KEYS );
 
-        m_scrollParam.loadFromNode( mainNode, context );
+        m_scrollParam.loadFromXML( mainNode, context );
 
         const XMLNode spriteListNode = mainNode.getChildNode( "spriteList" );
         for( int i = 0; i < spriteListNode.nChildNode( "sprite" ); ++i )
@@ -73,8 +73,8 @@ void CMenu::load( const std::string & filePath )
             const XMLNode spriteNode = spriteListNode.getChildNode( "sprite", i );
 
             m_spriteVec.push_back( std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( m_group, spriteNode.getAttribute( "objectName" ) ) ) );
-            m_spriteVec.back()->loadTransFromNode( spriteNode );
-            m_spriteVec.back()->loadScriptFromNode( spriteNode );
+            m_spriteVec.back()->loadTransFromXML( spriteNode );
+            m_spriteVec.back()->loadScriptFromXML( spriteNode );
         }
 
         loadControlList( mainNode.getChildNode( "staticMenuControls" ), m_staticControlVec );
@@ -113,11 +113,11 @@ void CMenu::load( const std::string & filePath )
 //
 //  DESC: Load the controls of a list node into a vector. Names are unique in the menu.
 //
-void CMenu::loadControlList( const XMLNode & node, std::vector<std::unique_ptr<CUIControl>> & controlVec )
+void CMenu::loadControlList( const XMLNode & xmlNode, std::vector<std::unique_ptr<CUIControl>> & controlVec )
 {
-    for( int i = 0; i < node.nChildNode( "control" ); ++i )
+    for( int i = 0; i < xmlNode.nChildNode( "control" ); ++i )
     {
-        controlVec.push_back( NUIControlFactory::create( node.getChildNode( "control", i ), m_group ) );
+        controlVec.push_back( NUIControlFactory::create( xmlNode.getChildNode( "control", i ), m_group ) );
 
         const std::string & name = controlVec.back()->getName();
         if( !name.empty() && !m_controlMap.emplace( name, controlVec.back().get() ).second )
@@ -133,9 +133,9 @@ void CMenu::loadControlList( const XMLNode & node, std::vector<std::unique_ptr<C
 //
 //  DESC: Load the dynamic offset from the menu list node
 //
-void CMenu::loadDynamicOffsetFromNode( const XMLNode & node )
+void CMenu::loadDynamicOffsetFromXML( const XMLNode & xmlNode )
 {
-    m_dynamicOffset = NParseHelper::loadDynamicOffset( node );
+    m_dynamicOffset = NParseHelper::loadDynamicOffset( xmlNode );
 
     if( m_dynamicOffset.IsDynamicOffset() )
         setPos( m_dynamicOffset.GetDynamicPos( CMenuMgr::Instance().getCamera().getProjSize() * 0.5f ) );
@@ -213,10 +213,10 @@ void CMenu::initRootMenu()
 //
 void CMenu::update()
 {
-    m_scriptComponent.update();
+    CObject::update();
 
     for( auto & upSprite : m_spriteVec )
-        upSprite->Update();
+        upSprite->update();
 
     for( auto & upControl : m_staticControlVec )
         upControl->update();
@@ -570,26 +570,8 @@ void CMenu::onTransOut( const CEvent & rEvent )
 //
 bool CMenu::prepare( EScript script, uint type, int code )
 {
-    bool result = false;
-
-    if( (size_t)script < m_scriptTable.size() )
-    {
-        const CScriptTable::SScript & rScript = m_scriptTable.get( script );
-        if( rScript.pFunc != nullptr )
-        {
-            const CScriptParam paramAry[] = { CScriptParam( static_cast<void *>(this) ), CScriptParam( type ), CScriptParam( code ) };
-            const size_t paramCount = (script == SCRIPT_EVENT) ? 3 : 1;
-
-            m_scriptComponent.prepare( rScript.pFunc, std::span( paramAry, paramCount ) );
-
-            if( rScript.forceUpdate )
-                m_scriptComponent.update( true );
-
-            result = true;
-        }
-    }
-
-    return result;
+    // Only the event script gets the event's type and code
+    return (script == SCRIPT_EVENT) ? CObject::prepare( (size_t)script, type, code ) : CObject::prepare( (size_t)script );
 }
 
 

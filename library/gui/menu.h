@@ -16,8 +16,6 @@
 #include <gui/scrollparam.h>
 #include <gui/uicontrolnavnode.h>
 #include <common/dynamicoffset.h>
-#include <script/scripttable.h>
-#include <script/scriptcomponent.h>
 
 // Standard lib dependencies
 #include <string>
@@ -63,7 +61,7 @@ public:
     void load( const std::string & filePath );
 
     // Load the dynamic offset from the menu list node
-    void loadDynamicOffsetFromNode( const XMLNode & node );
+    void loadDynamicOffsetFromXML( const XMLNode & xmlNode );
 
     // Throw if a control's to_menu or to_tree target isn't loaded
     void checkActionTargets( const std::set<std::string> & menuNames, const std::set<std::string> & treeNames ) const;
@@ -125,7 +123,7 @@ public:
 private:
 
     // Load the controls of a list node into a vector
-    void loadControlList( const XMLNode & node, std::vector<std::unique_ptr<CUIControl>> & controlVec );
+    void loadControlList( const XMLNode & xmlNode, std::vector<std::unique_ptr<CUIControl>> & controlVec );
 
     // Route a control state change to the controls
     void onStateChange( const CEvent & rEvent );
@@ -180,10 +178,6 @@ private:
 
     // Scrolling parameters
     CScrollParam m_scrollParam;
-
-    // The menu's scripts, indexed by EScript
-    CScriptTable m_scriptTable;
-    CScriptComponent m_scriptComponent;
 
     // Menu alpha
     float m_alpha;

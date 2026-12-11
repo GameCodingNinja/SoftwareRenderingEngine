@@ -37,7 +37,7 @@ public:
     ~CObjectPhysicsData2D();
 
     // Load thes object data from node
-    void loadFromNode( const XMLNode & objectNode );
+    void loadFromXML( const XMLNode & objectNode );
 
     // Get the file path
     const std::string & getFile() const;

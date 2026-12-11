@@ -19,7 +19,7 @@ public:
     CUICheckBox( const std::string & group );
 
     // Load the control. Throws without a check mark sprite.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Set or get the toggle state
     void setToggleState( bool value );

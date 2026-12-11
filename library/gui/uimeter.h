@@ -33,7 +33,7 @@ public:
     virtual ~CUIMeter();
 
     // Load the control. Throws on bad bang range or size data.
-    void loadFromNode( const XMLNode & node ) override;
+    void loadFromXML( const XMLNode & xmlNode ) override;
 
     // Init the control and display the current value
     void init() override;
@@ -62,7 +62,7 @@ public:
 protected:
 
     // Load the .ctrl file's sprites. Throws without a font sprite.
-    void loadControlFromNode( const XMLNode & node ) override;
+    void loadControlFromXML( const XMLNode & xmlNode ) override;
 
 private:
 

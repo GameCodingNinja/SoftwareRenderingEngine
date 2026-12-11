@@ -63,7 +63,7 @@ CMenuMgr::~CMenuMgr()
 //
 void CMenuMgr::loadMenuAction( const std::string & filePath )
 {
-    const XMLNode node = XMLNode::openFileHelper( filePath.c_str(), "menuActionList" );
+    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "menuActionList" );
 
     const std::pair<const char *, int *> actionAry[] =
     {
@@ -81,7 +81,7 @@ void CMenuMgr::loadMenuAction( const std::string & filePath )
 
     for( const auto & action : actionAry )
     {
-        const XMLNode actionNode = node.getChildNode( action.first );
+        const XMLNode actionNode = xmlNode.getChildNode( action.first );
         const char * pText = actionNode.isEmpty() ? nullptr : actionNode.getText();
         if( pText == nullptr )
         {
@@ -93,7 +93,7 @@ void CMenuMgr::loadMenuAction( const std::string & filePath )
         *action.second = CActionMgr::Instance().getActionId( pText );
     }
 
-    const XMLNode treeNode = node.getChildNode( "defaultTree" );
+    const XMLNode treeNode = xmlNode.getChildNode( "defaultTree" );
     if( !treeNode.isEmpty() && (treeNode.getText() != nullptr) )
     {
         m_defaultTree = treeNode.getText();
@@ -149,12 +149,12 @@ void CMenuMgr::load( const std::string & group, const std::string & filePath )
 {
     SGroup & rGroup = m_groupMap[group];
 
-    const XMLNode node = XMLNode::openFileHelper( filePath.c_str(), "menuTreeList" );
+    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "menuTreeList" );
 
-    if( node.isAttributeSet( "defaultCamera" ) )
-        m_pCamera = &CCameraMgr::Instance().get( node.getAttribute( "defaultCamera" ) );
+    if( xmlNode.isAttributeSet( "defaultCamera" ) )
+        m_pCamera = &CCameraMgr::Instance().get( xmlNode.getAttribute( "defaultCamera" ) );
 
-    const XMLNode menuListNode = node.getChildNode( "menuList" );
+    const XMLNode menuListNode = xmlNode.getChildNode( "menuList" );
     for( int i = 0; i < menuListNode.nChildNode( "menu" ); ++i )
     {
         const XMLNode menuNode = menuListNode.getChildNode( "menu", i );
@@ -170,12 +170,12 @@ void CMenuMgr::load( const std::string & group, const std::string & filePath )
         auto iter = rGroup.menuMap.emplace( std::piecewise_construct, std::forward_as_tuple( name ), std::forward_as_tuple( name, group ) ).first;
         m_menuIndex.emplace( name, &iter->second );
 
-        iter->second.loadTransFromNode( menuNode );
-        iter->second.loadDynamicOffsetFromNode( menuNode );
+        iter->second.loadTransFromXML( menuNode );
+        iter->second.loadDynamicOffsetFromXML( menuNode );
         iter->second.load( menuNode.getAttribute( "file" ) );
     }
 
-    const XMLNode treeListNode = node.getChildNode( "treeList" );
+    const XMLNode treeListNode = xmlNode.getChildNode( "treeList" );
     for( int i = 0; i < treeListNode.nChildNode( "tree" ); ++i )
     {
         const XMLNode treeNode = treeListNode.getChildNode( "tree", i );

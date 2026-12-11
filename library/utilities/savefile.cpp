@@ -59,20 +59,20 @@ void CSaveFile::load()
     if( std::filesystem::exists( m_filePath ) )
     {
         XMLResults results;
-        const XMLNode node = XMLNode::parseFile( m_filePath.c_str(), SAVE_NODE, &results );
+        const XMLNode xmlNode = XMLNode::parseFile( m_filePath.c_str(), SAVE_NODE, &results );
 
         if( results.error != eXMLErrorNone )
         {
             NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Save file can't be read, starting over (%s, line %d: %s)",
                 m_filePath, results.nLine, XMLNode::getError( results.error ) ) );
         }
-        else if( !node.isAttributeSet( "version" ) || (std::strcmp( node.getAttribute( "version" ), SAVE_VERSION ) != 0) )
+        else if( !xmlNode.isAttributeSet( "version" ) || (std::strcmp( xmlNode.getAttribute( "version" ), SAVE_VERSION ) != 0) )
         {
             NGenFunc::PostDebugMsg( "Save file version changed, starting over (" + m_filePath + ")" );
         }
         else
         {
-            m_mainNode = node;
+            m_mainNode = xmlNode;
         }
     }
 }

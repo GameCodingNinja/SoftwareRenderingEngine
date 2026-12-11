@@ -31,9 +31,9 @@ CUIButtonList::CUIButtonList( const std::string & group ) :
 //
 //  DESC: Load the control. Throws without the dec and inc buttons.
 //
-void CUIButtonList::loadFromNode( const XMLNode & node )
+void CUIButtonList::loadFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadFromNode( node );
+    CUISubControl::loadFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
@@ -45,7 +45,7 @@ void CUIButtonList::loadFromNode( const XMLNode & node )
     }
 
     // See what the control will respond to
-    const XMLNode actionResponse = node.getChildNode( "actionResponse" );
+    const XMLNode actionResponse = xmlNode.getChildNode( "actionResponse" );
     if( !actionResponse.isEmpty() )
     {
         NParseHelper::checkAttributes( actionResponse, {"up", "down", "left", "right"}, context );
@@ -68,9 +68,9 @@ void CUIButtonList::loadFromNode( const XMLNode & node )
 //
 //  DESC: Load the .ctrl file
 //
-void CUIButtonList::loadControlFromNode( const XMLNode & node )
+void CUIButtonList::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadControlFromNode( node );
+    CUISubControl::loadControlFromXML( xmlNode );
 
     // See if there is an image list
     for( size_t i = 0; (i < m_spriteVec.size()) && (m_imageLstIndex < 0); ++i )

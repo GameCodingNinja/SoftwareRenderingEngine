@@ -50,7 +50,7 @@ CObjectVisualData2D::~CObjectVisualData2D()
 //
 //  DESC: Load the object data from node
 //
-void CObjectVisualData2D::loadFromNode( const XMLNode & objectNode )
+void CObjectVisualData2D::loadFromXML( const XMLNode & objectNode )
 {
     const XMLNode visualNode = objectNode.getChildNode( "visual" );
 

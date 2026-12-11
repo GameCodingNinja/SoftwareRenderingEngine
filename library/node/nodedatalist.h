@@ -47,7 +47,7 @@ private:
     // Load the node data recursively
     void loadNode(
         const XMLNode & xmlNode,
-        CNodeData & nodeData,
+        uint8_t parentNodeId,
         const std::string & defGroup,
         const std::string & defObjName,
         int userId );

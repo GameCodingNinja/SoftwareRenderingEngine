@@ -22,7 +22,7 @@ public:
 
     // Constructor — full XML parse
     CNodeData(
-        const XMLNode & node,
+        const XMLNode & xmlNode,
         const std::string & nodeName,
         int nodeId = defs_DEFAULT_NODE_ID,
         int parentNodeId = defs_DEFAULT_NODE_ID,
@@ -58,6 +58,9 @@ public:
 
     // Does this node have children?
     bool hasChildrenNodes() const;
+
+    // Does this node's size count toward its head node's radius?
+    bool useSizeForRadius() const;
 
     // Get the group
     const std::string & getGroup() const;
@@ -99,4 +102,7 @@ private:
 
     // Does this node have children nodes?
     bool m_hasChildrenNodes;
+
+    // Does this node's size count toward its head node's radius?
+    bool m_useSizeForRadius;
 };

@@ -96,16 +96,16 @@ CUISlider::CUISlider( const std::string & group ) :
 //
 //  DESC: Load the control. Throws on a bad range, travel distance, or label format.
 //
-void CUISlider::loadFromNode( const XMLNode & node )
+void CUISlider::loadFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadFromNode( node );
+    CUISubControl::loadFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
     // A slider without a range in its data, such as a scroll box's, gets it from code
     bool rangeInData = false;
 
-    const XMLNode settingsNode = node.getChildNode( "settings" );
+    const XMLNode settingsNode = xmlNode.getChildNode( "settings" );
     if( !settingsNode.isEmpty() )
     {
         rangeInData = settingsNode.isAttributeSet( "minValue" ) || settingsNode.isAttributeSet( "maxValue" );
@@ -152,9 +152,9 @@ void CUISlider::loadFromNode( const XMLNode & node )
 //
 //  DESC: Load the .ctrl file. Throws without the button.
 //
-void CUISlider::loadControlFromNode( const XMLNode & node )
+void CUISlider::loadControlFromXML( const XMLNode & xmlNode )
 {
-    CUISubControl::loadControlFromNode( node );
+    CUISubControl::loadControlFromXML( xmlNode );
 
     const std::string context = getLoadContext();
 
@@ -168,7 +168,7 @@ void CUISlider::loadControlFromNode( const XMLNode & node )
     // The button's position is the center of the track
     m_defaultPos = getSubControl()->getPos();
 
-    const XMLNode settingsNode = node.getChildNode( "settings" );
+    const XMLNode settingsNode = xmlNode.getChildNode( "settings" );
     if( !settingsNode.isEmpty() )
         m_travelDistPixels = NParseHelper::loadFloat( settingsNode, "maxTravelDistPixels", 0, 0, FLT_MAX, context );
 

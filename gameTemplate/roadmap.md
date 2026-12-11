@@ -2,9 +2,9 @@
 
 ## Done
 
-- **GUI / menus:** the Vulkan GUI is ported into `library/gui/` (plan and
-  decisions in `gui_plan.md`). The run state starts behind the pause menu,
-  with settings, key bindings, and exit confirmation menus.
+- **GUI / menus:** the Vulkan GUI is ported into `library/gui/`. The run
+  state starts behind the pause menu, with settings, key bindings, and exit
+  confirmation menus.
 - **Game save file:** `data/saves/save.xml` holds the window size, full
   screen, stick dead zone, and key bindings. `settings.cfg` is never
   written.

@@ -3,7 +3,7 @@
 //  FILE:  uicontrol.h
 //  DESC:  The base for GUI controls. Each control type derives from
 //         it. Type-specific calls go through getType() and static_cast.
-//         It is also a CNode UI_CONTROL payload (loadFromNode, init,
+//         It is also a CNode UI_CONTROL payload (loadFromXML, init,
 //         update, render).
 //
 
@@ -21,8 +21,6 @@
 #include <common/quad.h>
 #include <common/rect.h>
 #include <common/defs.h>
-#include <script/scripttable.h>
-#include <script/scriptcomponent.h>
 
 // Standard lib dependencies
 #include <string>
@@ -55,7 +53,7 @@ public:
     CUIControl & operator=( const CUIControl & ) = delete;
 
     // Load the control from its node and its <filePath> .ctrl file. Throws on bad data.
-    virtual void loadFromNode( const XMLNode & node );
+    virtual void loadFromXML( const XMLNode & xmlNode );
 
     // Init the control: create its font strings and prepare its init scripts
     virtual void init();
@@ -171,7 +169,7 @@ public:
 protected:
 
     // Load the .ctrl file's sprites
-    virtual void loadControlFromNode( const XMLNode & node );
+    virtual void loadControlFromXML( const XMLNode & xmlNode );
 
     // Handle events
     virtual void onSelectExecute( const CEvent & rEvent );
@@ -196,7 +194,7 @@ protected:
     std::string getLoadContext() const;
 
     // Load a sprite of the .ctrl file's <spriteList>
-    void loadSpriteFromNode( const XMLNode & node, size_t & fontSpriteCount );
+    void loadSpriteFromXML( const XMLNode & xmlNode, size_t & fontSpriteCount );
 
 private:
 
@@ -231,10 +229,6 @@ protected:
 
     // Dynamic offset
     CDynamicOffset m_dynamicOffset;
-
-    // The control's scripts, the first ones indexed by EControlState
-    CScriptTable m_scriptTable;
-    CScriptComponent m_scriptComponent;
 
     // Alpha value
     float m_alpha;

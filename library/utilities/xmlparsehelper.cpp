@@ -20,26 +20,26 @@ namespace NParseHelper
     //  DESC: Load the 2d vertex
     //  PARAM: node - passed in node
     //
-    /*CVertex LoadVertex2d( const XMLNode & node )
+    /*CVertex LoadVertex2d( const XMLNode & xmlNode )
     {
         CVertex vert2D;
 
-        if( !node.isEmpty() )
+        if( !xmlNode.isEmpty() )
         {
-            if( node.isAttributeSet( "x" ) )
-                vert2D.vert.x = std::atof( node.getAttribute( "x" ) );
+            if( xmlNode.isAttributeSet( "x" ) )
+                vert2D.vert.x = std::atof( xmlNode.getAttribute( "x" ) );
 
-            if( node.isAttributeSet( "y" ) )
-                vert2D.vert.y = std::atof( node.getAttribute( "y" ) );
+            if( xmlNode.isAttributeSet( "y" ) )
+                vert2D.vert.y = std::atof( xmlNode.getAttribute( "y" ) );
 
-            if( node.isAttributeSet( "z" ) )
-                vert2D.vert.z = std::atof( node.getAttribute( "z" ) );
+            if( xmlNode.isAttributeSet( "z" ) )
+                vert2D.vert.z = std::atof( xmlNode.getAttribute( "z" ) );
 
-            if( node.isAttributeSet( "u" ) )
-                vert2D.uv.u = std::atof( node.getAttribute( "u" ) );
+            if( xmlNode.isAttributeSet( "u" ) )
+                vert2D.uv.u = std::atof( xmlNode.getAttribute( "u" ) );
 
-            if( node.isAttributeSet( "v" ) )
-                vert2D.uv.v = std::atof( node.getAttribute( "v" ) );
+            if( xmlNode.isAttributeSet( "v" ) )
+                vert2D.uv.v = std::atof( xmlNode.getAttribute( "v" ) );
         }
 
         return vert2D;
@@ -51,13 +51,13 @@ namespace NParseHelper
     //  DESC: Load the position
     //  PARAM: node - passed in node
     //
-    CPoint<float> loadPosition( const XMLNode & node, bool & loaded )
+    CPoint<float> loadPosition( const XMLNode & xmlNode, bool & loaded )
     {
         CPoint<float> point;
 
         loaded = false;
 
-        XMLNode positionNode = node.getChildNode( "position" );
+        XMLNode positionNode = xmlNode.getChildNode( "position" );
 
         if( !positionNode.isEmpty() )
         {
@@ -77,10 +77,10 @@ namespace NParseHelper
 
     }
 
-    CPoint<float> loadPosition( const XMLNode & node )
+    CPoint<float> loadPosition( const XMLNode & xmlNode )
     {
         bool dummy;
-        return loadPosition( node, dummy );
+        return loadPosition( xmlNode, dummy );
     }
 
 
@@ -88,13 +88,13 @@ namespace NParseHelper
     //  DESC: Load the direction
     //  PARAM: node - passed in node
     //
-    CPoint<float> loadDirection( const XMLNode & node, bool & loaded )
+    CPoint<float> loadDirection( const XMLNode & xmlNode, bool & loaded )
     {
         CPoint<float> point;
 
         loaded = false;
 
-        XMLNode directionNode = node.getChildNode( "direction" );
+        XMLNode directionNode = xmlNode.getChildNode( "direction" );
 
         if( !directionNode.isEmpty() )
         {
@@ -116,10 +116,10 @@ namespace NParseHelper
 
     }
 
-    CPoint<float> loadDirection( const XMLNode & node )
+    CPoint<float> loadDirection( const XMLNode & xmlNode )
     {
         bool dummy;
-        return loadDirection( node, dummy );
+        return loadDirection( xmlNode, dummy );
     }
 
 
@@ -127,13 +127,13 @@ namespace NParseHelper
     //  DESC: Load the rotation
     //  PARAM: node - passed in node
     //
-    CPoint<float> loadRotation( const XMLNode & node, bool & loaded )
+    CPoint<float> loadRotation( const XMLNode & xmlNode, bool & loaded )
     {
         CPoint<float> point;
 
         loaded = false;
 
-        XMLNode rotationNode = node.getChildNode( "rotation" );
+        XMLNode rotationNode = xmlNode.getChildNode( "rotation" );
 
         if( !rotationNode.isEmpty() )
         {
@@ -153,10 +153,10 @@ namespace NParseHelper
 
     }
 
-    CPoint<float> loadRotation( const XMLNode & node )
+    CPoint<float> loadRotation( const XMLNode & xmlNode )
     {
         bool dummy;
-        return loadRotation( node, dummy );
+        return loadRotation( xmlNode, dummy );
     }
 
 
@@ -164,13 +164,13 @@ namespace NParseHelper
     //  DESC: Load the scale
     //  PARAM: node - passed in node
     //
-    CPoint<float> loadScale( const XMLNode & node, bool & loaded )
+    CPoint<float> loadScale( const XMLNode & xmlNode, bool & loaded )
     {
         CPoint<float> point(1,1,1);
 
         loaded = false;
 
-        XMLNode scaleNode = node.getChildNode( "scale" );
+        XMLNode scaleNode = xmlNode.getChildNode( "scale" );
         if( !scaleNode.isEmpty() )
         {
             loaded = true;
@@ -195,10 +195,10 @@ namespace NParseHelper
 
     }
 
-    CPoint<float> loadScale( const XMLNode & node )
+    CPoint<float> loadScale( const XMLNode & xmlNode )
     {
         bool dummy;
-        return loadScale( node, dummy );
+        return loadScale( xmlNode, dummy );
 
     }
 
@@ -207,11 +207,11 @@ namespace NParseHelper
     //  DESC: Load the color
     //  PARAM: node - passed in node
     //
-    CColor<float> loadColor( const XMLNode & node, const CColor<float> & currentColor )
+    CColor<float> loadColor( const XMLNode & xmlNode, const CColor<float> & currentColor )
     {
         CColor<float> color( currentColor );
 
-        XMLNode colorNode = node.getChildNode( "color" );
+        XMLNode colorNode = xmlNode.getChildNode( "color" );
         if( !colorNode.isEmpty() )
         {
             if( colorNode.isAttributeSet( "r" ) )
@@ -239,11 +239,11 @@ namespace NParseHelper
     //  DESC: Load the size
     //  PARAM: node - passed in node
     //
-    CSize<int> loadSize( const XMLNode & node )
+    CSize<int> loadSize( const XMLNode & xmlNode )
     {
         CSize<int> size;
 
-        XMLNode sizeNode = node.getChildNode( "size" );
+        XMLNode sizeNode = xmlNode.getChildNode( "size" );
         if( sizeNode.isAttributeSet("width") )
             size.w = std::atoi(sizeNode.getAttribute( "width" ));
 
@@ -259,11 +259,11 @@ namespace NParseHelper
     //  DESC: Load the rect
     //  PARAM: node - passed in node
     //
-    CRect<int> loadRect( const XMLNode & node )
+    CRect<int> loadRect( const XMLNode & xmlNode )
     {
         CRect<int> rect;
 
-        XMLNode sizeNode = node.getChildNode( "rect" );
+        XMLNode sizeNode = xmlNode.getChildNode( "rect" );
         if( sizeNode.isAttributeSet("x1") )
             rect.x1 = std::atoi(sizeNode.getAttribute( "x1" ));
 
@@ -285,15 +285,15 @@ namespace NParseHelper
     //  DESC: Load the rotation
     //  PARAM: node - passed in node
     //
-    /*pair<int,int> LoadDivisions( const XMLNode & node )
+    /*pair<int,int> LoadDivisions( const XMLNode & xmlNode )
     {
         pair<int,int> divisions;
 
-        if( node.isAttributeSet("rows") )
-            divisions.first = std::atof(node.getAttribute( "rows" ));
+        if( xmlNode.isAttributeSet("rows") )
+            divisions.first = std::atof(xmlNode.getAttribute( "rows" ));
 
-        if( node.isAttributeSet("columns") )
-            divisions.second = std::atof(node.getAttribute( "columns" ));
+        if( xmlNode.isAttributeSet("columns") )
+            divisions.second = std::atof(xmlNode.getAttribute( "columns" ));
 
         return divisions;
 
@@ -305,13 +305,13 @@ namespace NParseHelper
     //  PARAM: node - passed in node
     //         horzAlignment - passed in default alignment
     //
-    NDefs::EHorzAlignment loadHorzAlignment( const XMLNode & node, NDefs::EHorzAlignment horzAlignment )
+    NDefs::EHorzAlignment loadHorzAlignment( const XMLNode & xmlNode, NDefs::EHorzAlignment horzAlignment )
     {
         NDefs::EHorzAlignment horzAlign = horzAlignment;
 
-        if( node.isAttributeSet( "horzAlign" ) )
+        if( xmlNode.isAttributeSet( "horzAlign" ) )
         {
-            std::string horzAlignStr = node.getAttribute( "horzAlign" );
+            std::string horzAlignStr = xmlNode.getAttribute( "horzAlign" );
             if( horzAlignStr == "left" )
                 horzAlign = NDefs::EHA_HORZ_LEFT;
 
@@ -332,13 +332,13 @@ namespace NParseHelper
     //  PARAM: node - passed in node
     //         horzAlignment - passed in default alignment
     //
-    NDefs::EVertAlignment loadVertAlignment( const XMLNode & node, NDefs::EVertAlignment vertAlignment )
+    NDefs::EVertAlignment loadVertAlignment( const XMLNode & xmlNode, NDefs::EVertAlignment vertAlignment )
     {
         NDefs::EVertAlignment vertAlign = vertAlignment;
 
-        if( node.isAttributeSet( "vertAlign" ) )
+        if( xmlNode.isAttributeSet( "vertAlign" ) )
         {
-            std::string vertAlignStr = node.getAttribute( "vertAlign" );
+            std::string vertAlignStr = xmlNode.getAttribute( "vertAlign" );
             if( vertAlignStr == "top" )
                 vertAlign = NDefs::EVA_VERT_TOP;
 
@@ -360,11 +360,11 @@ namespace NParseHelper
     //         dynamicOffset - bitmask to set
     //         dynamicOffsetPt - point to set
     //
-    CDynamicOffset loadDynamicOffset( const XMLNode & node )
+    CDynamicOffset loadDynamicOffset( const XMLNode & xmlNode )
     {
         CDynamicOffset dynamicOffset;
 
-        XMLNode dynamicOffsetNode = node.getChildNode( "dynamicOffset" );
+        XMLNode dynamicOffsetNode = xmlNode.getChildNode( "dynamicOffset" );
 
         if( !dynamicOffsetNode.isEmpty() )
         {
@@ -411,11 +411,11 @@ namespace NParseHelper
     //  DESC: Throw if the node has an attribute that is not in the
     //        allowed list
     //
-    void checkAttributes( const XMLNode & node, std::initializer_list<const char *> allowed, const std::string & context )
+    void checkAttributes( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context )
     {
-        for( int i = 0; i < node.nAttribute(); ++i )
+        for( int i = 0; i < xmlNode.nAttribute(); ++i )
         {
-            const char * name = node.getAttributeName( i );
+            const char * name = xmlNode.getAttributeName( i );
             bool found = false;
 
             for( const char * allowedName : allowed )
@@ -428,7 +428,7 @@ namespace NParseHelper
             {
                 throw NExcept::CCriticalException( "XML Parse Error!",
                     NGenFunc::FormatString( "Unknown attribute \"%s\" on <%s> (%s).\n\n%s\nLine: %d",
-                        name, node.getName(), context, __FUNCTION__, __LINE__ ) );
+                        name, xmlNode.getName(), context, __FUNCTION__, __LINE__ ) );
             }
         }
     }
@@ -438,13 +438,13 @@ namespace NParseHelper
     //  DESC: Load a "true"/"false" attribute, or the default when it
     //        is not set
     //
-    bool loadBool( const XMLNode & node, const char * name, bool defaultValue, const std::string & context )
+    bool loadBool( const XMLNode & xmlNode, const char * name, bool defaultValue, const std::string & context )
     {
         bool value = defaultValue;
 
-        if( node.isAttributeSet( name ) )
+        if( xmlNode.isAttributeSet( name ) )
         {
-            const char * str = node.getAttribute( name );
+            const char * str = xmlNode.getAttribute( name );
 
             if( std::strcmp( str, "true" ) == 0 )
             {
@@ -470,13 +470,13 @@ namespace NParseHelper
     //  DESC: Load a number within [minValue, maxValue], or the default
     //        when it is not set
     //
-    float loadFloat( const XMLNode & node, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context )
+    float loadFloat( const XMLNode & xmlNode, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context )
     {
         float value = defaultValue;
 
-        if( node.isAttributeSet( name ) )
+        if( xmlNode.isAttributeSet( name ) )
         {
-            const char * str = node.getAttribute( name );
+            const char * str = xmlNode.getAttribute( name );
             char * pEnd = nullptr;
             value = std::strtof( str, &pEnd );
 

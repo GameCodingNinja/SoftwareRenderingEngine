@@ -20,7 +20,7 @@ class CScrollParam
 public:
 
     // Load the scroll data from the node's <scroll> child. Throws on bad data.
-    void loadFromNode( const XMLNode & node, const std::string & context );
+    void loadFromXML( const XMLNode & xmlNode, const std::string & context );
 
     // Get the scroll event to repeat for an up, down, left, or right
     // action event, or -1 when that action doesn't scroll
