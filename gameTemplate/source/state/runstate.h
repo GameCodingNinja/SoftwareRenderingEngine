@@ -29,6 +29,9 @@ public:
     // Destructor
     virtual ~CRunState(){};
 
+    // Set the lights and open the pause menu
+    void Init() override;
+
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 

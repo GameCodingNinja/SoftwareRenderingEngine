@@ -499,5 +499,38 @@ namespace NParseHelper
         return value;
     }
 
+    //
+    //  DESC: Load a whole number within [minValue, maxValue], or the default when it is not set
+    //
+    int loadInt( const XMLNode & xmlNode, const char * name, int defaultValue, int minValue, int maxValue, const std::string & context )
+    {
+        int value = defaultValue;
+
+        if( xmlNode.isAttributeSet( name ) )
+        {
+            const char * str = xmlNode.getAttribute( name );
+            char * pEnd = nullptr;
+            const long number = std::strtol( str, &pEnd, 10 );
+
+            if( (pEnd == str) || (*pEnd != '\0') )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be a whole number, not \"%s\" (%s).\n\n%s\nLine: %d",
+                        name, str, context, __FUNCTION__, __LINE__ ) );
+            }
+
+            if( (number < minValue) || (number > maxValue) )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be between %d and %d, not %s (%s).\n\n%s\nLine: %d",
+                        name, minValue, maxValue, str, context, __FUNCTION__, __LINE__ ) );
+            }
+
+            value = (int)number;
+        }
+
+        return value;
+    }
+
 }
 

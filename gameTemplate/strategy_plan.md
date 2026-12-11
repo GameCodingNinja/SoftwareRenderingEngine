@@ -109,10 +109,14 @@ These choices apply to every phase. Each one names the problem it fixes.
 3. **Changes during a frame are queued.** `create`, `activateNode`,
    `deactivateNode`, `destroy`, and `clear` only queue. After the node
    update loop the strategy drains the queues in one fixed order:
-   deactivate, delete, activate. The activate loop walks by index
-   and rereads the size each pass, so a node created by an activating node's
-   first update activates the same frame without invalidating anything
-   (Vulkan's range-for over a vector it pushes to is undefined behavior).
+   activate, then one removal pass for deactivated and deleted nodes, so
+   a node destroyed or deactivated during its own first update never
+   renders. The activate loop walks by index and rereads the size each
+   pass, so a node created by an activating node's first update activates
+   the same frame without invalidating anything (Vulkan's range-for over a
+   vector it pushes to is undefined behavior). The name of a destroyed
+   instance is freed at once, so `getNode` and `create` see it gone that
+   frame.
 4. **Activation runs one transform and one update** (JavaScript fix), so a
    new node's first script runs with a real position.
 5. **Each queue holds a node once.** A node carries a small state
@@ -131,9 +135,9 @@ These choices apply to every phase. Each one names the problem it fixes.
    strategy whose script is running.
 8. **Names resolve outside the frame.** Templates and instances are found
    by name only in `create`, `getNode`, and the loader. Game code and
-   scripts keep the returned `CNode *` (or handle). A named instance knows
-   its own map entry, so destroying it never scans the name map (JavaScript
-   scans every name on every delete).
+   scripts keep the returned `CCompositeNode *`. A named head keeps a
+   pointer to its map key, so destroying it is one map lookup, never a scan
+   of the name map (JavaScript scans every name on every delete).
 9. **Nodes are referenced, not handled.** Script and C++ calls take the node
    itself, as in JavaScript. Vulkan's 16-bit handles wrap after 65,536
    creations, children included, and a stale handle can destroy the wrong
@@ -241,8 +245,8 @@ These choices apply to every phase. Each one names the problem it fixes.
   `calcRadius()`, with the radius as a member. One class serves one object
   or many; most nodes hold a single sprite and never allocate a branch. The
   factory builds `CCompositeNode`s, and `CStrategy` holds them in phase 2.
-  Its queue state (decision 5) goes in the 4 bytes of padding after the
-  radius.
+  Its queue state (decision 5) goes in the padding after the radius; a
+  named head also keeps a pointer to its instance name (decision 8).
 - `XMLNode` parameters and variables are named `xmlNode`, never `node`, and
   functions that load from XML end in `FromXML` (`loadTransFromXML()`,
   `loadScriptFromXML()`, `CUIControl::loadFromXML()`), so "node" always
@@ -296,11 +300,11 @@ deleted afterwards. Release and debug build clean.
       (`defaultGroup`, `defaultObjectName`, `defaultId`, `defaultCamera`,
       `lights`, and a root `<object>` for the strategy's own transform).
     - `create(dataName, instanceName = "", makeActive = true, group = "")`
-      returns the new head `CNode *`. A name with no template builds a
+      returns the new head `CCompositeNode *`. A name with no template builds a
       single-sprite node from the object data of that name (question 6).
       The group comes from the call, the loader, or `defaultGroup`; with
       none, `create` throws naming the strategy and node.
-    - `activateNode`, `deactivateNode`, `destroy(CNode *)`, `clear()`,
+    - `activateNode`, `deactivateNode`, `destroy(CCompositeNode *)`, `clear()`,
       `getNode(instanceName)`, `setCamera`, `getCamera`.
     - `update()`, `transform()`, `render()` with the strategy's camera,
       and `render(const CCamera &)` for an extra pass with another camera,
@@ -336,6 +340,19 @@ expected each frame. Frame time with 500 2D nodes batched and unbatched,
 with half of them culled, and 500 single-sprite nodes against 500 bare
 sprites (the cost of one class for one object or many). The scratch
 strategy is removed afterwards.
+
+**Result:** 37 scratch checks passed under AddressSanitizer with no leaks.
+Frame times (release, 500 enemy sprites at 0.1 scale, three runs each, the
+strategy's update, transform, and render only):
+
+| Case | ms/frame | fps |
+|---|---|---|
+| 500 nodes, batched | 0.37 | about 330 |
+| 500 nodes, batched, half culled | 0.23 | about 340 |
+| 500 nodes, unbatched | 21.1 to 21.4 | about 42 |
+| 500 bare sprites, unbatched | 20.9 to 21.2 | about 42 |
+| 500 nodes, update and transform only | 0.010 | |
+| 500 bare sprites, update and transform only | 0.006 | |
 
 **Stop: Howard reviews the strategy core and the frame times.**
 

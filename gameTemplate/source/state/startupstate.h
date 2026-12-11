@@ -32,6 +32,9 @@ public:
     // Destructor
     virtual ~CStartUpState();
 
+    // Load and show the startup screen, then start the load thread
+    void Init() override;
+
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 
@@ -72,6 +75,9 @@ private:
 
     // Flag to indicate the state is done
     bool m_changeState;
+
+    // Is the (startup) object data group loaded?
+    bool m_startupLoaded;
 
     // Load thread. Declared last so it's joined before the other members are destroyed.
     std::jthread m_loadThread;

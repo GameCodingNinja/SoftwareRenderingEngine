@@ -59,18 +59,26 @@ CRunState::CRunState()
     m_cube.setPos( CPoint<float>( 1.4, 0, -6) );
     m_cube.setScale( CPoint<float>(.8, .8, .8) );
 
+    m_background.setRot( CPoint<float>(180,0,0) );
+
+}	// Constructer
+
+
+//
+//  DESC: Set the lights and open the pause menu
+//
+void CRunState::Init()
+{
     const auto & lights = CLightMgr::Instance().get("(default)");
     m_logo.setLights(lights);
     m_cube.setLights(lights);
-
-    m_background.setRot( CPoint<float>(180,0,0) );
 
     // Start paused behind the pause menu. The gameplay starts when it closes.
     CMenuMgr::Instance().activateTree( "pause_tree" );
     CMenuMgr::Instance().transitionMenu( "pause_tree" );
     CMenuMgr::Instance().allow();
 
-}	// Constructer
+}	// Init
 
 
 //

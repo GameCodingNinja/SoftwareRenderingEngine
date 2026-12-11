@@ -28,7 +28,6 @@ CFontProperties::CFontProperties(
     m_vAlign( vAlign ),
     m_kerning( kerning )
 {
-    CFontMgr::Instance().getFont( m_fontName );
 }
 
 

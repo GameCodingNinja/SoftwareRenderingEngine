@@ -10,6 +10,8 @@
 #include <utilities/settings.h>
 #include <utilities/xmlParser.h>
 #include <softwareRender/softwareRender.h>
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
 
 // Standard lib dependencies
 #include <cstring>
@@ -106,13 +108,17 @@ void CCamera::loadFromXML( const XMLNode & xmlNode )
 
     if( xmlNode.isAttributeSet("cull") )
     {
-        std::string cullStr = xmlNode.getAttribute("cull");
-        if( cullStr == "CULL_FULL" )
+        const std::string cullStr = xmlNode.getAttribute("cull");
+        if( cullStr == "cull_full" )
             m_cullType = CULL_FULL;
         else if( cullStr == "cull_x_only" )
             m_cullType = CULL_X_ONLY;
         else if( cullStr == "cull_y_only" )
             m_cullType = CULL_Y_ONLY;
+        else
+            throw NExcept::CCriticalException("Camera Load Error!",
+                NGenFunc::FormatString("Unknown cull type (%s). Use cull_full, cull_x_only, or cull_y_only.\n\n%s\nLine: %d",
+                    cullStr, __FUNCTION__, __LINE__));
     }
 
     // Load the transform data
@@ -310,9 +316,17 @@ CCamera::ECullType CCamera::getCullType() const
 }
 
 //
+//  DESC: Get the projection type
+//
+NDefs::EProjectionType CCamera::getProjectionType() const
+{
+    return m_projType;
+}
+
+//
 //  DESC: Check if the radius is in the view frustum
 //
-bool CCamera::inView( const CPoint<float> & transPos, float radius )
+bool CCamera::inView( const CPoint<float> & transPos, float radius ) const
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();
 
@@ -346,7 +360,7 @@ bool CCamera::inView( const CPoint<float> & transPos, float radius )
 //
 //  DESC: Check if the radius is in the view frustum of the Y
 //
-bool CCamera::inViewY( const CPoint<float> & transPos, float radius )
+bool CCamera::inViewY( const CPoint<float> & transPos, float radius ) const
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();
 
@@ -367,7 +381,7 @@ bool CCamera::inViewY( const CPoint<float> & transPos, float radius )
 //
 //  DESC: Check if the radius is in the view frustum of the X
 //
-bool CCamera::inViewX( const CPoint<float> & transPos, float radius )
+bool CCamera::inViewX( const CPoint<float> & transPos, float radius ) const
 {
     const CSize<float> & defSizeHalf = CSettings::Instance().getDefaultSizeHalf();
 

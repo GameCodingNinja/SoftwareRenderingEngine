@@ -23,6 +23,9 @@ public:
     // Destructor
     virtual ~iGameState(){};
 
+    // Load and set up the state. CGame calls it once after construction.
+    virtual void Init(){};
+
     // Handle events
     virtual void HandleEvent( const CEvent & rEvent ){};
 

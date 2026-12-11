@@ -61,6 +61,8 @@ set(LIBRARY_SOURCES
     node/node.cpp
     node/nodefactory.cpp
     node/compositenode.cpp
+    strategy/strategy.cpp
+    strategy/strategymanager.cpp
     gui/uicontrol.cpp
     gui/uilabel.cpp
     gui/uibutton.cpp

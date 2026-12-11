@@ -23,7 +23,9 @@
 //
 CCompositeNode::CCompositeNode( uint8_t nodeId, uint8_t parentId ) :
     CNode( nodeId, parentId ),
-    m_radius(0.f)
+    m_radius(0.f),
+    m_headState(EHeadState::NONE),
+    m_pInstanceName(nullptr)
 {
 }
 

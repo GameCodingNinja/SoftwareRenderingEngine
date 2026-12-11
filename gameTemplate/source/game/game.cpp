@@ -47,6 +47,34 @@ CGame::CGame()
       m_pFrameBuffer(nullptr),
       m_gameRunning(false)
 {
+}   // constructor
+
+
+//
+//  DESC: destructer
+//
+CGame::~CGame()
+{
+    // Free the state and the menus first so their sprites recycle their script contexts
+    spGameState.reset();
+    CMenuMgr::Instance().clear();
+
+    // Shut down the script engine
+    CScriptMgr::Instance().cleanup();
+
+    // Clean up the sound system before the device is destroyed
+    CSoundMgr::Instance().cleanup();
+
+}	// destructer
+
+
+//
+//  DESC: Load the settings and cameras, start the systems, and create
+//        the game window. Runs inside main()'s try block so a load error
+//        reaches DisplayErrorMsg().
+//
+void CGame::Create()
+{
     // Load the settings file
     CSettings::Instance().loadFromXML("data/settings/settings.cfg");
 
@@ -70,32 +98,6 @@ CGame::CGame()
     // Init the thread pool
     CThreadPool::Instance().init( 2, -2 );
 
-}   // constructor
-
-
-//
-//  DESC: destructer
-//
-CGame::~CGame()
-{
-    // Free the state and the menus first so their sprites recycle their script contexts
-    spGameState.reset();
-    CMenuMgr::Instance().clear();
-
-    // Shut down the script engine
-    CScriptMgr::Instance().cleanup();
-
-    // Clean up the sound system before the device is destroyed
-    CSoundMgr::Instance().cleanup();
-
-}	// destructer
-
-
-//
-//  DESC: Create the game Window
-//
-void CGame::Create()
-{
     // Create the window
     CDevice::Instance().Create();
 
@@ -123,6 +125,7 @@ void CGame::Init()
 
     // Create the startup state
     spGameState.reset( new CStartUpState );
+    spGameState->Init();
 
     // Let the games begin
     StartGame();
@@ -137,7 +140,10 @@ void CGame::DoStateChange()
 {
     // The startup state is the only one that changes state
     if( spGameState->DoStateChange() )
+    {
         spGameState.reset( new CRunState );
+        spGameState->Init();
+    }
 
 }   // DoStateChange */
 

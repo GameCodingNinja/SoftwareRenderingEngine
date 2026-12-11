@@ -31,7 +31,7 @@ public:
     // Get the default camera
     CCamera & getDefault();
 
-    // Get the camera
+    // Get the camera. Throws on an unknown id.
     CCamera & get( const std::string & id );
 
     // Add to transform list

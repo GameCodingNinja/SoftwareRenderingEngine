@@ -16,6 +16,9 @@
 // Physical component dependency
 #include <node/node.h>
 
+// Standard lib dependencies
+#include <string>
+
 // Forward declaration(s)
 class CCamera;
 class CNodeDataList;
@@ -23,6 +26,17 @@ class CNodeDataList;
 class CCompositeNode : public CNode
 {
 public:
+
+    // A head node's place in its strategy. Child nodes stay NONE.
+    enum class EHeadState : uint8_t
+    {
+        NONE,
+        PENDING,        // created or activated, joins the active list after this update
+        ACTIVE,         // in the active list
+        INACTIVE,       // a named instance held out of the active list
+        DEACTIVATING,   // leaves the active list after this update
+        DELETING,       // freed after this update
+    };
 
     // Constructor
     CCompositeNode( uint8_t nodeId = defs_DEFAULT_NODE_ID, uint8_t parentId = defs_DEFAULT_NODE_ID );
@@ -51,6 +65,14 @@ public:
     // Get the radius from calcRadius()
     float getRadius() const;
 
+    // Set/Get the head node's state in its strategy
+    void setHeadState( EHeadState state ) { m_headState = state; }
+    EHeadState getHeadState() const { return m_headState; }
+
+    // Set/Get the head node's instance name: its strategy's map key, or null
+    void setInstanceName( const std::string * pName ) { m_pInstanceName = pName; }
+    const std::string * getInstanceName() const { return m_pInstanceName; }
+
 private:
 
     // Add the children's sizes. x, y is this node's offset from the head node.
@@ -64,4 +86,10 @@ private:
 
     // Bounding radius of a head node and the children that use their size
     float m_radius;
+
+    // The head node's state in its strategy
+    EHeadState m_headState;
+
+    // The head node's instance name in its strategy, or null
+    const std::string * m_pInstanceName;
 };

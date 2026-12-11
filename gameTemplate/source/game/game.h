@@ -29,7 +29,7 @@ public:
     // Destructor
     ~CGame();
 
-    // Create the game Window
+    // Load the settings and cameras, start the systems, and create the window
     void Create();
 
     // Main game loop

@@ -54,17 +54,27 @@ constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = 0x9003;
 constexpr int LOAD_STEPS = 7;
 
 //
-//  DESC: Constructer. Load and show the startup screen, then load
-//        the rest of the assets on a thread.
+//  DESC: Constructer
 //
 CStartUpState::CStartUpState()
     : m_orthoCam( CCameraMgr::Instance().getDefault() ),
       m_loadStep(0),
-      m_changeState(false)
+      m_changeState(false),
+      m_startupLoaded(false)
+{
+}	// Constructer
+
+
+//
+//  DESC: Load and show the startup screen, then load the rest of the
+//        assets on a thread
+//
+void CStartUpState::Init()
 {
     // Load the startup screen assets
     CObjectDataMgr::Instance().LoadListTable( "data/objects/2d/objectDataList/dataListTable.lst" );
     CObjectDataMgr::Instance().LoadGroup( "(startup)" );
+    m_startupLoaded = true;
 
     m_upLogo = std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( "(startup)", "logo" ) );
 
@@ -82,7 +92,7 @@ CStartUpState::CStartUpState()
     // Load the rest while the game loop draws the startup screen
     m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );
 
-}	// Constructer
+}	// Init
 
 
 //
@@ -95,9 +105,11 @@ CStartUpState::~CStartUpState()
         m_loadThread.join();
 
     // Free the startup screen assets. The sprites go before their data.
+    // Init() may have stopped before loading them.
     m_upLogo.reset();
     m_upLoadBar.reset();
-    CObjectDataMgr::Instance().FreeGroup( "(startup)" );
+    if( m_startupLoaded )
+        CObjectDataMgr::Instance().FreeGroup( "(startup)" );
 
 }	// Destructer
 

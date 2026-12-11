@@ -8,6 +8,7 @@
 #include <managers/cameramanager.h>
 
 // Game lib dependencies
+#include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/xmlParser.h>
 
@@ -82,11 +83,9 @@ CCamera & CCameraMgr::get( const std::string & id )
 {
     auto iter = m_cameraMap.find( id );
     if( iter == m_cameraMap.end() )
-    {
-        NGenFunc::PostDebugMsg( NGenFunc::FormatString("Camera id does not exist (%s). Using default camera instead.", id.c_str()) );
-        return m_defCamera;
-    }
-    
+        throw NExcept::CCriticalException("Camera Error!",
+            NGenFunc::FormatString("Camera id does not exist (%s).\n\n%s\nLine: %d", id, __FUNCTION__, __LINE__));
+
     iter->second.transform();
     return iter->second;
 }

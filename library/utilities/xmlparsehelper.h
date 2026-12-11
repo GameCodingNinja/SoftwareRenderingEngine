@@ -76,6 +76,9 @@ namespace NParseHelper
 
     // Load a number within [minValue, maxValue], or the default when it is not set
     float loadFloat( const XMLNode & xmlNode, const char * name, float defaultValue, float minValue, float maxValue, const std::string & context );
+
+    // Load a whole number within [minValue, maxValue], or the default when it is not set
+    int loadInt( const XMLNode & xmlNode, const char * name, int defaultValue, int minValue, int maxValue, const std::string & context );
 }
 
 #endif

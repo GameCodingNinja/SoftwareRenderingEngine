@@ -190,6 +190,30 @@ deliberately differs from them.
 - The node system is used by the strategy layer. Strategy combines objects,
   sprites, and in-game UI controls and defines instance/render behavior such as
   position, rotation, scale, and scripts.
+- `CStrategy : CObject` (`strategy/strategy.h`) owns its head nodes as
+  `unique_ptr<CCompositeNode>`. Its own transform is the parent of every
+  head, so move the strategy to move them all. `loadFromFile()` reads
+  `.strategy` templates; `create()` with a name that has no template builds a
+  single-sprite node from object data, with the group from the call or
+  `defaultGroup` (none throws). `create`, `activateNode`, `deactivateNode`,
+  `destroy`, and `clear` only change a head's `EHeadState`; `update()` runs
+  the active heads, then activates the queued ones (one transform and one
+  update each, by index, so nodes created during it activate the same
+  frame), then removes deactivated and deleted heads in one compacting pass
+  that keeps render order. Destroying a named head frees its name at once;
+  the head keeps a pointer to its map key, so there's no name scan. Only
+  heads can be destroyed; a child throws.
+- `CStrategy::render(camera)` wraps an orthographic camera's draws in
+  `begin2DBatch()`/`end2DBatch()` (500 sprites: 0.37 ms batched against
+  21 ms unbatched) and culls heads by position and radius per the camera's
+  cull type, with one loop per type.
+- `CStrategyMgr : CManagerBase` (`strategy/strategymanager.h`) owns the
+  strategies by name; `addStrategy` loads the list table's files for that
+  name, or makes an empty strategy. It runs the active ones in activation
+  order. `activateStrategy`, `deactivateStrategy`, `deleteStrategy`, and
+  `clear` called during its update, transform, or render pass are checked at
+  once and applied after the pass, so a script can delete its own strategy.
+  Only the main thread activates strategies.
 - Object data defines reusable creation details such as textures, meshes,
   colors, and shaders. Keep this separate from strategy instance behavior.
 - `UI_CONTROL` is for controls attached to in-game sprites, such as ship health
@@ -452,6 +476,13 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 ## Code Style
 
 - Use header/source pairs named `foo.h` and `foo.cpp`.
+- Constructors initialize members and, for the most part, don't call
+  singletons or load anything. Put loading and manager calls in a separate
+  method such as `Create()`, `init()`, or `load()`, which the owner calls
+  after construction (`CGame::Create()` runs inside `main()`'s `try`, so its
+  load errors are reported). The usual exceptions are a reference member
+  that must bind at construction, such as a game state's `CCamera &`, and
+  taking `CCameraMgr::getDefault()`, which is built in code and can't fail.
 - File and function headers use `//` lines that open and close with a bare
   `//`. File headers put two spaces after `FILE:` and `DESC:`; function
   headers put one space after `DESC:`, `PARAM:`, `RET:`, and `NOTE:`.

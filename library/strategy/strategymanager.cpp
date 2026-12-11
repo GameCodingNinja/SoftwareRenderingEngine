@@ -1,0 +1,235 @@
+
+//
+//  FILE:  strategymanager.cpp
+//  DESC:  Owns the strategies and runs the active ones
+//
+
+// Physical component dependency
+#include <strategy/strategymanager.h>
+
+// Game lib dependencies
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
+
+// Standard lib dependencies
+#include <algorithm>
+
+//
+//  DESC: Constructor
+//
+CStrategyMgr::CStrategyMgr() :
+    m_inPass(false)
+{
+}
+
+//
+//  DESC: Destructor
+//
+CStrategyMgr::~CStrategyMgr()
+{
+}
+
+//
+//  DESC: Add a strategy and load the files the list table gives its name
+//
+CStrategy & CStrategyMgr::addStrategy( const std::string & name )
+{
+    if( m_strategyMap.contains( name ) )
+        throw NExcept::CCriticalException( "Strategy Manager Add Error!",
+            NGenFunc::FormatString( "Duplicate strategy name (%s).\n\n%s\nLine: %d", name, __FUNCTION__, __LINE__ ) );
+
+    // Load before adding, so a throw leaves nothing behind
+    auto upStrategy = std::make_unique<CStrategy>( name );
+
+    auto listTableIter = m_listTableMap.find( name );
+    if( listTableIter != m_listTableMap.end() )
+    {
+        for( const auto & file : listTableIter->second )
+            upStrategy->loadFromFile( file );
+    }
+
+    CStrategy & rStrategy = *upStrategy;
+    m_strategyMap.emplace( name, std::move(upStrategy) );
+
+    return rStrategy;
+}
+
+//
+//  DESC: Get a strategy. Throws on an unknown name.
+//
+CStrategy & CStrategyMgr::getStrategy( const std::string & name )
+{
+    auto iter = m_strategyMap.find( name );
+    if( iter == m_strategyMap.end() )
+        throw NExcept::CCriticalException( "Strategy Manager Get Error!",
+            NGenFunc::FormatString( "Strategy can't be found (%s).\n\n%s\nLine: %d", name, __FUNCTION__, __LINE__ ) );
+
+    return *iter->second;
+}
+
+//
+//  DESC: Activate a strategy. Throws on an unknown name.
+//
+CStrategy & CStrategyMgr::activateStrategy( const std::string & name )
+{
+    CStrategy & rStrategy = getStrategy( name );
+    change( EChange::ACTIVATE, name );
+
+    return rStrategy;
+}
+
+//
+//  DESC: Deactivate a strategy
+//
+void CStrategyMgr::deactivateStrategy( const std::string & name )
+{
+    if( m_strategyMap.contains( name ) )
+        change( EChange::DEACTIVATE, name );
+    else
+        NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy can't be found to deactivate (%s)!", name ) );
+}
+
+//
+//  DESC: Delete a strategy
+//
+void CStrategyMgr::deleteStrategy( const std::string & name )
+{
+    if( m_strategyMap.contains( name ) )
+        change( EChange::DELETE, name );
+    else
+        NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy can't be found to delete (%s)!", name ) );
+}
+
+//
+//  DESC: The list forms
+//
+void CStrategyMgr::activateStrategyLst( const std::vector<std::string> & nameVec )
+{
+    for( const auto & name : nameVec )
+        activateStrategy( name );
+}
+
+void CStrategyMgr::deactivateStrategyLst( const std::vector<std::string> & nameVec )
+{
+    for( const auto & name : nameVec )
+        deactivateStrategy( name );
+}
+
+void CStrategyMgr::deleteStrategyLst( const std::vector<std::string> & nameVec )
+{
+    for( const auto & name : nameVec )
+        deleteStrategy( name );
+}
+
+//
+//  DESC: Delete every strategy
+//
+void CStrategyMgr::clear()
+{
+    if( m_inPass )
+    {
+        for( const auto & iter : m_strategyMap )
+            m_changeVec.push_back( {EChange::DELETE, iter.first} );
+    }
+    else
+    {
+        m_activeVec.clear();
+        m_strategyMap.clear();
+    }
+}
+
+//
+//  DESC: Apply a change now, or queue it during a pass
+//
+void CStrategyMgr::change( EChange change, const std::string & name )
+{
+    if( m_inPass )
+        m_changeVec.push_back( {change, name} );
+    else
+        apply( change, name );
+}
+
+//
+//  DESC: Apply a change. A queued change whose strategy was deleted
+//        earlier in the queue does nothing.
+//
+void CStrategyMgr::apply( EChange change, const std::string & name )
+{
+    auto mapIter = m_strategyMap.find( name );
+    if( mapIter != m_strategyMap.end() )
+    {
+        CStrategy * pStrategy = mapIter->second.get();
+        auto activeIter = std::find( m_activeVec.begin(), m_activeVec.end(), pStrategy );
+
+        if( change == EChange::ACTIVATE )
+        {
+            if( activeIter == m_activeVec.end() )
+                m_activeVec.push_back( pStrategy );
+            else
+                NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy is already active (%s)!", name ) );
+        }
+        else
+        {
+            if( activeIter != m_activeVec.end() )
+                m_activeVec.erase( activeIter );
+            else if( change == EChange::DEACTIVATE )
+                NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy is not active (%s)!", name ) );
+
+            if( change == EChange::DELETE )
+                m_strategyMap.erase( mapIter );
+        }
+    }
+}
+
+//
+//  DESC: Apply the changes queued during a pass
+//
+void CStrategyMgr::applyQueued()
+{
+    for( const auto & rChange : m_changeVec )
+        apply( rChange.change, rChange.name );
+
+    m_changeVec.clear();
+}
+
+//
+//  DESC: Update the active strategies
+//
+void CStrategyMgr::update()
+{
+    m_inPass = true;
+
+    for( auto pStrategy : m_activeVec )
+        pStrategy->update();
+
+    m_inPass = false;
+    applyQueued();
+}
+
+//
+//  DESC: Transform the active strategies
+//
+void CStrategyMgr::transform()
+{
+    m_inPass = true;
+
+    for( auto pStrategy : m_activeVec )
+        pStrategy->transform();
+
+    m_inPass = false;
+    applyQueued();
+}
+
+//
+//  DESC: Render the active strategies with their cameras
+//
+void CStrategyMgr::render()
+{
+    m_inPass = true;
+
+    for( auto pStrategy : m_activeVec )
+        pStrategy->render();
+
+    m_inPass = false;
+    applyQueued();
+}

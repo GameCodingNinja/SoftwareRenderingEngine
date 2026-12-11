@@ -1,0 +1,534 @@
+
+//
+//  FILE:  strategy.cpp
+//  DESC:  A strategy owns, updates, transforms, and draws node trees
+//
+
+// Physical component dependency
+#include <strategy/strategy.h>
+
+// Game lib dependencies
+#include <node/nodedata.h>
+#include <node/nodefactory.h>
+#include <sprite/sprite.h>
+#include <objectdata/iobjectdata.h>
+#include <common/camera.h>
+#include <common/light.h>
+#include <managers/cameramanager.h>
+#include <managers/lightmanager.h>
+#include <softwareRender/softwareRender.h>
+#include <utilities/xmlParser.h>
+#include <utilities/xmlparsehelper.h>
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
+
+// Standard lib dependencies
+#include <cstring>
+
+//
+//  DESC: Constructor. The name appears in load and run errors.
+//
+CStrategy::CStrategy( const std::string & name ) :
+    m_name(name),
+    m_pCamera(&CCameraMgr::Instance().getDefault()),
+    m_pLights(nullptr),
+    m_removePending(false)
+{
+}
+
+//
+//  DESC: Destructor
+//
+CStrategy::~CStrategy()
+{
+}
+
+//
+//  DESC: Load node templates and defaults from a .strategy file
+//
+void CStrategy::loadFromFile( const std::string & file )
+{
+    const XMLNode xmlNode = XMLNode::openFileHelper( file.c_str(), "strategy" );
+    const std::string context = NGenFunc::FormatString( "strategy %s, %s", m_name, file );
+
+    NParseHelper::checkAttributes( xmlNode, {"defaultGroup", "defaultObjectName", "defaultId", "defaultCamera", "lights"}, context );
+
+    std::string defObjName;
+    if( xmlNode.isAttributeSet( "defaultGroup" ) )
+        m_defaultGroup = xmlNode.getAttribute( "defaultGroup" );
+
+    if( xmlNode.isAttributeSet( "defaultObjectName" ) )
+        defObjName = xmlNode.getAttribute( "defaultObjectName" );
+
+    const int defUserId = NParseHelper::loadInt( xmlNode, "defaultId", defs_DEFAULT_ID, INT16_MIN, INT16_MAX, context );
+
+    try
+    {
+        if( xmlNode.isAttributeSet( "defaultCamera" ) )
+            setCamera( xmlNode.getAttribute( "defaultCamera" ) );
+
+        if( xmlNode.isAttributeSet( "lights" ) )
+            setLights( xmlNode.getAttribute( "lights" ) );
+
+        for( int i = 0; i < xmlNode.nChildNode(); ++i )
+        {
+            const XMLNode childXMLNode = xmlNode.getChildNode( i );
+
+            if( std::strcmp( childXMLNode.getName(), "node" ) == 0 )
+            {
+                if( !childXMLNode.isAttributeSet( "name" ) )
+                    throw NExcept::CCriticalException( "Strategy Load Error!",
+                        NGenFunc::FormatString( "A strategy <node> needs a name.\n\n%s\nLine: %d", __FUNCTION__, __LINE__ ) );
+
+                const std::string name = childXMLNode.getAttribute( "name" );
+
+                const bool duplicate = !m_dataMap.emplace(
+                    std::piecewise_construct,
+                    std::forward_as_tuple( name ),
+                    std::forward_as_tuple( childXMLNode, m_defaultGroup, defObjName, defUserId ) ).second;
+
+                if( duplicate )
+                    throw NExcept::CCriticalException( "Strategy Load Error!",
+                        NGenFunc::FormatString( "Duplicate node name (%s).\n\n%s\nLine: %d", name, __FUNCTION__, __LINE__ ) );
+            }
+            else if( std::strcmp( childXMLNode.getName(), "object" ) == 0 )
+            {
+                // The strategy's own transform, the parent of every head node
+                loadTransFromXML( childXMLNode );
+            }
+            else
+            {
+                throw NExcept::CCriticalException( "Strategy Load Error!",
+                    NGenFunc::FormatString( "A strategy takes only <node> and <object> elements, not <%s>.\n\n%s\nLine: %d",
+                        childXMLNode.getName(), __FUNCTION__, __LINE__ ) );
+            }
+        }
+    }
+    catch( NExcept::CCriticalException & ex )
+    {
+        throw NExcept::CCriticalException( ex.GetErrorTitle(), ex.GetErrorMsg() + "\n\n(" + context + ")" );
+    }
+}
+
+//
+//  DESC: Get a template, or make one from the object data of that name
+//
+const CNodeDataList & CStrategy::getData( const std::string & name, const std::string & group )
+{
+    auto iter = m_dataMap.find( name );
+
+    if( iter == m_dataMap.end() )
+    {
+        const std::string & objGroup = group.empty() ? m_defaultGroup : group;
+
+        if( objGroup.empty() )
+            throw NExcept::CCriticalException( "Strategy Node Error!",
+                NGenFunc::FormatString( "No template named %s, and no group to make it from object data (strategy %s).\n\n%s\nLine: %d",
+                    name, m_name, __FUNCTION__, __LINE__ ) );
+
+        iter = m_dataMap.emplace(
+            std::piecewise_construct,
+            std::forward_as_tuple( name ),
+            std::forward_as_tuple( objGroup, name ) ).first;
+    }
+
+    return iter->second;
+}
+
+//
+//  DESC: Create a head node. It joins the active list after this frame's update.
+//
+CCompositeNode * CStrategy::create(
+    const std::string & dataName,
+    const std::string & instanceName,
+    bool makeActive,
+    const std::string & group )
+{
+    const bool named = !instanceName.empty();
+
+    if( !named && !makeActive )
+        throw NExcept::CCriticalException( "Strategy Node Error!",
+            NGenFunc::FormatString( "A node created inactive needs an instance name (%s, strategy %s).\n\n%s\nLine: %d",
+                dataName, m_name, __FUNCTION__, __LINE__ ) );
+
+    if( named && m_instanceMap.contains( instanceName ) )
+        throw NExcept::CCriticalException( "Strategy Node Error!",
+            NGenFunc::FormatString( "Duplicate instance name (%s, strategy %s).\n\n%s\nLine: %d",
+                instanceName, m_name, __FUNCTION__, __LINE__ ) );
+
+    // Build and init the tree. Nothing is queued until it's whole, so a throw leaks nothing.
+    const CNodeDataList & rData = getData( dataName, group );
+    std::unique_ptr<CCompositeNode> upHead = NNodeFactory::Create( rData );
+
+    if( m_pLights != nullptr )
+        setTreeLights( *upHead );
+
+    upHead->init();
+    upHead->calcRadius( rData );
+
+    CCompositeNode * pHead = upHead.get();
+    SInstance * pInstance = nullptr;
+
+    if( named )
+    {
+        // The node keeps a pointer to its map key, so destroy never scans the map
+        auto iter = m_instanceMap.try_emplace( instanceName ).first;
+        pInstance = &iter->second;
+        pInstance->pNode = pHead;
+        pHead->setInstanceName( &iter->first );
+    }
+
+    if( makeActive )
+    {
+        pHead->setHeadState( CCompositeNode::EHeadState::PENDING );
+        m_activateVec.push_back( std::move(upHead) );
+    }
+    else
+    {
+        pHead->setHeadState( CCompositeNode::EHeadState::INACTIVE );
+        pInstance->upInactive = std::move(upHead);
+    }
+
+    return pHead;
+}
+
+//
+//  DESC: Activate a named instance after this frame's update
+//
+CCompositeNode * CStrategy::activateNode( const std::string & instanceName )
+{
+    auto iter = m_instanceMap.find( instanceName );
+    if( iter == m_instanceMap.end() )
+        throw NExcept::CCriticalException( "Strategy Node Error!",
+            NGenFunc::FormatString( "No instance to activate (%s, strategy %s).\n\n%s\nLine: %d",
+                instanceName, m_name, __FUNCTION__, __LINE__ ) );
+
+    CCompositeNode * pNode = iter->second.pNode;
+
+    if( pNode->getHeadState() == CCompositeNode::EHeadState::INACTIVE )
+    {
+        pNode->setHeadState( CCompositeNode::EHeadState::PENDING );
+        m_activateVec.push_back( std::move(iter->second.upInactive) );
+    }
+    else if( pNode->getHeadState() == CCompositeNode::EHeadState::DEACTIVATING )
+    {
+        // Still in the active list: stay there
+        pNode->setHeadState( CCompositeNode::EHeadState::ACTIVE );
+    }
+
+    return pNode;
+}
+
+//
+//  DESC: Deactivate a named instance after this frame's update
+//
+void CStrategy::deactivateNode( const std::string & instanceName )
+{
+    auto iter = m_instanceMap.find( instanceName );
+    if( iter == m_instanceMap.end() )
+    {
+        NGenFunc::PostDebugMsg( NGenFunc::FormatString( "No instance to deactivate (%s, strategy %s).", instanceName, m_name ) );
+    }
+    else
+    {
+        CCompositeNode * pNode = iter->second.pNode;
+
+        if( pNode->getHeadState() == CCompositeNode::EHeadState::ACTIVE )
+        {
+            pNode->setHeadState( CCompositeNode::EHeadState::DEACTIVATING );
+            m_removePending = true;
+        }
+        else if( pNode->getHeadState() == CCompositeNode::EHeadState::PENDING )
+        {
+            // Not in the active list yet: take it back out of the queue
+            pNode->setHeadState( CCompositeNode::EHeadState::INACTIVE );
+            iter->second.upInactive = takePending( pNode );
+        }
+    }
+}
+
+//
+//  DESC: Free a head node after this frame's update. An inactive one is freed now.
+//
+void CStrategy::destroy( CCompositeNode * pNode )
+{
+    if( pNode != nullptr )
+    {
+        const CCompositeNode::EHeadState state = pNode->getHeadState();
+
+        if( state == CCompositeNode::EHeadState::NONE )
+            throw NExcept::CCriticalException( "Strategy Node Error!",
+                NGenFunc::FormatString( "Only a head node can be destroyed (strategy %s).\n\n%s\nLine: %d",
+                    m_name, __FUNCTION__, __LINE__ ) );
+
+        if( state != CCompositeNode::EHeadState::DELETING )
+        {
+            // The name goes now, so getNode() and create() see it gone this frame.
+            // Erasing an inactive instance's entry frees the node.
+            if( pNode->getInstanceName() != nullptr )
+            {
+                auto iter = m_instanceMap.find( *pNode->getInstanceName() );
+                if( (iter == m_instanceMap.end()) || (iter->second.pNode != pNode) )
+                    throw NExcept::CCriticalException( "Strategy Node Error!",
+                        NGenFunc::FormatString( "The node isn't an instance of this strategy (%s).\n\n%s\nLine: %d",
+                            m_name, __FUNCTION__, __LINE__ ) );
+
+                pNode->setInstanceName( nullptr );
+                m_instanceMap.erase( iter );
+            }
+
+            if( state != CCompositeNode::EHeadState::INACTIVE )
+            {
+                pNode->setHeadState( CCompositeNode::EHeadState::DELETING );
+
+                if( state != CCompositeNode::EHeadState::PENDING )
+                    m_removePending = true;
+            }
+        }
+    }
+}
+
+//
+//  DESC: Free every head node after this frame's update
+//
+void CStrategy::clear()
+{
+    for( auto & upNode : m_activeVec )
+    {
+        upNode->setHeadState( CCompositeNode::EHeadState::DELETING );
+        upNode->setInstanceName( nullptr );
+    }
+
+    for( auto & upNode : m_activateVec )
+    {
+        if( upNode != nullptr )
+        {
+            upNode->setHeadState( CCompositeNode::EHeadState::DELETING );
+            upNode->setInstanceName( nullptr );
+        }
+    }
+
+    m_removePending = !m_activeVec.empty();
+
+    // Frees the inactive instances
+    m_instanceMap.clear();
+}
+
+//
+//  DESC: Get a named instance. Throws if there's none.
+//
+CCompositeNode * CStrategy::getNode( const std::string & instanceName )
+{
+    auto iter = m_instanceMap.find( instanceName );
+    if( iter == m_instanceMap.end() )
+        throw NExcept::CCriticalException( "Strategy Node Error!",
+            NGenFunc::FormatString( "No instance named %s (strategy %s).\n\n%s\nLine: %d",
+                instanceName, m_name, __FUNCTION__, __LINE__ ) );
+
+    return iter->second.pNode;
+}
+
+//
+//  DESC: Set/Get the camera
+//
+void CStrategy::setCamera( const std::string & cameraId )
+{
+    m_pCamera = &CCameraMgr::Instance().get( cameraId );
+}
+
+CCamera & CStrategy::getCamera()
+{
+    return *m_pCamera;
+}
+
+//
+//  DESC: Set the light group given to the 3D sprites of nodes created afterwards
+//
+void CStrategy::setLights( const std::string & group )
+{
+    m_pLights = &CLightMgr::Instance().get( group );
+}
+
+//
+//  DESC: Give the 3D sprites in a tree the strategy's lights
+//
+void CStrategy::setTreeLights( CNode & node )
+{
+    CSprite * pSprite = node.getSprite();
+    if( (pSprite != nullptr) && pSprite->GetObjectData().Is3D() )
+        pSprite->setLights( *m_pLights );
+
+    for( auto & child : node.getChildren() )
+        setTreeLights( *child );
+}
+
+//
+//  DESC: Get the number of active head nodes
+//
+size_t CStrategy::getActiveCount() const
+{
+    return m_activeVec.size();
+}
+
+//
+//  DESC: Update the active nodes, then apply this frame's queued changes
+//
+void CStrategy::update()
+{
+    // Nodes queued during this loop go to the activate queue, so the list doesn't grow
+    for( auto & upNode : m_activeVec )
+    {
+        if( upNode->getHeadState() == CCompositeNode::EHeadState::ACTIVE )
+            upNode->update();
+    }
+
+    activateQueued();
+
+    if( m_removePending )
+        removeMarked();
+}
+
+//
+//  DESC: Move the queued nodes into the active list. Each gets a transform
+//        and an update so its first script runs with a real position. A
+//        node created by one of those updates activates in this same pass.
+//
+void CStrategy::activateQueued()
+{
+    if( !m_activateVec.empty() )
+    {
+        CObject::transform();
+
+        // By index: an update may queue more nodes and grow the vector
+        for( size_t i = 0; i < m_activateVec.size(); ++i )
+        {
+            std::unique_ptr<CCompositeNode> upNode = std::move(m_activateVec[i]);
+
+            // A taken-back slot is null; a destroyed node is freed here
+            if( (upNode != nullptr) && (upNode->getHeadState() != CCompositeNode::EHeadState::DELETING) )
+            {
+                CCompositeNode * pNode = upNode.get();
+                pNode->setHeadState( CCompositeNode::EHeadState::ACTIVE );
+                m_activeVec.push_back( std::move(upNode) );
+
+                pNode->transform( *this );
+                pNode->update();
+            }
+        }
+
+        m_activateVec.clear();
+    }
+}
+
+//
+//  DESC: Remove the deactivated and deleted nodes in one pass, keeping the
+//        order of the rest
+//
+void CStrategy::removeMarked()
+{
+    size_t keep = 0;
+
+    for( size_t i = 0; i < m_activeVec.size(); ++i )
+    {
+        CCompositeNode * pNode = m_activeVec[i].get();
+        const CCompositeNode::EHeadState state = pNode->getHeadState();
+
+        if( state == CCompositeNode::EHeadState::DELETING )
+        {
+            m_activeVec[i].reset();
+        }
+        else if( state == CCompositeNode::EHeadState::DEACTIVATING )
+        {
+            pNode->setHeadState( CCompositeNode::EHeadState::INACTIVE );
+            m_instanceMap.find( *pNode->getInstanceName() )->second.upInactive = std::move(m_activeVec[i]);
+        }
+        else
+        {
+            if( keep != i )
+                m_activeVec[keep] = std::move(m_activeVec[i]);
+
+            ++keep;
+        }
+    }
+
+    m_activeVec.resize( keep );
+    m_removePending = false;
+}
+
+//
+//  DESC: Move a pending node back out of the activate queue. Its slot is
+//        left null so a pass that's walking the queue isn't disturbed.
+//
+std::unique_ptr<CCompositeNode> CStrategy::takePending( CCompositeNode * pNode )
+{
+    std::unique_ptr<CCompositeNode> upNode;
+
+    for( auto & upPending : m_activateVec )
+    {
+        if( upPending.get() == pNode )
+            upNode = std::move(upPending);
+    }
+
+    return upNode;
+}
+
+//
+//  DESC: Transform the strategy and its active nodes
+//
+void CStrategy::transform()
+{
+    CObject::transform();
+
+    for( auto & upNode : m_activeVec )
+        upNode->transform( *this );
+}
+
+//
+//  DESC: Render the active nodes with the strategy's camera
+//
+void CStrategy::render()
+{
+    render( *m_pCamera );
+}
+
+//
+//  DESC: Render the active nodes with a camera. An orthographic camera draws
+//        them as one 2D batch. Head nodes are culled as the camera asks.
+//
+void CStrategy::render( const CCamera & camera )
+{
+    const bool batch = (camera.getProjectionType() == NDefs::EPT_ORTHOGRAPHIC);
+    CSoftwareRender & rRender = CSoftwareRender::Instance();
+
+    if( batch )
+        rRender.begin2DBatch();
+
+    const CCamera::ECullType cullType = camera.getCullType();
+
+    if( cullType == CCamera::CULL_NULL )
+    {
+        for( auto & upNode : m_activeVec )
+            upNode->render( camera );
+    }
+    else if( cullType == CCamera::CULL_FULL )
+    {
+        for( auto & upNode : m_activeVec )
+            if( camera.inView( upNode->getObject()->getTransPos(), upNode->getRadius() ) )
+                upNode->render( camera );
+    }
+    else if( cullType == CCamera::CULL_X_ONLY )
+    {
+        for( auto & upNode : m_activeVec )
+            if( camera.inViewX( upNode->getObject()->getTransPos(), upNode->getRadius() ) )
+                upNode->render( camera );
+    }
+    else
+    {
+        for( auto & upNode : m_activeVec )
+            if( camera.inViewY( upNode->getObject()->getTransPos(), upNode->getRadius() ) )
+                upNode->render( camera );
+    }
+
+    if( batch )
+        rRender.end2DBatch();
+}

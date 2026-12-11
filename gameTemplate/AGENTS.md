@@ -17,8 +17,10 @@ there rather than in this file.
   `CStartUpState` loads the `(startup)` group and draws its logo and loading
   bar, then loads the fonts, bindings, scripts, the other list tables, the
   run state's assets (`CRunState::Load()`) and the menus on a thread while
-  the game loop keeps drawing. Its constructor holds only the startup screen,
-  so the logo shows before any loading starts. The thread counts finished
+  the game loop keeps drawing. Its `Init()` loads only the startup screen
+  before starting the thread, so the logo shows before any other loading.
+  States set up members in the constructor and do their loading and manager
+  calls in `Init()`, which `CGame` calls right after creating the state. The thread counts finished
   steps in a `std::atomic<int>` (`LOAD_STEPS`) and the main thread sets the
   bar from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
   (0x9003) event arrives, it loads the sounds and `CGame::DoStateChange()`

@@ -78,10 +78,13 @@ public:
     //  Get the cull type
     ECullType getCullType() const;
 
+    // Get the projection type
+    NDefs::EProjectionType getProjectionType() const;
+
     // Check if the radius is in the view frustum
-    bool inView( const CPoint<float> & transPos, float radius );
-    bool inViewY( const CPoint<float> & transPos, float radius );
-    bool inViewX( const CPoint<float> & transPos, float radius );
+    bool inView( const CPoint<float> & transPos, float radius ) const;
+    bool inViewY( const CPoint<float> & transPos, float radius ) const;
+    bool inViewX( const CPoint<float> & transPos, float radius ) const;
 
 protected:
     

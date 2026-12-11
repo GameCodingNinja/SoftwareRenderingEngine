@@ -22,7 +22,7 @@ public:
 
     CFontProperties() = default;
 
-    // Throws if the font isn't loaded
+    // The font is checked when a string is built with it
     CFontProperties(
         const std::string & fontName,
         NDefs::EHorzAlignment hAlign = NDefs::EHA_HORZ_CENTER,

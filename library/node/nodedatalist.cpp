@@ -12,6 +12,7 @@
 #include <node/nodedata.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
+#include <utilities/xmlparsehelper.h>
 #include <utilities/genfunc.h>
 
 //
@@ -33,22 +34,12 @@ CNodeDataList::CNodeDataList(
     if( xmlNode.isAttributeSet( "defaultObjectName" ) )
         defObjName = xmlNode.getAttribute( "defaultObjectName" );
 
-    if( xmlNode.isAttributeSet( "defaultId" ) )
-        userId = std::atoi(xmlNode.getAttribute( "defaultId" ));
-
     if( xmlNode.isAttributeSet( "name" ) )
         nodeName = xmlNode.getAttribute( "name" );
 
-    // Get the user id number
-    if( xmlNode.isAttributeSet( "id" ) )
-        userId = std::atoi(xmlNode.getAttribute( "id" ));
-
-    // Make sure user id doesn't exceed the value of a 16 bit integer
-    if( userId < INT16_MIN || userId > INT16_MAX )
-        throw NExcept::CCriticalException("Node Data List Error!",
-            NGenFunc::FormatString(
-                "Node user id exceeds 16 bit range (%s, %d).\n\n%s\nLine: %d",
-                nodeName, userId, __FUNCTION__, __LINE__ ));
+    // Get the user id number. It must fit in 16 bits.
+    userId = NParseHelper::loadInt( xmlNode, "defaultId", userId, INT16_MIN, INT16_MAX, nodeName );
+    userId = NParseHelper::loadInt( xmlNode, "id", userId, INT16_MIN, INT16_MAX, nodeName );
 
     // Load the node data into the vector
     m_dataVec.emplace_back( xmlNode, nodeName, m_idCounter++, defs_DEFAULT_NODE_ID, defGroup, defObjName, userId );
