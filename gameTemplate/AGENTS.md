@@ -15,16 +15,26 @@ there rather than in this file.
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
 - **`source/state/`** — Two states, like the JavaScript `gameTemplateSimple`:
   `CStartUpState` loads the `(startup)` group and the `_startup_` strategy
-  (its logo and loading bar), then loads the fonts, bindings, scripts, the other list tables, the
-  run state's assets (`CRunState::Load()`) and the menus on a thread while
-  the game loop keeps drawing. Its `Init()` loads only the startup screen
-  before starting the thread, so the logo shows before any other loading.
+  (its logo and loading bar), then loads the fonts, bindings, the other
+  script groups and list tables, the run state's assets
+  (`CRunState::Load()`) and the menus on a thread while the game loop keeps
+  drawing. As in Vulkan, its `Init()` also creates the script engine,
+  registers only the bindings the fades use (string, globals, color,
+  `CVisual`, high resolution timer; the thread registers the rest), loads the `(state)` script group, and prepares
+  `State_StartUpFadeIn` (250 ms black, 500 ms fade in); the thread starts
+  when that script sends `ESE_FADE_IN_COMPLETE`.
   States set up members in the constructor and do their loading and manager
   calls in `Init()`, which `CGame` calls right after creating the state. The
   thread counts finished steps in a `std::atomic<int>` (`LOAD_STEPS`) and the
   main thread sets the bar, whose control it finds once, from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
-  (0x9003) event arrives, it loads the sounds and `CGame::DoStateChange()`
-  swaps to `CRunState`, which runs for the rest of the session. That is the
+  (0x9003) event arrives, it loads the sounds and prepares the
+  `State_FadeOut` script, as Vulkan does. When the script sends
+  `ESE_FADE_OUT_COMPLETE`, `CGame::DoStateChange()` swaps to `CRunState`,
+  which runs for the rest of the session. `CRunState::Init()` prepares
+  `State_FadeIn`. The fades are in the `(state)` script group (`state.as`),
+  run by each state's `CScriptComponent`, and set the `CVisual` additive
+  color; state event IDs are in `source/state/statedefs.h` and
+  `state_defs.as`. That is the
   only state change. `iGameState` is the base; there is no CommonState. Add
   run state assets to `CRunState::Load()` and its sprites to its strategies
   in XML, not to `CRunState`.
@@ -95,10 +105,10 @@ there rather than in this file.
   `CGame::~CGame()`. `~CGame()` frees the state, the strategies, and the
   menus before `CScriptMgr::cleanup()`, so their scripts' contexts are
   recycled before the engine shuts down.
-- Everything that can load on the load thread does, so the logo shows
-  without delay. The load thread creates the script engine, registers the
-  bindings, loads `data/objects/scripts/scriptListTable.lst`, and builds the
-  script groups before the run state's assets. Script files live in
+- Everything else that can load on the load thread does. It builds the
+  `(menu)` and `(run)` script groups before the run state's assets. No
+  script runs on the main thread while it runs: the fade in ends before it
+  starts and the fade out starts after it ends. Script files live in
   `data/objects/scripts/`.
 - The load thread loads `data/settings/controllerMapping.cfg` into
   `CActionMgr`. `CStartUpState` turns actions off with `enableAction(false)`

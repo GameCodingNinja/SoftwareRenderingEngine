@@ -607,6 +607,87 @@ void CSoftwareRender::clearStencilBuffer()
 }
 
 //
+//  DESC: Multiply the pixels in [pStart, pEnd) by the per-channel factors
+//        (0 to 256, in the pixel's byte order: blue, green, red, unused)
+//
+static void MultiplyPixels( uint32_t * pStart, uint32_t * pEnd, __m128i factors )
+{
+    const __m128i zero = _mm_setzero_si128();
+    uint32_t * pPixel = pStart;
+
+    for( ; pPixel + 4 <= pEnd; pPixel += 4 )
+    {
+        __m128i px = _mm_loadu_si128( reinterpret_cast<__m128i *>(pPixel) );
+        __m128i lo = _mm_srli_epi16( _mm_mullo_epi16( _mm_unpacklo_epi8( px, zero ), factors ), 8 );
+        __m128i hi = _mm_srli_epi16( _mm_mullo_epi16( _mm_unpackhi_epi8( px, zero ), factors ), 8 );
+        _mm_storeu_si128( reinterpret_cast<__m128i *>(pPixel), _mm_packus_epi16( lo, hi ) );
+    }
+
+    // The last 0 to 3 pixels
+    alignas(16) uint16_t f[8];
+    _mm_store_si128( reinterpret_cast<__m128i *>(f), factors );
+    for( ; pPixel < pEnd; ++pPixel )
+    {
+        const uint32_t c = *pPixel;
+        *pPixel = (((c & 0xFF) * f[0]) >> 8) |
+                  (((((c >> 8) & 0xFF) * f[1]) >> 8) << 8) |
+                  (((((c >> 16) & 0xFF) * f[2]) >> 8) << 16);
+    }
+}
+
+//
+//  DESC: The color the finished frame is multiplied by
+//
+void CSoftwareRender::setAdditiveColor( const CColor<float> & color )
+{
+    m_additiveColor = color;
+}
+
+const CColor<float> & CSoftwareRender::getAdditiveColor() const
+{
+    return m_additiveColor;
+}
+
+//
+//  DESC: Multiply the finished frame by the additive color, unless it's white
+//
+void CSoftwareRender::applyAdditiveColor()
+{
+    // Channel factors from 0 to 256, where 256 leaves the channel alone
+    const int r = (int)(std::clamp( m_additiveColor.r, 0.f, 1.f ) * 256.f);
+    const int g = (int)(std::clamp( m_additiveColor.g, 0.f, 1.f ) * 256.f);
+    const int b = (int)(std::clamp( m_additiveColor.b, 0.f, 1.f ) * 256.f);
+
+    if( (r & g & b) != 256 )
+    {
+        const __m128i factors = _mm_set_epi16( 0, r, g, b, 0, r, g, b );
+        uint32_t * pPixels = m_surfaceData.pixels;
+        const size_t count = (size_t)m_surfaceData.w * m_surfaceData.h;
+        const size_t threads = CThreadPool::Instance().threadCount();
+
+        if( threads > 0 )
+        {
+            const size_t chunk = count / threads;
+            m_futures2D.clear();
+
+            for( size_t t = 0; t < threads; ++t )
+            {
+                uint32_t * pEnd = (t == threads - 1) ? pPixels + count : pPixels + ((t + 1) * chunk);
+                m_futures2D.emplace_back(
+                    CThreadPool::Instance().post( MultiplyPixels, pPixels + (t * chunk), pEnd, factors ) );
+            }
+
+            for( auto & fut : m_futures2D )
+                fut.get();
+        }
+        else
+        {
+            MultiplyPixels( pPixels, pPixels + count, factors );
+        }
+    }
+}
+
+//
 //  DESC: Render all triangles within a horizontal screen strip
 //
 void RenderStrip2d( const std::vector<const CRender2d *> * pTriList, int yMin, int yMax )

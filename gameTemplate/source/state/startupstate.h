@@ -11,6 +11,9 @@
 // Physical component dependency
 #include "igamestate.h"
 
+// Game lib dependencies
+#include <script/scriptcomponent.h>
+
 // Standard lib dependencies
 #include <string>
 #include <thread>
@@ -63,6 +66,9 @@ private:
     // Error messages caught on the load thread, rethrown on the main thread
     std::string m_errorTitle;
     std::string m_errorMsg;
+
+    // Runs the fade in and fade out scripts
+    CScriptComponent m_scriptComponent;
 
     // Flag to indicate the state is done
     bool m_changeState;

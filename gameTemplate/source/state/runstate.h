@@ -11,6 +11,9 @@
 // Physical component dependency
 #include "igamestate.h"
 
+// Game lib dependencies
+#include <script/scriptcomponent.h>
+
 class CRunState : public iGameState
 {
 public:
@@ -38,6 +41,11 @@ public:
 
     // 2D/3D Render of game content
     void render() override;
+
+private:
+
+    // Runs the fade in script
+    CScriptComponent m_scriptComponent;
 };
 
 #endif  // __run_state_h__

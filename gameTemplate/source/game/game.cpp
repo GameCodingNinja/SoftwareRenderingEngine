@@ -307,6 +307,9 @@ void CGame::render()
     // Render game content
     spGameState->render();
 
+    // Multiply the frame by the additive color the fade scripts set
+    CSoftwareRender::Instance().applyAdditiveColor();
+
     // Do the back buffer swap
     m_pFrameBuffer->Flip();
 

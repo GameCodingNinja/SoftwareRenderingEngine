@@ -60,6 +60,9 @@ void CRunState::Init()
     CMenuMgr::Instance().transitionMenu( "pause_tree" );
     CMenuMgr::Instance().allow();
 
+    // Fade in from the startup screen's black
+    m_scriptComponent.prepare( "(state)", "State_FadeIn" );
+
 }	// Init
 
 
@@ -82,6 +85,9 @@ void CRunState::HandleEvent( const CEvent & rEvent )
 //
 void CRunState::Update()
 {
+    // Run the fade script
+    m_scriptComponent.update();
+
     CMenuMgr::Instance().update();
 
     // The gameplay stops while a menu is up
@@ -111,5 +117,4 @@ void CRunState::render()
 
     // The menus draw on top
     CMenuMgr::Instance().render();
-
 }	// Render

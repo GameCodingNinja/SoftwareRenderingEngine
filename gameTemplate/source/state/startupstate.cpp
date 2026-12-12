@@ -24,6 +24,7 @@
 #include <script/scriptsize.h>
 #include <script/scriptpoint.h>
 #include <script/scriptcolor.h>
+#include <script/scriptvisual.h>
 #include <script/scriptbitmask.h>
 #include <script/scripttimer.h>
 #include <script/scripthighresolutiontimer.h>
@@ -38,9 +39,11 @@
 #include <script/scriptstrategy.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
+#include <utilities/highresolutiontimer.h>
 
 // Game dependencies
 #include "runstate.h"
+#include "statedefs.h"
 
 // AngelScript lib dependencies
 #include <scriptstdstring/scriptstdstring.h>
@@ -48,10 +51,6 @@
 
 // Standard lib dependencies
 #include <exception>
-
-// State event sent from the load thread when it's done, or when it failed.
-// Game state events start at 0x9000, after the menu events; the value matches Vulkan's.
-constexpr uint32_t ESE_THREAD_LOAD_COMPLETE = 0x9003;
 
 // The number of steps AssetLoad() counts, which fill the loading bar
 constexpr int LOAD_STEPS = 7;
@@ -83,8 +82,22 @@ void CStartUpState::Init()
     CStrategyMgr::Instance().LoadListTable( "data/objects/strategy/strategyListTable.lst" );
     CStrategyLoader::Instance().LoadListTable( "data/objects/strategy/loaderListTable.lst" );
 
+    // Create the script engine and register only what the fade scripts
+    // use. The load thread registers the rest.
+    CScriptMgr::Instance().init();
+    RegisterStdString( CScriptMgr::Instance().getEnginePtr() );
+    NScriptGlobals::Register();
+    NScriptColor::Register();
+    NScriptVisual::Register();
+    NScriptHighResolutionTimer::Register();
+
+    // Load the state scripts for the fades. The load thread builds the other
+    // groups; no script runs on this thread while it does.
+    CScriptMgr::Instance().LoadListTable( "data/objects/scripts/scriptListTable.lst" );
+    CScriptMgr::Instance().loadGroup( "(state)" );
+
     // The startup screen is the _startup_ strategy: the logo and the loading
-    // bar. Its nodes have no fonts or scripts, so they need no script engine.
+    // bar. Its nodes have no fonts or scripts.
     CStrategyLoader::Instance().load( "data/objects/strategy/state/startup.loader" );
 
     // The loading_bar node must hold a progress bar control
@@ -103,8 +116,11 @@ void CStartUpState::Init()
     // CActionMgr::handleEvent() doesn't read the bindings while it's off.
     CActionMgr::Instance().enableAction( false );
 
-    // Load the rest while the game loop draws the startup screen
-    m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );
+    // Start the fade in. The load thread starts when it's done.
+    m_scriptComponent.prepare( "(state)", "State_StartUpFadeIn" );
+
+    // Reset the elapsed time before entering the render loop
+    CHighResTimer::Instance().CalcElapsedTime();
 
 }	// Init
 
@@ -145,19 +161,15 @@ void CStartUpState::AssetLoad()
         CActionMgr::Instance().loadFromFile( "data/settings/controllerMapping.cfg" );
         ++m_loadStep;
 
-        // Create the script engine and register the bindings in dependency order.
+
+        // Register the rest of the script bindings in dependency order.
         // Nothing runs a script until this thread is done.
-        CScriptMgr::Instance().init();
-        RegisterStdString( CScriptMgr::Instance().getEnginePtr() );
         RegisterScriptArray( CScriptMgr::Instance().getEnginePtr(), true );
         RegisterStdStringUtils( CScriptMgr::Instance().getEnginePtr() );
-        NScriptGlobals::Register();
         NScriptSize::Register();
         NScriptPoint::Register();
-        NScriptColor::Register();
         NScriptBitmask::Register();
         NScriptTimer::Register();
-        NScriptHighResolutionTimer::Register();
         NScriptSettings::Register();
         NScriptDevice::Register();
         NScriptActionManager::Register();
@@ -172,7 +184,6 @@ void CStartUpState::AssetLoad()
         // Load the list tables
         CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );
         CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );
-        CScriptMgr::Instance().LoadListTable( "data/objects/scripts/scriptListTable.lst" );
         CMenuMgr::Instance().LoadListTable( "data/objects/2d/menu/menuListTable.lst" );
         ++m_loadStep;
 
@@ -213,7 +224,7 @@ void CStartUpState::AssetLoad()
 
     // Let the main thread know the load is done (the event queue
     // also makes the error messages safe for it to read)
-    NGenFunc::DispatchEvent( ESE_THREAD_LOAD_COMPLETE );
+    NGenFunc::DispatchEvent( NStateDefs::ESE_THREAD_LOAD_COMPLETE );
 
 }   // AssetLoad
 
@@ -223,7 +234,14 @@ void CStartUpState::AssetLoad()
 //
 void CStartUpState::HandleEvent( const CEvent & rEvent )
 {
-    if( rEvent.type == ESE_THREAD_LOAD_COMPLETE )
+    // Event sent from the State_StartUpFadeIn script: load the rest
+    // while the game loop draws the startup screen
+    if( rEvent.type == NStateDefs::ESE_FADE_IN_COMPLETE )
+    {
+        m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );
+    }
+    // Event sent from the load thread
+    else if( rEvent.type == NStateDefs::ESE_THREAD_LOAD_COMPLETE )
     {
         // Rethrow any error from the load thread
         if( !m_errorMsg.empty() )
@@ -238,6 +256,12 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
         // The bindings are loaded
         CActionMgr::Instance().enableAction( true );
 
+        // Fade out the startup screen
+        m_scriptComponent.prepare( "(state)", "State_FadeOut" );
+    }
+    // Event sent from the State_FadeOut script
+    else if( rEvent.type == NStateDefs::ESE_FADE_OUT_COMPLETE )
+    {
         m_changeState = true;
     }
 
@@ -256,6 +280,9 @@ void CStartUpState::Update()
         m_pLoadBar->setProgressBarValue( step );
 
     CStrategyMgr::Instance().update();
+
+    // Run the fade script
+    m_scriptComponent.update();
 
 }   // Update
 
@@ -276,7 +303,6 @@ void CStartUpState::Transform()
 void CStartUpState::render()
 {
     CStrategyMgr::Instance().render();
-
 }	// Render
 
 

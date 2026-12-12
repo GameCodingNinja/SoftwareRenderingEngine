@@ -52,12 +52,13 @@ deliberately differs from them.
   script alone. Do not port bindings that only the Vulkan engine's
   script-only `scriptGameTemplate` uses: camera, camera manager, object data
   manager, script manager, stat counter, and the dictionary and math add-ons.
-- The game's startup state calls `CScriptMgr::init()`, registers the
-  add-ons (`RegisterStdString`, `RegisterScriptArray`,
-  `RegisterStdStringUtils`), then calls each `NScript*::Register()` in
-  dependency order: globals, value types (size, point, color, bitmask),
-  timers, settings, device, sound, sprite, then uiControl, CMenu,
-  CMenuMgr, and the strategy bindings. The game frees its state and calls
+- The game's startup state calls `CScriptMgr::init()` and registers what
+  its fade scripts use: `RegisterStdString`, globals, color, visual, and
+  the high resolution timer. Its load thread then registers
+  `RegisterScriptArray`, `RegisterStdStringUtils`, and the remaining
+  `NScript*::Register()` calls in dependency order: value types (size,
+  point, bitmask), timer, settings, device, sound, sprite, then uiControl,
+  CMenu, CMenuMgr, and the strategy bindings. The game frees its state and calls
   `CStrategyMgr::clear()` and `CMenuMgr::clear()` before
   `CScriptMgr::cleanup()` so sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
@@ -295,6 +296,11 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   Stencil writes do not draw color. `RenderTriStrip2d` is templated on the
   stencil op so unmasked draws keep the plain loop. `CGame::render()` calls
   `clearStencilBuffer()`, which clears only the rect masks wrote.
+- `CSoftwareRender` keeps Vulkan's global additive color: scripts set it
+  through `CVisual` (`scriptvisual.cpp`, registered after `CColor`), and
+  `CGame::render()` calls `applyAdditiveColor()` after the state's draws,
+  which multiplies the finished frame by it (threaded, SSE) unless it's
+  white. Screen fades use it instead of a per-draw color.
 - `setClipRect()` (window pixels, x2/y2 exclusive) clips 2D draws until
   `clearClipRect()`; it is the fast path for rectangular masks.
 - Wrap groups of 2D draws in `begin2DBatch()`/`end2DBatch()` so they cost one

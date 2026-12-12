@@ -15,6 +15,10 @@
   1,000+ nodes with heads created and destroyed every frame runs clean
   under AddressSanitizer.
 
+- **State fades:** as in Vulkan, the startup screen runs `State_FadeOut`
+  when the load is done and the run state runs `State_FadeIn`, through the
+  `CVisual` additive color.
+
 ## Deferred until needed
 
 - Gamepad support. The key bindings menu shows the gamepad column, and the

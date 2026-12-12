@@ -66,6 +66,14 @@ public:
     // Clear the part of the stencil buffer that 2D draws wrote since the last clear
     void clearStencilBuffer();
 
+    // The color the finished frame is multiplied by, as Vulkan's additive
+    // color: white leaves it alone, black fades it out. Scripts set it.
+    void setAdditiveColor( const CColor<float> & color );
+    const CColor<float> & getAdditiveColor() const;
+
+    // Multiply the finished frame by the additive color, unless it's white
+    void applyAdditiveColor();
+
     // Get the aspect-locked 2D display rect
     const CSize<float> & getHalfDisplay() const;
     const CSize<float> & getDisplayOffset() const;
@@ -128,6 +136,9 @@ private:
     // 2D clip rect in screen pixels
     CRect<int> m_clipRect;
     bool m_clipEnabled;
+
+    // The color the finished frame is multiplied by
+    CColor<float> m_additiveColor;
 
     // 1x1 white texture sampled by untextured (solid) 2D draws
     uint32_t m_whiteTexel;

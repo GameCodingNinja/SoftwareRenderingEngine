@@ -1,5 +1,13 @@
 <listTable>
 
+    <!-- State scripts: the screen fades -->
+    <groupList groupName="(state)">
+        <file path="data/objects/scripts/state_defs.as"/>
+        <file path="data/objects/scripts/shared_utilities.as"/>
+        <file path="data/objects/scripts/shared_visual_utilities.as"/>
+        <file path="data/objects/scripts/state.as"/>
+    </groupList>
+
     <!-- Menu and menu control scripts -->
     <groupList groupName="(menu)">
         <file path="data/objects/scripts/defs.as"/>
