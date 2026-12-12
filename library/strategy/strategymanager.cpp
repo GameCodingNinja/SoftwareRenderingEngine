@@ -99,7 +99,7 @@ void CStrategyMgr::deactivateStrategy( const std::string & name )
 void CStrategyMgr::deleteStrategy( const std::string & name )
 {
     if( m_strategyMap.contains( name ) )
-        change( EChange::DELETE, name );
+        change( EChange::REMOVE, name );
     else
         NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy can't be found to delete (%s)!", name ) );
 }
@@ -183,7 +183,7 @@ void CStrategyMgr::apply( EChange change, const std::string & name )
             else if( change == EChange::DEACTIVATE )
                 NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Strategy is not active (%s)!", name ) );
 
-            if( change == EChange::DELETE )
+            if( change == EChange::REMOVE )
                 m_strategyMap.erase( mapIter );
         }
     }

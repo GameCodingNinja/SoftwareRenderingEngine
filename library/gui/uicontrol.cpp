@@ -337,8 +337,8 @@ void CUIControl::handleEvent( const CEvent & rEvent )
         onTransition( rEvent, EControlState::TRANS_OUT );
     }
 
-    // Most controls have no event script. The code is the key or mouse
-    // button of an input event, otherwise the user event's code.
+    // Most controls have no event script. The code is the key or button
+    // of an input event, otherwise the user event's code.
     if( m_hasEventScript )
     {
         int code = rEvent.user.code;
@@ -348,6 +348,9 @@ void CUIControl::handleEvent( const CEvent & rEvent )
 
         else if( (rEvent.type == EVENT_MOUSE_BUTTON_DOWN) || (rEvent.type == EVENT_MOUSE_BUTTON_UP) )
             code = rEvent.button.button;
+
+        else if( (rEvent.type == EVENT_GAMEPAD_BUTTON_DOWN) || (rEvent.type == EVENT_GAMEPAD_BUTTON_UP) )
+            code = rEvent.gbutton.button;
 
         prepareControlScript( EControlState::EVENT, rEvent.type, code );
     }

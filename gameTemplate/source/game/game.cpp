@@ -26,6 +26,7 @@
 #include <system/iwindow.h>
 #include <system/iframebuffer.h>
 #include <system/eventqueue.h>
+#include <system/gamepadmanager.h>
 #include <softwareRender/softwareRender.h>
 #include <managers/cameramanager.h>
 #include <managers/shadermanager.h>
@@ -68,6 +69,9 @@ CGame::~CGame()
     // Clean up the sound system before the device is destroyed
     CSoundMgr::Instance().cleanup();
 
+    // Close the gamepads
+    CGamepadMgr::Instance().cleanup();
+
 }	// destructer
 
 
@@ -103,6 +107,9 @@ void CGame::Create()
 
     // Create the window
     CDevice::Instance().Create();
+
+    // Open the gamepads
+    CGamepadMgr::Instance().init( "data/settings/gamecontrollerdb.txt" );
 
     // Get local copy of the window handle
     m_pWindow = CDevice::Instance().GetNativeWindow();
@@ -159,6 +166,9 @@ void CGame::PollEvents()
     // Poll native events
     m_pWindow->PollEvents();
 
+    // Read the gamepads
+    CGamepadMgr::Instance().poll();
+
     // Handle events on queue
     CEvent event;
     while( CEventQueue::Instance().PollEvent(event) )
@@ -198,13 +208,15 @@ bool CGame::HandleEvent( const CEvent & rEvent )
     }
     else if( rEvent.type == EVENT_WINDOW_FOCUS_LOST )
     {
-        // Pause all audio while the window is in the background
+        // Pause all audio and ignore the gamepads while the window is in the background
         CSoundMgr::Instance().pauseAll();
+        CGamepadMgr::Instance().setFocus( false );
     }
     else if( rEvent.type == EVENT_WINDOW_FOCUS_GAINED )
     {
         // Sounds that were paused individually stay paused
         CSoundMgr::Instance().resumeAll();
+        CGamepadMgr::Instance().setFocus( true );
     }
 
     // Find the actions the event hit before the state asks about them

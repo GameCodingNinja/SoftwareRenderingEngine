@@ -365,12 +365,13 @@ void CMenuMgr::handleEvent( const CEvent & rEvent )
 {
     if( rEvent.type < EVENT_USER )
     {
-        // A key binding control turns actions off to capture the next key or
-        // button release. Its event script gets the raw event.
+        // A key binding control turns actions off to capture the next key,
+        // mouse button, or gamepad button release. Its event script gets the raw event.
         if( !CActionMgr::Instance().isAction() )
         {
             if( m_allow && isActive() &&
-                (((rEvent.type == EVENT_KEY_UP) && !rEvent.key.repeat) || (rEvent.type == EVENT_MOUSE_BUTTON_UP)) )
+                (((rEvent.type == EVENT_KEY_UP) && !rEvent.key.repeat) ||
+                 (rEvent.type == EVENT_MOUSE_BUTTON_UP) || (rEvent.type == EVENT_GAMEPAD_BUTTON_UP)) )
                 handleEventForTrees( rEvent );
         }
         else if( m_allow && ((rEvent.type == EVENT_MOUSE_MOTION) || (rEvent.type == EVENT_MOUSE_WHEEL) ||

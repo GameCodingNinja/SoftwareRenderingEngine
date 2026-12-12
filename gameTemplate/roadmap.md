@@ -15,14 +15,19 @@
   1,000+ nodes with heads created and destroyed every frame runs clean
   under AddressSanitizer.
 
+- **Gamepad support:** `CGamepadMgr` reads pads through evdev on Linux
+  (with hotplug), mapped by SDL's `gamecontrollerdb.txt` or SDL's guessed
+  mapping, and through XInput on Windows. Gamepad bindings drive the menus,
+  can be rebound in the key bindings menu, and save; the stick dead zone
+  applies to `ActionMgr.getControllerPosLeft()`/`Right()`.
+
 - **State fades:** as in Vulkan, the startup screen runs `State_FadeOut`
   when the load is done and the run state runs `State_FadeIn`, through the
   `CVisual` additive color.
 
 ## Deferred until needed
 
-- Gamepad support. The key bindings menu shows the gamepad column, and the
-  dead zone is saved but has no effect.
+- Gamepad rumble.
 - Interface (HUD) trees; a tree with `interfaceTree="true"` throws.
 - Stencil masking in 3D. The stencil buffer works for 2D draws only.
 - Node physics (Box2D, as in the other engines), reparenting or removing
@@ -32,6 +37,7 @@
 
 ## Related Amp threads
 
+- Gamepad support: https://ampcode.com/threads/T-01a26af1-8d84-7145-85a5-e06f4c062d9b
 - Strategy system (phases 1–6): https://ampcode.com/threads/T-01a2658a-f58a-72f0-b59c-43576b8244c4
 - Node system: https://ampcode.com/threads/T-019e7ea2-2534-7510-85cb-c3981e089fca
 - Sound system (original): https://ampcode.com/threads/T-019e7968-91d3-7414-abbc-4efd2dfa272b

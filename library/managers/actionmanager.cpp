@@ -1,7 +1,7 @@
 
 //
 //  FILE:  actionmanager.cpp
-//  DESC:  Maps keyboard and mouse input to actions, such as "menu_select",
+//  DESC:  Maps keyboard, mouse, and gamepad input to actions, such as "menu_select",
 //         from controllerMapping.cfg
 //
 
@@ -14,10 +14,12 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/savefile.h>
+#include <utilities/settings.h>
 
 // Standard lib dependencies
 #include <cstring>
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -29,7 +31,10 @@ namespace
 
     // The save file node and its device children, indexed by EDeviceId
     const char * SAVE_NODE = "keyBindings";
-    const char * SAVE_DEVICE_NODE[] = { "keyboard", "mouse" };
+    const char * SAVE_DEVICE_NODE[] = { "keyboard", "mouse", "gamepad" };
+
+    // Largest stick value
+    const float STICK_MAX = 32767.f;
 }
 
 //
@@ -116,6 +121,36 @@ CActionMgr::CActionMgr()
 
     for( int i = 0; i < 8; ++i )
         addKeyName( mouse, NGenFunc::FormatString("MOUSE %d", i + 1), MOUSE_BUTTON_X1 + i );
+
+    // Gamepad names match the Vulkan engine's
+    SDevice & gamepad = m_deviceAry[NDefs::GAMEPAD];
+
+    addKeyName( gamepad, "A", GAMEPAD_BUTTON_A );
+    addKeyName( gamepad, "B", GAMEPAD_BUTTON_B );
+    addKeyName( gamepad, "X", GAMEPAD_BUTTON_X );
+    addKeyName( gamepad, "Y", GAMEPAD_BUTTON_Y );
+    addKeyName( gamepad, "BACK", GAMEPAD_BUTTON_BACK );
+    addKeyName( gamepad, "GUIDE", GAMEPAD_BUTTON_GUIDE );
+    addKeyName( gamepad, "START", GAMEPAD_BUTTON_START );
+    addKeyName( gamepad, "UP", GAMEPAD_BUTTON_DPAD_UP );
+    addKeyName( gamepad, "DOWN", GAMEPAD_BUTTON_DPAD_DOWN );
+    addKeyName( gamepad, "LEFT", GAMEPAD_BUTTON_DPAD_LEFT );
+    addKeyName( gamepad, "RIGHT", GAMEPAD_BUTTON_DPAD_RIGHT );
+    addKeyName( gamepad, "L STICK", GAMEPAD_BUTTON_LEFT_STICK );
+    addKeyName( gamepad, "R STICK", GAMEPAD_BUTTON_RIGHT_STICK );
+    addKeyName( gamepad, "L BUMPER", GAMEPAD_BUTTON_LEFT_SHOULDER );
+    addKeyName( gamepad, "R BUMPER", GAMEPAD_BUTTON_RIGHT_SHOULDER );
+    addKeyName( gamepad, "L TRIGGER", GAMEPAD_BUTTON_LEFT_TRIGGER );
+    addKeyName( gamepad, "R TRIGGER", GAMEPAD_BUTTON_RIGHT_TRIGGER );
+
+    addKeyName( gamepad, "L STICK UP", GAMEPAD_BUTTON_LSTICK_UP );
+    addKeyName( gamepad, "L STICK DOWN", GAMEPAD_BUTTON_LSTICK_DOWN );
+    addKeyName( gamepad, "L STICK LEFT", GAMEPAD_BUTTON_LSTICK_LEFT );
+    addKeyName( gamepad, "L STICK RIGHT", GAMEPAD_BUTTON_LSTICK_RIGHT );
+    addKeyName( gamepad, "R STICK UP", GAMEPAD_BUTTON_RSTICK_UP );
+    addKeyName( gamepad, "R STICK DOWN", GAMEPAD_BUTTON_RSTICK_DOWN );
+    addKeyName( gamepad, "R STICK LEFT", GAMEPAD_BUTTON_RSTICK_LEFT );
+    addKeyName( gamepad, "R STICK RIGHT", GAMEPAD_BUTTON_RSTICK_RIGHT );
 }
 
 
@@ -133,24 +168,23 @@ void CActionMgr::addKeyName( SDevice & device, const std::string & name, int key
 
 
 //
-//  DESC: Load the keyboard and mouse mappings. The gamepad section is only
-//        read for its action names, until gamepad support is added.
+//  DESC: Load the keyboard, mouse, and gamepad mappings
 //
 void CActionMgr::loadFromFile( const std::string & filePath )
 {
     const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "controllerMapping" );
 
     const XMLNode keyboardNode = mainNode.getChildNode( "keyboardMapping" );
-    loadBindings( keyboardNode.getChildNode( "playerHidden" ), &m_deviceAry[NDefs::KEYBOARD], false );
-    loadBindings( keyboardNode.getChildNode( "playerVisible" ), &m_deviceAry[NDefs::KEYBOARD], true );
+    loadBindings( keyboardNode.getChildNode( "playerHidden" ), m_deviceAry[NDefs::KEYBOARD], false );
+    loadBindings( keyboardNode.getChildNode( "playerVisible" ), m_deviceAry[NDefs::KEYBOARD], true );
 
     const XMLNode mouseNode = mainNode.getChildNode( "mouseMapping" );
-    loadBindings( mouseNode.getChildNode( "playerHidden" ), &m_deviceAry[NDefs::MOUSE], false );
-    loadBindings( mouseNode.getChildNode( "playerVisible" ), &m_deviceAry[NDefs::MOUSE], true );
+    loadBindings( mouseNode.getChildNode( "playerHidden" ), m_deviceAry[NDefs::MOUSE], false );
+    loadBindings( mouseNode.getChildNode( "playerVisible" ), m_deviceAry[NDefs::MOUSE], true );
 
     const XMLNode gamepadNode = mainNode.getChildNode( "gamepadMapping" );
-    loadBindings( gamepadNode.getChildNode( "playerHidden" ), nullptr, false );
-    loadBindings( gamepadNode.getChildNode( "playerVisible" ), nullptr, true );
+    loadBindings( gamepadNode.getChildNode( "playerHidden" ), m_deviceAry[NDefs::GAMEPAD], false );
+    loadBindings( gamepadNode.getChildNode( "playerVisible" ), m_deviceAry[NDefs::GAMEPAD], true );
 
     loadFromSaveFile();
 
@@ -223,10 +257,9 @@ void CActionMgr::saveToFile()
 
 
 //
-//  DESC: Load the bindings of a playerHidden or playerVisible node.
-//        A null device only adds the action names.
+//  DESC: Load the bindings of a playerHidden or playerVisible node
 //
-void CActionMgr::loadBindings( const XMLNode & xmlNode, SDevice * pDevice, bool visible )
+void CActionMgr::loadBindings( const XMLNode & xmlNode, SDevice & device, bool visible )
 {
     const int count = xmlNode.isEmpty() ? 0 : xmlNode.nChildNode( "actionMap" );
 
@@ -241,8 +274,7 @@ void CActionMgr::loadBindings( const XMLNode & xmlNode, SDevice * pDevice, bool 
         binding.configurable = actionNode.isAttributeSet( "configurable" ) && (std::strcmp( actionNode.getAttribute( "configurable" ), "true" ) == 0);
         binding.visible = visible;
 
-        if( pDevice != nullptr )
-            pDevice->bindingVec.push_back( binding );
+        device.bindingVec.push_back( binding );
     }
 }
 
@@ -376,6 +408,65 @@ void CActionMgr::handleEvent( const CEvent & rEvent )
         m_mouseAbsolutePos.x = rEvent.wheel.mouseX;
         m_mouseAbsolutePos.y = rEvent.wheel.mouseY;
     }
+    else if( (rEvent.type == EVENT_GAMEPAD_BUTTON_DOWN) || (rEvent.type == EVENT_GAMEPAD_BUTTON_UP) )
+    {
+        m_lastDeviceUsed = NDefs::GAMEPAD;
+
+        if( m_allowAction )
+        {
+            m_actionMask = getActionMask( m_deviceAry[NDefs::GAMEPAD], rEvent.gbutton.button );
+            m_actionPress = (rEvent.type == EVENT_GAMEPAD_BUTTON_DOWN) ? NDefs::EAP_DOWN : NDefs::EAP_UP;
+        }
+    }
+    else if( (rEvent.type == EVENT_GAMEPAD_AXIS) && (rEvent.gaxis.axis < GAMEPAD_AXIS_LEFT_TRIGGER) )
+    {
+        // A stick resting inside the dead zone doesn't count as using the gamepad
+        const int stick = rEvent.gaxis.axis / 2;
+        m_rawStickAry[stick][rEvent.gaxis.axis % 2] = rEvent.gaxis.value;
+
+        if( applyDeadZone( stick ) )
+            m_lastDeviceUsed = NDefs::GAMEPAD;
+    }
+}
+
+
+//
+//  DESC: Scale a stick's position to -1 to 1 past the dead zone, which is
+//        round so diagonals aren't cut. Returns false inside the dead zone.
+//
+bool CActionMgr::applyDeadZone( int stick )
+{
+    const float deadZone = std::clamp( CSettings::Instance().getGamePadStickDeadZone() / 100.f, 0.f, 0.99f );
+    const float x = m_rawStickAry[stick][0] / STICK_MAX;
+    const float y = m_rawStickAry[stick][1] / STICK_MAX;
+    const float length = std::sqrt( (x * x) + (y * y) );
+
+    CPoint<float> & pos = m_controllerPosAry[stick];
+    pos.x = 0.f;
+    pos.y = 0.f;
+
+    if( length > deadZone )
+    {
+        const float scale = std::min( (length - deadZone) / (1.f - deadZone), 1.f ) / length;
+        pos.x = x * scale;
+        pos.y = y * scale;
+    }
+
+    return (length > deadZone);
+}
+
+
+//
+//  DESC: Stick positions from -1 to 1, +y up, with the dead zone taken out
+//
+const CPoint<float> & CActionMgr::getControllerPosLeft() const
+{
+    return m_controllerPosAry[0];
+}
+
+const CPoint<float> & CActionMgr::getControllerPosRight() const
+{
+    return m_controllerPosAry[1];
 }
 
 
@@ -460,13 +551,13 @@ bool CActionMgr::isAction() const
 
 
 //
-//  DESC: Get the display name of a key or mouse button. Empty if it has none.
+//  DESC: Get the display name of a key or button. Empty if it has none.
 //
 const std::string & CActionMgr::getKeyName( NDefs::EDeviceId deviceId, int keyCode ) const
 {
     const std::string * pName = &m_emptyStr;
 
-    if( (deviceId == NDefs::KEYBOARD) || (deviceId == NDefs::MOUSE) )
+    if( (deviceId >= 0) && ((size_t)deviceId < m_deviceAry.size()) )
     {
         const auto & keyNameMap = m_deviceAry[deviceId].keyNameMap;
         auto iter = keyNameMap.find( keyCode );
@@ -490,7 +581,7 @@ const CActionMgr::SBinding * CActionMgr::findVisibleBinding( NDefs::EDeviceId de
 {
     const SBinding * pBinding = nullptr;
 
-    if( (deviceId == NDefs::KEYBOARD) || (deviceId == NDefs::MOUSE) )
+    if( (deviceId >= 0) && ((size_t)deviceId < m_deviceAry.size()) )
     {
         for( const auto & binding : m_deviceAry[deviceId].bindingVec )
         {

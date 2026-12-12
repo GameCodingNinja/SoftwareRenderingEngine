@@ -14,8 +14,6 @@ judgment when adapting them to the software renderer:
 
 - `~/Development/SDL2-Vulkan-Game-Engine/gameTemplate/`
 - `~/Development/javajcript-webgl-game-engine/gameTemplate/`
-- `~/Development/sdl2-opengl-game-engine/gameTemplate/`
-- `~/Development/Legacy/TheEarlyYears/Funware Projects/Library/tri3D/`
 
 The Vulkan and JavaScript/WebGL engines share essentially the same architecture
 and patterns in different languages/APIs; treat them as one reference design.
@@ -153,8 +151,9 @@ deliberately differs from them.
   writes the stencil buffer and the rows' object data must test it. The
   wheel scrolls only the box under the mouse.
 - While `CActionMgr::isAction()` is false (a key binding control capturing a
-  key), `CMenuMgr` sends only raw key and mouse button releases to the
-  trees, and a control's event script gets the key or button as its code.
+  key), `CMenuMgr` sends only raw key, mouse button, and gamepad button
+  releases to the trees, and a control's event script gets the key or
+  button as its code.
 - Interface (HUD) trees are not ported; a tree with `interfaceTree="true"`
   throws.
 - Script bindings (`uiControl`, `CMenu`, the `MenuMgr` global) keep Vulkan's
@@ -361,9 +360,33 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 - Windows push key, mouse button, motion, and `EVENT_MOUSE_WHEEL` events.
   One wheel notch is 1.0; +y scrolls up and +x scrolls right. Wheel events
   map to no actions.
-- `CActionMgr` loads the keyboard and mouse bindings of
-  `controllerMapping.cfg`. The gamepad section is read only to register its
-  action names. `CGame::HandleEvent()` calls `CActionMgr::handleEvent()` once
+- `CGamepadMgr` (`system/gamepadmanager.h`) reads gamepads with no SDL:
+  evdev nodes in `/dev/input` on Linux, with inotify for pads plugged in
+  later; XInput on Windows, checking empty slots once a second. On Linux,
+  as in SDL, a node's keys, axes, and digital hats are numbered like an SDL
+  joystick and a binding list turns them into gamepad buttons and axes. The
+  list comes from SDL's `gamecontrollerdb.txt` (`platform:Linux` lines,
+  matched by GUID as SDL does: last line wins, `crc:` must match, then a
+  match ignoring the version) or else from SDL's guessed Linux mapping
+  (Sony pads swap BTN_X and BTN_Y). A node opens if the database has it or
+  it has BTN_GAMEPAD, unless SDL would class it as a sensor, touchpad, or
+  mouse (DualShock 4 and DualSense motion and touchpad nodes share the
+  pad's IDs). The database file is loaded with `FileToBuf()`, so it
+  counts as a load. `CGame` calls `init()` with the database path after
+  the window exists, `poll()` after the window's
+  `PollEvents()`, `setFocus()` on window focus changes, and `cleanup()` in
+  `~CGame()`. It pushes `EVENT_GAMEPAD_ADDED`/`REMOVED`, `BUTTON_DOWN`/`UP`,
+  and `AXIS` events. Sticks run ±32767 with +y up; triggers 0 to 32767. The
+  triggers (past half) and stick directions (past 20000, as in Vulkan) are
+  also buttons, so `L STICK UP` binds like any button. Without focus, pads
+  read as idle: held buttons release, and press again when focus returns.
+  Pad IDs are the lowest free number, reused after a removal.
+- `CActionMgr` loads the keyboard, mouse, and gamepad bindings of
+  `controllerMapping.cfg`, with Vulkan's gamepad button names. Every pad
+  drives the same actions. `getControllerPosLeft()`/`Right()` give -1 to 1,
+  +y up, past the round dead zone (`CSettings` stick dead zone, a
+  percentage). A stick inside the dead zone doesn't make the gamepad the
+  last device used. `CGame::HandleEvent()` calls `CActionMgr::handleEvent()` once
   per event, before the state sees it; the state then asks
   `wasAction(id, press)` with an ID from `getActionId()`, resolved once
   instead of comparing names per event. At most 64 actions.
@@ -529,6 +552,13 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 
 - Never commit files. Leave all changes uncommitted for Howard to review and
   commit himself.
+
+## Howard's Machine
+
+- Never install, update, or remove software on Howard's computer (system
+  packages, toolchains, libraries, or tools, with or without sudo) without
+  asking him first and getting his yes. When a task needs software that
+  isn't installed, stop and ask.
 
 ## Code Style
 

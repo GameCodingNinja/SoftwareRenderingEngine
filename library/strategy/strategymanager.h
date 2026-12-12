@@ -64,7 +64,7 @@ private:
     {
         ACTIVATE,
         DEACTIVATE,
-        DELETE
+        REMOVE      // Not DELETE, which windows.h defines
     };
 
     struct SChange

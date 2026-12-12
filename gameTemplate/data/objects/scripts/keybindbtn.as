@@ -47,8 +47,8 @@ void KeyBindBtn_execute( uiControl & control )
 
 //
 //  Handle event. While actions are off, the menu manager sends the
-//  selected control the next key or mouse button release, with its code.
-//  Gamepad support is not in this engine yet.
+//  selected control the next key, mouse button, or gamepad button
+//  release, with its code.
 //
 void KeyBindBtn_event( uiControl & control, uint type, int code )
 {
@@ -59,6 +59,9 @@ void KeyBindBtn_event( uiControl & control, uint type, int code )
 
         else if( type == NEvents::EVENT_MOUSE_BUTTON_UP )
             KeyBindBtn_bindButtonPress( control, type, NDeviceId::MOUSE, code );
+
+        else if( type == NEvents::EVENT_GAMEPAD_BUTTON_UP )
+            KeyBindBtn_bindButtonPress( control, type, NDeviceId::GAMEPAD, code );
     }
 }
 

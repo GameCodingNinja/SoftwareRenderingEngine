@@ -41,9 +41,10 @@ namespace NScriptActionManager
     }
 
     //
-    //  DESC: Register the class with AngelScript. Only the calls the key
-    //        binding menu uses: events reach scripts through the control
-    //        event script, not the Vulkan engine's event queue calls.
+    //  DESC: Register the class with AngelScript: the calls the key binding
+    //        menu uses, plus the last device and stick positions. Events
+    //        reach scripts through the control event script, not the Vulkan
+    //        engine's event queue calls.
     //
     void Register()
     {
@@ -62,6 +63,9 @@ namespace NScriptActionManager
         Throw( pEngine->RegisterObjectMethod("CActionMgr", "void resetKeyBindingsToDefault()",                     WRAP_MFN(CActionMgr, resetKeyBindingsToDefault), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CActionMgr", "bool wasLastDeviceKeyboard()",                         WRAP_MFN(CActionMgr, wasLastDeviceKeyboard),     asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CActionMgr", "bool wasLastDeviceMouse()",                            WRAP_MFN(CActionMgr, wasLastDeviceMouse),        asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CActionMgr", "bool wasLastDeviceGamepad()",                          WRAP_MFN(CActionMgr, wasLastDeviceGamepad),      asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CActionMgr", "const CPoint & getControllerPosLeft()",                WRAP_MFN(CActionMgr, getControllerPosLeft),      asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CActionMgr", "const CPoint & getControllerPosRight()",               WRAP_MFN(CActionMgr, getControllerPosRight),     asCALL_GENERIC) );
 
         // Set this object registration as a global property to simulate a singleton
         Throw( pEngine->RegisterGlobalProperty("CActionMgr ActionMgr", &CActionMgr::Instance()) );

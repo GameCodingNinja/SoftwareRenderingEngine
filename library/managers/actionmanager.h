@@ -1,7 +1,7 @@
 
 //
 //  FILE:  actionmanager.h
-//  DESC:  Maps keyboard and mouse input to actions, such as "menu_select",
+//  DESC:  Maps keyboard, mouse, and gamepad input to actions, such as "menu_select",
 //         from controllerMapping.cfg
 //
 
@@ -34,8 +34,7 @@ public:
         return actionMgr;
     }
 
-    // Load the keyboard and mouse mappings, then the player's saved keys from the save file.
-    // The gamepad section is only read for its action names.
+    // Load the keyboard, mouse, and gamepad mappings, then the player's saved keys from the save file
     void loadFromFile( const std::string & filePath );
 
     // Save the player's keys (the configurable player visible bindings) to the save file
@@ -68,11 +67,15 @@ public:
     const CPoint<float> & getMouseAbsolutePos() const;
     const CPoint<float> & getMouseRelativePos() const;
 
+    // Stick positions from -1 to 1, +y up, with the dead zone taken out
+    const CPoint<float> & getControllerPosLeft() const;
+    const CPoint<float> & getControllerPosRight() const;
+
     // Enable/Disable action handling
     void enableAction( bool value = true );
     bool isAction() const;
 
-    // Get the display name of a key or mouse button, such as "LEFT SHIFT". Empty if it has none.
+    // Get the display name of a key or button, such as "LEFT SHIFT". Empty if it has none.
     const std::string & getKeyName( NDefs::EDeviceId deviceId, int keyCode ) const;
 
     // Get the key or button name bound to a player visible action, and whether the player can change it
@@ -113,7 +116,7 @@ private:
     void addKeyName( SDevice & device, const std::string & name, int keyCode );
 
     // Load the bindings of a playerHidden or playerVisible node
-    void loadBindings( const XMLNode & xmlNode, SDevice * pDevice, bool visible );
+    void loadBindings( const XMLNode & xmlNode, SDevice & device, bool visible );
 
     // Copy the player's saved keys onto the configurable player visible bindings
     void loadFromSaveFile();
@@ -131,10 +134,13 @@ private:
     // Get the actions a key code hits
     uint64_t getActionMask( const SDevice & device, int keyCode ) const;
 
+    // Scale a stick's position past the dead zone. Returns false inside it.
+    bool applyDeadZone( int stick );
+
 private:
 
-    // Keyboard and mouse
-    std::array<SDevice, 2> m_deviceAry;
+    // Keyboard, mouse, and gamepad, indexed by EDeviceId
+    std::array<SDevice, 3> m_deviceAry;
 
     // Action names, indexed by action ID
     std::vector<std::string> m_actionNameVec;
@@ -149,6 +155,10 @@ private:
     // Mouse position and motion
     CPoint<float> m_mouseAbsolutePos;
     CPoint<float> m_mouseRelativePos;
+
+    // Left and right stick positions, raw and with the dead zone taken out
+    std::array<std::array<int, 2>, 2> m_rawStickAry = {};
+    std::array<CPoint<float>, 2> m_controllerPosAry;
 
     // Flag to allow action handling
     bool m_allowAction;

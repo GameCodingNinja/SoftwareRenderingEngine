@@ -10,6 +10,7 @@ set(LIBRARY_SOURCES
     softwareRender/softwareRender.cpp
     system/device.cpp
     system/eventqueue.cpp
+    system/gamepadmanager.cpp
     system/windowfactory.cpp
     utilities/xmlparsehelper.cpp
     utilities/statcounter.cpp
@@ -109,6 +110,7 @@ if(UNIX)
         system/waylandwindow.cpp
         system/xdg-shell-protocol.c
         system/xdg-decoration-protocol.c
+        system/linuxgamepad.cpp
         sound/alsaaudiodevice.cpp )
 endif()
 
@@ -117,6 +119,7 @@ if(WIN32)
     list(APPEND LIBRARY_SOURCES
         system/windowsframebuffer.cpp
         system/windowswindow.cpp
+        system/windowsgamepad.cpp
         sound/wasapiaudiodevice.cpp )
 endif()
 

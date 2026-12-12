@@ -1,4 +1,4 @@
-# Software Rendering Engine - Game Template
+# Software Rendering . - Game Template
 
 ## Project Overview
 This repository contains the game executable, states, strategies, and runtime
@@ -120,6 +120,10 @@ there rather than in this file.
 - Load the sound list table and required groups in `CStartUpState` when the
   load thread finishes (`ESE_THREAD_LOAD_COMPLETE`).
   Runtime sound data lives in `data/sound/`.
+- `CGame` calls `CGamepadMgr::init( "data/settings/gamecontrollerdb.txt" )`
+  after the window is created,
+  `poll()` right after the window's `PollEvents()`, `setFocus()` on window
+  focus loss and gain, and `cleanup()` in `~CGame()`.
 - `CGame` calls `CSoundMgr::update()` once per frame to run script playlists,
   and answers window focus loss and gain with `pauseAll()` and `resumeAll()`.
 - Load a group before any group whose playlists use its sounds (for example

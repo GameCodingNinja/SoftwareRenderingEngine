@@ -39,6 +39,13 @@ namespace NEvents
         EVENT_MOUSE_BUTTON_UP     = 0x402,
         EVENT_MOUSE_WHEEL         = 0x403,
 
+        // Gamepad events
+        EVENT_GAMEPAD_ADDED       = 0x500,
+        EVENT_GAMEPAD_REMOVED     = 0x501,
+        EVENT_GAMEPAD_BUTTON_DOWN = 0x502,
+        EVENT_GAMEPAD_BUTTON_UP   = 0x503,
+        EVENT_GAMEPAD_AXIS        = 0x504,
+
         // User events
         EVENT_USER                = 0x8000
     }
