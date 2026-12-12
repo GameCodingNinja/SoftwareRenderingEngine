@@ -134,8 +134,8 @@ private:
     // Get the actions a key code hits
     uint64_t getActionMask( const SDevice & device, int keyCode ) const;
 
-    // Scale a stick's position past the dead zone. Returns false inside it.
-    bool applyDeadZone( int stick );
+    // Set a stick's position from the pad pushing it furthest. Returns true if this pad's stick is past the dead zone.
+    bool updateStick( int stick, int padId );
 
 private:
 
@@ -156,8 +156,9 @@ private:
     CPoint<float> m_mouseAbsolutePos;
     CPoint<float> m_mouseRelativePos;
 
-    // Left and right stick positions, raw and with the dead zone taken out
-    std::array<std::array<int, 2>, 2> m_rawStickAry = {};
+    // Each pad's raw left and right sticks, by pad ID, and the stick
+    // positions with the dead zone taken out
+    std::map<int, std::array<std::array<int, 2>, 2>> m_rawStickMap;
     std::array<CPoint<float>, 2> m_controllerPosAry;
 
     // Flag to allow action handling

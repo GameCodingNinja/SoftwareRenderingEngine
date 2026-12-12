@@ -1,15 +1,11 @@
 # Software Rendering . - Game Template
 
+**Before doing anything, read and follow `../library/AGENTS.md`.**
+
 ## Project Overview
 This repository contains the game executable, states, strategies, and runtime
 assets for a C++26 software-rendering game. The shared engine implementation
-lives in the separate `../library/` repository.
-
-Read and follow `../library/AGENTS.md` for all work in this project, not only
-when changing files under `../library/`. Every rule there applies here too.
-Engine architecture, rasterizer performance rules, lighting, projection
-internals, platform systems, audio internals, and version control rules belong
-there rather than in this file.
+lives in `../library/`, in the same repository.
 
 ## Architecture
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
@@ -64,7 +60,8 @@ there rather than in this file.
   closes; transform and render always run, strategies before menus. It reopens the
   pause menu on `EVENT_WINDOW_FOCUS_LOST`. It forwards events to `CMenuMgr`
   and renders the menus last.
-- **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
+- **`data/`** — Runtime assets: `objects/`, `saves/`, `settings/`, `sound/`,
+  `textures/`.
 
 ## Strategy and Menu Usage
 - The game's sprites are defined in XML under `data/objects/strategy/`.
@@ -82,28 +79,14 @@ there rather than in this file.
 - The `(run)` script group (`run.as`) holds the run state's sprite scripts.
   The cube's spin script `Suspend()`s once first, so the update that
   activates its node behind the pause menu doesn't turn it.
-- Strategies compose engine-provided objects, sprites, nodes, and in-game UI
-  controls into game constructs. They own instance behavior such as position,
-  rotation, scale, and scripts; reusable mesh, texture, color, and shader
-  creation details remain in object data.
-- `UI_CONTROL` is for in-game controls attached to sprites, such as health bars.
-  Do not use the node/strategy system for the menu system.
-- Keep menus separate and use the established GUI architecture.
 
 ## Build
-- CMake ≥ 3.25, C++26, Linux (X11 + Wayland).
+- CMake ≥ 3.25, C++26, Linux (X11 + Wayland) and Windows.
 - Debug: `mkdir build && cd build && cmake -DCMAKE_BUILD_TYPE=Debug .. && make`
 - Release: `mkdir release && cd release && cmake -DCMAKE_BUILD_TYPE=Release .. && make`
 
 ## Engine Integration
-- Game states must hold `CCamera &` references to managed cameras, not copies.
-  Copies become stale when the engine rebuilds projection matrices after resize.
-- Handle `EVENT_WINDOW_RESIZE` in `CGame::HandleEvent()` by calling
-  `CDevice::HandleResolutionChange()`. Do not perform resize work during
-  rendering.
-- Light data lives in `data/objects/lightDataList/`. When binding manager-owned
-  lights to a sprite, capture `CLightMgr::get()` using `const auto &` so the
-  sprite does not retain a pointer to a temporary vector.
+- Light data lives in `data/objects/lightDataList/`.
 - Initialize `CSoundMgr` in `CGame::Create()` and call its `cleanup()` in
   `CGame::~CGame()`. `~CGame()` frees the state, the strategies, and the
   menus before `CScriptMgr::cleanup()`, so their scripts' contexts are
@@ -134,9 +117,3 @@ there rather than in this file.
   sounds of those types.
 - `(level_1)` (`enemySound.lst`) holds the invaders boss music scripts as
   sample data. Nothing loads it yet.
-
-## Code Style
-- C++26 standard, no exceptions to this.
-- Use `pthread` for threading (per CMake flags).
-- Header/source pairs: `foo.h` / `foo.cpp`.
-- Prefer a single exit point. Avoid early-return guard clauses and mid-function returns; wrap logic in positive conditional blocks (`if (ptr != nullptr) { ... }`) rather than `if (ptr == nullptr) return;`. Only return early when the alternative is genuinely impractical.

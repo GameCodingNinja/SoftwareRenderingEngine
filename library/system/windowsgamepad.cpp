@@ -295,27 +295,32 @@ namespace
             {
                 for( USHORT i = 0; i < valueCapCount; ++i )
                 {
+                    // A cap can name a range of usages, such as X through Rz
                     const HIDP_VALUE_CAPS & cap = valueCaps[i];
-                    const USAGE usage = cap.IsRange ? cap.Range.UsageMin : cap.NotRange.Usage;
+                    const USAGE first = cap.IsRange ? cap.Range.UsageMin : cap.NotRange.Usage;
+                    const USAGE last = cap.IsRange ? cap.Range.UsageMax : cap.NotRange.Usage;
 
-                    if( (cap.UsagePage == USAGE_PAGE_GENERIC) && (((usage >= USAGE_X) && (usage <= USAGE_DIAL)) || (usage == USAGE_HAT)) )
+                    for( int usage = first; (cap.UsagePage == USAGE_PAGE_GENERIC) && (usage <= last); ++usage )
                     {
-                        SValue value;
-                        value.usage = usage;
-                        value.linkCollection = cap.LinkCollection;
-                        value.min = cap.LogicalMin;
-                        value.max = cap.LogicalMax;
-                        value.bitSize = cap.BitSize;
-                        value.hat = (usage == USAGE_HAT);
-
-                        // Some descriptors give an unsigned range as a negative max
-                        if( (value.max <= value.min) && (value.bitSize > 0) && (value.bitSize < 32) )
+                        if( ((usage >= USAGE_X) && (usage <= USAGE_DIAL)) || (usage == USAGE_HAT) )
                         {
-                            value.min = 0;
-                            value.max = (LONG)((1u << value.bitSize) - 1);
-                        }
+                            SValue value;
+                            value.usage = (USAGE)usage;
+                            value.linkCollection = cap.LinkCollection;
+                            value.min = cap.LogicalMin;
+                            value.max = cap.LogicalMax;
+                            value.bitSize = cap.BitSize;
+                            value.hat = (usage == USAGE_HAT);
 
-                        device.valueVec.push_back( value );
+                            // Some descriptors give an unsigned range as a negative max
+                            if( (value.max <= value.min) && (value.bitSize > 0) && (value.bitSize < 32) )
+                            {
+                                value.min = 0;
+                                value.max = (LONG)((1u << value.bitSize) - 1);
+                            }
+
+                            device.valueVec.push_back( value );
+                        }
                     }
                 }
             }

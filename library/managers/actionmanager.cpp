@@ -422,37 +422,62 @@ void CActionMgr::handleEvent( const CEvent & rEvent )
     {
         // A stick resting inside the dead zone doesn't count as using the gamepad
         const int stick = rEvent.gaxis.axis / 2;
-        m_rawStickAry[stick][rEvent.gaxis.axis % 2] = rEvent.gaxis.value;
+        m_rawStickMap[rEvent.gaxis.id][stick][rEvent.gaxis.axis % 2] = rEvent.gaxis.value;
 
-        if( applyDeadZone( stick ) )
+        if( updateStick( stick, rEvent.gaxis.id ) )
             m_lastDeviceUsed = NDefs::GAMEPAD;
+    }
+    else if( rEvent.type == EVENT_GAMEPAD_REMOVED )
+    {
+        m_rawStickMap.erase( rEvent.gdevice.id );
+        updateStick( 0, -1 );
+        updateStick( 1, -1 );
     }
 }
 
 
 //
-//  DESC: Scale a stick's position to -1 to 1 past the dead zone, which is
-//        round so diagonals aren't cut. Returns false inside the dead zone.
+//  DESC: Set a stick's position from the pad pushing it furthest, scaled to
+//        -1 to 1 past the dead zone, which is round so diagonals aren't cut.
+//        Returns true if this pad's stick is past the dead zone.
 //
-bool CActionMgr::applyDeadZone( int stick )
+bool CActionMgr::updateStick( int stick, int padId )
 {
     const float deadZone = std::clamp( CSettings::Instance().getGamePadStickDeadZone() / 100.f, 0.f, 0.99f );
-    const float x = m_rawStickAry[stick][0] / STICK_MAX;
-    const float y = m_rawStickAry[stick][1] / STICK_MAX;
-    const float length = std::sqrt( (x * x) + (y * y) );
+    float bestX = 0.f;
+    float bestY = 0.f;
+    float bestLength = 0.f;
+    bool padPast = false;
+
+    for( const auto & [id, rawStickAry] : m_rawStickMap )
+    {
+        const float x = rawStickAry[stick][0] / STICK_MAX;
+        const float y = rawStickAry[stick][1] / STICK_MAX;
+        const float length = std::sqrt( (x * x) + (y * y) );
+
+        if( id == padId )
+            padPast = (length > deadZone);
+
+        if( length > bestLength )
+        {
+            bestX = x;
+            bestY = y;
+            bestLength = length;
+        }
+    }
 
     CPoint<float> & pos = m_controllerPosAry[stick];
     pos.x = 0.f;
     pos.y = 0.f;
 
-    if( length > deadZone )
+    if( bestLength > deadZone )
     {
-        const float scale = std::min( (length - deadZone) / (1.f - deadZone), 1.f ) / length;
-        pos.x = x * scale;
-        pos.y = y * scale;
+        const float scale = std::min( (bestLength - deadZone) / (1.f - deadZone), 1.f ) / bestLength;
+        pos.x = bestX * scale;
+        pos.y = bestY * scale;
     }
 
-    return (length > deadZone);
+    return padPast;
 }
 
 

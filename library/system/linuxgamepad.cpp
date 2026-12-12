@@ -14,21 +14,17 @@
 
 // Game lib dependencies
 #include <system/gamepadmapping.h>
-
 #include <utilities/genfunc.h>
 
 // Standard lib dependencies
 #include <string>
-#include <string_view>
 #include <algorithm>
 #include <filesystem>
 #include <climits>
-#include <cstring>
 #include <strings.h>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
-#include <cctype>
 
 // Linux dependencies
 #include <linux/input.h>
@@ -82,6 +78,9 @@ namespace
         // Each digital hat's x and y: -1, 0, or 1
         std::vector<std::array<int, 2>> hatXY;
 
+        // The kernel dropped events; skip to the end of the packet, then reread the state
+        bool recovering = false;
+
         NGamepadMapping::SJoystick joystick;
 
         SDevice()
@@ -90,7 +89,6 @@ namespace
             hatIndex.fill( -1 );
         }
     };
-
 }
 
 struct CGamepadMgr::SPlatform
@@ -365,6 +363,26 @@ namespace
     }
 
 
+    //
+    //  DESC: Read the node's current keys and axes, as when it opens or after
+    //        the kernel dropped events (SYN_DROPPED)
+    //
+    void ReadCurrentState( SDevice & device )
+    {
+        unsigned long keyState[NBits(KEY_CNT)] = {};
+        ioctl( device.fd, EVIOCGKEY(sizeof(keyState)), keyState );
+        for( int code = 0; code < KEY_CNT; ++code )
+            SetKey( device, code, TestBit( keyState, code ) );
+
+        for( int code = 0; code < ABS_CNT; ++code )
+        {
+            const bool hat = (code >= ABS_HAT0X) && (code <= ABS_HAT3Y) && (device.hatIndex[(code - ABS_HAT0X) / 2] >= 0);
+
+            input_absinfo absInfo = {};
+            if( (hat || (device.absAxis[code] >= 0)) && (ioctl( device.fd, EVIOCGABS(code), &absInfo ) >= 0) )
+                SetAbs( device, code, absInfo.value );
+        }
+    }
 }
 
 
@@ -479,17 +497,7 @@ void CGamepadMgr::openDevice( const std::string & path )
                 NGamepadMapping::AddBindings( device.joystick, GuessBindings( device, inputId.vendor == USB_VENDOR_SONY ) );
 
             // Start from the pad's current state
-            unsigned long keyState[NBits(KEY_CNT)] = {};
-            ioctl( fd, EVIOCGKEY(sizeof(keyState)), keyState );
-            for( int code = 0; code < KEY_CNT; ++code )
-                SetKey( device, code, TestBit( keyState, code ) );
-
-            for( int code = 0; code < ABS_CNT; ++code )
-            {
-                input_absinfo absInfo = {};
-                if( TestBit( absBits, code ) && (ioctl( fd, EVIOCGABS(code), &absInfo ) >= 0) )
-                    SetAbs( device, code, absInfo.value );
-            }
+            ReadCurrentState( device );
 
             SPad & pad = addPad();
             NGamepadMapping::BuildState( device.joystick, pad.rawState );
@@ -572,11 +580,23 @@ void CGamepadMgr::poll()
                 {
                     const input_event & event = eventAry[j];
 
-                    if( event.type == EV_KEY )
+                    if( (event.type == EV_SYN) && (event.code == SYN_DROPPED) )
+                    {
+                        device.recovering = true;
+                    }
+                    else if( (event.type == EV_SYN) && (event.code == SYN_REPORT) && device.recovering )
+                    {
+                        device.recovering = false;
+                        ReadCurrentState( device );
+                    }
+                    else if( !device.recovering && (event.type == EV_KEY) )
+                    {
                         SetKey( device, event.code, event.value != 0 );
-
-                    else if( event.type == EV_ABS )
+                    }
+                    else if( !device.recovering && (event.type == EV_ABS) )
+                    {
                         SetAbs( device, event.code, event.value );
+                    }
                 }
             }
 

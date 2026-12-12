@@ -35,9 +35,9 @@ public:
         return gamepadMgr;
     }
 
-    // Open the gamepads plugged in now and start watching for more. Linux
-    // maps pads through SDL's gamecontrollerdb file; Windows reads XInput,
-    // which needs no mapping, and ignores it.
+    // Open the gamepads plugged in now and start watching for more. Pads
+    // are mapped through SDL's gamecontrollerdb file, except XInput pads on
+    // Windows, which need no mapping.
     void init( const std::string & mappingFile );
 
     // Read the gamepads and push their events. Call once per frame, before the event queue is read.

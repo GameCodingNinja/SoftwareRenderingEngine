@@ -1,7 +1,29 @@
 # Software Rendering Engine Library
 
+## Rules for Working With Howard
+
+These rules come first and apply to all work in the library and in every
+project that uses it. Follow them before any other guidance.
+
+- **Never commit.** Leave all changes uncommitted. Only Howard commits.
+- **Never delete without asking.** Ask Howard before deleting any file,
+  folder, or section, and name exactly what will go.
+- **Never install software without asking.** Never install, update, or
+  remove software on Howard's computer (system packages, toolchains,
+  libraries, or tools, with or without sudo) until he says yes. When a task
+  needs software that isn't installed, stop and ask.
+- **Ask before implementing.** Before implementing anything Howard asks
+  about, ask him whether to develop a plan first. Never start implementing
+  on your own.
+- **Plans:** a plan has phases, suggestions, and open questions. Write it to
+  a Markdown (`.md`) file, with a summary in plain language in a `.txt`
+  file. Put both in the root of the project folder (such as
+  `gameTemplate/`) unless Howard names another place.
+- **Phases:** each phase ends with testing and Howard's code review. He
+  commits the phase before work on the next one starts.
+
 ## Project Overview
-This repository is the shared C++26 engine library for the software-rendering
+This directory is the shared C++26 engine library for the software-rendering
 game template in `../gameTemplate/`. All rendering is performed in software; do
 not introduce GPU rendering APIs.
 
@@ -55,8 +77,9 @@ deliberately differs from them.
   the high resolution timer. Its load thread then registers
   `RegisterScriptArray`, `RegisterStdStringUtils`, and the remaining
   `NScript*::Register()` calls in dependency order: value types (size,
-  point, bitmask), timer, settings, device, sound, sprite, then uiControl,
-  CMenu, CMenuMgr, and the strategy bindings. The game frees its state and calls
+  point, bitmask), timer, settings, device, action manager, sound, sprite,
+  then uiControl, CMenu, CMenuMgr, and the strategy bindings. The game frees
+  its state and calls
   `CStrategyMgr::clear()` and `CMenuMgr::clear()` before
   `CScriptMgr::cleanup()` so sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
@@ -264,11 +287,6 @@ deliberately differs from them.
   colors, and shaders. Keep this separate from strategy instance behavior.
 - `UI_CONTROL` is for controls attached to in-game sprites, such as ship health
   bars. It is not the menu system.
-- Stress test (release, 22 render threads, 1600x900): two 256-node wide
-  trees plus 500 single-sprite heads, with 10 heads destroyed and 10
-  created every frame, run at about 340 fps with the menu closed, against
-  about 500 for the run state alone. Head counts stay flat over 27,000
-  creates and destroys, and AddressSanitizer finds no errors.
 
 ## Build and Language
 
@@ -390,23 +408,25 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   the database's DirectInput lines apply. GUIDs are matched in SDL's form
   (bus USB, or Bluetooth from the device path) and in the older PIDVID
   form. A Raw Input pad the database doesn't list is ignored, as SDL's
-  DirectInput driver does. The game links `hid` and `xinput9_1_0`. The database file is loaded with `FileToBuf()`, so it
-  counts as a load. `CGame` calls `init()` with the database path after
-  the window exists, `poll()` after the window's
-  `PollEvents()`, `setFocus()` on window focus changes, and `cleanup()` in
-  `~CGame()`. It pushes `EVENT_GAMEPAD_ADDED`/`REMOVED`, `BUTTON_DOWN`/`UP`,
-  and `AXIS` events. Sticks run ±32767 with +y up; triggers 0 to 32767. The
-  triggers (past half) and stick directions (past 20000, as in Vulkan) are
-  also buttons, so `L STICK UP` binds like any button. Without focus, pads
-  read as idle: held buttons release, and press again when focus returns.
+  DirectInput driver does. The game links `hid` and `xinput9_1_0`. The
+  database file is loaded with `FileToBuf()`, so it counts as a load.
+  `CGame` calls `init()` with the database path after the window exists,
+  `poll()` after the window's `PollEvents()`, `setFocus()` on window focus
+  changes, and `cleanup()` in `~CGame()`. It pushes
+  `EVENT_GAMEPAD_ADDED`/`REMOVED`, `BUTTON_DOWN`/`UP`, and `AXIS` events.
+  Sticks run ±32767 with +y up; triggers 0 to 32767. The triggers (past
+  half) and stick directions (past 20000, as in Vulkan) are also buttons,
+  so `L STICK UP` binds like any button. Without focus, pads read as idle:
+  held buttons release, and press again when focus returns.
   Pad IDs are the lowest free number, reused after a removal.
 - `CActionMgr` loads the keyboard, mouse, and gamepad bindings of
   `controllerMapping.cfg`, with Vulkan's gamepad button names. Every pad
   drives the same actions. `getControllerPosLeft()`/`Right()` give -1 to 1,
   +y up, past the round dead zone (`CSettings` stick dead zone, a
-  percentage). A stick inside the dead zone doesn't make the gamepad the
-  last device used. `CGame::HandleEvent()` calls `CActionMgr::handleEvent()` once
-  per event, before the state sees it; the state then asks
+  percentage), from the pad pushing that stick furthest. A stick inside the
+  dead zone doesn't make the gamepad the last device used.
+  `CGame::HandleEvent()` calls `CActionMgr::handleEvent()` once per event,
+  before the state sees it; the state then asks
   `wasAction(id, press)` with an ID from `getActionId()`, resolved once
   instead of comparing names per event. At most 64 actions.
 - OS key repeats hit no actions. Rebinding (`resetAction()`) changes the
@@ -545,19 +565,13 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   the script clock. Script IDs throw on `setVolume`, `getVolume`, and
   `fadeTo`. `stopGroup()`, `pauseLoopingSounds()`, and
   `resumeLoopingSounds()` also act on a group's scripts.
-- `settings.cfg` holds only static settings the game reads at startup; never
-  write player choices back to it. `CSaveFile` holds them in
-  `data/saves/save.xml`, which works on every platform.
-  `CSettings::loadFromXML()` reads it after `settings.cfg`; the native aspect
-  ratio still comes from `settings.cfg`. Resolution is the windowed size
-  (`getResolution()`); full screen fills the desktop. A save file of another
-  version starts over. Its
-  `<sound>` tag holds the device values (`frequency`, `sound_channels`,
-  `chunksize`); its `<channels>` child holds the mixer channel count per type
-  (`music`, `ambient`, `dialog`, `effect`). `CMixEngine` sizes its channel
-  list from them once in `init()`, before the audio thread starts. A count of
-  0 (the default for `ambient` and `dialog`) means the type is unused: nothing
-  is allocated for it, and loading a sound of that type throws.
+- The `settings.cfg` `<sound>` tag holds the device values (`frequency`,
+  `sound_channels`, `chunksize`); its `<channels>` child holds the mixer
+  channel count per type (`music`, `ambient`, `dialog`, `effect`).
+  `CMixEngine` sizes its channel list from them once in `init()`, before the
+  audio thread starts. A count of 0 (the default for `ambient` and `dialog`)
+  means the type is unused: nothing is allocated for it, and loading a sound
+  of that type throws.
 - `CSoundMgr` holds in-memory on/off switches for all sound and each type, all
   on at startup. `CSound::play()` and `resume()` start nothing while the
   sound's type or all sound is off; sounds already playing keep playing. As
@@ -567,17 +581,15 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   `CGame::HandleEvent()` answers them with `CSoundMgr::pauseAll()` and
   `resumeAll()`.
 
-## Version Control
+## Settings and Save File
 
-- Never commit files. Leave all changes uncommitted for Howard to review and
-  commit himself.
-
-## Howard's Machine
-
-- Never install, update, or remove software on Howard's computer (system
-  packages, toolchains, libraries, or tools, with or without sudo) without
-  asking him first and getting his yes. When a task needs software that
-  isn't installed, stop and ask.
+- `settings.cfg` holds only static settings the game reads at startup; never
+  write player choices back to it. `CSaveFile` holds them in
+  `data/saves/save.xml`, which works on every platform.
+  `CSettings::loadFromXML()` reads it after `settings.cfg`; the native aspect
+  ratio still comes from `settings.cfg`. Resolution is the windowed size
+  (`getResolution()`); full screen fills the desktop. A save file of another
+  version starts over.
 
 ## Code Style
 
