@@ -122,20 +122,17 @@ void CStrategyMgr::deleteStrategyLst( const std::vector<std::string> & nameVec )
 }
 
 //
-//  DESC: Delete every strategy
+//  DESC: Delete every strategy now. Not for use during a pass (scripts
+//        can't call it). It also resets the pass state, which an exception
+//        thrown during a pass leaves set, so the game's shutdown frees the
+//        strategies and their scripts.
 //
 void CStrategyMgr::clear()
 {
-    if( m_inPass )
-    {
-        for( const auto & iter : m_strategyMap )
-            m_changeVec.push_back( {EChange::DELETE, iter.first} );
-    }
-    else
-    {
-        m_activeVec.clear();
-        m_strategyMap.clear();
-    }
+    m_activeVec.clear();
+    m_changeVec.clear();
+    m_strategyMap.clear();
+    m_inPass = false;
 }
 
 //

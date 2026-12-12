@@ -96,7 +96,8 @@ set(LIBRARY_SOURCES
     script/scripttable.cpp
     script/scriptuicontrol.cpp
     script/scriptmenu.cpp
-    script/scriptmenumanager.cpp )
+    script/scriptmenumanager.cpp
+    script/scriptstrategy.cpp )
 
 # Linux-only source files
 if(UNIX)

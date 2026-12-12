@@ -50,9 +50,8 @@ namespace NScriptSprite
         Throw( pEngine->RegisterObjectMethod("CSprite", "void setDefaultAlpha()",                           WRAP_MFN(CSprite, setDefaultAlpha),  asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CSprite", "float getDefaultAlpha() const",                    WRAP_MFN(CSprite, getDefaultAlpha),  asCALL_GENERIC) );
 
-        // Visibility
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setVisible(bool)",                            WRAP_MFN(CSprite, setVisible),       asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "bool isVisible() const",                           WRAP_MFN(CSprite, isVisible),        asCALL_GENERIC) );
+        // Visibility and transforms
+        NScriptObject::Register( pEngine, "CSprite" );
 
         // Frames
         Throw( pEngine->RegisterObjectMethod("CSprite", "uint getFrameCount() const",                       WRAP_MFN(CSprite, getFrameCount),    asCALL_GENERIC) );

@@ -32,6 +32,7 @@
 #include <script/scriptuicontrol.h>
 #include <script/scriptmenu.h>
 #include <script/scriptmenumanager.h>
+#include <script/scriptstrategy.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/xmlParser.h>
@@ -153,6 +154,7 @@ void CStartUpState::AssetLoad()
         NScriptUIControl::Register();
         NScriptMenu::Register();
         NScriptMenuManager::Register();
+        NScriptStrategy::Register();
         ++m_loadStep;
 
         // Load the list tables

@@ -418,6 +418,14 @@ file, strategy, and node. Overrides can also set a sprite's `frameIndex`
 destroys them from their own scripts; a bad name throws a
 script exception naming it. Removed afterwards.
 
+**Result:** a scratch shooter script found its child, parent, and
+instance through the bindings, spawned a shot every 150 ms, and toggled a
+named instance in and out of the active list; each shot moved itself and
+destroyed itself after 1.2 s, holding 8 live shots. A bad node name and a
+bad strategy name each ended the game with a script error naming them.
+`CSprite` gained the `CObject` transform calls, which the GUI port had
+left off and moving shots needs.
+
 **Stop: Howard reviews the bindings.**
 
 ## Phase 5: The startup screen and run state as strategies

@@ -56,10 +56,10 @@ deliberately differs from them.
   add-ons (`RegisterStdString`, `RegisterScriptArray`,
   `RegisterStdStringUtils`), then calls each `NScript*::Register()` in
   dependency order: globals, value types (size, point, color, bitmask),
-  timers, settings, device, sound, sprite, then uiControl, CMenu, and
-  CMenuMgr. The game frees its
-  state and calls `CMenuMgr::clear()` before `CScriptMgr::cleanup()` so
-  sprites recycle their contexts first.
+  timers, settings, device, sound, sprite, then uiControl, CMenu,
+  CMenuMgr, and the strategy bindings. The game frees its state and calls
+  `CStrategyMgr::clear()` and `CMenuMgr::clear()` before
+  `CScriptMgr::cleanup()` so sprites recycle their contexts first.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
 - Scripts run on the main thread, with one exception: menus init on the
@@ -80,6 +80,19 @@ deliberately differs from them.
   `CSprite`, `CUIControl`, and `CMenu` inherit it; a script receives the
   object as its first argument, typed as the script class (`CSprite &`,
   `uiControl &`, `CMenu &`, or `CObject &` for an object node).
+- `scriptstrategy.cpp` binds object behavior only: `CNode` (`getSprite`,
+  `getObject`, `getControl`, `getType` with the `ENodeType` enum, `getId`,
+  `getParent`, `findChild`), `getNode()` on `CSprite` and `CObject`,
+  `CStrategy` (`create`, `destroy`, `activateNode`, `deactivateNode`,
+  `getNode`, `setCamera`, `clear`, and the `CObject` transforms), and the
+  `StrategyMgr` global (`getStrategy`, `activateStrategy`,
+  `deactivateStrategy`, `deleteStrategy`). Calls that can find nothing
+  return a handle that may be null; a bad name throws. Handles aren't
+  counted, so a script must drop a node's handle once it destroys the node.
+  A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
+  thread must not activate strategies.
+- `CSprite` and `CObject` share the `CObject` visibility and transform
+  calls through `NScriptObject::Register()`.
 - Errors abort with `NExcept::CCriticalException`. A build failure lists
   every compiler message. A C++ exception thrown inside a script becomes a
   script exception through `SetTranslateAppExceptionCallback`, and
@@ -210,9 +223,10 @@ deliberately differs from them.
 - `CStrategyMgr : CManagerBase` (`strategy/strategymanager.h`) owns the
   strategies by name; `addStrategy` loads the list table's files for that
   name, or makes an empty strategy. It runs the active ones in activation
-  order. `activateStrategy`, `deactivateStrategy`, `deleteStrategy`, and
-  `clear` called during its update, transform, or render pass are checked at
-  once and applied after the pass, so a script can delete its own strategy.
+  order. `activateStrategy`, `deactivateStrategy`, and `deleteStrategy`
+  called during its update, transform, or render pass are checked at once
+  and applied after the pass, so a script can delete its own strategy.
+  `clear()` frees everything at once and is not for use during a pass.
   Only the main thread activates strategies.
 - `CStrategyLoader : CManagerBase` (`strategy/strategyloader.h`) loads
   `.loader` files. Its list table maps a load group such as `-run-` to

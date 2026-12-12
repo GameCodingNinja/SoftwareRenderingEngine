@@ -48,7 +48,7 @@ public:
     void deactivateStrategyLst( const std::vector<std::string> & nameVec );
     void deleteStrategyLst( const std::vector<std::string> & nameVec );
 
-    // Delete every strategy
+    // Delete every strategy now. Not for use during a pass.
     void clear();
 
     // Update, transform, and render the active strategies
