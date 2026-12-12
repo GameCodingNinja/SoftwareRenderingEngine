@@ -23,13 +23,6 @@
   
   <objectList>
 
-    <object name="logo">
-      <visual>
-          <texture file="data/textures/run/logo.png"/>
-          <shader name="default"/>
-      </visual>
-    </object>
-
     <object name="cube">
       <visual>
         <texture file="data/textures/3d/cube.png"/>

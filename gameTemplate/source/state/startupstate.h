@@ -17,7 +17,6 @@
 // Standard lib dependencies
 #include <string>
 #include <thread>
-#include <atomic>
 
 // Forward declaration(s)
 class CUIProgressBar;
@@ -38,7 +37,7 @@ public:
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 
-    // Set the loading bar from the load thread's progress and update the strategies
+    // Set the loading bar from the files loaded so far and update the strategies
     void Update() override;
 
     // Transform the game objects
@@ -60,8 +59,8 @@ private:
     // The loading bar node's control in the _startup_ strategy. Not owned.
     CUIProgressBar * m_pLoadBar;
 
-    // Load steps the load thread has finished. The only value that crosses threads.
-    std::atomic<int> m_loadStep;
+    // The library's file load count when the load started
+    int m_loadCountStart;
 
     // Error messages caught on the load thread, rethrown on the main thread
     std::string m_errorTitle;

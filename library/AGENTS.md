@@ -108,6 +108,16 @@ deliberately differs from them.
   `settings.cfg`.
 - Sound volumes in scripts are 0 to 1 floats, as in the JavaScript engine.
 
+## Load Count
+
+- `NGenFunc::IncLoadCount()` counts each finished file load, as the
+  JavaScript engine's `broadcast_loadComplete()` does, and
+  `GetLoadCount()` reads it from any thread for a loading bar. XML opens go
+  through `NParseHelper::openFile()`, never `XMLNode::openFileHelper()`
+  directly, so they count; textures, OBJ meshes, sounds
+  (`NCodecFactory`), and `NGenFunc::FileToBuf()` (scripts) count where
+  they read the file. A new kind of file load must count too.
+
 ## GUI
 
 - The GUI is ported from the Vulkan engine (`library/gui`), with its menu and
@@ -128,7 +138,7 @@ deliberately differs from them.
   a sub control routes it on to its children.
 - Collision quads are in world coordinates, Y up. Hit tests convert window
   pixels with the menu camera: `toOrthoCoord(p) - camera.getPos()`.
-- `CMenuMgr` turns actions from `menu_action.list` into menu events, with the
+- `CMenuMgr` turns actions from `menu_action.lst` into menu events, with the
   action names resolved to `CActionMgr` IDs at load. Call its `handleEvent()`
   after `CActionMgr::handleEvent()`. Scroll repeat runs in `update()` from
   the frame time. Only the top menu of a tree, and menus still visible, are

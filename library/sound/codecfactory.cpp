@@ -77,6 +77,8 @@ SWavData NCodecFactory::load( const std::string & filePath )
     std::ifstream file( filePath, std::ios::binary );
     file.read( reinterpret_cast<char*>(header), sizeof(header) );
 
+    NGenFunc::IncLoadCount();
+
     switch( detectFormat( header ) )
     {
         case FORMAT_WAV:
@@ -109,6 +111,8 @@ CStreamData NCodecFactory::loadStreamData( const std::string & filePath )
         throw NExcept::CCriticalException( "Audio Load Error!",
             NGenFunc::FormatString( "Failed to open audio file (%s).\n\n%s\nLine: %d",
                 filePath, __FUNCTION__, __LINE__ ) );
+
+    NGenFunc::IncLoadCount();
 
     return std::make_shared<const std::vector<uint8_t>>(
         std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );

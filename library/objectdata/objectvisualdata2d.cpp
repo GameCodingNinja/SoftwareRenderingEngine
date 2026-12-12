@@ -368,7 +368,7 @@ void CObjectVisualData2D::loadMeshFile(
     const float additionalOffsetX = (size.w % 2 != 0) ? 0.5f : 0.f;
     const float additionalOffsetY = (size.h % 2 != 0) ? 0.5f : 0.f;
 
-    const XMLNode mainNode = XMLNode::openFileHelper( m_meshFile.c_str(), "mesh" );
+    const XMLNode mainNode = NParseHelper::openFile( m_meshFile.c_str(), "mesh" );
 
     const XMLNode vboNode = mainNode.getChildNode( "vbo" );
     const int vertCount = vboNode.nChildNode( "vert" );

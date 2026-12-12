@@ -25,6 +25,9 @@
 
 namespace NParseHelper
 {
+    // Open an XML file with XMLNode::openFileHelper() and count the load
+    XMLNode openFile( const char * filePath, const char * tag = nullptr );
+
     // Load the 2d vertex
     //CVertex LoadVertex2d( const XMLNode & node );
 

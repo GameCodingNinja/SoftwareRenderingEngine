@@ -24,9 +24,12 @@ there rather than in this file.
   `State_StartUpFadeIn` (250 ms black, 500 ms fade in); the thread starts
   when that script sends `ESE_FADE_IN_COMPLETE`.
   States set up members in the constructor and do their loading and manager
-  calls in `Init()`, which `CGame` calls right after creating the state. The
-  thread counts finished steps in a `std::atomic<int>` (`LOAD_STEPS`) and the
-  main thread sets the bar, whose control it finds once, from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
+  calls in `Init()`, which `CGame` calls right after creating the state. As in
+  the JavaScript engine, the bar counts files: each frame the main thread
+  sets it, through the control it finds once, to the library's file load
+  count (`NGenFunc::GetLoadCount()`) since the end of `Init()`, out of
+  `LOAD_FILE_COUNT`. The load logs the real count ("StartUp State load
+  complete!: N files"); update `LOAD_FILE_COUNT` when assets change. When the thread's `ESE_THREAD_LOAD_COMPLETE`
   (0x9003) event arrives, it loads the sounds and prepares the
   `State_FadeOut` script, as Vulkan does. When the script sends
   `ESE_FADE_OUT_COMPLETE`, `CGame::DoStateChange()` swaps to `CRunState`,
@@ -47,7 +50,7 @@ there rather than in this file.
   completes. A `prepareOnInit` script with `forceUpdate` runs on the load
   thread, so it must not play sounds or touch other main-thread state.
   `data/objects/2d/menu/` holds the menu list table, tree files, `.menu` and
-  `.ctrl` files, and `menu_action.list`. `main_menu.cfg` has one tree,
+  `.ctrl` files, and `menu_action.lst`. `main_menu.cfg` has one tree,
   `pause_tree`, with the pause, settings, key bindings, and confirmation
   menus. The `(menu)` script group holds `defs.as`, `uidefs.as`, `menu.as`,
   `confirmbtn.as`, and the settings and key binding control scripts.
@@ -71,14 +74,14 @@ there rather than in this file.
   loader that activates) builds `_startup_`. The `-run-` group's
   `run/run.loader`, loaded on the load thread by `CRunState::Load()`, builds
   `_run_` (the backgrounds, which need no template) and `_run3d_` (the lit
-  logo and cube from `run/run3d.strategy`, camera `3d`). A loader on the
+  cube from `run/run3d.strategy`, camera `3d`). A loader on the
   load thread must not
   use `activate="true"`, and the startup state must not activate, deactivate,
   or delete strategies while the thread runs, because the thread adds them
   to the strategy manager.
 - The `(run)` script group (`run.as`) holds the run state's sprite scripts.
-  The spin scripts `Suspend()` once first, so the update that activates
-  their nodes behind the pause menu doesn't turn them.
+  The cube's spin script `Suspend()`s once first, so the update that
+  activates its node behind the pause menu doesn't turn it.
 - Strategies compose engine-provided objects, sprites, nodes, and in-game UI
   controls into game constructs. They own instance behavior such as position,
   rotation, scale, and scripts; reusable mesh, texture, color, and shader

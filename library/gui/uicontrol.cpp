@@ -89,7 +89,7 @@ void CUIControl::loadFromXML( const XMLNode & xmlNode )
 
     // Load the .ctrl file's sprites
     if( !m_ctrlFile.empty() )
-        loadControlFromXML( XMLNode::openFileHelper( m_ctrlFile.c_str(), "UIControl" ) );
+        loadControlFromXML( NParseHelper::openFile( m_ctrlFile.c_str(), "UIControl" ) );
 
     // Set the default state
     if( xmlNode.isAttributeSet( "defaultState" ) )

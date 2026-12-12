@@ -8,6 +8,7 @@
 #include <sprite/spritesheet.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -24,7 +25,7 @@ void CSpriteSheet::load( const std::string & filePath )
 {
     m_filePath = filePath;
 
-    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "spriteSheet" );
+    const XMLNode xmlNode = NParseHelper::openFile( filePath.c_str(), "spriteSheet" );
 
     m_size.w = std::atoi( xmlNode.getAttribute( "width" ) );
     m_size.h = std::atoi( xmlNode.getAttribute( "height" ) );

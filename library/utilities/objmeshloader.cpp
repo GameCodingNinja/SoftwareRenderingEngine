@@ -28,6 +28,8 @@ void CObjMeshLoader::load( const std::string & filePath )
             NGenFunc::FormatString("Error loading OBJ file (%s).\n\n%s\nLine: %d",
                 filePath, __FUNCTION__, __LINE__));
 
+    NGenFunc::IncLoadCount();
+
     // Temp storage for raw OBJ data
     std::vector<CPoint<float>> positions;
     std::vector<CUV<float>> texCoords;

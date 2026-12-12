@@ -58,7 +58,7 @@ void CStrategyLoader::loadGroupLst( const std::vector<std::string> & groupVec )
 //
 void CStrategyLoader::load( const std::string & file )
 {
-    const XMLNode xmlNode = XMLNode::openFileHelper( file.c_str(), "loader" );
+    const XMLNode xmlNode = NParseHelper::openFile( file.c_str(), "loader" );
 
     for( int i = 0; i < xmlNode.nChildNode(); ++i )
     {

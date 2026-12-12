@@ -8,6 +8,7 @@
 #include <objectdata/objectdatamanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/xmlParser.h>
@@ -81,7 +82,7 @@ void CObjectDataMgr::LoadGroup( const std::string & group )
 void CObjectDataMgr::LoadFromXML( const std::string & group, const std::string & filePath )
 {
     // this open and parse the XML file:
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str() );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str() );
 
     // Get the root node name to determine the type
     if( std::strcmp( mainNode.getName(), "objectDataList2D" ) == 0 )

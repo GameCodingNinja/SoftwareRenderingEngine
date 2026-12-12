@@ -52,15 +52,17 @@
 // Standard lib dependencies
 #include <exception>
 
-// The number of steps AssetLoad() counts, which fill the loading bar
-constexpr int LOAD_STEPS = 7;
+// The number of files AssetLoad() loads, which fill the loading bar, as
+// the JavaScript engine's STARTUP_ASSET_COUNT does. The load logs the real
+// count when it's done; update this when it changes.
+constexpr int LOAD_FILE_COUNT = 139;
 
 //
 //  DESC: Constructer
 //
 CStartUpState::CStartUpState()
     : m_pLoadBar(nullptr),
-      m_loadStep(0),
+      m_loadCountStart(0),
       m_changeState(false),
       m_startupLoaded(false)
 {
@@ -109,12 +111,16 @@ void CStartUpState::Init()
             NGenFunc::FormatString( "The loading_bar node isn't a uiProgressBar (_startup_).\n\n%s\nLine: %d",
                 __FUNCTION__, __LINE__ ) );
 
-    m_pLoadBar->setProgressBarMaxValue( LOAD_STEPS );
+    m_pLoadBar->setProgressBarMaxValue( LOAD_FILE_COUNT );
     m_pLoadBar->setProgressBarValue( 0 );
 
     // No actions until the load thread has the key and mouse bindings.
     // CActionMgr::handleEvent() doesn't read the bindings while it's off.
     CActionMgr::Instance().enableAction( false );
+
+    // The loading bar counts the files loaded from here on. Nothing loads
+    // files between here and the load thread.
+    m_loadCountStart = NGenFunc::GetLoadCount();
 
     // Start the fade in. The load thread starts when it's done.
     m_scriptComponent.prepare( "(state)", "State_StartUpFadeIn" );
@@ -155,11 +161,9 @@ void CStartUpState::AssetLoad()
     {
         // Load the fonts first; menus and text need them
         CFontMgr::Instance().load( "data/textures/fonts/font.lst" );
-        ++m_loadStep;
 
         // Load the key and mouse bindings
         CActionMgr::Instance().loadFromFile( "data/settings/controllerMapping.cfg" );
-        ++m_loadStep;
 
 
         // Register the rest of the script bindings in dependency order.
@@ -179,28 +183,23 @@ void CStartUpState::AssetLoad()
         NScriptMenu::Register();
         NScriptMenuManager::Register();
         NScriptStrategy::Register();
-        ++m_loadStep;
 
         // Load the list tables
         CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );
         CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );
         CMenuMgr::Instance().LoadListTable( "data/objects/2d/menu/menuListTable.lst" );
-        ++m_loadStep;
 
         // Build the scripts before the objects whose script lists name them
         CScriptMgr::Instance().loadGroup( "(menu)" );
         CScriptMgr::Instance().loadGroup( "(run)" );
-        ++m_loadStep;
 
         // Load the run state assets
         CRunState::Load();
-        ++m_loadStep;
 
         // Load and init the menus. Init prepares the controls' scripts; none
         // run on the main thread until the load is done.
-        CMenuMgr::Instance().loadMenuAction( "data/objects/2d/menu/menu_action.list" );
+        CMenuMgr::Instance().loadMenuAction( "data/objects/2d/menu/menu_action.lst" );
         CMenuMgr::Instance().loadGroup( "(menu)" );
-        ++m_loadStep;
     }
     catch( NExcept::CCriticalException & ex )
     {
@@ -247,6 +246,10 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
         if( !m_errorMsg.empty() )
             throw NExcept::CCriticalException( m_errorTitle, m_errorMsg );
 
+        // The real file count, for LOAD_FILE_COUNT
+        NGenFunc::PostDebugMsg( NGenFunc::FormatString( "StartUp State load complete!: %d files",
+            NGenFunc::GetLoadCount() - m_loadCountStart ) );
+
         // Load the sound list table and initial sound groups.
         // The music group starts the title music through playOnLoad.
         CSoundMgr::Instance().LoadListTable( "data/sound/soundListTable.lst" );
@@ -269,15 +272,15 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
 
 
 //
-//  DESC: Set the loading bar from the load thread's progress and update
+//  DESC: Set the loading bar from the files loaded so far and update
 //        the strategies
 //
 void CStartUpState::Update()
 {
-    const int step = m_loadStep.load();
+    const int count = NGenFunc::GetLoadCount() - m_loadCountStart;
 
-    if( step != (int)m_pLoadBar->getProgressBarValue() )
-        m_pLoadBar->setProgressBarValue( step );
+    if( count != (int)m_pLoadBar->getProgressBarValue() )
+        m_pLoadBar->setProgressBarValue( count );
 
     CStrategyMgr::Instance().update();
 

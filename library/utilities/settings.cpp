@@ -8,6 +8,7 @@
 #include <utilities/settings.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/savefile.h>
 
 // Standard lib dependencies
@@ -56,7 +57,7 @@ CSettings::~CSettings()
 void CSettings::loadFromXML( const std::string & filePath )
 {
     // this open and parse the XML file:
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "settings" );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "settings" );
 
     if( !mainNode.isEmpty() )
     {

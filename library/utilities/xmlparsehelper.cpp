@@ -17,6 +17,16 @@
 namespace NParseHelper
 {
     //
+    //  DESC: Open an XML file with XMLNode::openFileHelper() and count the load
+    //
+    XMLNode openFile( const char * filePath, const char * tag )
+    {
+        const XMLNode xmlNode = XMLNode::openFileHelper( filePath, tag );
+        NGenFunc::IncLoadCount();
+        return xmlNode;
+    }
+
+    //
     //  DESC: Load the 2d vertex
     //  PARAM: node - passed in node
     //

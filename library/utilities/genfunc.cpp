@@ -22,6 +22,7 @@
 #include <iostream>
 #include <algorithm>
 #include <cstring>
+#include <atomic>
 
 // Game lib dependencies
 #include <utilities/smartpointers.h>
@@ -83,6 +84,26 @@ namespace NGenFunc
     }
 
 
+    // Files loaded so far. Load threads add to it; a loading bar reads it.
+    std::atomic<int> loadCount( 0 );
+
+    //
+    //  DESC: Count a finished file load
+    //
+    void IncLoadCount()
+    {
+        ++loadCount;
+    }
+
+    //
+    //  DESC: Get the number of files loaded so far
+    //
+    int GetLoadCount()
+    {
+        return loadCount.load();
+    }
+
+
     //
     //  DESC: Read in a file and return it as a buffer
     //
@@ -112,6 +133,8 @@ namespace NGenFunc
         // read the contents of the file in to the buffer
         fseek( scpFile.get(), 0, SEEK_SET );
         fread( spChar.get(), sizeInBytes-TERMINATOR_SIZE, 1, scpFile.get() );
+
+        IncLoadCount();
 
         return spChar;
 

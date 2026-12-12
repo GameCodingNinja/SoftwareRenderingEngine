@@ -8,6 +8,7 @@
 #include <managers/managerbase.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -35,7 +36,7 @@ CManagerBase::~CManagerBase()
 void CManagerBase::LoadListTable( const std::string & filePath )
 {
     // this open and parse the XML file:
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "listTable" );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "listTable" );
 
     for( int i = 0; i < mainNode.nChildNode(); ++i )
     {

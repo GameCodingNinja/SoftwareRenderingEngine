@@ -43,6 +43,11 @@ namespace NGenFunc
     // Calculate a CRC-16 (CRC-16/ARC) of a string
     uint16_t CalcCRC16( const std::string & str );
 
+    // Count a finished file load, as the JavaScript engine's
+    // broadcast_loadComplete() does, and read the count. Any thread.
+    void IncLoadCount();
+    int GetLoadCount();
+
     // Read in a file and return it as a buffer
     std::shared_ptr<char[]> FileToBuf( const std::string & file );
     std::shared_ptr<char[]> FileToBuf( const std::string & file, size_t & sizeInBytes );

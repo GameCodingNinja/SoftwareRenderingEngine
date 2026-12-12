@@ -60,7 +60,7 @@ void CMenu::load( const std::string & filePath )
 
     try
     {
-        const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "menu" );
+        const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "menu" );
         const std::string context = NGenFunc::FormatString( "menu \"%s\", %s", m_name, filePath );
 
         loadScriptFromXML( mainNode, m_group, context, SCRIPT_KEYS );

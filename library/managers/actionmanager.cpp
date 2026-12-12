@@ -9,6 +9,7 @@
 #include <managers/actionmanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -137,7 +138,7 @@ void CActionMgr::addKeyName( SDevice & device, const std::string & name, int key
 //
 void CActionMgr::loadFromFile( const std::string & filePath )
 {
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "controllerMapping" );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "controllerMapping" );
 
     const XMLNode keyboardNode = mainNode.getChildNode( "keyboardMapping" );
     loadBindings( keyboardNode.getChildNode( "playerHidden" ), &m_deviceAry[NDefs::KEYBOARD], false );

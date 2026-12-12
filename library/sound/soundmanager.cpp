@@ -9,6 +9,7 @@
 #include <sound/soundmanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <sound/mixengine.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
@@ -127,7 +128,7 @@ void CSoundMgr::loadGroup( const std::string & group )
 void CSoundMgr::load( const std::string & group, const std::string & filePath )
 {
     // Open and parse the XML file
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "soundList" );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "soundList" );
 
     // Create a new map inside of our map and get an iterator into it
     auto soundMapIter = m_soundMapMap.emplace( group, std::map<const std::string, CSound>() ).first;

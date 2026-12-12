@@ -58,6 +58,8 @@ const CTexture & CTextureMgr::load( const std::string & group, const std::string
             throw NExcept::CCriticalException("Texture Load Error!",
                     NGenFunc::FormatString("Unable to load texture (%s).\n\n%s\nLine: %d", filePath, __FUNCTION__, __LINE__));
 
+        NGenFunc::IncLoadCount();
+
         // Swap RGBA to BGRA for native pixel format
         int pixelCount = texture.m_size.w * texture.m_size.h;
         for( int i = 0; i < pixelCount; ++i )

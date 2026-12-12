@@ -9,6 +9,7 @@
 #include <gui/menumanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <gui/messagecracker.h>
 #include <gui/scrollparam.h>
 #include <managers/actionmanager.h>
@@ -63,7 +64,7 @@ CMenuMgr::~CMenuMgr()
 //
 void CMenuMgr::loadMenuAction( const std::string & filePath )
 {
-    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "menuActionList" );
+    const XMLNode xmlNode = NParseHelper::openFile( filePath.c_str(), "menuActionList" );
 
     const std::pair<const char *, int *> actionAry[] =
     {
@@ -149,7 +150,7 @@ void CMenuMgr::load( const std::string & group, const std::string & filePath )
 {
     SGroup & rGroup = m_groupMap[group];
 
-    const XMLNode xmlNode = XMLNode::openFileHelper( filePath.c_str(), "menuTreeList" );
+    const XMLNode xmlNode = NParseHelper::openFile( filePath.c_str(), "menuTreeList" );
 
     if( xmlNode.isAttributeSet( "defaultCamera" ) )
         m_pCamera = &CCameraMgr::Instance().get( xmlNode.getAttribute( "defaultCamera" ) );

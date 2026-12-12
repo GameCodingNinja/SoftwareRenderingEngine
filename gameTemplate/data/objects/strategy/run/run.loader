@@ -23,9 +23,8 @@
 
     </strategy>
 
-    <!-- 3D: the logo and cube spin from their scripts while the game runs -->
+    <!-- 3D: the cube spins from its script while the game runs -->
     <strategy name="_run3d_" defaultGroup="(3d)" camera="3d" lights="(default)">
-        <node name="logo"/>
         <node name="cube"/>
     </strategy>
 

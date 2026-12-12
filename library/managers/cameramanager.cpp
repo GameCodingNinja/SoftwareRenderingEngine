@@ -8,6 +8,7 @@
 #include <managers/cameramanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/xmlParser.h>
@@ -39,7 +40,7 @@ CCameraMgr::~CCameraMgr()
 void CCameraMgr::load( const std::string & filePath )
 {
     // Open and parse the XML file:
-    const XMLNode xmlNode = XMLNode::openFileHelper(filePath.c_str(), "cameraList");
+    const XMLNode xmlNode = NParseHelper::openFile(filePath.c_str(), "cameraList");
 
     if( !xmlNode.isEmpty() )
     {

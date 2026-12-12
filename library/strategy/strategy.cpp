@@ -48,7 +48,7 @@ CStrategy::~CStrategy()
 //
 void CStrategy::loadFromFile( const std::string & file )
 {
-    const XMLNode xmlNode = XMLNode::openFileHelper( file.c_str(), "strategy" );
+    const XMLNode xmlNode = NParseHelper::openFile( file.c_str(), "strategy" );
     const std::string context = NGenFunc::FormatString( "strategy %s, %s", m_name, file );
 
     NParseHelper::checkAttributes( xmlNode, {"defaultGroup", "defaultObjectName", "defaultId", "defaultCamera", "lights"}, context );

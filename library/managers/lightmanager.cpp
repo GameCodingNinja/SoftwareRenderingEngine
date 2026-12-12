@@ -62,7 +62,7 @@ void CLightMgr::LoadGroup( const std::string & group )
 //
 void CLightMgr::LoadFromXML( const std::string & group, const std::string & filePath )
 {
-    const XMLNode listNode = XMLNode::openFileHelper( filePath.c_str(), "lightList" );
+    const XMLNode listNode = NParseHelper::openFile( filePath.c_str(), "lightList" );
 
     if( listNode.isEmpty() )
         return;

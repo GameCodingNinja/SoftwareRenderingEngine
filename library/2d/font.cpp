@@ -8,6 +8,7 @@
 #include <2d/font.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <managers/texturemanager.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
@@ -26,7 +27,7 @@ void CFont::load( const std::string & group, const std::string & filePath )
 {
     m_filePath = filePath;
 
-    const XMLNode mainNode = XMLNode::openFileHelper( (filePath + ".fnt").c_str(), "font" );
+    const XMLNode mainNode = NParseHelper::openFile( (filePath + ".fnt").c_str(), "font" );
 
     // Padding is up,right,down,left
     const XMLNode infoNode = mainNode.getChildNode( "info" );

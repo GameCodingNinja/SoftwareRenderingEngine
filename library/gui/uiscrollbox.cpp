@@ -304,20 +304,25 @@ void CUIScrollBox::onTabRight( const CEvent & rEvent )
 //
 //  DESC: Handle the state change of this control, its slider, or a row.
 //        A row's change makes the box active and goes to that row; the
-//        other rows in view deactivate.
+//        other rows in view deactivate. As in Vulkan, the box restarts its
+//        active animation whenever a row becomes active, so it stays in
+//        sync with the row's.
 //
 void CUIScrollBox::onStateChange( const CEvent & rEvent )
 {
     int rowIndex = NUIDefs::NO_ACTIVE_CONTROL;
+    CUIControl * pCtrl = nullptr;
     for( int i = m_visStartPos; (i < m_visEndPos) && (rowIndex == NUIDefs::NO_ACTIVE_CONTROL); ++i )
     {
-        if( m_scrollControlVec[i]->findControl( rEvent.user.data1 ) != nullptr )
+        pCtrl = m_scrollControlVec[i]->findControl( rEvent.user.data1 );
+        if( pCtrl != nullptr )
             rowIndex = i;
     }
 
     if( rowIndex != NUIDefs::NO_ACTIVE_CONTROL )
     {
-        if( (static_cast<EControlState>(rEvent.user.code) == EControlState::ACTIVE) && !isActive() )
+        const EControlState state = static_cast<EControlState>(rEvent.user.code);
+        if( (state == EControlState::ACTIVE) && (pCtrl->getState() != state) )
         {
             setState( EControlState::ACTIVE, true );
             recycleContext();

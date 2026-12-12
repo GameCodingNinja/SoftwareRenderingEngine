@@ -8,6 +8,7 @@
 #include <managers/fontmanager.h>
 
 // Game lib dependencies
+#include <utilities/xmlparsehelper.h>
 #include <utilities/xmlParser.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
@@ -18,7 +19,7 @@
 //
 void CFontMgr::load( const std::string & filePath )
 {
-    const XMLNode mainNode = XMLNode::openFileHelper( filePath.c_str(), "fontList" );
+    const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "fontList" );
 
     m_group = mainNode.getChildNode( "listGroup" ).getAttribute( "name" );
 
