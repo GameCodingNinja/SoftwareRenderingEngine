@@ -186,9 +186,11 @@ deliberately differs from them.
 - `CCompositeNode::calcRadius()` follows JavaScript: a head's radius covers
   its own payload plus every child whose node data sets
   `useSizeForRadiusCalc` (default true, kept on `CNodeData`); a child at
-  offset x from the head with width w counts as `2|x| + w`, times the head's
-  scale. A node's id is its index in the `CNodeDataList`. The radius lives on
-  the `CCompositeNode`; `CNode` has none.
+  offset x from the head with width w counts as `2|x| + w`. Offsets and
+  widths are scaled by every ancestor's scale down from the head, so a
+  scaled middle node scales its children. A node's id is its index in the
+  `CNodeDataList`. The radius lives on the `CCompositeNode`; `CNode` has
+  none.
 - `CCompositeNode::render()` skips a hidden node and its children.
 - `CNodeData` takes the one `<object>`, `<sprite>`, `<uiMeter>`, or
   `<uiProgressBar>` element as the payload wherever it sits among the child
@@ -231,7 +233,9 @@ deliberately differs from them.
   called during its update, transform, or render pass are checked at once
   and applied after the pass, so a script can delete its own strategy.
   `clear()` frees everything at once and is not for use during a pass.
-  Only the main thread activates strategies.
+  Only the main thread activates, deactivates, or deletes strategies;
+  `CStrategyMgr` records the thread that first uses it and throws on any
+  other.
 - `CStrategyLoader : CManagerBase` (`strategy/strategyloader.h`) loads
   `.loader` files. Its list table maps a load group such as `-run-` to
   files; `loadGroup()` throws on an unknown group. Each `<strategy>` is

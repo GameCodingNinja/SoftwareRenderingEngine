@@ -20,6 +20,7 @@
 #include <vector>
 #include <map>
 #include <memory>
+#include <thread>
 
 class CStrategyMgr : public CManagerBase
 {
@@ -40,7 +41,7 @@ public:
     CStrategy & getStrategy( const std::string & name );
 
     // Activate, deactivate, or delete strategies. Activate throws on an
-    // unknown name.
+    // unknown name. All three throw off the main thread.
     CStrategy & activateStrategy( const std::string & name );
     void deactivateStrategy( const std::string & name );
     void deleteStrategy( const std::string & name );
@@ -97,6 +98,9 @@ private:
 
     // Changes requested during a pass
     std::vector<SChange> m_changeVec;
+
+    // The thread that may change the active strategies
+    std::thread::id m_mainThreadId;
 
     // Is a pass walking the active strategies?
     bool m_inPass;

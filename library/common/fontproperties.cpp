@@ -16,7 +16,7 @@
 #include <cstdlib>
 
 //
-//  DESC: Constructor. Throws if the font isn't loaded.
+//  DESC: Constructor
 //
 CFontProperties::CFontProperties(
     const std::string & fontName,

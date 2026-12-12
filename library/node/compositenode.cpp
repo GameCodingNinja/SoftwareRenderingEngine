@@ -125,7 +125,9 @@ float CCompositeNode::getRadius() const
 }
 
 //
-//  DESC: Add the children's sizes. x, y is this node's offset from the head node.
+//  DESC: Add the children's sizes. x, y is this node's scaled offset from the
+//        head node's center, and sx, sy is the product of the scales from the
+//        head down to this node, which scales its children.
 //
 void CCompositeNode::addChildSizes( const CNodeDataList & dataList, CSize<float> & size, float x, float y, float sx, float sy )
 {
@@ -133,17 +135,19 @@ void CCompositeNode::addChildSizes( const CNodeDataList & dataList, CSize<float>
     {
         CCompositeNode & rChild = static_cast<CCompositeNode &>(*child);
         const CPoint<float> & pos = rChild.getObject()->getPos();
-        const float childX = x + pos.x;
-        const float childY = y + pos.y;
+        const CPoint<float> & scale = rChild.getObject()->getScale();
+        const float childX = x + (pos.x * sx);
+        const float childY = y + (pos.y * sy);
 
         rChild.growSize( dataList, size, childX, childY, sx, sy );
-        rChild.addChildSizes( dataList, size, childX, childY, sx, sy );
+        rChild.addChildSizes( dataList, size, childX, childY, sx * scale.x, sy * scale.y );
     }
 }
 
 //
 //  DESC: Grow the size to hold this node's payload, placed x, y from the
-//        head node's center and scaled by sx, sy (the head's scale)
+//        head node's center. sx, sy is the product of its parents' scales;
+//        the payload's size already includes its own scale.
 //
 void CCompositeNode::growSize( const CNodeDataList & dataList, CSize<float> & size, float x, float y, float sx, float sy )
 {
@@ -164,8 +168,8 @@ void CCompositeNode::growSize( const CNodeDataList & dataList, CSize<float> & si
         }
 
         // The payload reaches |x| + w/2 from the center, so the size that holds it is 2|x| + w
-        const float w = (objSize.w + (2.f * std::fabs( x ))) * sx;
-        const float h = (objSize.h + (2.f * std::fabs( y ))) * sy;
+        const float w = (objSize.w * sx) + (2.f * std::fabs( x ));
+        const float h = (objSize.h * sy) + (2.f * std::fabs( y ));
 
         if( w > size.w )
             size.w = w;

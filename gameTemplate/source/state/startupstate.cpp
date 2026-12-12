@@ -87,8 +87,15 @@ void CStartUpState::Init()
     // bar. Its nodes have no fonts or scripts, so they need no script engine.
     CStrategyLoader::Instance().load( "data/objects/strategy/state/startup.loader" );
 
-    m_pLoadBar = static_cast<CUIProgressBar *>(
+    // The loading_bar node must hold a progress bar control
+    m_pLoadBar = dynamic_cast<CUIProgressBar *>(
         CStrategyMgr::Instance().getStrategy( "_startup_" ).getNode( "loading_bar" )->getControl() );
+
+    if( m_pLoadBar == nullptr )
+        throw NExcept::CCriticalException( "Startup Error!",
+            NGenFunc::FormatString( "The loading_bar node isn't a uiProgressBar (_startup_).\n\n%s\nLine: %d",
+                __FUNCTION__, __LINE__ ) );
+
     m_pLoadBar->setProgressBarMaxValue( LOAD_STEPS );
     m_pLoadBar->setProgressBarValue( 0 );
 

@@ -13,11 +13,15 @@
 
 // Standard lib dependencies
 #include <algorithm>
+#include <thread>
 
 //
 //  DESC: Constructor
+//  NOTE: The game first uses the manager on the main thread, so that's the
+//        thread recorded here.
 //
 CStrategyMgr::CStrategyMgr() :
+    m_mainThreadId(std::this_thread::get_id()),
     m_inPass(false)
 {
 }
@@ -136,12 +140,19 @@ void CStrategyMgr::clear()
 }
 
 //
-//  DESC: Apply a change now, or queue it during a pass
+//  DESC: Apply a change now, or queue it during a pass. Only the main thread
+//        changes the active strategies, because it walks them every frame.
 //
 void CStrategyMgr::change( EChange change, const std::string & name )
 {
-    if( m_inPass )
+    if( std::this_thread::get_id() != m_mainThreadId )
+        throw NExcept::CCriticalException( "Strategy Manager Error!",
+            NGenFunc::FormatString( "Only the main thread can activate, deactivate, or delete a strategy (%s).\n\n%s\nLine: %d",
+                name, __FUNCTION__, __LINE__ ) );
+
+    else if( m_inPass )
         m_changeVec.push_back( {change, name} );
+
     else
         apply( change, name );
 }
