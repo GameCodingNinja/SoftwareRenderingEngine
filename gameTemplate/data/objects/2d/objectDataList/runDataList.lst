@@ -35,13 +35,6 @@
       </visual>
     </object>
 
-    <object name="enemy">
-      <visual>
-        <texture file="data/textures/run/enemy01a.png"/>
-        <shader name="alphaBlend"/>
-      </visual>
-    </object>
-
   </objectList>
 
 </objectDataList2D>

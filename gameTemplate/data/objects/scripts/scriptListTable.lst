@@ -15,4 +15,9 @@
         <file path="data/objects/scripts/keybindbtn.as"/>
     </groupList>
 
+    <!-- Run state sprite scripts -->
+    <groupList groupName="(run)">
+        <file path="data/objects/scripts/run.as"/>
+    </groupList>
+
 </listTable>

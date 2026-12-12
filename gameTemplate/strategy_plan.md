@@ -468,6 +468,17 @@ drains and the meter counts, the 3D objects are lit the same way, the
 pause menu still pauses the strategy, and frame time is no worse with the
 menu open or closed.
 
+**Result:** the startup screen is pixel-identical to the old one and the
+bar fills; the run state matches the old one except for the new health bar
+sample and the animated pause menu button. With the menu closed the bar
+drains, the meter counts, and the lit logo and cube spin; with it open
+nothing in the strategies changes. Frame time (fps from the title, six
+readings each): menu open about 404 before and 419 after, menu closed about
+474 before and 497 after. Following the constructor rule, the loading that
+this phase puts in the states' constructors lives in their `Init()`. The
+health bar tree's head is an object node, so its enemy sprite, bar, and
+meter don't inherit a sprite's scale.
+
 **Stop: Howard reviews the template.**
 
 ## Phase 6: Cleanup and documentation
@@ -477,6 +488,18 @@ menu open or closed.
   z sort, and anything else deferred by the answers).
 - Run the node stress test the roadmap has never run (500+ nodes, deep and
   wide trees) under AddressSanitizer, and record frame times.
+
+**Result:** the strategy notes in `library/AGENTS.md` have their own
+Strategy section, and the roadmap lists strategies as done with the
+deferred work. The stress test adds two wide trees (a head and 255
+children each) and 500 single-sprite heads to the run state, and a script
+destroys and creates 10 heads every frame. Release fps, six to eight
+readings each: menu open 290 to 320, menu closed 310 to 360, against about
+419 and 497 for the run state alone. Head counts stayed at 503 over 27,170
+creates and 26,670 destroys. Deep trees were dropped from the test, since
+games won't nest children that deep; a tree holds at most 256 nodes.
+The health bar sample from phase 5 (the ship, its bar, and its meter) is
+removed, so the run state shows the backgrounds, the 3D logo, and the cube.
 
 **Stop: Howard reviews the final state.**
 

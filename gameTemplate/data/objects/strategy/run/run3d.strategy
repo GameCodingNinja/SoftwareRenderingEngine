@@ -1,0 +1,23 @@
+<strategy defaultGroup="(3d)">
+
+    <node name="logo">
+        <sprite objectName="logo">
+            <position x="-1.5" y="0" z="-6"/>
+            <scale x="2" y="2" z="2"/>
+            <scriptList>
+                <script spin="Logo_Spin" group="(run)" prepareOnInit="true"/>
+            </scriptList>
+        </sprite>
+    </node>
+
+    <node name="cube">
+        <sprite objectName="cube">
+            <position x="1.4" y="0" z="-6"/>
+            <scale x="0.8" y="0.8" z="0.8"/>
+            <scriptList>
+                <script spin="Cube_Spin" group="(run)" prepareOnInit="true"/>
+            </scriptList>
+        </sprite>
+    </node>
+
+</strategy>

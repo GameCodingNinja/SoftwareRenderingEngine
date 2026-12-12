@@ -155,7 +155,7 @@ deliberately differs from them.
   `DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END )`, which carries no
   menu, so it ends the transition of every tree's top menu.
 
-## Node and Strategy Architecture
+## Node Architecture
 
 - `CNode` is a generic tree with only what a node needs: parent, children
   (`getChildren()`, a span), CRC name, ids, and one payload. It owns its
@@ -200,9 +200,13 @@ deliberately differs from them.
 - Children live in a lazily allocated `SBranch` created when a node gets its
   first child, so leaf nodes carry no branch overhead. `m_parent` stays on
   every node.
-- The node system is used by the strategy layer. Strategy combines objects,
-  sprites, and in-game UI controls and defines instance/render behavior such as
-  position, rotation, scale, and scripts.
+
+## Strategy
+
+- Strategies are why nodes exist: a strategy groups CObjects, CSprites, and
+  in-game UI controls into node trees defined in XML, so games describe
+  their sprites in data instead of hand coding them. It owns instance
+  behavior such as position, rotation, scale, and scripts.
 - `CStrategy : CObject` (`strategy/strategy.h`) owns its head nodes as
   `unique_ptr<CCompositeNode>`. Its own transform is the parent of every
   head, so move the strategy to move them all. `loadFromFile()` reads
@@ -246,6 +250,11 @@ deliberately differs from them.
   colors, and shaders. Keep this separate from strategy instance behavior.
 - `UI_CONTROL` is for controls attached to in-game sprites, such as ship health
   bars. It is not the menu system.
+- Stress test (release, 22 render threads, 1600x900): two 256-node wide
+  trees plus 500 single-sprite heads, with 10 heads destroyed and 10
+  created every frame, run at about 340 fps with the menu closed, against
+  about 500 for the run state alone. Head counts stay flat over 27,000
+  creates and destroys, and AddressSanitizer finds no errors.
 
 ## Build and Language
 

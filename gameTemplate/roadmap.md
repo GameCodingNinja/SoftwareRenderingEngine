@@ -8,13 +8,12 @@
 - **Game save file:** `data/saves/save.xml` holds the window size, full
   screen, stick dead zone, and key bindings. `settings.cfg` is never
   written.
-
-## Next
-
-1. **Strategy system:** owns and wires node trees (there is no `CNodeMgr`),
-   propagates lights and cameras, and runs instance behavior and scripts,
-   modeled on the WebGL/Vulkan `.strategy` design. Node XML goes in
-   `data/objects/strategy/`.
+- **Strategy system:** `CStrategy`, `CStrategyMgr`, and `CStrategyLoader`
+  own the node trees, give them cameras and lights, and run their scripts.
+  The startup screen and run state are strategies defined in
+  `data/objects/strategy/`. A stress test of
+  1,000+ nodes with heads created and destroyed every frame runs clean
+  under AddressSanitizer.
 
 ## Deferred until needed
 
@@ -24,10 +23,12 @@
 - Stencil masking in 3D. The stencil buffer works for 2D draws only.
 - Node physics (Box2D, as in the other engines), reparenting or removing
   children, swapping payloads, and render order beyond insertion order.
-- The node stress test (50+ nodes) has never been run.
+- Strategy AI, z sorting, an object pool for created heads, and counted
+  script handles for nodes and strategies.
 
 ## Related Amp threads
 
+- Strategy system (phases 1–6): https://ampcode.com/threads/T-01a2658a-f58a-72f0-b59c-43576b8244c4
 - Node system: https://ampcode.com/threads/T-019e7ea2-2534-7510-85cb-c3981e089fca
 - Sound system (original): https://ampcode.com/threads/T-019e7968-91d3-7414-abbc-4efd2dfa272b
 - Sound system (JavaScript features, phases 1–7): https://ampcode.com/threads/T-01a256d5-1317-714e-b72d-03f723d71563

@@ -10,11 +10,14 @@
 
 // Game lib dependencies
 #include <objectdata/objectdatamanager.h>
-#include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
 #include <managers/fontmanager.h>
 #include <managers/actionmanager.h>
 #include <gui/menumanager.h>
+#include <gui/uiprogressbar.h>
+#include <strategy/strategymanager.h>
+#include <strategy/strategyloader.h>
+#include <node/compositenode.h>
 #include <sound/soundmanager.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
@@ -35,7 +38,6 @@
 #include <script/scriptstrategy.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
-#include <utilities/xmlParser.h>
 
 // Game dependencies
 #include "runstate.h"
@@ -58,7 +60,7 @@ constexpr int LOAD_STEPS = 7;
 //  DESC: Constructer
 //
 CStartUpState::CStartUpState()
-    : m_orthoCam( CCameraMgr::Instance().getDefault() ),
+    : m_pLoadBar(nullptr),
       m_loadStep(0),
       m_changeState(false),
       m_startupLoaded(false)
@@ -77,14 +79,18 @@ void CStartUpState::Init()
     CObjectDataMgr::Instance().LoadGroup( "(startup)" );
     m_startupLoaded = true;
 
-    m_upLogo = std::make_unique<CSprite>( CObjectDataMgr::Instance().getData( "(startup)", "logo" ) );
+    // The strategy and loader list tables. The load thread only reads them.
+    CStrategyMgr::Instance().LoadListTable( "data/objects/strategy/strategyListTable.lst" );
+    CStrategyLoader::Instance().LoadListTable( "data/objects/strategy/loaderListTable.lst" );
 
-    // The loading bar is part of the startup screen. It has no fonts or
-    // scripts, so it needs no init (the script engine isn't up yet).
-    m_upLoadBar = std::make_unique<CUIProgressBar>( "(startup)" );
-    m_upLoadBar->loadFromXML( XMLNode::openFileHelper( "data/objects/2d/startup/loadingbar.xml", "control" ) );
-    m_upLoadBar->setProgressBarMaxValue( LOAD_STEPS );
-    m_upLoadBar->setProgressBarValue( 0 );
+    // The startup screen is the _startup_ strategy: the logo and the loading
+    // bar. Its nodes have no fonts or scripts, so they need no script engine.
+    CStrategyLoader::Instance().load( "data/objects/strategy/state/startup.loader" );
+
+    m_pLoadBar = static_cast<CUIProgressBar *>(
+        CStrategyMgr::Instance().getStrategy( "_startup_" ).getNode( "loading_bar" )->getControl() );
+    m_pLoadBar->setProgressBarMaxValue( LOAD_STEPS );
+    m_pLoadBar->setProgressBarValue( 0 );
 
     // No actions until the load thread has the key and mouse bindings.
     // CActionMgr::handleEvent() doesn't read the bindings while it's off.
@@ -105,10 +111,9 @@ CStartUpState::~CStartUpState()
     if( m_loadThread.joinable() )
         m_loadThread.join();
 
-    // Free the startup screen assets. The sprites go before their data.
-    // Init() may have stopped before loading them.
-    m_upLogo.reset();
-    m_upLoadBar.reset();
+    // Free the startup screen. Its sprites go before their data. Init() may
+    // have stopped before loading them.
+    CStrategyMgr::Instance().deleteStrategy( "_startup_" );
     if( m_startupLoaded )
         CObjectDataMgr::Instance().FreeGroup( "(startup)" );
 
@@ -166,6 +171,7 @@ void CStartUpState::AssetLoad()
 
         // Build the scripts before the objects whose script lists name them
         CScriptMgr::Instance().loadGroup( "(menu)" );
+        CScriptMgr::Instance().loadGroup( "(run)" );
         ++m_loadStep;
 
         // Load the run state assets
@@ -232,14 +238,17 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
 
 
 //
-//  DESC: Set the loading bar from the load thread's progress
+//  DESC: Set the loading bar from the load thread's progress and update
+//        the strategies
 //
 void CStartUpState::Update()
 {
     const int step = m_loadStep.load();
 
-    if( step != (int)m_upLoadBar->getProgressBarValue() )
-        m_upLoadBar->setProgressBarValue( step );
+    if( step != (int)m_pLoadBar->getProgressBarValue() )
+        m_pLoadBar->setProgressBarValue( step );
+
+    CStrategyMgr::Instance().update();
 
 }   // Update
 
@@ -249,8 +258,7 @@ void CStartUpState::Update()
 //
 void CStartUpState::Transform()
 {
-    m_upLogo->transform();
-    m_upLoadBar->transform();
+    CStrategyMgr::Instance().transform();
 
 }	// Transform
 
@@ -260,8 +268,7 @@ void CStartUpState::Transform()
 //
 void CStartUpState::render()
 {
-    m_upLogo->render( m_orthoCam );
-    m_upLoadBar->render( m_orthoCam );
+    CStrategyMgr::Instance().render();
 
 }	// Render
 

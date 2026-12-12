@@ -11,16 +11,11 @@
 // Physical component dependency
 #include "igamestate.h"
 
-// Game lib dependencies
-#include <sprite/sprite.h>
-#include <common/camera.h>
-
-
 class CRunState : public iGameState
 {
 public:
 
-    // Load the run state assets. Called from the startup state.
+    // Load the run state assets. Called from the startup state's load thread.
     static void Load();
 
     // Constructor
@@ -29,35 +24,20 @@ public:
     // Destructor
     virtual ~CRunState(){};
 
-    // Set the lights and open the pause menu
+    // Activate the strategies and open the pause menu
     void Init() override;
 
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 
     // Transform the game objects
-    void Transform();
+    void Transform() override;
 
     // Update objects that require them
-    void Update();
+    void Update() override;
 
     // 2D/3D Render of game content
-    void render();
-
-private:
-
-    // Run state sprites
-    CSprite m_background;
-    CSprite m_background2;
-    CSprite m_background3;
-    CSprite m_enemy;
-    CSprite m_logo;
-    CSprite m_cube;
-
-    // Cameras (references to managed cameras so projection rebuilds propagate)
-    CCamera & m_orthoCam;
-    CCamera & m_perspCam;
+    void render() override;
 };
 
 #endif  // __run_state_h__
-

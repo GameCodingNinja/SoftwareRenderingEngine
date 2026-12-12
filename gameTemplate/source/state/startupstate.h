@@ -11,16 +11,13 @@
 // Physical component dependency
 #include "igamestate.h"
 
-// Game lib dependencies
-#include <sprite/sprite.h>
-#include <gui/uiprogressbar.h>
-#include <common/camera.h>
-
 // Standard lib dependencies
-#include <memory>
 #include <string>
 #include <thread>
 #include <atomic>
+
+// Forward declaration(s)
+class CUIProgressBar;
 
 class CStartUpState : public iGameState
 {
@@ -38,7 +35,7 @@ public:
     // Handle events
     void HandleEvent( const CEvent & rEvent ) override;
 
-    // Set the loading bar from the load thread's progress
+    // Set the loading bar from the load thread's progress and update the strategies
     void Update() override;
 
     // Transform the game objects
@@ -57,14 +54,8 @@ private:
 
 private:
 
-    // Startup screen logo. Created after the startup group loads.
-    std::unique_ptr<CSprite> m_upLogo;
-
-    // Camera (reference to a managed camera so projection rebuilds propagate)
-    CCamera & m_orthoCam;
-
-    // Loading bar under the logo
-    std::unique_ptr<CUIProgressBar> m_upLoadBar;
+    // The loading bar node's control in the _startup_ strategy. Not owned.
+    CUIProgressBar * m_pLoadBar;
 
     // Load steps the load thread has finished. The only value that crosses threads.
     std::atomic<int> m_loadStep;

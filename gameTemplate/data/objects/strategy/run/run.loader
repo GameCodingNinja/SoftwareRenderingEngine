@@ -1,0 +1,32 @@
+<loader>
+
+    <!-- Loaded on the load thread, so neither strategy activates here.
+         CRunState::Init() activates them on the main thread. -->
+
+    <!-- 2D: the backgrounds need no template; the loader names their object data -->
+    <strategy name="_run_" defaultGroup="(run)">
+
+        <node name="background">
+            <sprite>
+                <position x="-50" y="0"/>
+                <rotation x="180"/>
+            </sprite>
+        </node>
+
+        <node name="background2">
+            <sprite><position x="300" y="300"/></sprite>
+        </node>
+
+        <node name="background2">
+            <sprite><position x="300" y="-300"/></sprite>
+        </node>
+
+    </strategy>
+
+    <!-- 3D: the logo and cube spin from their scripts while the game runs -->
+    <strategy name="_run3d_" defaultGroup="(3d)" camera="3d" lights="(default)">
+        <node name="logo"/>
+        <node name="cube"/>
+    </strategy>
+
+</loader>

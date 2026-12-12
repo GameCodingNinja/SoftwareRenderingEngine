@@ -14,19 +14,20 @@ there rather than in this file.
 ## Architecture
 - **`source/game/`** — Main game loop, entry point (`main.cpp`), game class, and soft shader header.
 - **`source/state/`** — Two states, like the JavaScript `gameTemplateSimple`:
-  `CStartUpState` loads the `(startup)` group and draws its logo and loading
-  bar, then loads the fonts, bindings, scripts, the other list tables, the
+  `CStartUpState` loads the `(startup)` group and the `_startup_` strategy
+  (its logo and loading bar), then loads the fonts, bindings, scripts, the other list tables, the
   run state's assets (`CRunState::Load()`) and the menus on a thread while
   the game loop keeps drawing. Its `Init()` loads only the startup screen
   before starting the thread, so the logo shows before any other loading.
   States set up members in the constructor and do their loading and manager
-  calls in `Init()`, which `CGame` calls right after creating the state. The thread counts finished
-  steps in a `std::atomic<int>` (`LOAD_STEPS`) and the main thread sets the
-  bar from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
+  calls in `Init()`, which `CGame` calls right after creating the state. The
+  thread counts finished steps in a `std::atomic<int>` (`LOAD_STEPS`) and the
+  main thread sets the bar, whose control it finds once, from it each frame. When the thread's `ESE_THREAD_LOAD_COMPLETE`
   (0x9003) event arrives, it loads the sounds and `CGame::DoStateChange()`
   swaps to `CRunState`, which runs for the rest of the session. That is the
   only state change. `iGameState` is the base; there is no CommonState. Add
-  run state assets to `CRunState::Load()` and its content to `CRunState`.
+  run state assets to `CRunState::Load()` and its sprites to its strategies
+  in XML, not to `CRunState`.
 - The load thread must only load what the main thread doesn't read while it
   runs: object data, textures, and lights. Sound loads on the main thread
   because `CSoundMgr::update()` walks the sound groups every frame. Errors on
@@ -43,14 +44,31 @@ there rather than in this file.
   The key binding scroll box rows must match the `playerVisible` actions in
   `controllerMapping.cfg`. Player choices go in the save file
   `data/saves/save.xml`, never in `settings.cfg`.
-- `CRunState` starts paused behind the pause menu: it activates `pause_tree`
-  and transitions it in. Its gameplay updates stop while
-  `CMenuMgr::isActive()` and start when the last menu closes. It reopens the
+- `CRunState` starts paused behind the pause menu: its `Init()` activates
+  `_run_` and `_run3d_`, runs one strategy update so their nodes show behind
+  the menu, then activates `pause_tree` and transitions it in. Its strategy
+  updates stop while `CMenuMgr::isActive()` and start when the last menu
+  closes; transform and render always run, strategies before menus. It reopens the
   pause menu on `EVENT_WINDOW_FOCUS_LOST`. It forwards events to `CMenuMgr`
   and renders the menus last.
 - **`data/`** — Runtime assets: `objects/`, `settings/`, `textures/`.
 
 ## Strategy and Menu Usage
+- The game's sprites are defined in XML under `data/objects/strategy/`.
+  `strategyListTable.lst` maps a strategy to its `.strategy` templates and
+  `loaderListTable.lst` maps a load group to `.loader` files.
+  `state/startup.loader` (loaded by file on the main thread, and the only
+  loader that activates) builds `_startup_`. The `-run-` group's
+  `run/run.loader`, loaded on the load thread by `CRunState::Load()`, builds
+  `_run_` (the backgrounds, which need no template) and `_run3d_` (the lit
+  logo and cube from `run/run3d.strategy`, camera `3d`). A loader on the
+  load thread must not
+  use `activate="true"`, and the startup state must not activate, deactivate,
+  or delete strategies while the thread runs, because the thread adds them
+  to the strategy manager.
+- The `(run)` script group (`run.as`) holds the run state's sprite scripts.
+  The spin scripts `Suspend()` once first, so the update that activates
+  their nodes behind the pause menu doesn't turn them.
 - Strategies compose engine-provided objects, sprites, nodes, and in-game UI
   controls into game constructs. They own instance behavior such as position,
   rotation, scale, and scripts; reusable mesh, texture, color, and shader

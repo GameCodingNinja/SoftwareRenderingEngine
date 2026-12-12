@@ -9,16 +9,16 @@
 #include "runstate.h"
 
 // Game lib dependencies
-#include <objectdata/objectdata2d.h>
 #include <objectdata/objectdatamanager.h>
-#include <utilities/highresolutiontimer.h>
-#include <managers/cameramanager.h>
 #include <managers/lightmanager.h>
+#include <strategy/strategymanager.h>
+#include <strategy/strategyloader.h>
 #include <gui/menumanager.h>
 
 //
-//  DESC: Load the run state assets. Called from the startup state
-//        after the list tables are loaded.
+//  DESC: Load the run state assets. Called from the startup state's
+//        load thread after the list tables and the scripts are loaded.
+//  NOTE: The strategies load here but only the main thread activates them.
 //
 void CRunState::Load()
 {
@@ -29,6 +29,9 @@ void CRunState::Load()
 
     CLightMgr::Instance().LoadGroup( "(default)" );
 
+    // Create the _run_ and _run3d_ strategies and their nodes
+    CStrategyLoader::Instance().loadGroup( "-run-" );
+
 }   // Load
 
 
@@ -36,42 +39,21 @@ void CRunState::Load()
 //  DESC: Constructer
 //
 CRunState::CRunState()
-    : m_background( CObjectDataMgr::Instance().getData( "(run)", "background" ) ),
-      m_background2( CObjectDataMgr::Instance().getData( "(run)", "background2" ) ),
-      m_background3( CObjectDataMgr::Instance().getData( "(run)", "background2" ) ),
-      m_enemy( CObjectDataMgr::Instance().getData( "(run)", "enemy" ) ),
-      m_logo( CObjectDataMgr::Instance().getData( "(3d)", "logo" ) ),
-      m_cube( CObjectDataMgr::Instance().getData( "(3d)", "cube" ) ),
-      m_orthoCam( CCameraMgr::Instance().getDefault() ),
-      m_perspCam( CCameraMgr::Instance().get("3d") )
 {
-    //m_background.setRot( CPoint<float>(0,0,65) );
-    //m_background.setPos( CPoint<float>(0,-400,0) );
-    //m_background.setPos( CPoint<float>(-400,0,0) );
-    //m_background.setScale( CPoint<float>(.5,.5,0) );
-
-    m_background.setPos( CPoint<float>( -50,0,0) );
-    m_background2.setPos( CPoint<float>( 300,300,0) );
-    m_background3.setPos( CPoint<float>( 300,-300,0) );
-    m_enemy.setPos( CPoint<float>( -200,0,0) );
-    m_logo.setPos( CPoint<float>( -1.5, 0, -6) );
-    m_logo.setScale( CPoint<float>(2, 2, 2) );
-    m_cube.setPos( CPoint<float>( 1.4, 0, -6) );
-    m_cube.setScale( CPoint<float>(.8, .8, .8) );
-
-    m_background.setRot( CPoint<float>(180,0,0) );
-
 }	// Constructer
 
 
 //
-//  DESC: Set the lights and open the pause menu
+//  DESC: Activate the strategies and open the pause menu
 //
 void CRunState::Init()
 {
-    const auto & lights = CLightMgr::Instance().get("(default)");
-    m_logo.setLights(lights);
-    m_cube.setLights(lights);
+    // The 2D strategy draws first, then the 3D one
+    CStrategyMgr::Instance().activateStrategyLst( {"_run_", "_run3d_"} );
+
+    // One update moves the new nodes into the active lists, so they show
+    // behind the pause menu while the strategy updates are paused
+    CStrategyMgr::Instance().update();
 
     // Start paused behind the pause menu. The gameplay starts when it closes.
     CMenuMgr::Instance().activateTree( "pause_tree" );
@@ -104,13 +86,7 @@ void CRunState::Update()
 
     // The gameplay stops while a menu is up
     if( !CMenuMgr::Instance().isActive() )
-    {
-        const float elapsed = CHighResTimer::Instance().GetElapsedTime();
-        //m_background.incRot( CPoint<float>(0,0,0.2f * elapsed) );
-
-        m_logo.incRot( CPoint<float>(0, 0.1f * elapsed, 0) );
-        m_cube.incRot( CPoint<float>(0.1f * elapsed, 0.1f * elapsed, 0.1f * elapsed) );
-    }
+        CStrategyMgr::Instance().update();
 
 }	// Update
 
@@ -120,13 +96,7 @@ void CRunState::Update()
 //
 void CRunState::Transform()
 {
-    m_background.transform();
-    m_background2.transform();
-    m_background3.transform();
-    m_enemy.transform();
-    m_logo.transform();
-    m_cube.transform();
-
+    CStrategyMgr::Instance().transform();
     CMenuMgr::Instance().transform();
 
 }	// Transform
@@ -137,16 +107,9 @@ void CRunState::Transform()
 //
 void CRunState::render()
 {
-    m_background.render( m_orthoCam );
-    m_background2.render( m_orthoCam );
-    m_background3.render( m_orthoCam );
-    //m_enemy.render( m_orthoCam );
-
-    m_logo.render( m_perspCam );
-    m_cube.render( m_perspCam );
+    CStrategyMgr::Instance().render();
 
     // The menus draw on top
     CMenuMgr::Instance().render();
 
 }	// Render
-
