@@ -13,6 +13,8 @@
 #include <system/gamepadmanager.h>
 
 // Game lib dependencies
+#include <system/gamepadmapping.h>
+
 #include <utilities/genfunc.h>
 
 // Standard lib dependencies
@@ -22,6 +24,10 @@
 #include <filesystem>
 #include <climits>
 #include <cstring>
+#include <strings.h>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
 #include <cctype>
 
 // Linux dependencies
@@ -38,9 +44,9 @@ namespace
 
     const int USB_VENDOR_SONY = 0x054c;
 
-    // SDL joystick axis range
-    const int AXIS_MIN = -32768;
-    const int AXIS_MAX = 32767;
+    // The pad Steam Input creates for the pads it handles
+    const int USB_VENDOR_VALVE = 0x28de;
+    const int USB_PRODUCT_STEAM_VIRTUAL_GAMEPAD = 0x11ff;
 
     // Hats, as pairs of absolute axes from ABS_HAT0X
     const int HAT_COUNT = 4;
@@ -60,43 +66,6 @@ namespace
         return name.starts_with( "event" );
     }
 
-    // An SDL joystick GUID
-    using TGuid = std::array<uint8_t, 16>;
-
-    // A Linux line of the mapping database
-    struct SDbEntry
-    {
-        TGuid guid = {};
-        int crc = -1;           // -1 when the line has no crc field
-        std::string name;
-        std::string bindings;   // The fields after the name
-    };
-
-    // What a binding reads
-    enum EInput : uint8_t
-    {
-        INPUT_BUTTON,
-        INPUT_AXIS,
-        INPUT_HAT
-    };
-
-    // A binding from a joystick button, axis, or hat to a gamepad button or axis.
-    // Axis ranges follow SDL: a half axis binding acts only inside its half.
-    struct SBind
-    {
-        EInput input = INPUT_BUTTON;
-        int index = 0;
-        int hatMask = 0;
-        int inMin = AXIS_MIN;
-        int inMax = AXIS_MAX;
-
-        bool toAxis = false;
-        EGamepadAxis axis = GAMEPAD_AXIS_MAX;
-        EGamepadButton button = GAMEPAD_BUTTON_MAX;
-        int outMin = AXIS_MIN;
-        int outMax = AXIS_MAX;
-    };
-
     // An open gamepad node, in the same order as the manager's pads
     struct SDevice
     {
@@ -110,12 +79,10 @@ namespace
         std::array<int, ABS_CNT> absMin = {};
         std::array<int, ABS_CNT> absMax = {};
 
-        // Joystick state
-        std::vector<bool> buttonDown;
-        std::vector<int> axisValue;
-        std::vector<std::array<int, 2>> hatValue;
+        // Each digital hat's x and y: -1, 0, or 1
+        std::vector<std::array<int, 2>> hatXY;
 
-        std::vector<SBind> bindVec;
+        NGamepadMapping::SJoystick joystick;
 
         SDevice()
         {
@@ -124,334 +91,94 @@ namespace
         }
     };
 
-    // Gamepad button and axis names in the mapping database
-    struct STargetName
-    {
-        const char * pName;
-        bool axis;
-        int target;
-    };
-
-    const STargetName TARGET_NAME[] = {
-        { "a", false, GAMEPAD_BUTTON_A },
-        { "b", false, GAMEPAD_BUTTON_B },
-        { "x", false, GAMEPAD_BUTTON_X },
-        { "y", false, GAMEPAD_BUTTON_Y },
-        { "back", false, GAMEPAD_BUTTON_BACK },
-        { "guide", false, GAMEPAD_BUTTON_GUIDE },
-        { "start", false, GAMEPAD_BUTTON_START },
-        { "leftstick", false, GAMEPAD_BUTTON_LEFT_STICK },
-        { "rightstick", false, GAMEPAD_BUTTON_RIGHT_STICK },
-        { "leftshoulder", false, GAMEPAD_BUTTON_LEFT_SHOULDER },
-        { "rightshoulder", false, GAMEPAD_BUTTON_RIGHT_SHOULDER },
-        { "dpup", false, GAMEPAD_BUTTON_DPAD_UP },
-        { "dpdown", false, GAMEPAD_BUTTON_DPAD_DOWN },
-        { "dpleft", false, GAMEPAD_BUTTON_DPAD_LEFT },
-        { "dpright", false, GAMEPAD_BUTTON_DPAD_RIGHT },
-        { "leftx", true, GAMEPAD_AXIS_LEFTX },
-        { "lefty", true, GAMEPAD_AXIS_LEFTY },
-        { "rightx", true, GAMEPAD_AXIS_RIGHTX },
-        { "righty", true, GAMEPAD_AXIS_RIGHTY },
-        { "lefttrigger", true, GAMEPAD_AXIS_LEFT_TRIGGER },
-        { "righttrigger", true, GAMEPAD_AXIS_RIGHT_TRIGGER } };
-
-    // Hat masks, as in SDL
-    const int HAT_UP = 1;
-    const int HAT_RIGHT = 2;
-    const int HAT_DOWN = 4;
-    const int HAT_LEFT = 8;
 }
 
 struct CGamepadMgr::SPlatform
 {
     int inotifyFd = -1;
     std::vector<SDevice> deviceVec;
-    std::vector<SDbEntry> dbVec;
+    std::vector<NGamepadMapping::SDbEntry> dbVec;
+
+    // The SDL device filters Steam sets for the games it launches
+    bool allowSteamVirtual = false;
+    std::vector<uint32_t> ignoreVec;
+    std::vector<uint32_t> exceptVec;
 };
 
 namespace
 {
     //
-    //  DESC: SDL's CRC16 (SDL_crc16), used for the name in a GUID
+    //  DESC: Read an SDL boolean environment variable, as SDL_GetHintBoolean() does
     //
-    uint16_t Crc16( const std::string & str )
+    bool EnvBool( const char * pName )
     {
-        uint16_t crc = 0;
-
-        for( unsigned char c : str )
-        {
-            uint8_t r = (uint8_t)crc ^ c;
-            uint16_t byteCrc = 0;
-            for( int i = 0; i < 8; ++i )
-            {
-                byteCrc = (((byteCrc ^ r) & 1) ? 0xA001 : 0) ^ (byteCrc >> 1);
-                r >>= 1;
-            }
-
-            crc = byteCrc ^ (crc >> 8);
-        }
-
-        return crc;
+        const char * pValue = std::getenv( pName );
+        return (pValue != nullptr) && (*pValue != '\0') && (*pValue != '0') && (strcasecmp( pValue, "false" ) != 0);
     }
 
 
     //
-    //  DESC: Build a node's GUID as SDL_CreateJoystickGUID() does, with the
-    //        name CRC left out, as SDL does when it matches mappings
+    //  DESC: Read a VID/PID list from an SDL environment variable, as
+    //        SDL_LoadVIDPIDListFromHint() does: "0xAAAA/0xBBBB,0xCCCC/0xDDDD",
+    //        or "@file" to read the list from a file
     //
-    TGuid MakeGuid( const input_id & inputId, const std::string & name )
+    std::vector<uint32_t> EnvVidPidList( const char * pName )
     {
-        TGuid guid = {};
-        auto put16 = [&guid]( int index, uint16_t value )
-            { guid[index] = value & 0xff; guid[index + 1] = value >> 8; };
+        std::vector<uint32_t> list;
+        std::string text = (std::getenv( pName ) != nullptr) ? std::getenv( pName ) : "";
 
-        put16( 0, inputId.bustype );
-
-        if( inputId.vendor != 0 )
+        if( text.starts_with( '@' ) )
         {
-            put16( 4, inputId.vendor );
-            put16( 8, inputId.product );
-            put16( 12, inputId.version );
+            std::ifstream file( text.substr( 1 ) );
+            std::stringstream stream;
+            stream << file.rdbuf();
+            text = stream.str();
         }
+
+        size_t spot = 0;
+        while( (spot = text.find( "0x", spot )) != std::string::npos )
+        {
+            char * pEnd = nullptr;
+            const uint32_t vendor = (uint16_t)std::strtol( text.c_str() + spot, &pEnd, 0 );
+            spot = text.find( "0x", pEnd - text.c_str() );
+
+            if( spot != std::string::npos )
+            {
+                const uint32_t product = (uint16_t)std::strtol( text.c_str() + spot, &pEnd, 0 );
+                spot = pEnd - text.c_str();
+                list.push_back( (vendor << 16) | product );
+            }
+        }
+
+        return list;
+    }
+
+
+    //
+    //  DESC: Should this pad be skipped, as SDL_ShouldIgnoreGamepad() decides.
+    //        Steam's virtual pad is skipped unless Steam launched the game
+    //        with Steam Input, which allows it and lists the real pads it
+    //        stands for in SDL_GAMECONTROLLER_IGNORE_DEVICES, so each pad
+    //        is read once.
+    //
+    bool IgnorePad( const input_id & inputId, bool allowSteamVirtual,
+                    const std::vector<uint32_t> & ignoreVec, const std::vector<uint32_t> & exceptVec )
+    {
+        bool ignore = false;
+        const uint32_t vidPid = ((uint32_t)inputId.vendor << 16) | inputId.product;
+        auto inList = [vidPid]( const std::vector<uint32_t> & list )
+            { return std::find( list.begin(), list.end(), vidPid ) != list.end(); };
+
+        if( (inputId.vendor == USB_VENDOR_VALVE) && (inputId.product == USB_PRODUCT_STEAM_VIRTUAL_GAMEPAD) )
+            ignore = !allowSteamVirtual;
+
+        else if( !exceptVec.empty() )
+            ignore = !inList( exceptVec );
+
         else
-        {
-            std::memcpy( &guid[4], name.c_str(), std::min<size_t>( name.size(), guid.size() - 5 ) );
-        }
+            ignore = inList( ignoreVec );
 
-        return guid;
-    }
-
-
-    //
-    //  DESC: Read a GUID from 32 hex digits. Returns false if it isn't one.
-    //
-    bool ParseGuid( std::string_view str, TGuid & guid )
-    {
-        bool valid = (str.size() == guid.size() * 2);
-
-        for( size_t i = 0; valid && (i < str.size()); ++i )
-        {
-            const char c = str[i];
-            const int digit = std::isdigit( (unsigned char)c ) ? (c - '0') :
-                              ((c >= 'a') && (c <= 'f')) ? (c - 'a' + 10) :
-                              ((c >= 'A') && (c <= 'F')) ? (c - 'A' + 10) : -1;
-
-            valid = (digit >= 0);
-            guid[i / 2] = (i % 2 == 0) ? (digit << 4) : (guid[i / 2] | digit);
-        }
-
-        return valid;
-    }
-
-
-    //
-    //  DESC: Load the Linux lines of the mapping database. Lines for other
-    //        platforms and lines that don't parse are skipped, as in SDL.
-    //
-    std::vector<SDbEntry> LoadMappingDb( const std::string & filePath )
-    {
-        std::vector<SDbEntry> dbVec;
-
-        size_t size = 0;
-        const std::shared_ptr<char[]> spBuf = NGenFunc::FileToBuf( filePath, size );
-        std::string_view text( spBuf.get() );
-
-        while( !text.empty() )
-        {
-            const size_t lineEnd = std::min( text.find_first_of( "\r\n" ), text.size() );
-            const std::string_view line = text.substr( 0, lineEnd );
-            text.remove_prefix( std::min( lineEnd + 1, text.size() ) );
-
-            const size_t guidEnd = line.find( ',' );
-            const size_t nameEnd = (guidEnd == std::string_view::npos) ? guidEnd : line.find( ',', guidEnd + 1 );
-
-            SDbEntry entry;
-            if( !line.starts_with( '#' ) && (nameEnd != std::string_view::npos) && ParseGuid( line.substr( 0, guidEnd ), entry.guid ) )
-            {
-                entry.name = line.substr( guidEnd + 1, nameEnd - guidEnd - 1 );
-                entry.bindings = line.substr( nameEnd + 1 );
-
-                const size_t crc = entry.bindings.find( "crc:" );
-                if( crc != std::string::npos )
-                    entry.crc = (int)std::strtol( entry.bindings.c_str() + crc + 4, nullptr, 16 );
-
-                // A line with no platform is for every platform
-                std::string_view platform;
-                const size_t platformStart = entry.bindings.find( "platform:" );
-                if( platformStart != std::string::npos )
-                {
-                    platform = std::string_view( entry.bindings ).substr( platformStart + 9 );
-                    platform = platform.substr( 0, platform.find( ',' ) );
-                }
-
-                if( platform.empty() || (platform == "Linux") )
-                    dbVec.push_back( entry );
-            }
-        }
-
-        return dbVec;
-    }
-
-
-    //
-    //  DESC: Find a node's database line, as SDL does: a later line wins, a
-    //        line with a crc field must match the name's CRC, and if no
-    //        line matches the version, one that ignores it is used.
-    //
-    const SDbEntry * FindMapping( const std::vector<SDbEntry> & dbVec, const input_id & inputId, const std::string & name )
-    {
-        const SDbEntry * pEntry = nullptr;
-        const TGuid guid = MakeGuid( inputId, name );
-        const int crc = Crc16( name );
-        const int passes = ((inputId.vendor != 0) && (inputId.product != 0)) ? 2 : 1;
-
-        for( int pass = 0; (pass < passes) && (pEntry == nullptr); ++pass )
-        {
-            for( size_t i = dbVec.size(); (i-- > 0) && (pEntry == nullptr); )
-            {
-                TGuid entryGuid = dbVec[i].guid;
-                TGuid deviceGuid = guid;
-
-                // The second pass ignores the version
-                if( pass == 1 )
-                {
-                    entryGuid[12] = entryGuid[13] = 0;
-                    deviceGuid[12] = deviceGuid[13] = 0;
-                }
-
-                if( (entryGuid == deviceGuid) && ((dbVec[i].crc < 0) || (dbVec[i].crc == crc)) )
-                    pEntry = &dbVec[i];
-            }
-        }
-
-        return pEntry;
-    }
-
-
-    //
-    //  DESC: Set a binding's gamepad target from its name, with an optional
-    //        + or - for half of an axis. Returns false for names this
-    //        engine doesn't use, such as misc1 or paddle1.
-    //
-    bool ParseTarget( std::string_view name, SBind & bind )
-    {
-        char half = 0;
-        if( name.starts_with( '+' ) || name.starts_with( '-' ) )
-        {
-            half = name[0];
-            name.remove_prefix( 1 );
-        }
-
-        const STargetName * pTarget = nullptr;
-        for( const auto & target : TARGET_NAME )
-        {
-            if( name == target.pName )
-                pTarget = &target;
-        }
-
-        if( pTarget != nullptr )
-        {
-            bind.toAxis = pTarget->axis;
-
-            if( pTarget->axis )
-            {
-                bind.axis = EGamepadAxis(pTarget->target);
-                bind.outMin = 0;
-                bind.outMax = AXIS_MAX;
-
-                if( (bind.axis != GAMEPAD_AXIS_LEFT_TRIGGER) && (bind.axis != GAMEPAD_AXIS_RIGHT_TRIGGER) )
-                {
-                    if( half == '-' )
-                        bind.outMax = AXIS_MIN;
-                    else if( half != '+' )
-                        bind.outMin = AXIS_MIN;
-                }
-            }
-            else
-            {
-                bind.button = EGamepadButton(pTarget->target);
-            }
-        }
-
-        return (pTarget != nullptr);
-    }
-
-
-    //
-    //  DESC: Set a binding's joystick input: bN, hN.M, or aN with an
-    //        optional + or - for half the axis and ~ to invert it.
-    //        Returns false if it isn't one or the node doesn't have it.
-    //
-    bool ParseInput( std::string_view str, const SDevice & device, SBind & bind )
-    {
-        char half = 0;
-        if( str.starts_with( '+' ) || str.starts_with( '-' ) )
-        {
-            half = str[0];
-            str.remove_prefix( 1 );
-        }
-
-        const bool invert = str.ends_with( '~' );
-        if( invert )
-            str.remove_suffix( 1 );
-
-        bool valid = (str.size() >= 2) && std::isdigit( (unsigned char)str[1] );
-        if( valid )
-        {
-            bind.index = std::atoi( std::string( str.substr( 1 ) ).c_str() );
-
-            if( str[0] == 'b' )
-            {
-                bind.input = INPUT_BUTTON;
-                valid = ((size_t)bind.index < device.buttonDown.size());
-            }
-            else if( str[0] == 'a' )
-            {
-                bind.input = INPUT_AXIS;
-                bind.inMin = (half == 0) ? AXIS_MIN : 0;
-                bind.inMax = (half == '-') ? AXIS_MIN : AXIS_MAX;
-                if( invert )
-                    std::swap( bind.inMin, bind.inMax );
-
-                valid = ((size_t)bind.index < device.axisValue.size());
-            }
-            else if( (str[0] == 'h') && (str.find( '.' ) != std::string_view::npos) )
-            {
-                bind.input = INPUT_HAT;
-                bind.hatMask = std::atoi( std::string( str.substr( str.find( '.' ) + 1 ) ).c_str() );
-                valid = ((size_t)bind.index < device.hatValue.size());
-            }
-            else
-            {
-                valid = false;
-            }
-        }
-
-        return valid;
-    }
-
-
-    //
-    //  DESC: Add the bindings of a mapping string, such as "a:b0,leftx:a0".
-    //        Fields this engine doesn't use, such as platform, are skipped.
-    //
-    void AddBindings( SDevice & device, std::string_view bindings )
-    {
-        while( !bindings.empty() )
-        {
-            const size_t fieldEnd = std::min( bindings.find( ',' ), bindings.size() );
-            const std::string_view field = bindings.substr( 0, fieldEnd );
-            bindings.remove_prefix( std::min( fieldEnd + 1, bindings.size() ) );
-
-            const size_t colon = field.find( ':' );
-            SBind bind;
-            if( (colon != std::string_view::npos) &&
-                ParseTarget( field.substr( 0, colon ), bind ) &&
-                ParseInput( field.substr( colon + 1 ), device, bind ) )
-            {
-                device.bindVec.push_back( bind );
-            }
-        }
+        return ignore;
     }
 
 
@@ -594,9 +321,10 @@ namespace
                 device.absAxis[code] = axisCount++;
         }
 
-        device.buttonDown.assign( buttonCount, false );
-        device.axisValue.assign( axisCount, 0 );
-        device.hatValue.assign( hatCount, { 0, 0 } );
+        device.joystick.buttonDown.assign( buttonCount, false );
+        device.joystick.axisValue.assign( axisCount, 0 );
+        device.joystick.hatMask.assign( hatCount, 0 );
+        device.hatXY.assign( hatCount, { 0, 0 } );
     }
 
 
@@ -606,7 +334,7 @@ namespace
     void SetKey( SDevice & device, int code, bool down )
     {
         if( (code >= 0) && (code < KEY_CNT) && (device.keyButton[code] >= 0) )
-            device.buttonDown[device.keyButton[code]] = down;
+            device.joystick.buttonDown[device.keyButton[code]] = down;
     }
 
     void SetAbs( SDevice & device, int code, int value )
@@ -619,71 +347,24 @@ namespace
 
             if( (code >= ABS_HAT0X) && (code <= ABS_HAT3Y) && (device.hatIndex[hat] >= 0) )
             {
+                using namespace NGamepadMapping;
+
                 const int center = (min + max) / 2;
-                device.hatValue[device.hatIndex[hat]][(code - ABS_HAT0X) % 2] = (value < center) ? -1 : ((value > center) ? 1 : 0);
+                auto & xy = device.hatXY[device.hatIndex[hat]];
+                xy[(code - ABS_HAT0X) % 2] = (value < center) ? -1 : ((value > center) ? 1 : 0);
+
+                device.joystick.hatMask[device.hatIndex[hat]] =
+                    ((xy[1] < 0) ? HAT_UP : 0) | ((xy[0] > 0) ? HAT_RIGHT : 0) |
+                    ((xy[1] > 0) ? HAT_DOWN : 0) | ((xy[0] < 0) ? HAT_LEFT : 0);
             }
             else if( device.absAxis[code] >= 0 )
             {
-                const int64_t range = std::max( max - min, 1 );
-                device.axisValue[device.absAxis[code]] =
-                    (int)std::clamp<int64_t>( ((int64_t)value - min) * (AXIS_MAX - AXIS_MIN) / range + AXIS_MIN, AXIS_MIN, AXIS_MAX );
+                device.joystick.axisValue[device.absAxis[code]] = NGamepadMapping::ScaleAxis( value, min, max );
             }
         }
     }
 
 
-    //
-    //  DESC: Turn the joystick state into gamepad buttons and axes through
-    //        the bindings. When several bindings drive one axis, the
-    //        furthest from center wins. Gamepad y axes are +y down in the
-    //        mapping, as in SDL, and +y up in this engine.
-    //
-    void BuildState( const SDevice & device, CGamepadMgr::SState & state )
-    {
-        state = CGamepadMgr::SState();
-
-        for( const auto & bind : device.bindVec )
-        {
-            bool active = false;
-            float position = 1.f;
-
-            if( bind.input == INPUT_BUTTON )
-            {
-                active = device.buttonDown[bind.index];
-            }
-            else if( bind.input == INPUT_HAT )
-            {
-                const auto & hat = device.hatValue[bind.index];
-                const int mask = ((hat[1] < 0) ? HAT_UP : 0) | ((hat[0] > 0) ? HAT_RIGHT : 0) |
-                                 ((hat[1] > 0) ? HAT_DOWN : 0) | ((hat[0] < 0) ? HAT_LEFT : 0);
-                active = ((mask & bind.hatMask) != 0);
-            }
-            else
-            {
-                const int value = device.axisValue[bind.index];
-                active = (value >= std::min( bind.inMin, bind.inMax )) && (value <= std::max( bind.inMin, bind.inMax ));
-                position = (float)(value - bind.inMin) / (float)(bind.inMax - bind.inMin);
-            }
-
-            if( active && bind.toAxis )
-            {
-                const int value = bind.outMin + (int)(position * (bind.outMax - bind.outMin));
-                if( std::abs( value ) > std::abs( state.axis[bind.axis] ) )
-                    state.axis[bind.axis] = value;
-            }
-            else if( active && (position >= 0.5f) )
-            {
-                state.buttons |= (uint32_t)1 << bind.button;
-            }
-        }
-
-        for( int axis = 0; axis < GAMEPAD_AXIS_LEFT_TRIGGER; ++axis )
-        {
-            state.axis[axis] = std::clamp( state.axis[axis], -AXIS_MAX, AXIS_MAX );
-            if( (axis == GAMEPAD_AXIS_LEFTY) || (axis == GAMEPAD_AXIS_RIGHTY) )
-                state.axis[axis] = -state.axis[axis];
-        }
-    }
 }
 
 
@@ -703,7 +384,10 @@ CGamepadMgr::CGamepadMgr()
 void CGamepadMgr::init( const std::string & mappingFile )
 {
     m_spPlatform = std::make_unique<SPlatform>();
-    m_spPlatform->dbVec = LoadMappingDb( mappingFile );
+    m_spPlatform->dbVec = NGamepadMapping::LoadDb( mappingFile, "Linux" );
+    m_spPlatform->allowSteamVirtual = EnvBool( "SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD" );
+    m_spPlatform->ignoreVec = EnvVidPidList( "SDL_GAMECONTROLLER_IGNORE_DEVICES" );
+    m_spPlatform->exceptVec = EnvVidPidList( "SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT" );
 
     // Without inotify, pads plugged in later aren't found
     m_spPlatform->inotifyFd = inotify_init1( IN_NONBLOCK | IN_CLOEXEC );
@@ -760,7 +444,8 @@ void CGamepadMgr::openDevice( const std::string & path )
         ioctl( fd, EVIOCGNAME(sizeof(name) - 1), name );
 
         // Pads such as the DualShock 4 add motion sensor and touchpad nodes
-        // with the pad's IDs. Skip them as SDL does (SDL_EVDEV_GuessDeviceClass).
+        // with the pad's IDs. Skip them as SDL does (SDL_EVDEV_GuessDeviceClass),
+        // along with pads Steam's filters exclude.
         unsigned long propBits[NBits(INPUT_PROP_CNT)] = {};
         ioctl( fd, EVIOCGPROP(sizeof(propBits)), propBits );
 
@@ -769,9 +454,13 @@ void CGamepadMgr::openDevice( const std::string & path )
             TestBit( propBits, INPUT_PROP_BUTTONPAD ) || TestBit( propBits, INPUT_PROP_TOPBUTTONPAD ) ||
             TestBit( propBits, INPUT_PROP_SEMI_MT ) || TestBit( keyBits, BTN_TOOL_FINGER ) ||
             TestBit( keyBits, BTN_TOUCH ) || TestBit( keyBits, BTN_MOUSE ) ||
-            std::all_of( std::begin(keyBits), std::end(keyBits), []( unsigned long bits ){ return bits == 0; } );
+            std::all_of( std::begin(keyBits), std::end(keyBits), []( unsigned long bits ){ return bits == 0; } ) ||
+            IgnorePad( inputId, m_spPlatform->allowSteamVirtual, m_spPlatform->ignoreVec, m_spPlatform->exceptVec );
 
-        const SDbEntry * pEntry = notPad ? nullptr : FindMapping( m_spPlatform->dbVec, inputId, name );
+        const NGamepadMapping::SDbEntry * pEntry = notPad ? nullptr :
+            NGamepadMapping::FindMapping( m_spPlatform->dbVec,
+                NGamepadMapping::MakeGuid( inputId.bustype, inputId.vendor, inputId.product, inputId.version, name ),
+                NGamepadMapping::Crc16( name ), (inputId.vendor != 0) && (inputId.product != 0) );
 
         if( notPad || ((pEntry == nullptr) && !TestBit( keyBits, BTN_GAMEPAD )) )
         {
@@ -785,9 +474,9 @@ void CGamepadMgr::openDevice( const std::string & path )
             NumberInputs( device, keyBits, absBits );
 
             if( pEntry != nullptr )
-                AddBindings( device, pEntry->bindings );
+                NGamepadMapping::AddBindings( device.joystick, pEntry->bindings );
             else
-                AddBindings( device, GuessBindings( device, inputId.vendor == USB_VENDOR_SONY ) );
+                NGamepadMapping::AddBindings( device.joystick, GuessBindings( device, inputId.vendor == USB_VENDOR_SONY ) );
 
             // Start from the pad's current state
             unsigned long keyState[NBits(KEY_CNT)] = {};
@@ -803,7 +492,7 @@ void CGamepadMgr::openDevice( const std::string & path )
             }
 
             SPad & pad = addPad();
-            BuildState( device, pad.rawState );
+            NGamepadMapping::BuildState( device.joystick, pad.rawState );
             updatePad( pad );
 
             NGenFunc::PostDebugMsg( NGenFunc::FormatString( "Gamepad added: %d - %s (%s, %s)", pad.id, name, path.c_str(),
@@ -897,7 +586,7 @@ void CGamepadMgr::poll()
             }
             else
             {
-                BuildState( device, m_padVec[i].rawState );
+                NGamepadMapping::BuildState( device.joystick, m_padVec[i].rawState );
                 updatePad( m_padVec[i] );
             }
         }

@@ -52,13 +52,14 @@ public:
     // Number of gamepads plugged in
     size_t getCount() const;
 
+    // Platform data, defined by linuxgamepad.cpp or windowsgamepad.cpp.
+    // Public only so the Windows message handler can reach it.
+    struct SPlatform;
+
 private:
 
     CGamepadMgr();
     ~CGamepadMgr();
-
-    // Platform data, defined by linuxgamepad.cpp or windowsgamepad.cpp
-    struct SPlatform;
 
     // A gamepad plugged in
     struct SPad
@@ -82,6 +83,7 @@ private:
     void openDevice( const std::string & path );
     #elif defined(_WIN32)
     void openDevice( int userIndex );
+    void openRawDevice( void * hDevice );
     #endif
     void closeDevice( size_t index );
 

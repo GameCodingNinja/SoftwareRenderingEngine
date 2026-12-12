@@ -17,7 +17,8 @@
 
 - **Gamepad support:** `CGamepadMgr` reads pads through evdev on Linux
   (with hotplug), mapped by SDL's `gamecontrollerdb.txt` or SDL's guessed
-  mapping, and through XInput on Windows. Gamepad bindings drive the menus,
+  mapping, and on Windows through XInput, plus Raw Input with the
+  database's Windows lines for other pads. Gamepad bindings drive the menus,
   can be rebound in the key bindings menu, and save; the stick dead zone
   applies to `ActionMgr.getControllerPosLeft()`/`Right()`.
 

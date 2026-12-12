@@ -23,7 +23,8 @@ if(WIN32)
         library
         user32
         gdi32
-        xinput9_1_0 )
+        xinput9_1_0
+        hid )
 else()
     target_link_libraries(
         gametemplate

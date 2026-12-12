@@ -362,16 +362,35 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   map to no actions.
 - `CGamepadMgr` (`system/gamepadmanager.h`) reads gamepads with no SDL:
   evdev nodes in `/dev/input` on Linux, with inotify for pads plugged in
-  later; XInput on Windows, checking empty slots once a second. On Linux,
-  as in SDL, a node's keys, axes, and digital hats are numbered like an SDL
-  joystick and a binding list turns them into gamepad buttons and axes. The
-  list comes from SDL's `gamecontrollerdb.txt` (`platform:Linux` lines,
-  matched by GUID as SDL does: last line wins, `crc:` must match, then a
-  match ignoring the version) or else from SDL's guessed Linux mapping
-  (Sony pads swap BTN_X and BTN_Y). A node opens if the database has it or
+  later; XInput on Windows, checking empty slots once a second, plus Raw
+  Input for other pads. As in SDL, a pad is numbered like an SDL joystick
+  (buttons, axes, hats) and a binding list turns that into gamepad buttons
+  and axes. `system/gamepadmapping.h` (`NGamepadMapping`) holds the shared
+  part: SDL's `gamecontrollerdb.txt` for the platform (`platform:Linux` or
+  `platform:Windows` lines, matched by GUID as SDL does: last line wins,
+  `crc:` must match, then a match ignoring the version), the bindings, and
+  the conversion to gamepad state. Linux numbers evdev nodes as SDL's
+  Linux driver does and falls back to SDL's guessed Linux mapping (Sony
+  pads swap BTN_X and BTN_Y). A node opens if the database has it or
   it has BTN_GAMEPAD, unless SDL would class it as a sensor, touchpad, or
   mouse (DualShock 4 and DualSense motion and touchpad nodes share the
-  pad's IDs). The database file is loaded with `FileToBuf()`, so it
+  pad's IDs).
+  As in SDL, Steam's virtual pad (28de:11ff) is skipped unless
+  `SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD` is set. When Steam
+  launches a game with Steam Input it sets that and lists the real pads in
+  `SDL_GAMECONTROLLER_IGNORE_DEVICES`, so each press is read once.
+  `SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT` and the `@file` form work too;
+  the variables are read once in `init()`.
+- Windows Raw Input reads HID joysticks and gamepads (usage page 1, usages
+  4 and 5) through a message-only window (`RIDEV_INPUTSINK` and
+  `RIDEV_DEVNOTIFY`), so pads plugged in later are found. Pads with `IG_`
+  in their path are XInput pads and are left to XInput. HID buttons,
+  axes, and hats are numbered as DirectInput numbers them (buttons in
+  usage order; axes X, Y, Z, Rx, Ry, Rz, sliders, dials; then hats), so
+  the database's DirectInput lines apply. GUIDs are matched in SDL's form
+  (bus USB, or Bluetooth from the device path) and in the older PIDVID
+  form. A Raw Input pad the database doesn't list is ignored, as SDL's
+  DirectInput driver does. The game links `hid` and `xinput9_1_0`. The database file is loaded with `FileToBuf()`, so it
   counts as a load. `CGame` calls `init()` with the database path after
   the window exists, `poll()` after the window's
   `PollEvents()`, `setFocus()` on window focus changes, and `cleanup()` in

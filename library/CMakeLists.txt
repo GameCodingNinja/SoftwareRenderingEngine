@@ -11,6 +11,7 @@ set(LIBRARY_SOURCES
     system/device.cpp
     system/eventqueue.cpp
     system/gamepadmanager.cpp
+    system/gamepadmapping.cpp
     system/windowfactory.cpp
     utilities/xmlparsehelper.cpp
     utilities/statcounter.cpp
