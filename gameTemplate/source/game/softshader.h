@@ -9,6 +9,7 @@
 
 #include <softwareRender/renderdefs.h>
 #include <emmintrin.h>
+#include <algorithm>
 
 //
 //  Built-in shaders
@@ -149,7 +150,7 @@ namespace NShader
         return _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16( p, _mm_set1_epi16(1) ), _mm_srli_epi16( p, 8 ) ), 8 );
     }
 
-    // Tint and alpha blend for GUI art: rgb = texel.rgb * color.rgb,
+    // Tint and alpha blend for GUI art: rgb = min(texel.rgb * color.rgb, 255),
     // alpha = texel.a * color.a (color.a is the fade), then blend over the destination
     inline bool shaderTintAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
@@ -162,9 +163,12 @@ namespace NShader
         {
             const __m128i zero = _mm_setzero_si128();
 
-            // Lanes are in memory order: b, g, r, a
-            const __m128i tint = _mm_set_epi16( 0, 0, 0, 0, 255, (short)color.r, (short)color.g, (short)color.b );
-            __m128i src = div255Epi16( _mm_mullo_epi16( _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)texel ), zero ), tint ) );
+            // Lanes are in memory order: b, g, r, a. The tint is 8.8 fixed point (c + c/128 maps 255 to 256)
+            // and may exceed 1.0 (brightened select colors), so multiply with mulhi and clamp to 255
+            const __m128i tint = _mm_set_epi16( 0, 0, 0, 0, 256,
+                (short)(color.r + (color.r >> 7)), (short)(color.g + (color.g >> 7)), (short)(color.b + (color.b >> 7)) );
+            __m128i src = _mm_min_epi16( _mm_mulhi_epu16(
+                _mm_slli_epi16( _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)texel ), zero ), 8 ), tint ), _mm_set1_epi16( 255 ) );
 
             if( alpha != 255 )
             {
@@ -188,7 +192,8 @@ namespace NShader
 
         if( color.a == 255 )
         {
-            *pDBuffer = 0xFF000000 | (color.r << 16) | (color.g << 8) | color.b;
+            // Brightened colors can exceed 255
+            *pDBuffer = 0xFF000000 | (std::min( color.r, 255u ) << 16) | (std::min( color.g, 255u ) << 8) | std::min( color.b, 255u );
             written = true;
         }
         else if( color.a != 0 )

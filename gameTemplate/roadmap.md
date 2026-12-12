@@ -28,13 +28,27 @@
 
 ## Deferred until needed
 
+- Stencil masking in 3D.
+- AI
+- Collision. A collision component like in JavaScript plus line and polygon shapes.
+- Easing functions. Both engines have them, for tweening in scripts and transitions.
+- Fully scripted game development (angelscript)
+- Attached controls with mouse input. Buttons and other UI controls as node
+  payloads attached to game objects (such as a button on a ship). The game
+  passes mouse events to the strategy, which hit tests its active, visible
+  control nodes with its own camera; collision quads follow the node's world
+  transform, and the controls' state scripts respond as in the menus. Open
+  menus take the mouse first, and a used event isn't passed to gameplay.
+  Orthographic cameras only at first; perspective needs a ray cast.
+
+## Obsolete
+
 - Gamepad rumble.
 - Interface (HUD) trees; a tree with `interfaceTree="true"` throws.
-- Stencil masking in 3D. The stencil buffer works for 2D draws only.
 - Node physics (Box2D, as in the other engines), reparenting or removing
   children, swapping payloads, and render order beyond insertion order.
-- Strategy AI, z sorting, an object pool for created heads, and counted
-  script handles for nodes and strategies.
+- Strategy z sorting, an object pool for created heads, and counted script
+  handles for nodes and strategies.
 
 ## Related Amp threads
 

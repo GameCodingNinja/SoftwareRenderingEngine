@@ -67,11 +67,12 @@ deliberately differs from them.
   `scriptarray`), compiled with `-fno-strict-aliasing` as AngelScript
   requires. The library links `angelscript_addons`.
 - Scripts add behavior to game objects such as GUI controls, menus, and
-  sprites, like the Vulkan engine's `data/objects/scripts/applybtn.as`. They
-  are not wired into the game loop or states, and games are not written in
-  script alone. Do not port bindings that only the Vulkan engine's
-  script-only `scriptGameTemplate` uses: camera, camera manager, object data
-  manager, script manager, stat counter, and the dictionary and math add-ons.
+  sprites, like the Vulkan engine's `data/objects/scripts/applybtn.as`.
+  Games may also be written entirely in script, like the Vulkan engine's
+  `scriptGameTemplate`, which drives the game loop and states from script.
+  Bindings that script-only games need (camera, camera manager, object data
+  manager, script manager, stat counter, and the dictionary and math
+  add-ons) may be ported from it.
 - The game's startup state calls `CScriptMgr::init()` and registers what
   its fade scripts use: `RegisterStdString`, globals, color, visual, and
   the high resolution timer. Its load thread then registers
