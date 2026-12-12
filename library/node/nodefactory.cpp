@@ -47,8 +47,9 @@ namespace NNodeFactory
             // Set the sprite as the payload first so it's freed if loading throws
             upNode->setPayload( pSprite );
 
-            // Load visibility, transforms, scripts, and a font sprite's font
+            // Load visibility, transforms, the frame, scripts, and a font sprite's font
             pSprite->loadTransFromXML( rNodeData.getXMLNode() );
+            pSprite->loadFrameFromXML( rNodeData.getXMLNode() );
             pSprite->loadScriptFromXML( rNodeData.getXMLNode() );
 
             if( pSprite->isFontSprite() )

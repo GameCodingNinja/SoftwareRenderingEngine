@@ -120,6 +120,9 @@ public: // script related members
         const std::string & context,
         std::span<const std::string_view> fixedKeys = {} );
 
+    // Get the script table
+    const CScriptTable & getScriptTable() const;
+
     // Prepare the scripts flagged prepareOnInit
     void prepareOnInit();
 

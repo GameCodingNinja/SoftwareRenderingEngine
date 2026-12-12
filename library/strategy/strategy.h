@@ -24,10 +24,13 @@
 #include <vector>
 #include <map>
 #include <memory>
+#include <optional>
+#include <cstdint>
 
 // Forward declaration(s)
 class CCamera;
 class CLight;
+struct XMLNode;
 
 class CStrategy : public CObject
 {
@@ -45,12 +48,16 @@ public:
     // Create a head node from a template, or from the object data of that name
     // when there's no template (the group comes from the call or defaultGroup).
     // A node created inactive needs an instance name. The node joins the active
-    // list after this frame's update.
+    // list after this frame's update. A loader <node> element applies its
+    // payload overrides, and a user id is set on the head and its children,
+    // before the tree's scripts are prepared.
     CCompositeNode * create(
         const std::string & dataName,
         const std::string & instanceName = std::string(),
         bool makeActive = true,
-        const std::string & group = std::string() );
+        const std::string & group = std::string(),
+        const XMLNode * pOverrideXMLNode = nullptr,
+        std::optional<int16_t> userId = std::nullopt );
 
     // Activate or deactivate a named instance after this frame's update
     CCompositeNode * activateNode( const std::string & instanceName );
@@ -101,6 +108,16 @@ private:
 
     // Give the 3D sprites in a tree the strategy's lights
     void setTreeLights( CNode & node );
+
+    // Set the user id of a node and its children
+    void setTreeUserId( CNode & node, int16_t userId );
+
+    // Apply a loader <node>'s overrides: a payload element for the head and
+    // child <node name> elements for its descendants
+    void applyOverrides( CCompositeNode & head, const XMLNode & xmlNode, const std::string & context );
+
+    // Apply one payload override element to a node
+    void overridePayload( CNode & node, const XMLNode & payloadXMLNode, const std::string & context );
 
     // Move a pending node back out of the activate queue
     std::unique_ptr<CCompositeNode> takePending( CCompositeNode * pNode );

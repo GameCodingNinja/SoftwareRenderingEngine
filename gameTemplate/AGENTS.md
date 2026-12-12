@@ -73,8 +73,10 @@ there rather than in this file.
 - Light data lives in `data/objects/lightDataList/`. When binding manager-owned
   lights to a sprite, capture `CLightMgr::get()` using `const auto &` so the
   sprite does not retain a pointer to a temporary vector.
-- Initialize `CSoundMgr` in `CGame::CGame()` and call its `cleanup()` in
-  `CGame::~CGame()`.
+- Initialize `CSoundMgr` in `CGame::Create()` and call its `cleanup()` in
+  `CGame::~CGame()`. `~CGame()` frees the state, the strategies, and the
+  menus before `CScriptMgr::cleanup()`, so their scripts' contexts are
+  recycled before the engine shuts down.
 - Everything that can load on the load thread does, so the logo shows
   without delay. The load thread creates the script engine, registers the
   bindings, loads `data/objects/scripts/scriptListTable.lst`, and builds the

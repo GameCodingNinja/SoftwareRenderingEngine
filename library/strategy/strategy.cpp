@@ -142,7 +142,9 @@ CCompositeNode * CStrategy::create(
     const std::string & dataName,
     const std::string & instanceName,
     bool makeActive,
-    const std::string & group )
+    const std::string & group,
+    const XMLNode * pOverrideXMLNode,
+    std::optional<int16_t> userId )
 {
     const bool named = !instanceName.empty();
 
@@ -162,6 +164,12 @@ CCompositeNode * CStrategy::create(
 
     if( m_pLights != nullptr )
         setTreeLights( *upHead );
+
+    if( userId.has_value() )
+        setTreeUserId( *upHead, *userId );
+
+    if( pOverrideXMLNode != nullptr )
+        applyOverrides( *upHead, *pOverrideXMLNode, NGenFunc::FormatString( "node %s, strategy %s", dataName, m_name ) );
 
     upHead->init();
     upHead->calcRadius( rData );
@@ -360,6 +368,126 @@ void CStrategy::setTreeLights( CNode & node )
 
     for( auto & child : node.getChildren() )
         setTreeLights( *child );
+}
+
+//
+//  DESC: Set the user id of a node and its children
+//
+void CStrategy::setTreeUserId( CNode & node, int16_t userId )
+{
+    node.setUserId( userId );
+
+    for( auto & child : node.getChildren() )
+        setTreeUserId( *child, userId );
+}
+
+//
+//  DESC: Apply a loader <node>'s overrides
+//
+void CStrategy::applyOverrides( CCompositeNode & head, const XMLNode & xmlNode, const std::string & context )
+{
+    for( int i = 0; i < xmlNode.nChildNode(); ++i )
+    {
+        const XMLNode childXMLNode = xmlNode.getChildNode( i );
+
+        if( std::strcmp( childXMLNode.getName(), "node" ) == 0 )
+        {
+            // A descendant override: <node name> holding one payload element
+            if( !childXMLNode.isAttributeSet( "name" ) )
+                throw NExcept::CCriticalException( "Strategy Override Error!",
+                    NGenFunc::FormatString( "A child override <node> needs a name (%s).\n\n%s\nLine: %d",
+                        context, __FUNCTION__, __LINE__ ) );
+
+            const std::string childName = childXMLNode.getAttribute( "name" );
+            const std::string childContext = NGenFunc::FormatString( "child %s, %s", childName, context );
+            NParseHelper::checkAttributes( childXMLNode, {"name"}, childContext );
+
+            CNode * pChild = head.findChild( NGenFunc::CalcCRC16( childName ) );
+            if( pChild == nullptr )
+                throw NExcept::CCriticalException( "Strategy Override Error!",
+                    NGenFunc::FormatString( "The tree has no node named %s (%s).\n\n%s\nLine: %d",
+                        childName, context, __FUNCTION__, __LINE__ ) );
+
+            if( childXMLNode.nChildNode() != 1 )
+                throw NExcept::CCriticalException( "Strategy Override Error!",
+                    NGenFunc::FormatString( "A child override needs exactly one payload element (%s).\n\n%s\nLine: %d",
+                        childContext, __FUNCTION__, __LINE__ ) );
+
+            overridePayload( *pChild, childXMLNode.getChildNode( 0 ), childContext );
+        }
+        else
+        {
+            // The head's override
+            overridePayload( head, childXMLNode, context );
+        }
+    }
+}
+
+//
+//  DESC: Apply one payload override element to a node: visibility,
+//        transforms, a sprite's frame, and <script prepare="key"> entries
+//
+void CStrategy::overridePayload( CNode & node, const XMLNode & payloadXMLNode, const std::string & context )
+{
+    const char * pName = payloadXMLNode.getName();
+    const ENodeType type = node.getType();
+
+    // The element must name the node's payload type
+    const bool match =
+        ((std::strcmp( pName, "sprite" ) == 0) && (type == ENodeType::SPRITE)) ||
+        ((std::strcmp( pName, "object" ) == 0) && (type == ENodeType::OBJECT)) ||
+        (((std::strcmp( pName, "uiMeter" ) == 0) || (std::strcmp( pName, "uiProgressBar" ) == 0)) && (type == ENodeType::UI_CONTROL));
+
+    if( !match )
+        throw NExcept::CCriticalException( "Strategy Override Error!",
+            NGenFunc::FormatString( "<%s> doesn't match the node's payload (%s).\n\n%s\nLine: %d",
+                pName, context, __FUNCTION__, __LINE__ ) );
+
+    if( type == ENodeType::SPRITE )
+        NParseHelper::checkAttributes( payloadXMLNode, {"visible", "frameIndex"}, context );
+    else
+        NParseHelper::checkAttributes( payloadXMLNode, {"visible"}, context );
+
+    CObject * pObject = node.getObject();
+    pObject->loadTransFromXML( payloadXMLNode );
+
+    if( type == ENodeType::SPRITE )
+        node.getSprite()->loadFrameFromXML( payloadXMLNode );
+
+    for( int i = 0; i < payloadXMLNode.nChildNode(); ++i )
+    {
+        const XMLNode childXMLNode = payloadXMLNode.getChildNode( i );
+        const char * pChildName = childXMLNode.getName();
+
+        if( std::strcmp( pChildName, "script" ) == 0 )
+        {
+            NParseHelper::checkAttributes( childXMLNode, {"prepare"}, context );
+
+            const char * pKey = childXMLNode.getAttribute( "prepare" );
+            const int index = (pKey != nullptr) ? pObject->getScriptTable().find( pKey ) : -1;
+
+            if( index < 0 )
+                throw NExcept::CCriticalException( "Strategy Override Error!",
+                    NGenFunc::FormatString( "<script prepare> names no script in the payload's scriptList (%s, %s).\n\n%s\nLine: %d",
+                        (pKey != nullptr) ? pKey : "", context, __FUNCTION__, __LINE__ ) );
+
+            // init() prepares the prepareOnInit scripts; preparing one here too would run it twice
+            if( pObject->getScriptTable().get( (size_t)index ).prepareOnInit )
+                throw NExcept::CCriticalException( "Strategy Override Error!",
+                    NGenFunc::FormatString( "Script %s is already prepareOnInit (%s).\n\n%s\nLine: %d",
+                        pKey, context, __FUNCTION__, __LINE__ ) );
+
+            pObject->prepare( (size_t)index );
+        }
+        else if( (std::strcmp( pChildName, "position" ) != 0) &&
+                 (std::strcmp( pChildName, "rotation" ) != 0) &&
+                 (std::strcmp( pChildName, "scale" ) != 0) )
+        {
+            throw NExcept::CCriticalException( "Strategy Override Error!",
+                NGenFunc::FormatString( "An override takes only <position>, <rotation>, <scale>, and <script>, not <%s> (%s).\n\n%s\nLine: %d",
+                    pChildName, context, __FUNCTION__, __LINE__ ) );
+        }
+    }
 }
 
 //

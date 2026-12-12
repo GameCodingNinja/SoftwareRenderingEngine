@@ -285,6 +285,14 @@ void CObject::loadScriptFromXML(
 }
 
 //
+//  DESC: Get the script table
+//
+const CScriptTable & CObject::getScriptTable() const
+{
+    return m_scriptTable;
+}
+
+//
 //  DESC: Prepare the scripts flagged prepareOnInit
 //
 void CObject::prepareOnInit()

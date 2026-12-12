@@ -86,6 +86,10 @@ public:
     // The other script calls are CObject's.
     void loadScriptFromXML( const XMLNode & xmlNode, std::span<const std::string_view> fixedKeys = {} );
 
+    // Set the frame from a frameIndex attribute, if there is one. Throws when
+    // it isn't a whole number below the frame count.
+    void loadFrameFromXML( const XMLNode & xmlNode );
+
     // do the render
     void render( const CCamera & camera );
 

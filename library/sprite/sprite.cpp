@@ -18,6 +18,8 @@
 #include <common/light.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
+#include <utilities/xmlparsehelper.h>
+#include <utilities/xmlParser.h>
 
 //
 //  DESC: Constructer
@@ -101,6 +103,21 @@ void CSprite::setFrame( uint index )
 {
     m_upVisualComponent->setFrame( index );
     m_frameIndex = index;
+}
+
+
+//
+//  DESC: Set the frame from a frameIndex attribute, if there is one
+//
+void CSprite::loadFrameFromXML( const XMLNode & xmlNode )
+{
+    if( xmlNode.isAttributeSet( "frameIndex" ) )
+    {
+        const int index = NParseHelper::loadInt(
+            xmlNode, "frameIndex", 0, 0, (int)getFrameCount() - 1, GetObjectData().GetName() );
+
+        setFrame( (uint)index );
+    }
 }
 
 

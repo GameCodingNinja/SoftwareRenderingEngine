@@ -63,6 +63,7 @@ set(LIBRARY_SOURCES
     node/compositenode.cpp
     strategy/strategy.cpp
     strategy/strategymanager.cpp
+    strategy/strategyloader.cpp
     gui/uicontrol.cpp
     gui/uilabel.cpp
     gui/uibutton.cpp

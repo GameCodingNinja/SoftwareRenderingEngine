@@ -214,6 +214,20 @@ deliberately differs from them.
   `clear` called during its update, transform, or render pass are checked at
   once and applied after the pass, so a script can delete its own strategy.
   Only the main thread activates strategies.
+- `CStrategyLoader : CManagerBase` (`strategy/strategyloader.h`) loads
+  `.loader` files. Its list table maps a load group such as `-run-` to
+  files; `loadGroup()` throws on an unknown group. Each `<strategy>` is
+  added with `addStrategy` (a duplicate throws), gets its camera, lights,
+  and `<object>` transform, creates its `<node>` instances, and is activated
+  when `activate="true"`, which only the main thread may do.
+- A loader `<node>` passes itself to `CStrategy::create()`, which applies
+  its overrides and id before `init()`, so every script is prepared once.
+  A payload element overrides the head and a child `<node name>` with one
+  payload element overrides that descendant. An override sets visibility,
+  transforms, a sprite's `frameIndex`, and `<script prepare="key">`; the
+  element must match the node's payload type, and anything else throws.
+  Preparing a `prepareOnInit` script throws, since `init()` prepares it.
+  The radius is calculated after the overrides.
 - Object data defines reusable creation details such as textures, meshes,
   colors, and shaders. Keep this separate from strategy instance behavior.
 - `UI_CONTROL` is for controls attached to in-game sprites, such as ship health

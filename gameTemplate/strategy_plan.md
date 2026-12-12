@@ -381,6 +381,14 @@ instance, repeated nodes, an `id`, and an override script; screenshots of
 the result and a print of each node's position and id. Malformed loaders
 each throw with the file and node named.
 
+**Result:** a scratch loader with a template-less node, head and child
+overrides, an inactive named instance, repeated nodes, `id` and
+`defaultId`, and an override script placed every node where worked out by
+hand, set the ids on every node of each tree, and prepared each
+`prepareOnInit` script once. 24 malformed loaders each threw naming the
+file, strategy, and node. Overrides can also set a sprite's `frameIndex`
+(JavaScript's attribute), and `CSprite` reads it in templates too.
+
 **Stop: Howard reviews loading.**
 
 ## Phase 4: Script bindings
