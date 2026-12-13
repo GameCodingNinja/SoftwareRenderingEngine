@@ -36,6 +36,9 @@ public:
     // Inc the collision counter
     void IncCollisionCounter( size_t i = 1 );
 
+    // Inc the physics body counter
+    void IncPhysicsCounter( size_t i = 1 );
+
     // Inc the script contex counter
     void IncScriptContexCounter();
     void IncActiveScriptContexCounter();
@@ -58,6 +61,9 @@ private:
 
     // Counter for collision objects
     size_t m_cObjCounter;
+
+    // Counter for physics bodies
+    size_t m_pObjCounter;
 
     // Elapsed time counter
     long double m_elapsedFPSCounter;

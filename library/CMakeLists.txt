@@ -36,6 +36,7 @@ set(LIBRARY_SOURCES
     collision/collisioncomponent2d.cpp
     physics/physicsworld2d.cpp
     physics/physicsworldmanager2d.cpp
+    physics/physicscomponent2d.cpp
     sprite/spritesheet.cpp
     managers/spritesheetmanager.cpp
     2d/visualcomponent2d.cpp

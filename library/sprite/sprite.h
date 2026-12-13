@@ -29,6 +29,7 @@ class iVisualComponent;
 class CVisualComponentFont;
 class CFontProperties;
 class CCollisionComponent2D;
+class CPhysicsComponent2D;
 struct XMLNode;
 
 class CSprite : public CObject
@@ -53,6 +54,15 @@ public:
     // Get the collision component. Null when the object data has no <collision>.
     CCollisionComponent2D * getCollisionComponent();
     const CCollisionComponent2D * getCollisionComponent() const;
+
+    // Create the physics component when the 2D object data has a body, in
+    // the world it names (which must be loaded). The node creates the body.
+    // Returns the component, or null.
+    CPhysicsComponent2D * initPhysics();
+
+    // Get the physics component. Null until initPhysics(), or without a body.
+    CPhysicsComponent2D * getPhysicsComponent();
+    const CPhysicsComponent2D * getPhysicsComponent() const;
 
     // Transform, then bring the collision shapes up to date
     void transform() override;
@@ -135,6 +145,9 @@ private:
 
     // The collision part of the sprite, or null
     std::unique_ptr<CCollisionComponent2D> m_upCollisionComponent;
+
+    // The physics part of the sprite, or null
+    std::unique_ptr<CPhysicsComponent2D> m_upPhysicsComponent;
 
     // The current frame
     uint m_frameIndex;

@@ -67,6 +67,7 @@ void CStatCounter::IncCycle( IWindow * pWindow )
 void CStatCounter::ResetCounters()
 {
     m_cObjCounter = 0;
+    m_pObjCounter = 0;
     m_vObjCounter = 0;
     m_elapsedFPSCounter = 0.0;
     m_cycleCounter = 0;
@@ -112,6 +113,16 @@ void CStatCounter::incDisplayCounter( size_t i )
 void CStatCounter::IncCollisionCounter( size_t i )
 {
     m_cObjCounter += i;
+
+}
+
+
+//
+//  DESC: Inc the physics body counter
+//
+void CStatCounter::IncPhysicsCounter( size_t i )
+{
+    m_pObjCounter += i;
 
 }
 

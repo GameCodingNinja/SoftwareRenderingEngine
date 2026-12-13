@@ -12,6 +12,7 @@
 #include <box2d/constants.h>
 
 // Standard lib dependencies
+#include <cstdint>
 #include <string>
 #include <array>
 #include <future>
@@ -63,9 +64,12 @@ public:
     // Get the Box2D sub step count
     int getSubStepCount() const;
 
+    // Get the number of steps run. A body records it when it moves.
+    uint32_t getStepCount() const;
+
 private:
 
-    // Run one Box2D step
+    // Run one Box2D step, then give each body that moved its new pose
     void step( float seconds );
 
     // Box2D task callbacks that run a threaded world's solver tasks on the
@@ -97,6 +101,9 @@ private:
 
     // The Box2D sub step count
     int m_subStepCount;
+
+    // The number of steps run
+    uint32_t m_stepCount;
 
     // Pixels per meter
     float m_pixelsPerMeter;

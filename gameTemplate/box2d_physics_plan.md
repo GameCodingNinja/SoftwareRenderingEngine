@@ -82,7 +82,8 @@ commits it before the next phase starts.
   attributes, elements, body types, or shapes; a body with no world or no
   fixtures; a fixture with no shape; a circle with no radius; an edge
   without 2 verts; a polygon with other than 3 to 8 verts, or verts on one
-  line; an open chain under 2 verts or a loop under 3 (Box2D 3.2's limits);
+  line; an open chain under 2 verts or a loop under 3 (Box2D 3.2's limits), or a
+  chain that's a sensor;
   a `<sizeMod>` on anything but a polygon without verts; a sized rect that
   is empty or inside out. Filter bits use `NParseHelper::loadBits()`.
 - Test: every bad case throws with a clear message; good data loads.
@@ -118,11 +119,14 @@ commits it before the next phase starts.
 
 ### Phase 4: The physics component on sprites and nodes
 
-- `physics/physicscomponent2d.*`: `CSprite` owns one when its object data
-  has a body (`getPhysicsComponent()`, else null), like the collision
-  component.
+- `physics/physicscomponent2d.*`: `CSprite::initPhysics()` creates one when
+  its 2D object data has a body, in the world it names, which must be
+  loaded (`getPhysicsComponent()`, else null). It isn't made in the
+  constructor, which can't call the world manager. Sprites outside nodes
+  get no body.
 - `CCompositeNode::init()` creates the body after the loader's overrides,
   from the sprite's start position, angle, and scale, so overrides apply.
+  The body starts disabled.
 - Any sprite node may hold a body, heads and children, as in Vulkan.
   Bodies live in the strategy's space, the parent of every head.
 - A head's body starts at the head's position, angle, and scale. A child's
@@ -135,24 +139,33 @@ commits it before the next phase starts.
   child draws where its body is. The body owns the child's motion: moving
   the parent doesn't drag the body.
 - An ancestor with unequal X and Y scale can't map a rotating body's pose
-  back, so a body under one throws at `init()`, naming the strategy and
-  node.
-- Smoothing: after each world step the component saves the body's previous
-  and current position and rotation. `CCompositeNode::update()`, after the
-  scripts run, sets each awake dynamic or kinematic sprite to the previous
-  pose blended toward the current one by the world's time ratio (position
-  lerp, rotation by `b2NLerp`). The sprite then shows the motion up to one
-  step behind, with no jumps when the step rate is below the frame rate.
-  `setTransform()` sets both poses so the sprite jumps cleanly.
-- Strategy states drive the body: deactivating a head disables its bodies,
-  activating enables them, and destroying frees them.
-- `setTransform()`, `setLinearVelocity()`, `setAngularVelocity()`, impulses,
-  forces, enable, and awake calls, in pixels and radians.
-- Allocate nothing per frame; count physics bodies in `CStatCounter`.
-- Test: falling and bouncing bodies, smooth motion at a 30 fps step on a 60
-  fps or faster display, a child body under a moved, rotated, and scaled
-  parent starting and drawing where its body is, and heads created and
-  destroyed every frame, under AddressSanitizer.
+  back, so a body under one throws at `init()`, naming the object and
+  node id.
+- Smoothing: after each step the world reads Box2D's body move events and
+  gives each moved body its new pose; the pose before it is the last one
+  recorded. `CCompositeNode::update()`, after the scripts run, sets each
+  sprite to its body's previous pose blended toward the current one by the
+  world's time ratio (position lerp, rotation by `b2NLerp`). A body that
+  didn't move in the last step shows where it stopped, and then a head's
+  sprite is left alone until the body moves again. `setTransform()` sets
+  both poses so the sprite jumps cleanly, and wakes a sleeping body.
+- Rotations from sprite angles use exact `cos` and `sin`
+  (`CPhysicsComponent2D::makeRot()`); Box2D's `b2MakeRot()` approximates
+  them, which moved angles by up to 0.04 degrees.
+- Strategy states drive the body: a head joining the active list enables
+  its tree's bodies, a deactivated head disables them when it leaves the
+  list at the end of that frame's update (so they take that frame's step),
+  and freeing a node destroys its body. A body whose world was freed first
+  is skipped.
+- `setTransform()`, `setLinearVelocity()`, `setAngularVelocity()`,
+  impulses, forces, torque, awake, and `isEnabled()`, in pixels and
+  radians. Enabling follows the head's state only.
+- Allocate nothing per frame; `CStatCounter::IncPhysicsCounter()` counts
+  bodies applied to sprites.
+- Test: falling and bouncing bodies, blending between steps, a child body
+  under a moved, rotated, and scaled parent starting and drawing where its
+  body is, and heads created and destroyed every frame, under
+  AddressSanitizer.
 
 ### Phase 5: Contact events, script bindings, and docs
 

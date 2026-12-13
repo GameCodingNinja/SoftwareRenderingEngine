@@ -42,12 +42,17 @@ public:
     CCompositeNode( uint8_t nodeId = defs_DEFAULT_NODE_ID, uint8_t parentId = defs_DEFAULT_NODE_ID );
 
     // Call once on a head node after the tree is built and any overrides are
-    // applied: prepares every payload's prepareOnInit scripts and inits the
-    // UI controls
+    // applied: creates the sprites' physics bodies (disabled), prepares every
+    // payload's prepareOnInit scripts, and inits the UI controls
     void init();
 
-    // Run the payloads' scripts, each node before its children
+    // Run the payloads' scripts, each node before its children. A sprite with
+    // a physics body then takes the body's pose.
     void update();
+
+    // Enable or disable the tree's physics bodies. The strategy enables them
+    // while the head is in its active list.
+    void setPhysicsEnabled( bool enable );
 
     // Transform a head node and its children, or a node under a parent
     void transform();

@@ -8,6 +8,8 @@
 #include <physics/physicsworld2d.h>
 
 // Game lib dependencies
+#include <physics/physicscomponent2d.h>
+
 #include <utilities/xmlParser.h>
 #include <utilities/xmlparsehelper.h>
 #include <utilities/exceptionhandling.h>
@@ -34,6 +36,7 @@ CPhysicsWorld2D::CPhysicsWorld2D() :
     m_stepTimeSec( 0 ),
     m_timeRatio( 0 ),
     m_subStepCount( 4 ),
+    m_stepCount( 0 ),
     m_pixelsPerMeter( 0 ),
     m_taskCount( 0 )
 {
@@ -193,6 +196,15 @@ void CPhysicsWorld2D::step( float seconds )
 {
     m_taskCount = 0;
     b2World_Step( m_worldId, seconds, m_subStepCount );
+    ++m_stepCount;
+
+    // Every body's user data is its physics component
+    const b2BodyEvents events = b2World_GetBodyEvents( m_worldId );
+    for( int i = 0; i < events.moveCount; ++i )
+    {
+        const b2BodyMoveEvent & event = events.moveEvents[i];
+        static_cast<CPhysicsComponent2D *>(event.userData)->onStep( event.transform, m_stepCount );
+    }
 }
 
 
@@ -250,6 +262,15 @@ float CPhysicsWorld2D::getPixelsPerMeter() const
 int CPhysicsWorld2D::getSubStepCount() const
 {
     return m_subStepCount;
+}
+
+
+//
+//  DESC: Get the number of steps run
+//
+uint32_t CPhysicsWorld2D::getStepCount() const
+{
+    return m_stepCount;
 }
 
 

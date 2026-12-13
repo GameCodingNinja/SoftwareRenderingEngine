@@ -264,6 +264,12 @@ void CObjectPhysicsData2D::createFixtureFromData( CFixture & fixture, int index,
     else
     {
         minVerts = fixture.m_chainLoop ? 3 : 2;
+
+        if( fixture.m_sensor )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "Physics chain fixture %d can't be a sensor; Box2D chains don't sense (%s).\n\n%s\nLine: %d",
+                index, context, __FUNCTION__, __LINE__ ) );
+        }
     }
 
     if( (vertCount < minVerts) || (vertCount > maxVerts) )

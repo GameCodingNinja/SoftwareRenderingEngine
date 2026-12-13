@@ -546,6 +546,7 @@ void CStrategy::activateQueued()
             {
                 CCompositeNode * pNode = upNode.get();
                 pNode->setHeadState( CCompositeNode::EHeadState::ACTIVE );
+                pNode->setPhysicsEnabled( true );
                 m_activeVec.push_back( std::move(upNode) );
 
                 pNode->transform( *this );
@@ -577,6 +578,7 @@ void CStrategy::removeMarked()
         else if( state == CCompositeNode::EHeadState::DEACTIVATING )
         {
             pNode->setHeadState( CCompositeNode::EHeadState::INACTIVE );
+            pNode->setPhysicsEnabled( false );
             m_instanceMap.find( *pNode->getInstanceName() )->second.upInactive = std::move(m_activeVec[i]);
         }
         else

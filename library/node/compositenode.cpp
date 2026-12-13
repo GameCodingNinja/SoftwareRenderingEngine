@@ -14,9 +14,54 @@
 #include <gui/uicontrol.h>
 #include <common/camera.h>
 #include <common/size.h>
+#include <physics/physicscomponent2d.h>
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
 
 // Standard lib dependencies
 #include <cmath>
+
+namespace
+{
+    //
+    //  DESC: Get a node's pose in its strategy's space: its ancestors' local
+    //        transforms down from the head, then its own
+    //  PARAM: CNode * pNode - the node
+    //         CPhysicsComponent2D::SFrame & frame - set to the node's pose
+    //  RET: bool - false if the node or an ancestor has unequal X and Y scale,
+    //              which can't map a rotating body's pose back
+    //
+    bool GetStrategyFrame( CNode * pNode, CPhysicsComponent2D::SFrame & frame )
+    {
+        bool uniform = true;
+
+        if( pNode->getParent() != nullptr )
+            uniform = GetStrategyFrame( pNode->getParent(), frame );
+
+        const CObject & object = *pNode->getObject();
+        const CPoint<float> & pos = object.getPos();
+        const CPoint<float> & scale = object.getScale();
+
+        frame.pos = b2Add( frame.pos, b2MulSV( frame.scale, b2RotateVector( frame.rot, { pos.x, pos.y } ) ) );
+        frame.rot = b2MulRot( frame.rot, CPhysicsComponent2D::makeRot( object.getRot().z ) );
+        frame.scale *= scale.x;
+
+        return uniform && (scale.x == scale.y);
+    }
+
+    //
+    //  DESC: Get the frame of a node's parent, the identity for a head node
+    //
+    bool GetParentFrame( CNode * pNode, CPhysicsComponent2D::SFrame & frame )
+    {
+        bool uniform = true;
+
+        if( pNode->getParent() != nullptr )
+            uniform = GetStrategyFrame( pNode->getParent(), frame );
+
+        return uniform;
+    }
+}
 
 //
 //  DESC: Constructor
@@ -34,6 +79,26 @@ CCompositeNode::CCompositeNode( uint8_t nodeId, uint8_t parentId ) :
 //
 void CCompositeNode::init()
 {
+    // The body starts where the sprite is, after the overrides
+    if( getType() == ENodeType::SPRITE )
+    {
+        CSprite * pSprite = getSprite();
+        CPhysicsComponent2D * pPhysics = pSprite->initPhysics();
+
+        if( pPhysics != nullptr )
+        {
+            CPhysicsComponent2D::SFrame frame;
+            if( !GetParentFrame( this, frame ) )
+            {
+                throw NExcept::CCriticalException( "Physics Body Error!",
+                    NGenFunc::FormatString( "A physics body can't be under a node with unequal X and Y scale (object %s, %s, node id %d).\n\n%s\nLine: %d",
+                        pSprite->GetObjectData().GetGroup(), pSprite->GetObjectData().GetName(), getNodeId(), __FUNCTION__, __LINE__ ) );
+            }
+
+            pPhysics->createBody( *pSprite, frame );
+        }
+    }
+
     if( getType() == ENodeType::UI_CONTROL )
         getControl()->init();
     else
@@ -54,8 +119,39 @@ void CCompositeNode::update()
     else
         getObject()->update();
 
+    // The body moves the sprite, after the scripts
+    if( getType() == ENodeType::SPRITE )
+    {
+        CSprite * pSprite = getSprite();
+        CPhysicsComponent2D * pPhysics = pSprite->getPhysicsComponent();
+
+        if( pPhysics != nullptr )
+        {
+            CPhysicsComponent2D::SFrame frame;
+            GetParentFrame( this, frame );
+            pPhysics->applyToSprite( *pSprite, frame, getParent() == nullptr );
+        }
+    }
+
     for( auto & child : getChildren() )
         static_cast<CCompositeNode &>(*child).update();
+}
+
+//
+//  DESC: Enable or disable the tree's physics bodies
+//
+void CCompositeNode::setPhysicsEnabled( bool enable )
+{
+    if( getType() == ENodeType::SPRITE )
+    {
+        CPhysicsComponent2D * pPhysics = getSprite()->getPhysicsComponent();
+
+        if( pPhysics != nullptr )
+            pPhysics->setEnabled( enable );
+    }
+
+    for( auto & child : getChildren() )
+        static_cast<CCompositeNode &>(*child).setPhysicsEnabled( enable );
 }
 
 //

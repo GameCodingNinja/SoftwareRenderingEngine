@@ -15,6 +15,8 @@
 #include <2d/visualcomponentfont.h>
 #include <3d/visualcomponent3d.h>
 #include <collision/collisioncomponent2d.h>
+#include <physics/physicscomponent2d.h>
+#include <physics/physicsworldmanager2d.h>
 #include <common/camera.h>
 #include <common/light.h>
 #include <utilities/exceptionhandling.h>
@@ -263,6 +265,40 @@ const CCollisionComponent2D * CSprite::getCollisionComponent() const
 {
     return m_upCollisionComponent.get();
 
+}
+
+//
+//  DESC: Create the physics component when the 2D object data has a body,
+//        in the world it names. The node creates the body.
+//  RET: CPhysicsComponent2D * - the component, or null
+//
+CPhysicsComponent2D * CSprite::initPhysics()
+{
+    if( (m_upPhysicsComponent == nullptr) && m_objectData.Is2D() )
+    {
+        const CObjectPhysicsData2D & physicsData = static_cast<const CObjectData2D &>(m_objectData).getPhysicsData();
+
+        if( physicsData.isActive() )
+        {
+            m_upPhysicsComponent = std::make_unique<CPhysicsComponent2D>(
+                physicsData, CPhysicsWorldMgr2D::Instance().getWorld( physicsData.getWorld() ) );
+        }
+    }
+
+    return m_upPhysicsComponent.get();
+}
+
+//
+//  DESC: Get the physics component. Null until initPhysics(), or without a body.
+//
+CPhysicsComponent2D * CSprite::getPhysicsComponent()
+{
+    return m_upPhysicsComponent.get();
+}
+
+const CPhysicsComponent2D * CSprite::getPhysicsComponent() const
+{
+    return m_upPhysicsComponent.get();
 }
 
 //
