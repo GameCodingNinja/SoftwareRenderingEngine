@@ -54,6 +54,8 @@ deliberately differs from them.
 - `managers/` contains singleton-style resource managers.
 - `gui/` contains the GUI controls and the menu system (`CMenuMgr`, menu
   trees, menus). See GUI below.
+- `collision/` contains the sprites' 2D collision component. See Collision
+  below.
 - `system/` contains platform windows, framebuffers, devices, and events.
 - `sound/` contains the custom audio engine, codecs, and platform backends.
 - `script/` contains the AngelScript manager and the script bindings.
@@ -311,6 +313,73 @@ deliberately differs from them.
   colors, and shaders. Keep this separate from strategy instance behavior.
 - `UI_CONTROL` is for controls attached to in-game sprites, such as ship health
   bars. It is not the menu system.
+
+## Collision
+
+- 2D collision is ported from the JavaScript engine
+  (`collisioncomponent.js`, `objectcollision2d.js`), with its XML; the
+  Vulkan engine has none. There is no 3D collision.
+- Object data takes one `<collision filterCategoryBits filterMaskBits
+  collisionSignal>` holding exactly one shape: `pointList` of `<point>`s,
+  `circle`, `lineList` of `<line>`s (two `<point>`s each), `rectList` of
+  `<rect>`s, or `polygonList` of `<polygon>`s (three or more `<point>`s
+  each). Every shape sets its broad phase radius with `radius` or
+  `radiusFromVisual` (one, not both); `radiusModifier` is added to the
+  unsquared radius. `pointsToModelView` takes points in art pixels from
+  the top left; `optionalPointCheck` makes a polygon also find a shape
+  inside it; rects take `rectFromVisual`, `rectAsSizeModifier` (with
+  `rectFromVisual`), or `rectToModelView`. Filter bits are decimal or
+  `0x` hex (`NParseHelper::loadBits()`). An object's `<collision>`
+  replaces the default's. Bad data throws naming the object, including a
+  rect that ends up inside out.
+- `CObjectCollisionData2D` converts the shapes to model space (centered,
+  Y up) and sets the final radius once per object in `createFromData()`.
+  Radii are kept squared.
+- `CSprite` owns a `CCollisionComponent2D` when its 2D object data has
+  collision (`getCollisionComponent()`, else null). Its `transform()`
+  overloads update the transformed shapes only when the matrix changed, or
+  when they're stale after an enable or an offset. The radius scales with
+  the matrix (parents included). Checks allocate nothing; each pair test
+  counts in `CStatCounter`'s collision counter.
+- `checkForCollision( strategy, checkChildren )` walks the strategy's
+  active heads (`CStrategy::getActiveNodes()`), skipping any being
+  deactivated or deleted this frame, and with `checkChildren` their
+  children. It returns the first sprite hit, never the checker itself. A
+  target counts when its component is enabled and the checker's category
+  bits share a bit with its mask bits. Checks use the last transform, since
+  scripts run before this frame's transform. To check several strategies,
+  check each one; sweep the nearest first.
+- Pairs: circle, rect, and polygon hit every shape; point hits circle,
+  rect, and polygon; line hits circle, line, rect, and polygon. Point to
+  point and point to line never hit, from either side. The broad phase
+  compares the squared distance with `2 × (r1² + r2²)` (never misses, no
+  square root); circle to circle is exact; line to circle measures to the
+  clamped segment. Rects are axis aligned, so a rotating sprite uses a
+  polygon. A line or rect wholly inside another shape hits only through
+  `optionalPointCheck`.
+- `sweepForCollision( strategy, moveX, moveY, maxStep )` checks the start
+  and each step before the end of the move, stopping at the first hit;
+  `offsetTransform()` shifts the component's own shape and center (never
+  the sprite) until the next transform. Both are point and circle only and
+  throw for other shapes; `maxStep` must be above 0, and a move that isn't
+  finite or needs more than `MAX_SWEEP_STEPS` (256) steps throws.
+- The collision signal is one slot:
+  `CCollisionComponent2D::setSignal( std::function<void( CSprite & checker,
+  CSprite & hit )> )` and `clearSignal()`. A hit by a checker whose data
+  sets `collisionSignal` calls it before the check returns. The slot is a
+  `shared_ptr` the call copies, so it allocates nothing and the signal can
+  clear or replace it; an empty function clears it. A state sets it in
+  `Init()` and clears it before it's freed.
+- `script/scriptcollision.cpp` binds `checkForCollision`,
+  `sweepForCollision`, `offsetCollision`, `setCollisionEnable`,
+  `isCollisionEnabled`, and `hasCollision` on `CSprite`; all but
+  `hasCollision()` throw a script exception on a sprite with no collision
+  data. `SetCollisionSignal( @func )` (funcdef `CollisionSignal`) points
+  the same slot at a script function, holding a reference to it; null
+  clears it. The function runs to its end on its own pooled context
+  (`CScriptMgr::call()`), so it must not `Suspend()`; a suspend or script
+  exception throws with the call stack. `CScriptMgr::cleanup()` clears the
+  slot.
 
 ## Build and Language
 

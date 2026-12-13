@@ -129,7 +129,7 @@ namespace
 
 
 // The collision signal slot
-CCollisionComponent2D::CollisionSignal CCollisionComponent2D::m_signal;
+std::shared_ptr<const CCollisionComponent2D::CollisionSignal> CCollisionComponent2D::m_signal;
 
 
 //
@@ -138,7 +138,15 @@ CCollisionComponent2D::CollisionSignal CCollisionComponent2D::m_signal;
 //
 void CCollisionComponent2D::setSignal( CollisionSignal signal )
 {
-    m_signal = std::move( signal );
+    // An empty function clears the slot, so a set slot always holds one to call
+    if( signal )
+    {
+        m_signal = std::make_shared<const CollisionSignal>( std::move( signal ) );
+    }
+    else
+    {
+        m_signal.reset();
+    }
 }
 
 
@@ -147,7 +155,7 @@ void CCollisionComponent2D::setSignal( CollisionSignal signal )
 //
 void CCollisionComponent2D::clearSignal()
 {
-    m_signal = nullptr;
+    m_signal.reset();
 }
 
 
@@ -245,11 +253,22 @@ CSprite * CCollisionComponent2D::sweepForCollision( CStrategy & strategy, float 
                 maxStep, m_sprite.GetObjectData().GetGroup(), m_sprite.GetObjectData().GetName(), __FUNCTION__, __LINE__ ) );
     }
 
+    // Cap the steps so a tiny maxStep or a non-finite move can't overflow the count
+    const float stepCount = std::ceil( std::sqrt( (moveX * moveX) + (moveY * moveY) ) / maxStep );
+
+    if( !(stepCount <= MAX_SWEEP_STEPS) )
+    {
+        throw NExcept::CCriticalException( "Collision Error!",
+            NGenFunc::FormatString( "sweepForCollision needs at most %d steps, not %g (move %g, %g, maxStep %g) (%s, %s).\n\n%s\nLine: %d",
+                MAX_SWEEP_STEPS, stepCount, moveX, moveY, maxStep,
+                m_sprite.GetObjectData().GetGroup(), m_sprite.GetObjectData().GetName(), __FUNCTION__, __LINE__ ) );
+    }
+
     CSprite * pResult = nullptr;
 
     if( m_enable )
     {
-        const int steps = std::max( 1, (int)std::ceil( std::sqrt( (moveX * moveX) + (moveY * moveY) ) / maxStep ) );
+        const int steps = std::max( 1, (int)stepCount );
         const float stepX = moveX / steps;
         const float stepY = moveY / steps;
         int shifts = 0;
@@ -421,12 +440,12 @@ bool CCollisionComponent2D::checkSprite( CSprite & sprite )
                 break;
         }
 
-        // The checker is always the first parameter. The call runs on a copy,
-        // so the signal can set or clear the slot.
-        if( result && m_data.isCollisionSignal() && m_signal )
+        // The checker is always the first parameter. The call holds its own
+        // pointer to the slot's function, so the signal can set or clear the slot.
+        if( result && m_data.isCollisionSignal() && (m_signal != nullptr) )
         {
-            const CollisionSignal signal = m_signal;
-            signal( m_sprite, sprite );
+            const std::shared_ptr<const CollisionSignal> pSignal = m_signal;
+            (*pSignal)( m_sprite, sprite );
         }
     }
 

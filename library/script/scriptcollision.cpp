@@ -99,8 +99,8 @@ namespace NScriptCollision
 
     //
     //  DESC: Point the collision signal at a script function, or clear it with null
-    //  NOTE: A handle passed by value belongs to the called function, so the
-    //        argument's reference is released once the slot holds its own
+    //  NOTE: The generic call releases the argument's handle itself; the slot
+    //        holds its own reference
     //
     void SetCollisionSignal( asIScriptGeneric * pScriptGen )
     {
@@ -109,7 +109,6 @@ namespace NScriptCollision
         if( pFunc != nullptr )
         {
             CCollisionComponent2D::setSignal( CScriptSignal( pFunc ) );
-            pFunc->Release();
         }
         else
         {

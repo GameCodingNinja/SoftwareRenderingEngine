@@ -21,6 +21,7 @@
 #include <vector>
 #include <span>
 #include <functional>
+#include <memory>
 
 // Forward declaration(s)
 class CObjectCollisionData2D;
@@ -35,6 +36,9 @@ public:
 
     // The collision signal: the sprite that checked, then the sprite it hit
     typedef std::function<void( CSprite & checker, CSprite & hit )> CollisionSignal;
+
+    // The most steps one sweep may take
+    static constexpr int MAX_SWEEP_STEPS = 256;
 
     // Set the one collision signal slot, replacing what was set. A hit by a
     // component whose data sets collisionSignal calls it before the check
@@ -59,7 +63,8 @@ public:
 
     // Check along a move in steps of at most maxStep, stopping at the first
     // hit, for a fast object that would jump past thin targets. Starts at
-    // the transformed position. Point and circle only; others throw.
+    // the transformed position. Point and circle only; others throw, as
+    // does a move needing more than MAX_SWEEP_STEPS steps or not finite.
     CSprite * sweepForCollision( CStrategy & strategy, float moveX, float moveY, float maxStep, bool checkChildren = false );
 
     // Shift the transformed shape until the next transform, such as to
@@ -110,8 +115,9 @@ private:
 
 private:
 
-    // The collision signal slot, empty when there's no signal
-    static CollisionSignal m_signal;
+    // The collision signal slot, null when there's no signal. Shared so a
+    // check copies the pointer, not the function, before calling it.
+    static std::shared_ptr<const CollisionSignal> m_signal;
 
     // The collision data, with the shapes in model space
     const CObjectCollisionData2D & m_data;

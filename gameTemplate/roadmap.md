@@ -53,11 +53,14 @@
 - **Loading screen:** assets load on a thread behind a progress bar that
   counts loaded files.
 
+- **Collision:** the JavaScript engine's 2D collision, with its XML: point,
+  circle, line, rect, and polygon shapes, collision filters, sweeps for
+  fast objects, and a collision signal, from C++ and from scripts.
+
 ## Deferred until needed
 
 - Stencil masking in 3D.
 - AI
-- Collision. A collision component like in JavaScript plus line and polygon shapes.
 - Fully scripted game development (angelscript)
 - Counted script handles for nodes and strategies
 - 2D node physics (Box2D, as in the other engines).
@@ -91,3 +94,4 @@
 - Build / launch setup: https://ampcode.com/threads/T-019e28b5-4fba-72ab-a524-221cd301ea12
 - Windows build: https://ampcode.com/threads/T-019e2e58-c542-7436-bc41-3a51b4e128f3
 - AngelScript port: https://ampcode.com/threads/T-01a25ab8-025a-76b8-b5b6-0db93fd04832
+- Collision system (phases 1–4): https://ampcode.com/threads/T-01a26f32-79a7-75a3-b026-168f9dbb4a42
