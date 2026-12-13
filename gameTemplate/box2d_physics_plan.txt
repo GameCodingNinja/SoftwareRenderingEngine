@@ -13,7 +13,10 @@ you commit it before the next one starts.
    old, unused physics data file and the empty physics blocks in the
    game's data.
 3. Add physics worlds (gravity, step rate, pixels per meter), loaded from
-   a list file, with Box2D's solver running on the engine's thread pool.
+   a list file. Physics runs on the main thread by default. A world file
+   can turn on threading for big scenes (thousands of bodies); it then
+   shares the renderer's worker threads, but before drawing starts, while
+   they would otherwise sit idle.
 4. Give sprites a physics body, created when their node starts and copied
    back to the sprite each frame, for top-level and child nodes. Hiding, showing, and destroying nodes
    turns their bodies off, on, and frees them.

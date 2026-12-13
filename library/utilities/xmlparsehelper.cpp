@@ -446,6 +446,33 @@ namespace NParseHelper
 
 
     //
+    //  DESC: Throw if the node has a child element that is not in the
+    //        allowed list
+    //
+    void checkChildren( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context )
+    {
+        for( int i = 0; i < xmlNode.nChildNode(); ++i )
+        {
+            const char * name = xmlNode.getChildNode( i ).getName();
+            bool found = false;
+
+            for( const char * allowedName : allowed )
+            {
+                if( std::strcmp( name, allowedName ) == 0 )
+                    found = true;
+            }
+
+            if( !found )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Unknown element <%s> in <%s> (%s).\n\n%s\nLine: %d",
+                        name, xmlNode.getName(), context, __FUNCTION__, __LINE__ ) );
+            }
+        }
+    }
+
+
+    //
     //  DESC: Load a "true"/"false" attribute, or the default when it
     //        is not set
     //

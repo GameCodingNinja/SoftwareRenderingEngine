@@ -75,6 +75,9 @@ namespace NParseHelper
     // Throw if the node has an attribute that is not in the allowed list
     void checkAttributes( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context );
 
+    // Throw if the node has a child element that is not in the allowed list
+    void checkChildren( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context );
+
     // Load a "true"/"false" attribute, or the default when it is not set
     bool loadBool( const XMLNode & xmlNode, const char * name, bool defaultValue, const std::string & context );
 

@@ -38,27 +38,6 @@ namespace
     {
         throw NExcept::CCriticalException( "Physics Load Error!", msg );
     }
-
-    //
-    //  DESC: Check that every child of the node is one of the allowed elements
-    //
-    void CheckChildren( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context )
-    {
-        for( int i = 0; i < xmlNode.nChildNode(); ++i )
-        {
-            const char * pName = xmlNode.getChildNode( i ).getName();
-            bool found = false;
-
-            for( const char * pAllowed : allowed )
-                found = found || (std::strcmp( pName, pAllowed ) == 0);
-
-            if( !found )
-            {
-                ThrowLoadError( NGenFunc::FormatString( "Unknown element <%s> in <%s> (%s).\n\n%s\nLine: %d",
-                    pName, xmlNode.getName(), context, __FUNCTION__, __LINE__ ) );
-            }
-        }
-    }
 }
 
 
@@ -75,7 +54,7 @@ void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectXMLNode, const std
     if( !physicsXMLNode.isEmpty() )
     {
         NParseHelper::checkAttributes( physicsXMLNode, {"world"}, context );
-        CheckChildren( physicsXMLNode, {"body", "fixtureList"}, context );
+        NParseHelper::checkChildren( physicsXMLNode, {"body", "fixtureList"}, context );
 
         if( physicsXMLNode.isAttributeSet( "world" ) )
             m_world = physicsXMLNode.getAttribute( "world" );
@@ -118,7 +97,7 @@ void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectXMLNode, const std
         if( !fixtureListXMLNode.isEmpty() )
         {
             NParseHelper::checkAttributes( fixtureListXMLNode, {}, context );
-            CheckChildren( fixtureListXMLNode, {"fixture"}, context );
+            NParseHelper::checkChildren( fixtureListXMLNode, {"fixture"}, context );
 
             // A fixture past the default's adds one
             if( static_cast<int>(m_fixtureVec.size()) < fixtureListXMLNode.nChildNode() )
@@ -169,14 +148,14 @@ void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectXMLNode, const std
 //
 void CObjectPhysicsData2D::loadFixtureChildrenFromXML( const XMLNode & fixtureXMLNode, CFixture & fixture, const std::string & context )
 {
-    CheckChildren( fixtureXMLNode, {"vertList", "collisionFilter", "sizeMod"}, context );
+    NParseHelper::checkChildren( fixtureXMLNode, {"vertList", "collisionFilter", "sizeMod"}, context );
 
     // A vert list replaces the default's
     const XMLNode vertListXMLNode = fixtureXMLNode.getChildNode( "vertList" );
     if( !vertListXMLNode.isEmpty() )
     {
         NParseHelper::checkAttributes( vertListXMLNode, {}, context );
-        CheckChildren( vertListXMLNode, {"vert"}, context );
+        NParseHelper::checkChildren( vertListXMLNode, {"vert"}, context );
 
         fixture.m_vertVec.clear();
         fixture.m_vertVec.reserve( vertListXMLNode.nChildNode() );

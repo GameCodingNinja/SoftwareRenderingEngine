@@ -5,7 +5,7 @@
       </groupList>
       
     <groupList groupName="(run)">
-      <file path="data/objects/2d/objectDataList/runDataList.lst"/>
+      <file path="data/objects/2d/objectDataList/runData.lst"/>
     </groupList>
 
     <groupList groupName="(menu)">

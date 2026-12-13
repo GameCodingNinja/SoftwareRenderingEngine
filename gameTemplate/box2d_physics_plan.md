@@ -20,7 +20,8 @@ commits it before the next phase starts.
   left right>`. A polygon with no verts is the sprite's rect adjusted by the
   size mods. Without a body type the object has no body. Fixtures update the
   default's fixtures in order.
-- World XML: `<physics2d>` with `<settings active>`, `<gravity x y>`,
+- World XML: `<physics2d>` with `<settings active>` (this engine adds
+  `threaded`), `<gravity x y>`,
   `<stepping velocity position fps>`, and `<conversion pixelsPerMeter>`.
 - The component creates the body once the sprite has its start transform,
   and after each step copies the body's position and angle to the sprite
@@ -44,7 +45,8 @@ commits it before the next phase starts.
   least 2 points (3 for a loop). Polygons go through `b2ComputeHull()` (at most 8 points).
 - Filter bits are 64-bit. "Active" is now "enabled" (`b2Body_Enable()`).
 - The world can run its solver on our threads through
-  `b2WorldDef::enqueueTask`/`finishTask`.
+  `b2WorldDef::enqueueTask`/`finishTask`. Its solver tolerates fewer
+  threads than workers, since the calling thread also does the work.
 
 ## Phases
 
@@ -64,7 +66,7 @@ commits it before the next phase starts.
   `<fixtureLst>` and `<vertLst>` throw, so ported data renames them.
 - The old stub (`file`, `genType`, `<size>`, the old `<body>` attributes,
   color) and the old empty `<physics file="" world="" type="static">`
-  blocks in `startupDataList.lst` and both `runDataList.lst` are removed.
+  blocks in `startupDataList.lst` and both `runDataList.lst` (now `runData.lst`) are removed.
   The `menuMisc.lst` default is in the new format, with no body type.
 - Physics is Y up, like the rest of this engine, with no Y negation in the
   component. Verts stay in art pixels from the top left, as in JavaScript
@@ -99,10 +101,19 @@ commits it before the next phase starts.
 - The game state steps its worlds, as in Vulkan and JavaScript: a state
   that uses physics calls `fixedTimeStep()` before its strategy update. The
   template's `CRunState` has no physics, so it doesn't step any.
-- `physics/physicsworldmanager2d.*` (`CManagerBase`) loads world groups from
-  a list table, as JavaScript does, and frees them.
-- The world runs Box2D's solver on the library's `CThreadPool` through
-  `enqueueTask`/`finishTask` (performance rule 3).
+- `data/objects/2d/physics/` holds an example, `physicsListTable.lst` with
+  a `(game)` group and `gamePhysics.cfg`, with every setting commented. The
+  template loads neither.
+- `physics/physicsworldmanager2d.*` (`CPhysicsWorldMgr2D : CManagerBase`)
+  loads world groups from a list table, one file per group, as JavaScript
+  does (`LoadGroup`, `FreeGroup`, `getWorld`, `clear`), like `CLightMgr`.
+- `<settings threaded="true">` splits Box2D's solver across the library's
+  `CThreadPool` through `enqueueTask`/`finishTask`, with the main thread
+  taking part. The step runs in the update, while the pool is idle, so
+  rendering still gets every pool thread. The default is serial, on the main
+  thread alone: handing tasks to the pool costs about 0.1 ms a step, which
+  pays off only from a few thousand bodies (20,000 boxes: 5.1 ms serial,
+  2.9 ms threaded). With fewer than 2 pool threads Box2D runs serially.
 - Test: a world loads, steps, and frees; bad world XML throws.
 
 ### Phase 4: The physics component on sprites and nodes
@@ -170,7 +181,8 @@ commits it before the next phase starts.
 
 ## Testing
 
-- The game template gets no physics scene. Each phase is tested with a
+- The game template gets no physics scene, only the example world files
+  and the object data example. Each phase is tested with a
   temporary test state, list table, world file, and object data that step
   bodies, check their results, and print them. They aren't kept: when the
   phase passes I'll ask before removing them, naming each file.
