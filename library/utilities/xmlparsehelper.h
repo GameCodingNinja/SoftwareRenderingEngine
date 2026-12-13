@@ -8,6 +8,7 @@
 
 // Standard lib dependencies
 #include <assert.h>
+#include <cstdint>
 #include <utility>
 #include <string>
 #include <initializer_list>
@@ -82,6 +83,9 @@ namespace NParseHelper
 
     // Load a whole number within [minValue, maxValue], or the default when it is not set
     int loadInt( const XMLNode & xmlNode, const char * name, int defaultValue, int minValue, int maxValue, const std::string & context );
+
+    // Load 32 bits written in decimal or 0x hex, or the default when it is not set
+    uint32_t loadBits( const XMLNode & xmlNode, const char * name, uint32_t defaultValue, const std::string & context );
 }
 
 #endif

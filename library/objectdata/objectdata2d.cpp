@@ -13,6 +13,7 @@
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>
 #include <utilities/xmlparsehelper.h>
+#include <utilities/genfunc.h>
 
 //
 //  DESC: Constructer
@@ -64,6 +65,9 @@ void CObjectData2D::loadFromXML( const XMLNode & xmlNode, const std::string & gr
     // Load the physics data
     m_physicsData.loadFromXML( xmlNode );
 
+    // Load the collision data. An object's <collision> replaces the default's.
+    m_collisionData.loadFromXML( xmlNode, getContext() );
+
 }
 
 
@@ -78,6 +82,19 @@ void CObjectData2D::createFromData( const std::string & group )
     // Calculate the radii
     m_radiusSquared = pow((float)m_size.w / 2, 2) + pow((float)m_size.h / 2, 2);
     m_radius = sqrt( m_radiusSquared );
+
+    // Put the collision shapes in model space
+    m_collisionData.createFromData( m_size, getContext() );
+
+}
+
+
+//
+//  DESC: Name the object in load errors
+//
+std::string CObjectData2D::getContext() const
+{
+    return NGenFunc::FormatString( "Object (%s, %s)", m_group, m_name.empty() ? std::string("(default)") : m_name );
 
 }
 
@@ -98,6 +115,16 @@ const CObjectVisualData2D & CObjectData2D::getVisualData() const
 const CObjectPhysicsData2D & CObjectData2D::getPhysicsData() const 
 {
     return m_physicsData;
+
+}
+
+
+//
+//  DESC: Access functions for the collision data
+//
+const CObjectCollisionData2D & CObjectData2D::getCollisionData() const
+{
+    return m_collisionData;
 
 }
 

@@ -15,6 +15,7 @@
 #include <objectdata/iobjectdata.h>
 #include <objectdata/objectvisualdata2d.h>
 #include <objectdata/objectphysicsdata2d.h>
+#include <objectdata/objectcollisiondata2d.h>
 #include <utilities/xmlParser.h>
 //#include <2d/objectscriptdata2d.h>
 
@@ -46,6 +47,9 @@ public:
     // Access functions for the physics data
     const CObjectPhysicsData2D & getPhysicsData() const;
 
+    // Access functions for the collision data
+    const CObjectCollisionData2D & getCollisionData() const;
+
     // Access functions for the data name
     const std::string & GetName() const override;
 
@@ -69,11 +73,19 @@ public:
 
 private:
 
+    // Name the object in load errors
+    std::string getContext() const;
+
+private:
+
     // Visual data of the object
     CObjectVisualData2D m_visualData;
 
     // Physics data of the object
     CObjectPhysicsData2D m_physicsData;
+
+    // Collision data of the object
+    CObjectCollisionData2D m_collisionData;
 
     // The name of the object data
     std::string m_name;

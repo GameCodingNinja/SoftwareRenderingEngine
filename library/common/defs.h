@@ -53,6 +53,16 @@ namespace NDefs
         EGT_FONT
     };
 
+    enum ECollisionType
+    {
+        ECT_NULL,
+        ECT_POINT,
+        ECT_CIRCLE,
+        ECT_LINE,
+        ECT_RECT,
+        ECT_POLYGON
+    };
+
     enum
     {
         // No parameters

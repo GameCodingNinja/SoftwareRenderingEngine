@@ -13,6 +13,7 @@
 // Standard lib dependencies
 #include <cstring>
 #include <cstdlib>
+#include <cctype>
 
 namespace NParseHelper
 {
@@ -537,6 +538,39 @@ namespace NParseHelper
             }
 
             value = (int)number;
+        }
+
+        return value;
+    }
+
+
+    //
+    //  DESC: Load 32 bits written in decimal or 0x hex, or the default when
+    //        it is not set
+    //
+    uint32_t loadBits( const XMLNode & xmlNode, const char * name, uint32_t defaultValue, const std::string & context )
+    {
+        uint32_t value = defaultValue;
+
+        if( xmlNode.isAttributeSet( name ) )
+        {
+            const char * str = xmlNode.getAttribute( name );
+            const bool hex = (str[0] == '0') && ((str[1] == 'x') || (str[1] == 'X'));
+            const char * pDigits = hex ? (str + 2) : str;
+            char * pEnd = nullptr;
+            const unsigned long long number = std::strtoull( pDigits, &pEnd, hex ? 16 : 10 );
+
+            // strtoull takes a sign and spaces, so require a digit first
+            const bool isDigit = hex ? (std::isxdigit( (unsigned char)pDigits[0] ) != 0) : (std::isdigit( (unsigned char)pDigits[0] ) != 0);
+
+            if( !isDigit || (*pEnd != '\0') || (number > 0xFFFFFFFFull) )
+            {
+                throw NExcept::CCriticalException( "XML Parse Error!",
+                    NGenFunc::FormatString( "Attribute \"%s\" must be a 32 bit number in decimal or 0x hex, not \"%s\" (%s).\n\n%s\nLine: %d",
+                        name, str, context, __FUNCTION__, __LINE__ ) );
+            }
+
+            value = (uint32_t)number;
         }
 
         return value;
