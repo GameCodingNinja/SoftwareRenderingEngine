@@ -14,6 +14,7 @@
 #include <2d/visualcomponent2d.h>
 #include <2d/visualcomponentfont.h>
 #include <3d/visualcomponent3d.h>
+#include <collision/collisioncomponent2d.h>
 #include <common/camera.h>
 #include <common/light.h>
 #include <utilities/exceptionhandling.h>
@@ -45,6 +46,9 @@ CSprite::CSprite( const iObjectData & objectData )
 
         // Start with the object data's scale
         setScale( objectData2D.GetScale() );
+
+        if( objectData2D.getCollisionData().isActive() )
+            m_upCollisionComponent.reset( new CCollisionComponent2D( objectData2D.getCollisionData(), *this ) );
     }
     else if( objectData.Is3D() )
     {
@@ -243,6 +247,42 @@ void CSprite::render( const CCamera & camera )
 iVisualComponent * CSprite::GetVisualComponent()
 {
     return m_upVisualComponent.get();
+
+}
+
+//
+//  DESC: Get the collision component. Null when the object data has no <collision>.
+//
+CCollisionComponent2D * CSprite::getCollisionComponent()
+{
+    return m_upCollisionComponent.get();
+
+}
+
+const CCollisionComponent2D * CSprite::getCollisionComponent() const
+{
+    return m_upCollisionComponent.get();
+
+}
+
+//
+//  DESC: Transform, then bring the collision shapes up to date
+//
+void CSprite::transform()
+{
+    CObject::transform();
+
+    if( m_upCollisionComponent != nullptr )
+        m_upCollisionComponent->transform( m_matrix, wasTranformed() );
+
+}
+
+void CSprite::transform( const CObject & object )
+{
+    CObject::transform( object );
+
+    if( m_upCollisionComponent != nullptr )
+        m_upCollisionComponent->transform( m_matrix, wasTranformed() );
 
 }
 

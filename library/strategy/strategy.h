@@ -25,6 +25,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <span>
 #include <cstdint>
 
 // Forward declaration(s)
@@ -82,6 +83,10 @@ public:
 
     // Get the number of active head nodes
     size_t getActiveCount() const;
+
+    // Get the active head nodes, including any being deactivated or deleted
+    // after this frame's update (check getHeadState())
+    std::span<const std::unique_ptr<CCompositeNode>> getActiveNodes() const;
 
     // Update the active nodes, then apply this frame's queued changes
     void update();

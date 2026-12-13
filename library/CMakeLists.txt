@@ -33,6 +33,7 @@ set(LIBRARY_SOURCES
     managers/shadermanager.cpp
     managers/lightmanager.cpp
     sprite/sprite.cpp
+    collision/collisioncomponent2d.cpp
     sprite/spritesheet.cpp
     managers/spritesheetmanager.cpp
     2d/visualcomponent2d.cpp

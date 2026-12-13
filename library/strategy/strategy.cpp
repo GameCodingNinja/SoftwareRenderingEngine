@@ -499,6 +499,15 @@ size_t CStrategy::getActiveCount() const
 }
 
 //
+//  DESC: Get the active head nodes, including any being deactivated or
+//        deleted after this frame's update
+//
+std::span<const std::unique_ptr<CCompositeNode>> CStrategy::getActiveNodes() const
+{
+    return m_activeVec;
+}
+
+//
 //  DESC: Update the active nodes, then apply this frame's queued changes
 //
 void CStrategy::update()

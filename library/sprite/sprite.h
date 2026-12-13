@@ -28,6 +28,7 @@ class CLight;
 class iVisualComponent;
 class CVisualComponentFont;
 class CFontProperties;
+class CCollisionComponent2D;
 struct XMLNode;
 
 class CSprite : public CObject
@@ -48,6 +49,14 @@ public:
 
     // Get the visual component
     iVisualComponent * GetVisualComponent();
+
+    // Get the collision component. Null when the object data has no <collision>.
+    CCollisionComponent2D * getCollisionComponent();
+    const CCollisionComponent2D * getCollisionComponent() const;
+
+    // Transform, then bring the collision shapes up to date
+    void transform() override;
+    void transform( const CObject & object ) override;
 
     // Get the drawn size times the scale: a font sprite's string size,
     // otherwise its object data's size
@@ -123,6 +132,9 @@ private:
 
     // The visual component when this is a font sprite, otherwise null
     CVisualComponentFont * m_pFontComponent;
+
+    // The collision part of the sprite, or null
+    std::unique_ptr<CCollisionComponent2D> m_upCollisionComponent;
 
     // The current frame
     uint m_frameIndex;

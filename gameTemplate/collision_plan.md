@@ -175,6 +175,14 @@ Howard approved every decision below.
 - `CStrategy` gets `std::span<const std::unique_ptr<CCompositeNode>> getActiveNodes() const`
   for the walk. `checkChildren` recurses into each node's children
   through `CNode::getChildren()`.
+- The component keeps its own transformed center (the matrix's origin)
+  for the circle and broad phase tests, so `offsetTransform()` and a
+  sweep shift the component, never the sprite's position. An offset marks
+  the shapes stale, so the next transform puts them back even when the
+  sprite didn't move. A sweep checks the start and each step before the
+  end of the move, as in JavaScript; the end is next frame's start.
+- A sprite never hits itself, so a sprite can check its own strategy.
+  JavaScript relies on the filter bits for that.
 - Test: a scratch program (deleted afterward) places pairs of sprites for
   every supported pair at positions just touching and just apart, with
   expected answers worked out by hand, including scaled, rotated (polygon),
