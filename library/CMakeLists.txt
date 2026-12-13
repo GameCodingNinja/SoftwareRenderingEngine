@@ -20,6 +20,7 @@ set(LIBRARY_SOURCES
     utilities/savefile.cpp
     utilities/highresolutiontimer.cpp
     utilities/timer.cpp
+    utilities/easing.cpp
     utilities/xmlParser.cpp
     utilities/mathfunc.cpp
     utilities/threadpool.cpp

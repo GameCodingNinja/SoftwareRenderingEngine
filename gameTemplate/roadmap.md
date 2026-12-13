@@ -33,6 +33,12 @@
 - Collision. A collision component like in JavaScript plus line and polygon shapes.
 - Easing functions. Both engines have them, for tweening in scripts and transitions.
 - Fully scripted game development (angelscript)
+- Counted script handles for nodes and strategies
+- 2D node physics (Box2D, as in the other engines).
+- Reparenting or removing children at runtime.
+- Swapping a node's payload at runtime.
+- Render order beyond insertion order.
+- Strategy z sorting.
 - Attached controls with mouse input. Buttons and other UI controls as node
   payloads attached to game objects (such as a button on a ship). The game
   passes mouse events to the strategy, which hit tests its active, visible
@@ -45,10 +51,7 @@
 
 - Gamepad rumble.
 - Interface (HUD) trees; a tree with `interfaceTree="true"` throws.
-- Node physics (Box2D, as in the other engines), reparenting or removing
-  children, swapping payloads, and render order beyond insertion order.
-- Strategy z sorting, an object pool for created heads, and counted script
-  handles for nodes and strategies.
+- Object pool for created heads.
 
 ## Related Amp threads
 
