@@ -46,9 +46,11 @@ namespace NScriptEasing
         { "inPow", NEasing::inPow },               { "outPow", NEasing::outPow },               { "inOutPow", NEasing::inOutPow } };
 
     //
-    //  DESC: Get the curve for an enum value. Throws if it's out of range.
+    //  DESC: Get the curve for an enum value. Throws if it's out of range, or
+    //        if an elastic curve's period (b) or a pow curve's power (a) isn't
+    //        above 0, since those give NaN or a jump to the end.
     //
-    EasingFunc GetCurve( asUINT type )
+    EasingFunc GetCurve( asUINT type, float a, float b )
     {
         if( type >= std::size(CURVES) )
         {
@@ -57,7 +59,18 @@ namespace NScriptEasing
                     type, __FUNCTION__, __LINE__ ) );
         }
 
-        return CURVES[type].func;
+        const EasingFunc func = CURVES[type].func;
+        const bool elastic = (func == NEasing::inElastic) || (func == NEasing::outElastic) || (func == NEasing::inOutElastic);
+        const bool pow = (func == NEasing::inPow) || (func == NEasing::outPow) || (func == NEasing::inOutPow);
+
+        if( (elastic && !(b > 0.f)) || (pow && !(a > 0.f)) )
+        {
+            throw NExcept::CCriticalException( "Script Easing Error!",
+                NGenFunc::FormatString( "Easing %s needs its %s above 0, not %g.\n\n%s\nLine: %d",
+                    CURVES[type].pName, (elastic ? "period (b)" : "power (a)"), (elastic ? b : a), __FUNCTION__, __LINE__ ) );
+        }
+
+        return func;
     }
 
     //
@@ -86,9 +99,9 @@ namespace NScriptEasing
         const float start = pScriptGen->GetArgFloat(0);
         const float end = pScriptGen->GetArgFloat(1);
         const float seconds = pScriptGen->GetArgFloat(2);
-        const EasingFunc func = GetCurve( pScriptGen->GetArgDWord(3) );
         const float a = pScriptGen->GetArgFloat(4);
         const float b = pScriptGen->GetArgFloat(5);
+        const EasingFunc func = GetCurve( pScriptGen->GetArgDWord(3), a, b );
         const bool resetCurrent = pScriptGen->GetArgByte(6) != 0;
 
         pEasing->init( start, end, seconds, func, a, b, resetCurrent );
@@ -99,7 +112,7 @@ namespace NScriptEasing
     //
     float Ease( asUINT type, float t, float a, float b )
     {
-        return GetCurve( type )( t, a, b );
+        return GetCurve( type, a, b )( t, a, b );
     }
 
     //

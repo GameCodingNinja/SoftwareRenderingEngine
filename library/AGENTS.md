@@ -162,7 +162,9 @@ deliberately differs from them.
   `NEasing::EEasing` enum with the same curve names, and
   `NEasing::ease( type, t, a = 0, b = 0 )`. One table, indexed by the
   enum, maps each value to its curve and names the enum values; an out of
-  range value throws a script exception. `CStartUpState::Init()` registers
+  range value throws a script exception, as does an elastic curve with a
+  period (`b`) or a pow curve with a power (`a`) not above 0, since the
+  default 0 gives NaN or a jump. `CStartUpState::Init()` registers
   it, so the `(state)` group can use it.
 
 ## GUI
