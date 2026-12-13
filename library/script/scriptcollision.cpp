@@ -19,6 +19,7 @@
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
 #include <script/scriptparam.h>
+#include <script/scriptobject.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
@@ -44,7 +45,7 @@ namespace NScriptCollision
 
         void operator()( CSprite & checker, CSprite & hit ) const
         {
-            const CScriptParam params[] = { CScriptParam( &checker ), CScriptParam( &hit ) };
+            const CScriptParam params[] = { CScriptParam( checker.getScriptRef() ), CScriptParam( hit.getScriptRef() ) };
             CScriptMgr::Instance().call( m_pFunc, params );
         }
 
@@ -73,13 +74,16 @@ namespace NScriptCollision
     //
     //  DESC: Wrappers
     //
-    CSprite * CheckForCollision( CStrategy & strategy, bool checkChildren, CSprite & sprite )
-    { return GetComponent( sprite ).checkForCollision( strategy, checkChildren ); }
+    using NScriptObject::CObjectRef;
+    using NScriptObject::Get;
 
-    void OffsetCollision( float x, float y, CSprite & sprite )      { GetComponent( sprite ).offsetTransform( x, y ); }
-    void SetCollisionEnable( bool enable, CSprite & sprite )       { GetComponent( sprite ).setEnable( enable ); }
-    bool IsCollisionEnabled( CSprite & sprite )                    { return GetComponent( sprite ).isEnabled(); }
-    bool HasCollision( CSprite & sprite )                          { return sprite.getCollisionComponent() != nullptr; }
+    CObjectRef * CheckForCollision( CObjectRef & strategy, bool checkChildren, CObjectRef & sprite )
+    { return NScriptObject::ToRef( GetComponent( Get<CSprite>( sprite ) ).checkForCollision( Get<CStrategy>( strategy ), checkChildren ) ); }
+
+    void OffsetCollision( float x, float y, CObjectRef & sprite )      { GetComponent( Get<CSprite>( sprite ) ).offsetTransform( x, y ); }
+    void SetCollisionEnable( bool enable, CObjectRef & sprite )       { GetComponent( Get<CSprite>( sprite ) ).setEnable( enable ); }
+    bool IsCollisionEnabled( CObjectRef & sprite )                    { return GetComponent( Get<CSprite>( sprite ) ).isEnabled(); }
+    bool HasCollision( CObjectRef & sprite )                          { return Get<CSprite>( sprite ).getCollisionComponent() != nullptr; }
 
     //
     //  DESC: sweepForCollision takes five arguments, more than the
@@ -87,20 +91,21 @@ namespace NScriptCollision
     //
     void SweepForCollision( asIScriptGeneric * pScriptGen )
     {
-        CStrategy * pStrategy = static_cast<CStrategy *>(pScriptGen->GetArgAddress(0));
+        CStrategy & strategy = Get<CStrategy>( *static_cast<CObjectRef *>(pScriptGen->GetArgAddress(0)) );
         const float moveX = pScriptGen->GetArgFloat(1);
         const float moveY = pScriptGen->GetArgFloat(2);
         const float maxStep = pScriptGen->GetArgFloat(3);
         const bool checkChildren = pScriptGen->GetArgByte(4) != 0;
-        CSprite & sprite = *static_cast<CSprite *>(pScriptGen->GetObject());
+        CSprite & sprite = Get<CSprite>( *static_cast<CObjectRef *>(pScriptGen->GetObject()) );
 
-        pScriptGen->SetReturnAddress( GetComponent( sprite ).sweepForCollision( *pStrategy, moveX, moveY, maxStep, checkChildren ) );
+        // The returned handle carries the reference ToRef() adds
+        pScriptGen->SetReturnAddress( NScriptObject::ToRef( GetComponent( sprite ).sweepForCollision( strategy, moveX, moveY, maxStep, checkChildren ) ) );
     }
 
     //
     //  DESC: Point the collision signal at a script function, or clear it with null
-    //  NOTE: The generic call releases the argument's handle itself; the slot
-    //        holds its own reference
+    //  NOTE: The argument isn't an auto handle, so this call owns its
+    //        reference and releases it; the slot holds its own
     //
     void SetCollisionSignal( asIScriptGeneric * pScriptGen )
     {
@@ -109,6 +114,7 @@ namespace NScriptCollision
         if( pFunc != nullptr )
         {
             CCollisionComponent2D::setSignal( CScriptSignal( pFunc ) );
+            pFunc->Release();
         }
         else
         {

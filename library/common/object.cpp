@@ -20,12 +20,20 @@
 CObject::CObject() :
     m_parameters(VISIBLE),
     m_scale(1,1,1),
-    m_pNode(nullptr)
+    m_pNode(nullptr),
+    m_pScriptRef(nullptr)
 {
 }
 
 CObject::~CObject()
-{}
+{
+    // Script handles kept past this point read null
+    if( m_pScriptRef != nullptr )
+    {
+        m_pScriptRef->detach();
+        m_pScriptRef = nullptr;
+    }
+}
 
 //
 //  DESC: Load the visibility and transform data from node
@@ -273,6 +281,27 @@ CNode * CObject::getNode() const
 }
 
 //
+//  DESC: Get the counted script handle proxy, made on the first request
+//  RET: CScriptRef<CObject> * - the object's proxy
+//
+CScriptRef<CObject> * CObject::getScriptRef()
+{
+    if( m_pScriptRef == nullptr )
+        m_pScriptRef = new CScriptRef<CObject>( this );
+
+    return m_pScriptRef;
+}
+
+//
+//  DESC: Get the object a script receives as its first argument
+//  RET: void * - the counted proxy
+//
+void * CObject::getScriptArg()
+{
+    return getScriptRef();
+}
+
+//
 //  DESC: Load the scripts of a node's <scriptList>
 //
 void CObject::loadScriptFromXML(
@@ -316,7 +345,7 @@ bool CObject::prepare( size_t index )
         const CScriptTable::SScript & rScript = m_scriptTable.get( index );
         if( rScript.pFunc != nullptr )
         {
-            const CScriptParam param( static_cast<void *>(this) );
+            const CScriptParam param( getScriptArg() );
             m_scriptComponent.prepare( rScript.pFunc, std::span( &param, 1 ) );
 
             // Run it once now; a script that doesn't suspend finishes here
@@ -343,7 +372,7 @@ bool CObject::prepare( size_t index, uint type, int code )
         const CScriptTable::SScript & rScript = m_scriptTable.get( index );
         if( rScript.pFunc != nullptr )
         {
-            const CScriptParam paramAry[] = { CScriptParam( static_cast<void *>(this) ), CScriptParam( type ), CScriptParam( code ) };
+            const CScriptParam paramAry[] = { CScriptParam( getScriptArg() ), CScriptParam( type ), CScriptParam( code ) };
             m_scriptComponent.prepare( rScript.pFunc, std::span( paramAry ) );
 
             // Run it once now; a script that doesn't suspend finishes here

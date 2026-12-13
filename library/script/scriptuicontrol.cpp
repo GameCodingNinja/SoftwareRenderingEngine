@@ -127,7 +127,7 @@ namespace NScriptUIControl
         Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getExecutionAction() const", WRAP_MFN(CUIControl, getExecutionAction), asCALL_GENERIC) );
 
         // Visible, position, rotation, and scale
-        NScriptObject::Register( pEngine, "uiControl" );
+        NScriptObject::Register( pEngine, "uiControl", false );
 
         // Sub control and button list
         Throw( pEngine->RegisterObjectMethod("uiControl", "uint size()",                               WRAP_OBJ_LAST(Size),                      asCALL_GENERIC) );

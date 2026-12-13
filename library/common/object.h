@@ -12,6 +12,7 @@
 #include <common/matrix.h>
 #include <script/scripttable.h>
 #include <script/scriptcomponent.h>
+#include <script/scriptref.h>
 
 // Standard lib dependencies
 #include <cstdint>
@@ -109,6 +110,9 @@ public:
     void setNode( CNode * pNode );
     CNode * getNode() const;
 
+    // Get the counted script handle proxy, made on the first request
+    CScriptRef<CObject> * getScriptRef();
+
 public: // script related members
 
     // Load the scripts of a node's <scriptList>. Fixed keys take the index of
@@ -142,6 +146,12 @@ public: // script related members
 
     // Run the active scripts
     void update();
+
+protected: // script related members
+
+    // The object a script receives as its first argument: the counted
+    // proxy. A type whose script handles aren't counted passes itself.
+    virtual void * getScriptArg();
 
 public: // transform related members
     
@@ -215,6 +225,10 @@ protected:
     // The scripts and their running contexts
     CScriptTable m_scriptTable;
     CScriptComponent m_scriptComponent;
+
+    // Script handle proxy, null until a script asks for the object.
+    // Detached in destructor.
+    CScriptRef<CObject> * m_pScriptRef;
 
 protected: // transform related members
 

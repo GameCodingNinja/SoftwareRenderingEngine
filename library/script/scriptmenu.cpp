@@ -41,6 +41,6 @@ namespace NScriptMenu
         Throw( pEngine->RegisterObjectMethod("CMenu", "void deactivateAllControls()",        WRAP_MFN(CMenu, deactivateAllControls),        asCALL_GENERIC) );
 
         // Visible, position, rotation, and scale
-        NScriptObject::Register( pEngine, "CMenu" );
+        NScriptObject::Register( pEngine, "CMenu", false );
     }
 }

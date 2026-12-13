@@ -120,6 +120,11 @@ public:
     // Deactivate all controls
     void deactivateAllControls();
 
+protected:
+
+    // Scripts receive the menu itself; CMenu handles aren't counted
+    void * getScriptArg() override;
+
 private:
 
     // Load the controls of a list node into a vector

@@ -33,33 +33,34 @@ namespace NScriptSprite
         asIScriptEngine * pEngine = CScriptMgr::Instance().getEnginePtr();
 
         // The object an object node's script receives: visibility and transforms
-        Throw( pEngine->RegisterObjectType( "CObject", 0, asOBJ_REF|asOBJ_NOCOUNT) );
-        NScriptObject::Register( pEngine, "CObject" );
+        // Both are counted: their handles are the object's proxy
+        NScriptObject::RegisterCountedType( pEngine, "CObject" );
+        NScriptObject::Register( pEngine, "CObject", true );
 
         // Register type
-        Throw( pEngine->RegisterObjectType( "CSprite", 0, asOBJ_REF|asOBJ_NOCOUNT) );
+        NScriptObject::RegisterCountedType( pEngine, "CSprite" );
 
         // Color and alpha
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setColor(const CColor &in)",                  WRAP_MFN_PR(CSprite, setColor, (const CColor<float> &), void),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setColor(float, float, float, float)",        WRAP_MFN_PR(CSprite, setColor, (float, float, float, float), void),    asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "const CColor & getColor() const",                  WRAP_MFN(CSprite, getColor),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setDefaultColor()",                           WRAP_MFN(CSprite, setDefaultColor),  asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "const CColor & getDefaultColor() const",           WRAP_MFN(CSprite, getDefaultColor),  asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setAlpha(float, bool allowToExceed = false)", WRAP_MFN(CSprite, setAlpha),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "float getAlpha() const",                           WRAP_MFN(CSprite, getAlpha),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setDefaultAlpha()",                           WRAP_MFN(CSprite, setDefaultAlpha),  asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "float getDefaultAlpha() const",                    WRAP_MFN(CSprite, getDefaultAlpha),  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setColor(const CColor &in)",                  WRAP_REF(CSprite, static_cast<void (CSprite::*)(const CColor<float> &)>(&CSprite::setColor)),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setColor(float, float, float, float)",        WRAP_REF(CSprite, static_cast<void (CSprite::*)(float, float, float, float)>(&CSprite::setColor)),    asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "const CColor & getColor() const",                  WRAP_REF(CSprite, &CSprite::getColor),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setDefaultColor()",                           WRAP_REF(CSprite, &CSprite::setDefaultColor),  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "const CColor & getDefaultColor() const",           WRAP_REF(CSprite, &CSprite::getDefaultColor),  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setAlpha(float, bool allowToExceed = false)", WRAP_REF(CSprite, &CSprite::setAlpha),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "float getAlpha() const",                           WRAP_REF(CSprite, &CSprite::getAlpha),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setDefaultAlpha()",                           WRAP_REF(CSprite, &CSprite::setDefaultAlpha),  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "float getDefaultAlpha() const",                    WRAP_REF(CSprite, &CSprite::getDefaultAlpha),  asCALL_GENERIC) );
 
         // Visibility and transforms
-        NScriptObject::Register( pEngine, "CSprite" );
+        NScriptObject::Register( pEngine, "CSprite", true );
 
         // Frames
-        Throw( pEngine->RegisterObjectMethod("CSprite", "uint getFrameCount() const",                       WRAP_MFN(CSprite, getFrameCount),    asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void setFrame(uint)",                              WRAP_MFN(CSprite, setFrame),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "uint getCurrentFrame() const",                     WRAP_MFN(CSprite, getCurrentFrame),  asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "uint getFrameCount() const",                       WRAP_REF(CSprite, &CSprite::getFrameCount),    asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void setFrame(uint)",                              WRAP_REF(CSprite, &CSprite::setFrame),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "uint getCurrentFrame() const",                     WRAP_REF(CSprite, &CSprite::getCurrentFrame),  asCALL_GENERIC) );
 
         // Font sprites
-        Throw( pEngine->RegisterObjectMethod("CSprite", "void createFontString(const string &in)",          WRAP_MFN(CSprite, createFontString), asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CSprite", "const string & getFontString() const",             WRAP_MFN(CSprite, getFontString),    asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "void createFontString(const string &in)",          WRAP_REF(CSprite, &CSprite::createFontString), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CSprite", "const string & getFontString() const",             WRAP_REF(CSprite, &CSprite::getFontString),    asCALL_GENERIC) );
     }
 }

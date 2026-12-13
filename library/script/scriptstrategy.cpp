@@ -7,10 +7,9 @@
 //         game's C++ loads, updates, and draws them. Calls that can find
 //         nothing return a handle (CNode@) that may be null. A bad name
 //         throws, which becomes a script exception naming it.
-//  NOTE:  CNode handles are counted proxies (CScriptRef): a handle kept
-//         after its node is destroyed throws when used. Strategy handles
-//         aren't counted yet; a script must not keep one after deleting
-//         the strategy.
+//  NOTE:  CNode, CStrategy, CSprite, and CObject handles are counted
+//         proxies (CScriptRef): a handle kept after its node or object is
+//         freed throws when used.
 //
 
 // Physical component dependency
@@ -33,8 +32,9 @@
 
 namespace NScriptStrategy
 {
-    // Scripts hold a node's counted proxy, never the node
+    // Scripts hold a node's or object's counted proxy, never the node or object
     using CNodeRef = CScriptRef<CNode>;
+    using NScriptObject::CObjectRef;
 
     //
     //  DESC: Get a handle's node. Throws once the node is freed.
@@ -71,29 +71,33 @@ namespace NScriptStrategy
     //
     //  DESC: Wrappers
     //
-    CSprite * GetSprite( CNodeRef & ref )                           { return Get( ref ).getSprite(); }
-    CObject * GetObject( CNodeRef & ref )                           { return Get( ref ).getObject(); }
+    CObjectRef * GetSprite( CNodeRef & ref )                        { return NScriptObject::ToRef( Get( ref ).getSprite() ); }
+    CObjectRef & GetObject( CNodeRef & ref )                        { return *Get( ref ).getObject()->getScriptRef(); }
     CUIControl * GetControl( CNodeRef & ref )                       { return Get( ref ).getControl(); }
     int GetType( CNodeRef & ref )                                   { return (int)Get( ref ).getType(); }
     int GetId( CNodeRef & ref )                                     { return Get( ref ).getId(); }
     CNodeRef * GetParent( CNodeRef & ref )                          { return ToRef( Get( ref ).getParent() ); }
     CNodeRef * FindChild( const std::string & name, CNodeRef & ref ) { return ToRef( Get( ref ).findChild( NGenFunc::CalcCRC16( name ) ) ); }
-    CNodeRef * GetObjectNode( CObject & object )                    { return ToRef( object.getNode() ); }
+    CNodeRef * GetObjectNode( CObjectRef & object )                 { return ToRef( NScriptObject::Get<CObject>( object ).getNode() ); }
 
     // Every node in a strategy's tree is a CCompositeNode
-    CNodeRef * Create( const std::string & dataName, const std::string & instanceName, bool active, const std::string & group, CStrategy & strategy )
-    { return ToRef( strategy.create( dataName, instanceName, active, group ) ); }
+    CNodeRef * Create( const std::string & dataName, const std::string & instanceName, bool active, const std::string & group, CObjectRef & strategy )
+    { return ToRef( NScriptObject::Get<CStrategy>( strategy ).create( dataName, instanceName, active, group ) ); }
 
-    CNodeRef * ActivateNode( const std::string & name, CStrategy & strategy ) { return ToRef( strategy.activateNode( name ) ); }
-    CNodeRef * GetNode( const std::string & name, CStrategy & strategy ) { return ToRef( strategy.getNode( name ) ); }
+    CNodeRef * ActivateNode( const std::string & name, CObjectRef & strategy ) { return ToRef( NScriptObject::Get<CStrategy>( strategy ).activateNode( name ) ); }
+    CNodeRef * GetNode( const std::string & name, CObjectRef & strategy ) { return ToRef( NScriptObject::Get<CStrategy>( strategy ).getNode( name ) ); }
+
+    // The strategy manager hands out counted strategy handles
+    CObjectRef * GetStrategy( const std::string & name, CStrategyMgr & mgr )      { return NScriptObject::ToRef( &mgr.getStrategy( name ) ); }
+    CObjectRef * ActivateStrategy( const std::string & name, CStrategyMgr & mgr ) { return NScriptObject::ToRef( &mgr.activateStrategy( name ) ); }
 
     //
     //  DESC: Destroy a head node. A null handle does nothing; a handle whose
     //        node is already freed posts a warning and does nothing.
     //  PARAM: CNodeRef * pRef - the handle, whose reference this releases
-    //         CStrategy & strategy - the strategy that owns the node
+    //         CObjectRef & strategyRef - the strategy that owns the node
     //
-    void Destroy( CNodeRef * pRef, CStrategy & strategy )
+    void Destroy( CNodeRef * pRef, CObjectRef & strategyRef )
     {
         if( pRef != nullptr )
         {
@@ -104,7 +108,7 @@ namespace NScriptStrategy
             pRef->release();
 
             if( pNode != nullptr )
-                strategy.destroy( static_cast<CCompositeNode *>(pNode) );
+                NScriptObject::Get<CStrategy>( strategyRef ).destroy( static_cast<CCompositeNode *>(pNode) );
             else
                 NGenFunc::PostDebugMsg( "Warning: CStrategy::destroy() called with a CNode handle whose node was already destroyed." );
         }
@@ -144,22 +148,22 @@ namespace NScriptStrategy
         Throw( pEngine->RegisterObjectMethod("CObject", "CNode @ getNode()", WRAP_OBJ_LAST(GetObjectNode), asCALL_GENERIC) );
 
         // A strategy, with the CObject transform calls that move all its nodes
-        Throw( pEngine->RegisterObjectType( "CStrategy", 0, asOBJ_REF|asOBJ_NOCOUNT) );
-        NScriptObject::Register( pEngine, "CStrategy" );
+        NScriptObject::RegisterCountedType( pEngine, "CStrategy" );
+        NScriptObject::Register( pEngine, "CStrategy", true );
 
         Throw( pEngine->RegisterObjectMethod("CStrategy", "CNode @ create(const string &in, const string &in instance = '', bool active = true, const string &in group = '')", WRAP_OBJ_LAST(Create), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategy", "void destroy(CNode @)",                    WRAP_OBJ_LAST(Destroy),                asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategy", "CNode @ activateNode(const string &in)",   WRAP_OBJ_LAST(ActivateNode),           asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CStrategy", "void deactivateNode(const string &in)",    WRAP_MFN(CStrategy, deactivateNode),   asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategy", "void deactivateNode(const string &in)",    WRAP_REF(CStrategy, &CStrategy::deactivateNode), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategy", "CNode @ getNode(const string &in)",        WRAP_OBJ_LAST(GetNode),                asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CStrategy", "void setCamera(const string &in)",         WRAP_MFN(CStrategy, setCamera),        asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CStrategy", "void clear()",                             WRAP_MFN(CStrategy, clear),            asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategy", "void setCamera(const string &in)",         WRAP_REF(CStrategy, &CStrategy::setCamera),      asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategy", "void clear()",                             WRAP_REF(CStrategy, &CStrategy::clear),          asCALL_GENERIC) );
 
         // The strategy manager as the StrategyMgr global
         Throw( pEngine->RegisterObjectType( "CStrategyMgr", 0, asOBJ_REF|asOBJ_NOCOUNT) );
 
-        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "CStrategy & getStrategy(const string &in)",      WRAP_MFN(CStrategyMgr, getStrategy),        asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "CStrategy & activateStrategy(const string &in)", WRAP_MFN(CStrategyMgr, activateStrategy),   asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "CStrategy @ getStrategy(const string &in)",      WRAP_OBJ_LAST(GetStrategy),                asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "CStrategy @ activateStrategy(const string &in)", WRAP_OBJ_LAST(ActivateStrategy),           asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deactivateStrategy(const string &in)",      WRAP_MFN(CStrategyMgr, deactivateStrategy), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deleteStrategy(const string &in)",          WRAP_MFN(CStrategyMgr, deleteStrategy),     asCALL_GENERIC) );
 

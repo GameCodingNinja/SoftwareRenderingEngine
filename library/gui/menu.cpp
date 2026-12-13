@@ -52,6 +52,16 @@ CMenu::~CMenu()
 
 
 //
+//  DESC: Get the object a script receives as its first argument
+//  RET: void * - the menu itself; CMenu handles aren't counted
+//
+void * CMenu::getScriptArg()
+{
+    return this;
+}
+
+
+//
 //  DESC: Load the menu file. Throws on bad data, naming the menu and file.
 //
 void CMenu::load( const std::string & filePath )

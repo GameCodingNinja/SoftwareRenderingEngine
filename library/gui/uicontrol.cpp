@@ -57,6 +57,16 @@ CUIControl::~CUIControl()
 
 
 //
+//  DESC: Get the object a script receives as its first argument
+//  RET: void * - the control itself; uiControl handles aren't counted
+//
+void * CUIControl::getScriptArg()
+{
+    return this;
+}
+
+
+//
 //  DESC: Load the control from its node and its <filePath> .ctrl file
 //
 void CUIControl::loadFromXML( const XMLNode & xmlNode )
