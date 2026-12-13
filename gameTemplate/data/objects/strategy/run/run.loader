@@ -6,20 +6,7 @@
     <!-- 2D: the backgrounds need no template; the loader names their object data -->
     <strategy name="_run_" defaultGroup="(run)">
 
-        <node name="background">
-            <sprite>
-                <position x="-50" y="0"/>
-                <rotation x="180"/>
-            </sprite>
-        </node>
-
-        <node name="background2">
-            <sprite><position x="300" y="300"/></sprite>
-        </node>
-
-        <node name="background2">
-            <sprite><position x="300" y="-300"/></sprite>
-        </node>
+        <node name="background" />
 
     </strategy>
 

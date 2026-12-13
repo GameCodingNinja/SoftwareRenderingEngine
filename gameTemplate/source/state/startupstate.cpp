@@ -57,7 +57,7 @@
 // The number of files AssetLoad() loads, which fill the loading bar, as
 // the JavaScript engine's STARTUP_ASSET_COUNT does. The load logs the real
 // count when it's done; update this when it changes.
-constexpr int LOAD_FILE_COUNT = 139;
+constexpr int LOAD_FILE_COUNT = 138;
 
 //
 //  DESC: Constructer

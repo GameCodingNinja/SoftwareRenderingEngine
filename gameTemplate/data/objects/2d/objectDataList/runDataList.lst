@@ -25,13 +25,7 @@
 
     <object name="background">
       <visual>
-          <texture file="data/textures/run/title_background_small.png"/>
-      </visual>
-    </object>
-
-    <object name="background2">
-      <visual>
-        <texture file="data/textures/run/title_background_small299.png"/>
+          <texture file="data/textures/run/title_background-1600x900.jpg"/>
       </visual>
     </object>
 

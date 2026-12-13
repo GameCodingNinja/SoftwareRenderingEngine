@@ -47,9 +47,6 @@ set(LIBRARY_SOURCES
     common/matrix.cpp
     common/camera.cpp
     common/bitmask.cpp
-    soil/stb_image_aug.c
-    soil/image_helper.c
-    soil/image_DXT.c
     sound/mixengine.cpp
     sound/wavcodec.cpp
     sound/oggcodec.cpp
@@ -150,7 +147,6 @@ include_directories(
     2d
     3d
     common
-    soil
     sound
     node
     gui )

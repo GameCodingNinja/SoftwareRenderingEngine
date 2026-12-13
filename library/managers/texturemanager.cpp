@@ -10,7 +10,15 @@
 // Game lib dependencies
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
-#include <soil/stb_image_aug.h>
+
+// stb_image — header-only image decoder (public domain)
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_JPEG
+#define STBI_ONLY_PNG
+#define STBI_ONLY_TGA
+#define STBI_ONLY_HDR
+#define STBI_ONLY_BMP
+#include <utilities/stb_image.h>
 
 //
 //  DESC: Constructer
@@ -56,7 +64,7 @@ const CTexture & CTextureMgr::load( const std::string & group, const std::string
         uchar * pData = stbi_load( filePath.c_str(), &texture.m_size.w, &texture.m_size.h, &channels, 4 );
         if( (pData == NULL) || (texture.m_size.w == 0) || (texture.m_size.h == 0) )
             throw NExcept::CCriticalException("Texture Load Error!",
-                    NGenFunc::FormatString("Unable to load texture (%s).\n\n%s\nLine: %d", filePath, __FUNCTION__, __LINE__));
+                    NGenFunc::FormatString("Unable to load texture (%s): %s.\n\n%s\nLine: %d", filePath, stbi_failure_reason(), __FUNCTION__, __LINE__));
 
         NGenFunc::IncLoadCount();
 

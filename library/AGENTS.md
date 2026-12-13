@@ -425,6 +425,10 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   different gets its own fragment shader (registered by the game in
   `CShaderMgr`) or its own templated span loop, never a flag the common path
   checks. GUI art uses `tintAlphaBlend`; solid fills use `solidAlphaBlend`.
+- `CTextureMgr` loads textures with stb_image (`utilities/stb_image.h`), built
+  for JPEG (baseline and progressive), PNG, TGA, HDR (converted to 8-bit),
+  and BMP. Another format needs its `STBI_ONLY_*` define in
+  `texturemanager.cpp`.
 - A null texture is a solid draw: `render2D()` samples a 1×1 white texel.
 - Object data `<stencil mode="write|test_equal|test_not_equal" ref="1"/>`
   selects the stencil state; it replaces the Vulkan stencil pipeline IDs. A
@@ -729,7 +733,7 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 
   `../tools/convert_headers.py FILE...` converts old `/******` headers.
   Leave third-party code alone (`sound/dr_libs`, `sound/minimp3`,
-  `sound/stb`, `utilities/xmlParser.*`, `soil/`).
+  `sound/stb`, `utilities/stb_image.h`, `utilities/xmlParser.*`).
 - Name `XMLNode` parameters and variables `xmlNode` (or `childXMLNode` and
   the like), never `node`, which means a `CNode`. Functions that load from
   XML end in `FromXML`, such as `loadTransFromXML()`.
