@@ -17,6 +17,7 @@
 // Game lib dependencies
 #include <node/nodedefs.h>
 #include <common/object.h>
+#include <script/scriptref.h>
 
 // Standard lib dependencies
 #include <vector>
@@ -105,6 +106,9 @@ public:
     // Set the node type
     void setType( ENodeType type );
 
+    // Get the counted script handle proxy, made on the first request
+    CScriptRef<CNode> * getScriptRef();
+
 private:
 
     // User id
@@ -138,4 +142,8 @@ private:
 
     // Null for leaf nodes. Freed in destructor.
     SBranch * m_pBranch;
+
+    // Script handle proxy, null until a script asks for the node.
+    // Detached in destructor.
+    CScriptRef<CNode> * m_pScriptRef;
 };

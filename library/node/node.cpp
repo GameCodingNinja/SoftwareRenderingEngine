@@ -24,7 +24,8 @@ CNode::CNode( uint8_t nodeId, uint8_t parentId ) :
     m_type(ENodeType::OBJECT),
     m_parent(nullptr),
     m_pPayload(nullptr),
-    m_pBranch(nullptr)
+    m_pBranch(nullptr),
+    m_pScriptRef(nullptr)
 {
 }
 
@@ -33,6 +34,13 @@ CNode::CNode( uint8_t nodeId, uint8_t parentId ) :
 //
 CNode::~CNode()
 {
+    // Script handles kept past this point read null
+    if(m_pScriptRef != nullptr)
+    {
+        m_pScriptRef->detach();
+        m_pScriptRef = nullptr;
+    }
+
     if(m_pPayload != nullptr)
     {
         delete m_pPayload;
@@ -235,4 +243,16 @@ void CNode::setUserId( int16_t userId )
 void CNode::setType( ENodeType type )
 {
     m_type = type;
+}
+
+//
+//  DESC: Get the counted script handle proxy, made on the first request
+//  RET: CScriptRef<CNode> * - the node's proxy
+//
+CScriptRef<CNode> * CNode::getScriptRef()
+{
+    if( m_pScriptRef == nullptr )
+        m_pScriptRef = new CScriptRef<CNode>( this );
+
+    return m_pScriptRef;
 }
