@@ -1,0 +1,192 @@
+# Box2D 2D Physics for Nodes
+
+Add 2D rigid body physics to sprites in node trees, using the Box2D 3.2.0 in
+`../box2d/`, with the JavaScript engine's physics XML so games port between
+engines. Each phase ends with testing and Howard's code review, and Howard
+commits it before the next phase starts.
+
+## What the reference engines do
+
+- Both engines use the same three parts: a world (`CPhysicsWorld2D`), a world
+  manager loaded from a list table (one `.cfg` per world group, such as
+  `(game)`), and a component on the sprite (`CPhysicsComponent2D`) that owns
+  one body and its fixtures, built from the object data's `<physics>`.
+- Object data XML (JavaScript `objectphysicsdata2d.js`):
+  `<physics world="(game)">` holding `<body type linearDamping angularDamping
+  fixedRotation>` and `<fixtureLst>` of `<fixture shape radius chainLoop
+  friction density restitution sensor>`, each with optional
+  `<collisionFilter categoryBits maskBits groupIndex>`, `<vertLst>` of
+  `<vert x y>` (art pixels, at most 8 for a polygon), and `<sizeMod top bottom
+  left right>`. A polygon with no verts is the sprite's rect adjusted by the
+  size mods. Without a body type the object has no body. Fixtures update the
+  default's fixtures in order.
+- World XML: `<physics2d>` with `<settings active>`, `<gravity x y>`,
+  `<stepping velocity position fps>`, and `<conversion pixelsPerMeter>`.
+- The component creates the body once the sprite has its start transform,
+  and after each step copies the body's position and angle to the sprite
+  (dynamic and kinematic bodies that are awake). JavaScript steps with a
+  fixed step (at most 5 per frame) or a variable step, and only while no menu
+  is open. The JavaScript world is Y down: the component negates Y and the
+  angle, so the data's `gravity y="40"` falls.
+- Vulkan's contact listeners prepare a named script per begin and end
+  contact; JavaScript has none.
+
+## Box2D 3.2 differs from the 2.x the references use
+
+- C API with handles (`b2WorldId`, `b2BodyId`, `b2ShapeId`) instead of
+  classes and pointers. Fixtures are now shapes; a body can hold several.
+- Contacts arrive as event arrays read after the step
+  (`b2World_GetContactEvents()`, `b2World_GetSensorEvents()`), not callbacks
+  during it. That suits scripts: no script runs inside the step.
+- Accuracy is one sub step count (default 4) instead of velocity and
+  position iterations.
+- Chains are their own objects (`b2CreateChain`), one-sided, and need at
+  least 4 points. Polygons go through `b2ComputeHull()` (at most 8 points).
+- Filter bits are 64-bit. "Active" is now "enabled" (`b2Body_Enable()`).
+- The world can run its solver on our threads through
+  `b2WorldDef::enqueueTask`/`finishTask`.
+
+## Phases
+
+### Phase 1: Build Box2D
+
+- In `gameTemplate/CMakeLists.txt`, `add_subdirectory( ../box2d )` with its
+  samples, unit tests, benchmarks, and docs off, as AngelScript is added.
+  Link `box2d` to the library. Box2D stays unmodified, like AngelScript.
+- Check the Linux Debug and Release builds. Windows is checked by Howard.
+- Test: the game builds and runs unchanged.
+
+### Phase 2: Physics object data
+
+- Rewrite `objectdata/objectphysicsdata2d.*` to load the JavaScript XML
+  above. The current file is an unused stub of an older format (`file`,
+  `type`, mesh gen types, color). I'll ask before removing what it has.
+- Replace the old empty `<physics file="" world="" type="static">` blocks in
+  the game's object data (`startupDataList.lst`, both `runDataList.lst`, and
+  `menuMisc.lst`), since the new loader throws on unknown attributes.
+- Physics is Y up, like the rest of this engine, with no Y negation in the
+  component. Verts stay in art pixels from the top left, as in JavaScript
+  and `<collision pointsToModelView>`, and convert to centered, Y up model
+  space (`x - w/2`, `h/2 - y`), so vert lists port unchanged. Only world
+  values flip sign when porting, such as `gravity y="40"` to `y="-40"`.
+  Polygon winding comes from `b2ComputeHull()`, so the order of the verts
+  doesn't matter.
+- Store Box2D values (body type, shape type) in the data, so the component
+  needs no conversion. Bad data throws naming the object, as `<collision>`
+  does: unknown body type or shape, a body with no world, a body with no
+  fixtures, a circle with no radius, an edge without 2 verts, a polygon with
+  more than 8 verts or a hull Box2D can't build, a chain with too few verts.
+  Filter bits use `NParseHelper::loadBits()`.
+- Test: every bad case throws with a clear message; good data loads.
+
+### Phase 3: Worlds and the world manager
+
+- `physics/physicsworld2d.*` owns one `b2WorldId` and loads the world XML,
+  Y up (`gravity y="-40"` falls).
+- `<stepping velocity position>` maps to Box2D's sub step count:
+  `max( 1, (velocity + position) / 2 )`, so JavaScript's usual 6 and 2 give
+  Box2D's default of 4. Both must be at least 1, and `fps` above 1.
+- `fixedTimeStep()` and `variableTimeStep()` follow JavaScript, with at most
+  5 steps per frame. `setActive()` pauses it. After a fixed step the world
+  keeps the time ratio, the fraction of a step left over (0 to 1), for
+  smoothing; a variable step sets it to 1.
+- The game state steps its worlds, as in Vulkan and JavaScript: a state
+  that uses physics calls `fixedTimeStep()` before its strategy update. The
+  template's `CRunState` has no physics, so it doesn't step any.
+- `physics/physicsworldmanager2d.*` (`CManagerBase`) loads world groups from
+  a list table, as JavaScript does, and frees them.
+- The world runs Box2D's solver on the library's `CThreadPool` through
+  `enqueueTask`/`finishTask` (performance rule 3).
+- Test: a world loads, steps, and frees; bad world XML throws.
+
+### Phase 4: The physics component on sprites and nodes
+
+- `physics/physicscomponent2d.*`: `CSprite` owns one when its object data
+  has a body (`getPhysicsComponent()`, else null), like the collision
+  component.
+- `CCompositeNode::init()` creates the body after the loader's overrides,
+  from the sprite's start position, angle, and scale, so overrides apply.
+- Any sprite node may hold a body, heads and children, as in Vulkan.
+  Bodies live in the strategy's space, the parent of every head.
+- A head's body starts at the head's position, angle, and scale. A child's
+  body starts at the child's pose in strategy space, combined from its
+  ancestors' transforms, with its shapes sized by the combined scale. Vulkan
+  uses a child's position relative to its parent, so a child under a moved
+  parent starts in the wrong place; this plan fixes that.
+- Each update writes a child's body pose back as a pose relative to its
+  parent (the inverse of the parent's strategy space transform), so the
+  child draws where its body is. The body owns the child's motion: moving
+  the parent doesn't drag the body.
+- An ancestor with unequal X and Y scale can't map a rotating body's pose
+  back, so a body under one throws at `init()`, naming the strategy and
+  node.
+- Smoothing: after each world step the component saves the body's previous
+  and current position and rotation. `CCompositeNode::update()`, after the
+  scripts run, sets each awake dynamic or kinematic sprite to the previous
+  pose blended toward the current one by the world's time ratio (position
+  lerp, rotation by `b2NLerp`). The sprite then shows the motion up to one
+  step behind, with no jumps when the step rate is below the frame rate.
+  `setTransform()` sets both poses so the sprite jumps cleanly.
+- Strategy states drive the body: deactivating a head disables its bodies,
+  activating enables them, and destroying frees them.
+- `setTransform()`, `setLinearVelocity()`, `setAngularVelocity()`, impulses,
+  forces, enable, and awake calls, in pixels and radians.
+- Allocate nothing per frame; count physics bodies in `CStatCounter`.
+- Test: falling and bouncing bodies, smooth motion at a 30 fps step on a 60
+  fps or faster display, a child body under a moved, rotated, and scaled
+  parent starting and drawing where its body is, and heads created and
+  destroyed every frame, under AddressSanitizer.
+
+### Phase 5: Contact events, script bindings, and docs
+
+- One contact function per world, as in Vulkan. The world XML names it with
+  Vulkan's `<beginContactListener group script>` and
+  `<endContactListener group script>`; the functions resolve once at load,
+  and a missing group or function throws.
+- After each step the world reads Box2D's begin and end contact events and
+  calls the function with both sprites (`void f( CSprite & a, CSprite &
+  b )`) through `CScriptMgr::call()`, so it runs to its end before the next
+  event, outside the step, and may move bodies or destroy nodes. Sensor
+  shapes report through the same functions, sensor sprite first. Events
+  whose shapes were destroyed are skipped (`b2Shape_IsValid()`).
+- Vulkan's `deleteFixtureListener` and `deleteJointListener` aren't ported:
+  Box2D 3 has no destruction callbacks, and joints are out of scope. Those
+  elements throw.
+- C++ gets the same events through a `std::function` slot per world, like
+  the collision signal.
+- `script/scriptphysics.cpp` binds the component calls on `CSprite`, and a
+  `PhysicsWorldMgr` global to start, pause, and step worlds. Calls on a
+  sprite with no body throw a script exception.
+- Test: the world's contact functions fire once per begin and end, with
+  the right sprites; script calls work.
+- Update `library/AGENTS.md`, `gameTemplate/AGENTS.md`, and `roadmap.md`.
+
+
+## Testing
+
+- The game template gets no physics scene. Each phase is tested with a
+  temporary test state, list table, world file, and object data that step
+  bodies, check their results, and print them. They aren't kept: when the
+  phase passes I'll ask before removing them, naming each file.
+- The final test runs everything together under AddressSanitizer.
+
+## Suggestions
+
+- Keep the JavaScript XML element and attribute names, so physics data
+  ports with only its world Y values (gravity, velocities) negated.
+- Put no Box2D types in public headers beyond the data and component, so
+  games include Box2D only where they use it.
+- Leave joints, ray casts, and 3D physics out until a game needs them.
+- Keep the existing 2D collision. It suits games without physics; physics
+  bodies report contacts through Box2D.
+
+## Decisions
+
+1. Y up, with no negation; ported world data flips the sign of Y values.
+2. Heads and child nodes hold bodies, as in Vulkan, placed in strategy
+   space.
+3. The game state steps the worlds.
+4. `<stepping velocity position>` maps to the sub step count.
+5. Sprites interpolate between steps, starting in Phase 4.
+6. One begin and one end contact function per world, as in Vulkan.
+7. No demo scene; physics is tested only, with temporary test files.

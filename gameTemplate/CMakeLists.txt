@@ -70,6 +70,10 @@ if(NOT MSVC)
     target_compile_options(angelscript_addons PRIVATE ${ANGELSCRIPT_COMPILE_OPTIONS})
 endif()
 
+# Box2D 2D physics, built by upstream's own CMake file. As a subproject it
+# builds only the static library: its samples, tests, and benchmarks are off.
+add_subdirectory( ../box2d ${CMAKE_CURRENT_BINARY_DIR}/box2d )
+
 # List the directories in the order they are to be built
 add_subdirectory( ../library ${CMAKE_CURRENT_BINARY_DIR}/library )
 add_subdirectory( source )

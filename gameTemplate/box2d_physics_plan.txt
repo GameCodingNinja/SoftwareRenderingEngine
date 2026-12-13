@@ -1,0 +1,46 @@
+Box2D Physics Plan - Summary
+
+Goal: let sprites in strategies fall, bounce, and collide using the Box2D
+library you added (version 3.2.0). Physics is described in the same XML as
+the JavaScript engine, so games move between engines without changes.
+
+The work comes in five phases. Each ends with testing and your review, and
+you commit it before the next one starts.
+
+1. Build Box2D with the game, unmodified, and check the game still runs.
+2. Read the physics part of object data (body type, shapes, friction,
+   bounce, filters) and throw clear errors on bad data. This replaces an
+   old, unused physics data file and the empty physics blocks in the
+   game's data.
+3. Add physics worlds (gravity, step rate, pixels per meter), loaded from
+   a list file, with Box2D's solver running on the engine's thread pool.
+4. Give sprites a physics body, created when their node starts and copied
+   back to the sprite each frame, for top-level and child nodes. Hiding, showing, and destroying nodes
+   turns their bodies off, on, and frees them.
+5. Tell scripts when bodies touch and stop touching, let scripts push,
+   spin, and move bodies, and update the AGENTS files and roadmap.
+
+Box2D 3.2 is newer than the version the other engines use. It works
+differently: it reports touches after each step instead of during it,
+which is actually simpler and safer for scripts.
+
+Your decisions:
+
+- Physics uses this engine's Y-up direction. Data ported from JavaScript
+  keeps its shape points but flips the sign of gravity and other Y values.
+- Any node can get a physics body, top-level or child, as in Vulkan.
+  Unlike Vulkan, a child's body starts where the child really is on
+  screen, even when its parent has been moved, turned, or scaled.
+- The game state steps the physics. The template's own state has no
+  physics, so it steps none.
+- The world file's accuracy settings turn into Box2D's one accuracy number.
+- Movement is smoothed between physics steps from the start, so sprites
+  glide even when physics runs slower than the screen.
+- Touches go to one script per world, as in Vulkan: the world file names
+  one script for "started touching" and one for "stopped touching", and
+  each gets the two sprites.
+
+- No demo scene. Each phase is tested with temporary test files, and I'll
+  ask before removing them after the phase passes.
+
+No questions are open. The details are in box2d_physics_plan.md.

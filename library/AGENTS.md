@@ -20,7 +20,9 @@ project that uses it. Follow them before any other guidance.
   file. Put both in the root of the project folder (such as
   `gameTemplate/`) unless Howard names another place.
 - **Phases:** each phase ends with testing and Howard's code review. He
-  commits the phase before work on the next one starts.
+  commits the phase before work on the next one starts. A phase can't be
+  only doc updates; fold doc work into the phase whose changes it
+  describes.
 
 ## Project Overview
 This directory is the shared C++26 engine library for the software-rendering
