@@ -1,29 +1,23 @@
 
 //
-//  FILE:  objectphysics2d.h
+//  FILE:  objectphysicsdata2d.h
 //  DESC:  Class containing the 2D object's physics data
 //
 
 #ifndef __object_physics_data_2d_h__
 #define __object_physics_data_2d_h__
 
-// Standard lib dependencies
-#include <string>
-
 // Game lib dependencies
-//#include <Box2D/Box2D.h>
-#include <common/color.h>
+#include <common/point.h>
 #include <common/size.h>
 
-enum EColGenType
-{
-    ECGT_NULL,
-    ECGT_DEFAULT,
-    ECGT_TOP_LEFT,
-    ECGT_TOP_RIGHT,
-    ECGT_BOTTOM_LEFT,
-    ECGT_BOTTOM_RIGHT
-};
+// Box2D lib dependencies
+#include <box2d/types.h>
+
+// Standard lib dependencies
+#include <cstdint>
+#include <string>
+#include <vector>
 
 // Forward Declarations
 struct XMLNode;
@@ -31,92 +25,119 @@ struct XMLNode;
 class CObjectPhysicsData2D
 {
 public:
-    
-    // Constructer
-    CObjectPhysicsData2D();
-    ~CObjectPhysicsData2D();
 
-    // Load thes object data from node
-    void loadFromXML( const XMLNode & objectNode );
+    // Fixture shapes. A chain isn't a Box2D shape type, so these aren't b2ShapeType.
+    enum class EShape
+    {
+        NONE,
+        CIRCLE,
+        POLYGON,
+        EDGE,
+        CHAIN
+    };
 
-    // Get the file path
-    const std::string & getFile() const;
+    // One fixture of the body
+    class CFixture
+    {
+    public:
 
-    // Get the type of physics sprite
-    //b2BodyType GetType() const;
+        // Shape of the fixture
+        EShape m_shape = EShape::NONE;
+
+        // Radius of a circle, in pixels
+        float m_radius = 0;
+
+        // How much drag this fixture has on another
+        float m_friction = 0.2f;
+
+        // How much the fixture resists movement
+        float m_density = 0.2f;
+
+        // The fraction of velocity kept after a hit
+        float m_restitution = 0.2f;
+
+        // Amount to adjust the top, bottom, left, and right side of a polygon
+        // built from the object's size. A positive mod grows that side.
+        float m_topMod = 0;
+        float m_bottomMod = 0;
+        float m_leftMod = 0;
+        float m_rightMod = 0;
+
+        // Is a chain a loop
+        bool m_chainLoop = false;
+
+        // A sensor reports contacts but doesn't react to them
+        bool m_sensor = false;
+
+        // Collision filter
+        uint32_t m_filterCategoryBits = 0x00000001;
+        uint32_t m_filterMaskBits = 0xFFFFFFFF;
+        int m_filterGroupIndex = 0;
+
+        // The verts as loaded: art pixels from the top left, Y down
+        std::vector<CPoint<float>> m_vertVec;
+
+        // The verts in model space (pixels, centered, Y up), set by createFromData().
+        // A polygon with no verts gets the corners of its sized rect.
+        std::vector<CPoint<float>> m_modelVertVec;
+    };
+
+    // Load the object's <physics>. The body attributes override the default's
+    // and the fixtures update the default's in order. Context names the object
+    // in the load errors.
+    void loadFromXML( const XMLNode & objectXMLNode, const std::string & context );
+
+    // Check the fixtures of a body and convert their verts to model space,
+    // once the object's size is known
+    void createFromData( const CSize<int> & size, const std::string & context );
+
+    // Does the object have a body
+    bool isActive() const;
 
     // Get the physics world name
     const std::string & getWorld() const;
 
-    // Set-Get the size
-    const CSize<float> & getSize() const;
-
-    // Get the mesh top side mod
-    float getTopMod() const;
-
-    // Get the mesh bottom side mod
-    float getBottomMod() const;
-
-    // Get the mesh left side mod
-    float getLeftMod() const;
-
-    // Get the mesh right side mode
-    float getRightMod() const;
-
-    // Get the mesh generation type
-    EColGenType getGenType() const;
-
-    // Get the density
-    float getDensity() const;
-
-    // Get the restitution
-    float getRestitution() const;
+    // Get the body type
+    b2BodyType getBodyType() const;
 
     // Get the damping
-    float getDamping() const;
-    float getAngDamping() const;
+    float getLinearDamping() const;
+    float getAngularDamping() const;
 
     // Is the rotation fixed
     bool isRotationFixed() const;
 
-    // Get the color
-    const CColor<float> & getColor() const;
+    // Get the fixtures
+    const std::vector<CFixture> & getFixtureVec() const;
 
 private:
 
-    // Mesh file
-    std::string m_file;
+    // Load a fixture's verts, collision filter, and size mods
+    void loadFixtureChildrenFromXML( const XMLNode & fixtureXMLNode, CFixture & fixture, const std::string & context );
+
+    // Check a fixture and set its model space verts
+    void createFixtureFromData( CFixture & fixture, int index, const CSize<int> & size, const std::string & context );
+
+private:
 
     // Physics world name
     std::string m_world;
 
-    // Type of physics sprite
-    //b2BodyType m_type;
+    // Is there a body. Set by the body type attribute.
+    bool m_active = false;
 
-    // Size of the physics mesh
-    CSize<float> m_size;
+    // Body type
+    b2BodyType m_bodyType = b2_staticBody;
 
-    // Amount to adjust the top, bottom, left, and right side size of the mesh
-    float m_topMod, m_bottomMod, m_leftMod, m_rightMod;
+    // The constant deceleration of movement and rotation
+    float m_linearDamping = 0;
+    float m_angularDamping = 0;
 
-    // Type of physics generation used
-    EColGenType m_genType;
+    // Prevent the physics from rotating the body
+    bool m_fixedRotation = false;
 
-    // The resistance to move  
-    float m_density;
-
-    // The percetange of velocity retained upon colliding with this object
-    float m_restitution;
-
-    // The constant decceleration of movement and rotation
-    float m_damping, m_angDamping;
-
-    // If we want to prevent the object from rotating due to physicss
-    bool m_fixedRotation;
-
-    // Color of the physics (this is only used for testing purposes)
-    CColor<float> m_color;
-
+    // The fixtures
+    std::vector<CFixture> m_fixtureVec;
 };
 
 #endif

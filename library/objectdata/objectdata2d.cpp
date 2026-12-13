@@ -62,8 +62,9 @@ void CObjectData2D::loadFromXML( const XMLNode & xmlNode, const std::string & gr
     // Load the visual data
     m_visualData.loadFromXML( xmlNode );
 
-    // Load the physics data
-    m_physicsData.loadFromXML( xmlNode );
+    // Load the physics data. The body overrides the default's and the
+    // fixtures update the default's in order.
+    m_physicsData.loadFromXML( xmlNode, getContext() );
 
     // Load the collision data. An object's <collision> replaces the default's.
     m_collisionData.loadFromXML( xmlNode, getContext() );
@@ -85,6 +86,9 @@ void CObjectData2D::createFromData( const std::string & group )
 
     // Put the collision shapes in model space
     m_collisionData.createFromData( m_size, getContext() );
+
+    // Check the physics fixtures and put their verts in model space
+    m_physicsData.createFromData( m_size, getContext() );
 
 }
 

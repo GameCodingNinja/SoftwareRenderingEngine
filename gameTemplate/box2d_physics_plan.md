@@ -41,7 +41,7 @@ commits it before the next phase starts.
 - Accuracy is one sub step count (default 4) instead of velocity and
   position iterations.
 - Chains are their own objects (`b2CreateChain`), one-sided, and need at
-  least 4 points. Polygons go through `b2ComputeHull()` (at most 8 points).
+  least 2 points (3 for a loop). Polygons go through `b2ComputeHull()` (at most 8 points).
 - Filter bits are 64-bit. "Active" is now "enabled" (`b2Body_Enable()`).
 - The world can run its solver on our threads through
   `b2WorldDef::enqueueTask`/`finishTask`.
@@ -58,25 +58,31 @@ commits it before the next phase starts.
 
 ### Phase 2: Physics object data
 
-- Rewrite `objectdata/objectphysicsdata2d.*` to load the JavaScript XML
-  above. The current file is an unused stub of an older format (`file`,
-  `type`, mesh gen types, color). I'll ask before removing what it has.
-- Replace the old empty `<physics file="" world="" type="static">` blocks in
-  the game's object data (`startupDataList.lst`, both `runDataList.lst`, and
-  `menuMisc.lst`), since the new loader throws on unknown attributes.
+- `objectdata/objectphysicsdata2d.*` loads the JavaScript XML above, with
+  Vulkan's list names: `<fixtureList>` and `<vertList>`, matching the
+  engine's other lists (`pointList`, `scriptList`). JavaScript's
+  `<fixtureLst>` and `<vertLst>` throw, so ported data renames them.
+- The old stub (`file`, `genType`, `<size>`, the old `<body>` attributes,
+  color) and the old empty `<physics file="" world="" type="static">`
+  blocks in `startupDataList.lst` and both `runDataList.lst` are removed.
+  The `menuMisc.lst` default is in the new format, with no body type.
 - Physics is Y up, like the rest of this engine, with no Y negation in the
   component. Verts stay in art pixels from the top left, as in JavaScript
   and `<collision pointsToModelView>`, and convert to centered, Y up model
   space (`x - w/2`, `h/2 - y`), so vert lists port unchanged. Only world
   values flip sign when porting, such as `gravity y="40"` to `y="-40"`.
-  Polygon winding comes from `b2ComputeHull()`, so the order of the verts
-  doesn't matter.
-- Store Box2D values (body type, shape type) in the data, so the component
-  needs no conversion. Bad data throws naming the object, as `<collision>`
-  does: unknown body type or shape, a body with no world, a body with no
-  fixtures, a circle with no radius, an edge without 2 verts, a polygon with
-  more than 8 verts or a hull Box2D can't build, a chain with too few verts.
-  Filter bits use `NParseHelper::loadBits()`.
+  A polygon without verts gets its sized rect's corners, counter clockwise.
+- The data stores Box2D's `b2BodyType` and its own `EShape` (circle,
+  polygon, edge, chain), since a chain isn't a Box2D shape type. The body
+  overrides the default's attributes and the fixtures update the default's
+  in order, as in JavaScript.
+- Bad data throws naming the object, as `<collision>` does: unknown
+  attributes, elements, body types, or shapes; a body with no world or no
+  fixtures; a fixture with no shape; a circle with no radius; an edge
+  without 2 verts; a polygon with other than 3 to 8 verts, or verts on one
+  line; an open chain under 2 verts or a loop under 3 (Box2D 3.2's limits);
+  a `<sizeMod>` on anything but a polygon without verts; a sized rect that
+  is empty or inside out. Filter bits use `NParseHelper::loadBits()`.
 - Test: every bad case throws with a clear message; good data loads.
 
 ### Phase 3: Worlds and the world manager
@@ -172,8 +178,9 @@ commits it before the next phase starts.
 
 ## Suggestions
 
-- Keep the JavaScript XML element and attribute names, so physics data
-  ports with only its world Y values (gravity, velocities) negated.
+- Keep the JavaScript XML attribute names and, apart from `fixtureList` and
+  `vertList`, its element names, so physics data ports with those two
+  renames and its world Y values (gravity, velocities) negated.
 - Put no Box2D types in public headers beyond the data and component, so
   games include Box2D only where they use it.
 - Leave joints, ray casts, and 3D physics out until a game needs them.

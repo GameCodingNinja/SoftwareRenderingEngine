@@ -8,269 +8,384 @@
 #include <objectdata/objectphysicsdata2d.h>
 
 // Game lib dependencies
-#include <common/color.h>
+#include <utilities/xmlParser.h>
 #include <utilities/xmlparsehelper.h>
+#include <utilities/exceptionhandling.h>
+#include <utilities/genfunc.h>
 
-//
-//  DESC: Constructer
-//
-CObjectPhysicsData2D::CObjectPhysicsData2D()
-    : //type(b2_staticBody),
-    m_topMod(0),
-    m_bottomMod(0),
-    m_leftMod(0),
-    m_rightMod(0),
-    m_genType(ECGT_NULL),
-    m_density(0),
-    m_restitution(0),
-    m_damping(0),
-    m_angDamping(0),
-    m_fixedRotation(false)
+// Box2D lib dependencies
+#include <box2d/collision.h>
+
+// Standard lib dependencies
+#include <cstring>
+#include <cfloat>
+#include <climits>
+#include <array>
+
+namespace
 {
-}
+    // Body type and fixture shape names. Index 0 of the shapes is NONE.
+    constexpr std::array<std::pair<const char *, b2BodyType>, 3> BODY_TYPES =
+        {{ {"static", b2_staticBody}, {"kinematic", b2_kinematicBody}, {"dynamic", b2_dynamicBody} }};
 
+    constexpr std::array<const char *, 5> SHAPE_NAMES =
+        { "", "circle", "polygon", "edge", "chain" };
 
-//
-//  DESC: Destructer
-//
-CObjectPhysicsData2D::~CObjectPhysicsData2D()
-{
-    // NOTE: Nothing should ever be deleted here
-}
-
-
-//
-//  DESC: Load thes object data from node
-//
-void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectNode )
-{
-    const XMLNode physicsNode = objectNode.getChildNode( "physics" );
-
-    // Check if the object has any physics data
-    if( !physicsNode.isEmpty() )
+    //
+    //  DESC: Throw a physics load error
+    //
+    [[noreturn]] void ThrowLoadError( const std::string & msg )
     {
-        if( physicsNode.isAttributeSet("file") )
-        {
-            // Get the file name
-            m_file = physicsNode.getAttribute( "file" );
-
-            // Get the physics world name
-            if( physicsNode.isAttributeSet( "world" ) )
-                m_world = physicsNode.getAttribute( "world" );
-
-            // Get the physics sprite type
-            if( physicsNode.isAttributeSet( "type" ) )
-            {
-                std::string bodyType = physicsNode.getAttribute( "type" );
-
-                /*if( bodyType == "dynamic" )
-                        type = b2_dynamicBody;
-                else if( bodyType == "kinematic" )
-                        type = b2_kinematicBody;*/
-            }
-
-            // If the file is not a file but is asking to generate a file, we check
-            // to see what kind of physics mesh it wants to generate
-            if( m_file == "rect" )
-            {
-                // Default physics is a physics mesh that is the size of the visual mesh
-                m_genType = ECGT_DEFAULT;
-
-                // The other kinds of physics meshes that can be generate are triangular meshes
-                // that take up a specific half of the visual mesh size
-                if( physicsNode.isAttributeSet( "genType" ) )
-                {
-                    std::string genTypeStr = physicsNode.getAttribute( "genType" );
-
-                    if( genTypeStr == "tl" || genTypeStr == "top_left" )
-                        m_genType = ECGT_TOP_LEFT;
-
-                    else if( genTypeStr == "tr"  || genTypeStr == "top_right" )
-                        m_genType = ECGT_TOP_RIGHT;
-
-                    else if( genTypeStr == "bl" || genTypeStr == "bottom_left" )
-                        m_genType = ECGT_BOTTOM_LEFT;
-
-                    else if( genTypeStr == "br" || genTypeStr == "bottom_right" )
-                        m_genType = ECGT_BOTTOM_RIGHT;
-                }
-            }
-        }
-
-        // The size mod is how much the physics mesh should be adjusted on each side
-        const XMLNode sizeModNode = physicsNode.getChildNode( "sizeMod" );
-
-        // Check if the object has any physics data
-        if( !sizeModNode.isEmpty() )
-        {
-            if( sizeModNode.isAttributeSet("top") )
-                m_topMod = atof( sizeModNode.getAttribute( "top" ) );
-
-            if( sizeModNode.isAttributeSet("bottom") )
-                m_bottomMod = atof( sizeModNode.getAttribute( "bottom" ) );
-
-            if( sizeModNode.isAttributeSet("left") )
-                m_leftMod = atof( sizeModNode.getAttribute( "left" ) );
-
-            if( sizeModNode.isAttributeSet("right") )
-                m_rightMod = atof( sizeModNode.getAttribute( "right" ) );
-
-            // If we've set the physics size, let's modify it
-            if( !m_size.isEmpty() )
-            {
-                m_size.w += m_rightMod + m_leftMod;
-                m_size.h += m_topMod + m_bottomMod;
-            }
-        }
-
-        // The body of the physics sprite used for physics
-        const XMLNode bodyNode = physicsNode.getChildNode( "body" );
-
-        if( !bodyNode.isEmpty() )
-        {
-            // The density is how much the object resists movement
-            if( bodyNode.isAttributeSet("density") )
-                m_density = atof( bodyNode.getAttribute( "density" ) );
-
-            // The restitution is the percentage of velocity retained upon physics
-            if( bodyNode.isAttributeSet("restitution") )
-                m_restitution = atof( bodyNode.getAttribute( "restitution" ) );
-
-            // The damping is the constant decceleration of movement and rotation
-            if( bodyNode.isAttributeSet("damping") )
-                m_damping = atof( bodyNode.getAttribute( "damping" ) );
-
-            // The angular damping is the constant decceleration of rotation
-            if( bodyNode.isAttributeSet("angDamping") )
-                m_angDamping = atof( bodyNode.getAttribute( "angDamping" ) );
-
-            // Whether the rotation due to physicss is fixed
-            if( bodyNode.isAttributeSet("fixedRotation") )
-                if( std::string( bodyNode.getAttribute("fixedRotation") ) == "true" )
-                    m_fixedRotation = true;
-        }
-
-        // Set the color for testing purposes
-        m_color = NParseHelper::loadColor( physicsNode, m_color );
+        throw NExcept::CCriticalException( "Physics Load Error!", msg );
     }
 
+    //
+    //  DESC: Check that every child of the node is one of the allowed elements
+    //
+    void CheckChildren( const XMLNode & xmlNode, std::initializer_list<const char *> allowed, const std::string & context )
+    {
+        for( int i = 0; i < xmlNode.nChildNode(); ++i )
+        {
+            const char * pName = xmlNode.getChildNode( i ).getName();
+            bool found = false;
+
+            for( const char * pAllowed : allowed )
+                found = found || (std::strcmp( pName, pAllowed ) == 0);
+
+            if( !found )
+            {
+                ThrowLoadError( NGenFunc::FormatString( "Unknown element <%s> in <%s> (%s).\n\n%s\nLine: %d",
+                    pName, xmlNode.getName(), context, __FUNCTION__, __LINE__ ) );
+            }
+        }
+    }
 }
 
 
 //
-//  DESC: Get the file path
+//  DESC: Load the object's <physics>. The body attributes override the
+//        default's and the fixtures update the default's in order.
+//  PARAM: const XMLNode & objectXMLNode - the object's node
+//         const std::string & context - names the object in the load errors
 //
-const std::string & CObjectPhysicsData2D::getFile() const 
+void CObjectPhysicsData2D::loadFromXML( const XMLNode & objectXMLNode, const std::string & context )
 {
-    return m_file;
+    const XMLNode physicsXMLNode = objectXMLNode.getChildNode( "physics" );
+
+    if( !physicsXMLNode.isEmpty() )
+    {
+        NParseHelper::checkAttributes( physicsXMLNode, {"world"}, context );
+        CheckChildren( physicsXMLNode, {"body", "fixtureList"}, context );
+
+        if( physicsXMLNode.isAttributeSet( "world" ) )
+            m_world = physicsXMLNode.getAttribute( "world" );
+
+        const XMLNode bodyXMLNode = physicsXMLNode.getChildNode( "body" );
+        if( !bodyXMLNode.isEmpty() )
+        {
+            NParseHelper::checkAttributes( bodyXMLNode, {"type", "linearDamping", "angularDamping", "fixedRotation"}, context );
+
+            // The body type makes the object a physics object
+            if( bodyXMLNode.isAttributeSet( "type" ) )
+            {
+                const char * pType = bodyXMLNode.getAttribute( "type" );
+                bool found = false;
+
+                for( auto & [pName, type] : BODY_TYPES )
+                {
+                    if( std::strcmp( pType, pName ) == 0 )
+                    {
+                        m_bodyType = type;
+                        found = true;
+                    }
+                }
+
+                if( !found )
+                {
+                    ThrowLoadError( NGenFunc::FormatString( "Unknown <body type=\"%s\">, expected static, kinematic or dynamic (%s).\n\n%s\nLine: %d",
+                        pType, context, __FUNCTION__, __LINE__ ) );
+                }
+
+                m_active = true;
+            }
+
+            m_linearDamping = NParseHelper::loadFloat( bodyXMLNode, "linearDamping", m_linearDamping, 0, FLT_MAX, context );
+            m_angularDamping = NParseHelper::loadFloat( bodyXMLNode, "angularDamping", m_angularDamping, 0, FLT_MAX, context );
+            m_fixedRotation = NParseHelper::loadBool( bodyXMLNode, "fixedRotation", m_fixedRotation, context );
+        }
+
+        const XMLNode fixtureListXMLNode = physicsXMLNode.getChildNode( "fixtureList" );
+        if( !fixtureListXMLNode.isEmpty() )
+        {
+            NParseHelper::checkAttributes( fixtureListXMLNode, {}, context );
+            CheckChildren( fixtureListXMLNode, {"fixture"}, context );
+
+            // A fixture past the default's adds one
+            if( static_cast<int>(m_fixtureVec.size()) < fixtureListXMLNode.nChildNode() )
+                m_fixtureVec.resize( fixtureListXMLNode.nChildNode() );
+
+            for( int i = 0; i < fixtureListXMLNode.nChildNode(); ++i )
+            {
+                const XMLNode fixtureXMLNode = fixtureListXMLNode.getChildNode( i );
+                CFixture & fixture = m_fixtureVec[i];
+
+                NParseHelper::checkAttributes( fixtureXMLNode,
+                    {"shape", "radius", "chainLoop", "friction", "density", "restitution", "sensor"}, context );
+
+                if( fixtureXMLNode.isAttributeSet( "shape" ) )
+                {
+                    const char * pShape = fixtureXMLNode.getAttribute( "shape" );
+                    fixture.m_shape = EShape::NONE;
+
+                    for( size_t s = 1; s < SHAPE_NAMES.size(); ++s )
+                    {
+                        if( std::strcmp( pShape, SHAPE_NAMES[s] ) == 0 )
+                            fixture.m_shape = static_cast<EShape>(s);
+                    }
+
+                    if( fixture.m_shape == EShape::NONE )
+                    {
+                        ThrowLoadError( NGenFunc::FormatString( "Unknown <fixture shape=\"%s\">, expected circle, polygon, edge or chain (%s).\n\n%s\nLine: %d",
+                            pShape, context, __FUNCTION__, __LINE__ ) );
+                    }
+                }
+
+                fixture.m_radius = NParseHelper::loadFloat( fixtureXMLNode, "radius", fixture.m_radius, 0, FLT_MAX, context );
+                fixture.m_chainLoop = NParseHelper::loadBool( fixtureXMLNode, "chainLoop", fixture.m_chainLoop, context );
+                fixture.m_friction = NParseHelper::loadFloat( fixtureXMLNode, "friction", fixture.m_friction, 0, FLT_MAX, context );
+                fixture.m_density = NParseHelper::loadFloat( fixtureXMLNode, "density", fixture.m_density, 0, FLT_MAX, context );
+                fixture.m_restitution = NParseHelper::loadFloat( fixtureXMLNode, "restitution", fixture.m_restitution, 0, FLT_MAX, context );
+                fixture.m_sensor = NParseHelper::loadBool( fixtureXMLNode, "sensor", fixture.m_sensor, context );
+
+                loadFixtureChildrenFromXML( fixtureXMLNode, fixture, context );
+            }
+        }
+    }
 }
 
 
 //
-//  DESC: Get the type of physics sprite
+//  DESC: Load a fixture's verts, collision filter, and size mods
 //
-/*b2BodyType CObjectPhysicsData2D::GetType() const 
+void CObjectPhysicsData2D::loadFixtureChildrenFromXML( const XMLNode & fixtureXMLNode, CFixture & fixture, const std::string & context )
 {
-    return type;
-}*/
+    CheckChildren( fixtureXMLNode, {"vertList", "collisionFilter", "sizeMod"}, context );
+
+    // A vert list replaces the default's
+    const XMLNode vertListXMLNode = fixtureXMLNode.getChildNode( "vertList" );
+    if( !vertListXMLNode.isEmpty() )
+    {
+        NParseHelper::checkAttributes( vertListXMLNode, {}, context );
+        CheckChildren( vertListXMLNode, {"vert"}, context );
+
+        fixture.m_vertVec.clear();
+        fixture.m_vertVec.reserve( vertListXMLNode.nChildNode() );
+
+        for( int i = 0; i < vertListXMLNode.nChildNode(); ++i )
+        {
+            const XMLNode vertXMLNode = vertListXMLNode.getChildNode( i );
+            NParseHelper::checkAttributes( vertXMLNode, {"x", "y"}, context );
+
+            if( !vertXMLNode.isAttributeSet( "x" ) || !vertXMLNode.isAttributeSet( "y" ) )
+            {
+                ThrowLoadError( NGenFunc::FormatString( "<vert> needs x and y (%s).\n\n%s\nLine: %d",
+                    context, __FUNCTION__, __LINE__ ) );
+            }
+
+            fixture.m_vertVec.emplace_back(
+                NParseHelper::loadFloat( vertXMLNode, "x", 0, -FLT_MAX, FLT_MAX, context ),
+                NParseHelper::loadFloat( vertXMLNode, "y", 0, -FLT_MAX, FLT_MAX, context ) );
+        }
+    }
+
+    const XMLNode filterXMLNode = fixtureXMLNode.getChildNode( "collisionFilter" );
+    if( !filterXMLNode.isEmpty() )
+    {
+        NParseHelper::checkAttributes( filterXMLNode, {"categoryBits", "maskBits", "groupIndex"}, context );
+        fixture.m_filterCategoryBits = NParseHelper::loadBits( filterXMLNode, "categoryBits", fixture.m_filterCategoryBits, context );
+        fixture.m_filterMaskBits = NParseHelper::loadBits( filterXMLNode, "maskBits", fixture.m_filterMaskBits, context );
+        fixture.m_filterGroupIndex = NParseHelper::loadInt( filterXMLNode, "groupIndex", fixture.m_filterGroupIndex, INT_MIN, INT_MAX, context );
+    }
+
+    const XMLNode sizeModXMLNode = fixtureXMLNode.getChildNode( "sizeMod" );
+    if( !sizeModXMLNode.isEmpty() )
+    {
+        NParseHelper::checkAttributes( sizeModXMLNode, {"top", "bottom", "left", "right"}, context );
+        fixture.m_topMod = NParseHelper::loadFloat( sizeModXMLNode, "top", fixture.m_topMod, -FLT_MAX, FLT_MAX, context );
+        fixture.m_bottomMod = NParseHelper::loadFloat( sizeModXMLNode, "bottom", fixture.m_bottomMod, -FLT_MAX, FLT_MAX, context );
+        fixture.m_leftMod = NParseHelper::loadFloat( sizeModXMLNode, "left", fixture.m_leftMod, -FLT_MAX, FLT_MAX, context );
+        fixture.m_rightMod = NParseHelper::loadFloat( sizeModXMLNode, "right", fixture.m_rightMod, -FLT_MAX, FLT_MAX, context );
+    }
+}
+
+
+//
+//  DESC: Check the fixtures of a body and convert their verts to model space
+//  PARAM: const CSize<int> & size - the object's size in pixels
+//         const std::string & context - names the object in the load errors
+//
+void CObjectPhysicsData2D::createFromData( const CSize<int> & size, const std::string & context )
+{
+    if( m_active )
+    {
+        if( m_world.empty() )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "A physics body needs <physics world> (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+        }
+
+        if( m_fixtureVec.empty() )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "A physics body needs at least one <fixture> (%s).\n\n%s\nLine: %d",
+                context, __FUNCTION__, __LINE__ ) );
+        }
+
+        for( size_t i = 0; i < m_fixtureVec.size(); ++i )
+            createFixtureFromData( m_fixtureVec[i], static_cast<int>(i), size, context );
+    }
+}
+
+
+//
+//  DESC: Check a fixture and set its model space verts
+//
+void CObjectPhysicsData2D::createFixtureFromData( CFixture & fixture, int index, const CSize<int> & size, const std::string & context )
+{
+    const int vertCount = static_cast<int>(fixture.m_vertVec.size());
+    const char * pShapeName = SHAPE_NAMES[static_cast<size_t>(fixture.m_shape)];
+    int minVerts = 0;
+    int maxVerts = INT_MAX;
+
+    if( fixture.m_shape == EShape::NONE )
+    {
+        ThrowLoadError( NGenFunc::FormatString( "Physics fixture %d needs a shape (%s).\n\n%s\nLine: %d",
+            index, context, __FUNCTION__, __LINE__ ) );
+    }
+    else if( fixture.m_shape == EShape::CIRCLE )
+    {
+        if( !(fixture.m_radius > 0) )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "Physics circle fixture %d needs a radius above 0 (%s).\n\n%s\nLine: %d",
+                index, context, __FUNCTION__, __LINE__ ) );
+        }
+
+        maxVerts = 0;
+    }
+    else if( fixture.m_shape == EShape::POLYGON )
+    {
+        // No verts means the object's rect adjusted by the size mods
+        minVerts = (vertCount == 0) ? 0 : 3;
+        maxVerts = B2_MAX_POLYGON_VERTICES;
+    }
+    else if( fixture.m_shape == EShape::EDGE )
+    {
+        minVerts = 2;
+        maxVerts = 2;
+    }
+    else
+    {
+        minVerts = fixture.m_chainLoop ? 3 : 2;
+    }
+
+    if( (vertCount < minVerts) || (vertCount > maxVerts) )
+    {
+        const std::string takes = (maxVerts == INT_MAX) ?
+            NGenFunc::FormatString( "at least %d", minVerts ) :
+            NGenFunc::FormatString( "%d to %d", minVerts, maxVerts );
+
+        ThrowLoadError( NGenFunc::FormatString( "Physics %s fixture %d has %d verts; it takes %s (%s).\n\n%s\nLine: %d",
+            pShapeName, index, vertCount, takes, context, __FUNCTION__, __LINE__ ) );
+    }
+
+    const bool sizeModSet = (fixture.m_topMod != 0) || (fixture.m_bottomMod != 0) || (fixture.m_leftMod != 0) || (fixture.m_rightMod != 0);
+    if( sizeModSet && ((fixture.m_shape != EShape::POLYGON) || (vertCount > 0)) )
+    {
+        ThrowLoadError( NGenFunc::FormatString( "Physics %s fixture %d has a <sizeMod>, which only a polygon without verts uses (%s).\n\n%s\nLine: %d",
+            pShapeName, index, context, __FUNCTION__, __LINE__ ) );
+    }
+
+    // Model space: centered on the object, Y up
+    const float halfW = size.w * 0.5f;
+    const float halfH = size.h * 0.5f;
+    fixture.m_modelVertVec.clear();
+
+    if( (fixture.m_shape == EShape::POLYGON) && (vertCount == 0) )
+    {
+        const float left = -halfW - fixture.m_leftMod;
+        const float right = halfW + fixture.m_rightMod;
+        const float top = halfH + fixture.m_topMod;
+        const float bottom = -halfH - fixture.m_bottomMod;
+
+        if( !(left < right) || !(bottom < top) )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "Physics polygon fixture %d has no verts and its sized rect is empty or inside out (size %d x %d) (%s).\n\n%s\nLine: %d",
+                index, size.w, size.h, context, __FUNCTION__, __LINE__ ) );
+        }
+
+        // Counter clockwise, as Box2D winds polygons
+        fixture.m_modelVertVec = { {left, top}, {left, bottom}, {right, bottom}, {right, top} };
+    }
+    else
+    {
+        fixture.m_modelVertVec.reserve( vertCount );
+        for( const auto & vert : fixture.m_vertVec )
+            fixture.m_modelVertVec.emplace_back( vert.x - halfW, halfH - vert.y );
+    }
+
+    // A polygon's points must make a hull: not all on a line, and not all one point
+    if( (fixture.m_shape == EShape::POLYGON) && (vertCount > 0) )
+    {
+        std::array<b2Vec2, B2_MAX_POLYGON_VERTICES> points;
+        for( int i = 0; i < vertCount; ++i )
+            points[i] = { fixture.m_modelVertVec[i].x, fixture.m_modelVertVec[i].y };
+
+        if( b2ComputeHull( points.data(), vertCount ).count == 0 )
+        {
+            ThrowLoadError( NGenFunc::FormatString( "Physics polygon fixture %d's verts don't make a polygon: they're on one line or too close together (%s).\n\n%s\nLine: %d",
+                index, context, __FUNCTION__, __LINE__ ) );
+        }
+    }
+}
+
+
+//
+//  DESC: Does the object have a body
+//
+bool CObjectPhysicsData2D::isActive() const
+{
+    return m_active;
+}
 
 
 //
 //  DESC: Get the physics world name
 //
-const std::string & CObjectPhysicsData2D::getWorld() const 
+const std::string & CObjectPhysicsData2D::getWorld() const
 {
     return m_world;
 }
 
 
 //
-//  DESC: Get the size
+//  DESC: Get the body type
 //
-const CSize<float> & CObjectPhysicsData2D::getSize() const
+b2BodyType CObjectPhysicsData2D::getBodyType() const
 {
-    return m_size;
-}
-
-
-//
-//  DESC: Get the top mod
-//
-float CObjectPhysicsData2D::getTopMod() const
-{
-    return m_topMod;
-}
-
-
-//
-//  DESC: Get the bottom mod
-//
-float CObjectPhysicsData2D::getBottomMod() const
-{
-    return m_bottomMod;
-}
-
-
-//
-//  DESC: Get the left mod
-//
-float CObjectPhysicsData2D::getLeftMod() const
-{
-    return m_leftMod;
-}
-
-
-//
-//  DESC: Get the left mod
-//
-float CObjectPhysicsData2D::getRightMod() const
-{
-    return m_rightMod;
-}
-
-
-//
-//  DESC: Get the mass
-//
-EColGenType CObjectPhysicsData2D::getGenType() const
-{
-    return m_genType;
-}
-
-
-//
-//  DESC: Get the density
-//
-float CObjectPhysicsData2D::getDensity() const
-{
-    return m_density;
-}
-
-
-//
-//  DESC: Get the restitution
-//
-float CObjectPhysicsData2D::getRestitution() const
-{
-    return m_restitution;
+    return m_bodyType;
 }
 
 
 //
 //  DESC: Get the damping
 //
-float CObjectPhysicsData2D::getDamping() const
+float CObjectPhysicsData2D::getLinearDamping() const
 {
-    return m_damping;
+    return m_linearDamping;
 }
 
-
-//
-//  DESC: Get the angular damping
-//
-float CObjectPhysicsData2D::getAngDamping() const
+float CObjectPhysicsData2D::getAngularDamping() const
 {
-    return m_angDamping;
+    return m_angularDamping;
 }
 
 
@@ -284,10 +399,9 @@ bool CObjectPhysicsData2D::isRotationFixed() const
 
 
 //
-//  DESC: Get the color
+//  DESC: Get the fixtures
 //
-const CColor<float> & CObjectPhysicsData2D::getColor() const 
+const std::vector<CObjectPhysicsData2D::CFixture> & CObjectPhysicsData2D::getFixtureVec() const
 {
-    return m_color;
+    return m_fixtureVec;
 }
-
