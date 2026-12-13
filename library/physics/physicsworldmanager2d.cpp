@@ -73,7 +73,12 @@ void CPhysicsWorldMgr2D::LoadGroup( const std::string & group )
 //
 void CPhysicsWorldMgr2D::FreeGroup( const std::string & group )
 {
-    m_worldMap.erase( group );
+    auto iter = m_worldMap.find( group );
+    if( iter != m_worldMap.end() )
+    {
+        throwIfSendingEvents( *iter->second, group );
+        m_worldMap.erase( iter );
+    }
 }
 
 
@@ -99,5 +104,23 @@ CPhysicsWorld2D & CPhysicsWorldMgr2D::getWorld( const std::string & group )
 //
 void CPhysicsWorldMgr2D::clear()
 {
+    for( auto & [group, upWorld] : m_worldMap )
+        throwIfSendingEvents( *upWorld, group );
+
     m_worldMap.clear();
+}
+
+
+//
+//  DESC: Throw if the world is sending contact events: a contact listener
+//        can't free the world that called it
+//
+void CPhysicsWorldMgr2D::throwIfSendingEvents( const CPhysicsWorld2D & world, const std::string & group )
+{
+    if( world.isSendingEvents() )
+    {
+        throw NExcept::CCriticalException( "Physics World Error!",
+            NGenFunc::FormatString( "Physics world (%s) can't be freed from its own contact listener.\n\n%s\nLine: %d",
+                group, __FUNCTION__, __LINE__ ) );
+    }
 }

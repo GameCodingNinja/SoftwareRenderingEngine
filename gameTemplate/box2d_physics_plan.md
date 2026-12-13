@@ -156,12 +156,16 @@ commits it before the next phase starts.
   its tree's bodies, a deactivated head disables them when it leaves the
   list at the end of that frame's update (so they take that frame's step),
   and freeing a node destroys its body. A body whose world was freed first
-  is skipped.
+  is skipped: the component checks `b2World_IsValid()`, since
+  `b2Body_IsValid()` passes for a body of a new world in the freed world's
+  slot.
 - `setTransform()`, `setLinearVelocity()`, `setAngularVelocity()`,
   impulses, forces, torque, awake, and `isEnabled()`, in pixels and
-  radians. Enabling follows the head's state only.
-- Allocate nothing per frame; `CStatCounter::IncPhysicsCounter()` counts
-  bodies applied to sprites.
+  radians; torque and angular impulse stay in Box2D's units, as in Vulkan.
+  Enabling follows the head's state only.
+- Applying poses allocates nothing per frame (a threaded step's pool posts
+  do allocate). `CStatCounter::IncPhysicsCounter()` counts bodies applied
+  to sprites, for debugging, and is shown only when needed.
 - Test: falling and bouncing bodies, blending between steps, a child body
   under a moved, rotated, and scaled parent starting and drawing where its
   body is, and heads created and destroyed every frame, under
@@ -184,6 +188,9 @@ commits it before the next phase starts.
 - Vulkan's `deleteFixtureListener` and `deleteJointListener` aren't ported:
   Box2D 3 has no destruction callbacks, and joints are out of scope. Those
   elements throw.
+- A listener may move bodies, create or destroy nodes, and delete
+  strategies. A contact whose sprite the C++ signal freed skips the script.
+  A listener that steps or frees its world throws.
 - C++ gets the same events first, through `setBeginContactSignal()` and
   `setEndContactSignal()` on the world, like the collision signal. Every
   shape reports contacts and is seen by sensors.
@@ -194,7 +201,10 @@ commits it before the next phase starts.
   getters, impulse, force, and torque calls; `CPhysicsWorld2D`; and the
   `PhysicsWorldManager2D` global (`loadListTable`, `createWorld`,
   `destroyWorld`, `getWorld`, `clear`). Calls on a sprite with no body
-  throw a script exception.
+  throw a script exception. Vulkan's `setPhysicsActive`,
+  `setPhysicsContactFilter`, `destroyPhysics`, and `physicsUpdate` aren't
+  ported: enabling follows the head's state, filters come from object data,
+  a body lives as long as its node, and `update()` applies poses.
 - Test: every Box2D begin and end reaches the signal and the script once,
   with the right sprites; sensors; destroyed shapes; script calls; load
   errors.

@@ -74,6 +74,10 @@ public:
     // Get the number of steps run. A body records it when it moves.
     uint32_t getStepCount() const;
 
+    // Is the world sending contact events. Its manager won't free it, and it
+    // won't step, until they're sent.
+    bool isSendingEvents() const;
+
     // Set the C++ begin and end contact signals. An empty function clears one.
     // They run after each step, before the world's contact scripts.
     void setBeginContactSignal( ContactSignal signal );
@@ -136,6 +140,9 @@ private:
     ContactSignal m_endContactSignal;
     asIScriptFunction * m_pBeginContactFunc;
     asIScriptFunction * m_pEndContactFunc;
+
+    // Set while a step runs and its contact events are sent
+    bool m_stepping;
 
     // The tasks of the step running now. Box2D enqueues at most B2_MAX_TASKS per step.
     std::array<std::future<void>, B2_MAX_TASKS> m_taskArray;

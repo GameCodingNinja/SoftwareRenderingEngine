@@ -99,13 +99,20 @@ private:
     // Create the fixtures' shapes, scaled by sx, sy
     void createShapes( CSprite & sprite, float sx, float sy );
 
+    // Do the world and the body still exist. Box2D's b2Body_IsValid() alone
+    // can pass for a body of a new world that reused a freed world's slot.
+    bool isValid() const;
+
 private:
 
     // The physics data
     const CObjectPhysicsData2D & m_physicsData;
 
-    // The world the body is in
+    // The world the body is in. Read only while isValid().
     CPhysicsWorld2D & m_world;
+
+    // The Box2D world's id, which tells when the world is freed
+    b2WorldId m_worldId;
 
     // The body
     b2BodyId m_bodyId;

@@ -44,6 +44,7 @@ namespace
 CPhysicsComponent2D::CPhysicsComponent2D( const CObjectPhysicsData2D & physicsData, CPhysicsWorld2D & world ) :
     m_physicsData( physicsData ),
     m_world( world ),
+    m_worldId( world.getWorldId() ),
     m_bodyId( b2_nullBodyId ),
     m_prevTransform( b2Transform_identity ),
     m_currTransform( b2Transform_identity ),
@@ -60,7 +61,7 @@ CPhysicsComponent2D::CPhysicsComponent2D( const CObjectPhysicsData2D & physicsDa
 //
 CPhysicsComponent2D::~CPhysicsComponent2D()
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2DestroyBody( m_bodyId );
 }
 
@@ -197,7 +198,7 @@ void CPhysicsComponent2D::createShapes( CSprite & sprite, float sx, float sy )
 //
 void CPhysicsComponent2D::applyToSprite( CSprite & sprite, const SFrame & parent, bool isHead )
 {
-    if( b2Body_IsValid( m_bodyId ) && !(isHead && m_settled) )
+    if( isValid() && !(isHead && m_settled) )
     {
         CStatCounter::Instance().IncPhysicsCounter();
 
@@ -238,7 +239,7 @@ void CPhysicsComponent2D::onStep( const b2Transform & transform, uint32_t stepCo
 //
 void CPhysicsComponent2D::setEnabled( bool enable )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
     {
         if( enable )
             b2Body_Enable( m_bodyId );
@@ -249,7 +250,7 @@ void CPhysicsComponent2D::setEnabled( bool enable )
 
 bool CPhysicsComponent2D::isEnabled() const
 {
-    return b2Body_IsValid( m_bodyId ) && b2Body_IsEnabled( m_bodyId );
+    return isValid() && b2Body_IsEnabled( m_bodyId );
 }
 
 
@@ -268,7 +269,7 @@ b2BodyType CPhysicsComponent2D::getBodyType() const
 //
 void CPhysicsComponent2D::setTransform( float x, float y, float angle, bool resetVelocity )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
     {
         const b2Transform transform = { { x * m_metersPerPixel, y * m_metersPerPixel }, makeRot( angle ) };
         b2Body_SetTransform( m_bodyId, transform.p, transform.q );
@@ -295,7 +296,7 @@ void CPhysicsComponent2D::setTransform( float x, float y, float angle, bool rese
 //
 void CPhysicsComponent2D::setLinearVelocity( float x, float y )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_SetLinearVelocity( m_bodyId, { x * m_metersPerPixel, y * m_metersPerPixel } );
 }
 
@@ -303,7 +304,7 @@ b2Vec2 CPhysicsComponent2D::getLinearVelocity() const
 {
     b2Vec2 velocity = b2Vec2_zero;
 
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         velocity = b2MulSV( m_pixelsPerMeter, b2Body_GetLinearVelocity( m_bodyId ) );
 
     return velocity;
@@ -311,7 +312,7 @@ b2Vec2 CPhysicsComponent2D::getLinearVelocity() const
 
 void CPhysicsComponent2D::setAngularVelocity( float value )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_SetAngularVelocity( m_bodyId, value );
 }
 
@@ -319,7 +320,7 @@ float CPhysicsComponent2D::getAngularVelocity() const
 {
     float value = 0;
 
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         value = b2Body_GetAngularVelocity( m_bodyId );
 
     return value;
@@ -331,13 +332,13 @@ float CPhysicsComponent2D::getAngularVelocity() const
 //
 void CPhysicsComponent2D::applyLinearImpulse( float x, float y, bool wake )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_ApplyLinearImpulseToCenter( m_bodyId, { x * m_metersPerPixel, y * m_metersPerPixel }, wake );
 }
 
 void CPhysicsComponent2D::applyForce( float x, float y, bool wake )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_ApplyForceToCenter( m_bodyId, { x * m_metersPerPixel, y * m_metersPerPixel }, wake );
 }
 
@@ -347,13 +348,13 @@ void CPhysicsComponent2D::applyForce( float x, float y, bool wake )
 //
 void CPhysicsComponent2D::applyAngularImpulse( float value, bool wake )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_ApplyAngularImpulse( m_bodyId, value, wake );
 }
 
 void CPhysicsComponent2D::applyTorque( float value, bool wake )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_ApplyTorque( m_bodyId, value, wake );
 }
 
@@ -363,13 +364,13 @@ void CPhysicsComponent2D::applyTorque( float value, bool wake )
 //
 void CPhysicsComponent2D::setAwake( bool awake )
 {
-    if( b2Body_IsValid( m_bodyId ) )
+    if( isValid() )
         b2Body_SetAwake( m_bodyId, awake );
 }
 
 bool CPhysicsComponent2D::isAwake() const
 {
-    return b2Body_IsValid( m_bodyId ) && b2Body_IsAwake( m_bodyId );
+    return isValid() && b2Body_IsAwake( m_bodyId );
 }
 
 
@@ -388,4 +389,15 @@ b2BodyId CPhysicsComponent2D::getBodyId() const
 b2Rot CPhysicsComponent2D::makeRot( float radians )
 {
     return { std::cos( radians ), std::sin( radians ) };
+}
+
+
+//
+//  DESC: Do the world and the body still exist. Box2D's b2Body_IsValid()
+//        doesn't check the world's generation, so after a world is freed and
+//        another takes its slot, it can pass for that world's body.
+//
+bool CPhysicsComponent2D::isValid() const
+{
+    return b2World_IsValid( m_worldId ) && b2Body_IsValid( m_bodyId );
 }

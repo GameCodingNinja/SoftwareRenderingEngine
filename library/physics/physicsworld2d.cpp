@@ -46,6 +46,7 @@ CPhysicsWorld2D::CPhysicsWorld2D() :
     m_pixelsPerMeter( 0 ),
     m_pBeginContactFunc( nullptr ),
     m_pEndContactFunc( nullptr ),
+    m_stepping( false ),
     m_taskCount( 0 )
 {
     setFPS( 60 );
@@ -218,21 +219,41 @@ void CPhysicsWorld2D::variableTimeStep()
 //
 void CPhysicsWorld2D::step( float seconds )
 {
-    m_taskCount = 0;
-    b2World_Step( m_worldId, seconds, m_subStepCount );
-    ++m_stepCount;
-
-    // Every body's user data is its physics component
-    const b2BodyEvents events = b2World_GetBodyEvents( m_worldId );
-    for( int i = 0; i < events.moveCount; ++i )
+    // A contact listener that steps would clear the events being sent
+    if( m_stepping )
     {
-        const b2BodyMoveEvent & event = events.moveEvents[i];
-        static_cast<CPhysicsComponent2D *>(event.userData)->onStep( event.transform, m_stepCount );
+        throw NExcept::CCriticalException( "Physics World Error!",
+            NGenFunc::FormatString( "A physics world can't step from its own contact listener.\n\n%s\nLine: %d",
+                __FUNCTION__, __LINE__ ) );
     }
 
-    // Box2D's events last until the next step, so each step sends its own
-    if( m_beginContactSignal || m_endContactSignal || (m_pBeginContactFunc != nullptr) || (m_pEndContactFunc != nullptr) )
-        sendContactEvents();
+    m_stepping = true;
+
+    try
+    {
+        m_taskCount = 0;
+        b2World_Step( m_worldId, seconds, m_subStepCount );
+        ++m_stepCount;
+
+        // Every body's user data is its physics component
+        const b2BodyEvents events = b2World_GetBodyEvents( m_worldId );
+        for( int i = 0; i < events.moveCount; ++i )
+        {
+            const b2BodyMoveEvent & event = events.moveEvents[i];
+            static_cast<CPhysicsComponent2D *>(event.userData)->onStep( event.transform, m_stepCount );
+        }
+
+        // Box2D's events last until the next step, so each step sends its own
+        if( m_beginContactSignal || m_endContactSignal || (m_pBeginContactFunc != nullptr) || (m_pEndContactFunc != nullptr) )
+            sendContactEvents();
+    }
+    catch( ... )
+    {
+        m_stepping = false;
+        throw;
+    }
+
+    m_stepping = false;
 }
 
 
@@ -274,7 +295,8 @@ void CPhysicsWorld2D::sendContact( const ContactSignal & signal, asIScriptFuncti
         if( signal )
             signal( spriteA, spriteB );
 
-        if( pFunc != nullptr )
+        // The signal may have freed a sprite, such as by deleting its strategy
+        if( (pFunc != nullptr) && b2Shape_IsValid( shapeIdA ) && b2Shape_IsValid( shapeIdB ) )
         {
             const CScriptParam params[] = { CScriptParam( spriteA.getScriptRef() ), CScriptParam( spriteB.getScriptRef() ) };
             CScriptMgr::Instance().call( pFunc, params );
@@ -313,6 +335,15 @@ asIScriptFunction * CPhysicsWorld2D::loadListenerFromXML( const XMLNode & listen
 
     pFunc->AddRef();
     return pFunc;
+}
+
+
+//
+//  DESC: Is the world sending contact events
+//
+bool CPhysicsWorld2D::isSendingEvents() const
+{
+    return m_stepping;
 }
 
 

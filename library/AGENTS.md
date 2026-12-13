@@ -450,6 +450,8 @@ deliberately differs from them.
   combined from its ancestors, with shapes sized by their scale. A body
   under a node with unequal X and Y scale throws. Moving the strategy or a
   parent doesn't move bodies.
+- `CStatCounter::IncPhysicsCounter()` counts bodies applied to sprites, for
+  debugging. Like the other counters, it's shown only when needed.
 - After each step the world gives every body that moved its pose, from
   Box2D's move events. After the scripts run, `CCompositeNode::update()`
   sets each sprite to its body's last two poses blended by the time ratio,
@@ -460,13 +462,19 @@ deliberately differs from them.
   approximates them.
 - `CStrategy` enables a head's bodies when it joins the active list and
   disables them when it leaves at the end of that frame's update; freeing a
-  node destroys its body, and a body whose world is gone is skipped.
+  node destroys its body. A component checks `b2World_IsValid()` before its
+  body, since `b2Body_IsValid()` ignores the world's generation and passes
+  for a body of a new world in a freed world's slot; so a body whose world
+  is gone is skipped, even after the group is created again.
 - After each step the world sends Box2D's contact and sensor begin and end
   events to its C++ signals (`setBeginContactSignal()`,
   `setEndContactSignal()`; empty clears) and then its contact scripts, with
   both sprites, a sensor's first. Shapes destroyed since are skipped. The
   scripts run to their end through `CScriptMgr::call()`, outside the step,
-  so they may move bodies and destroy nodes, but not `Suspend()`. A
+  so they may move bodies, create and destroy nodes, and delete strategies,
+  but not `Suspend()`. A contact whose sprite the C++ signal freed skips the
+  script. A listener that steps its world, or frees it (`FreeGroup()`,
+  `clear()`), throws. A
   listener resolves at load and must match the funcdef `ContactListener`
   (`void f(CSprite &, CSprite &)`), so register `NScriptPhysics` and build
   the script group before loading the world.
@@ -479,7 +487,13 @@ deliberately differs from them.
   (a `CPoint`), `getAngularVelocity`, `applyLinearImpulse`, `applyForce`,
   `applyTorque` (all `wake = false`), `isPhysicsAwake`, `isPhysicsEnabled`,
   and `hasPhysics`. All but `hasPhysics()` throw a script exception on a
-  sprite with no body. `CPhysicsWorld2D` binds `fixedTimeStep`,
+  sprite with no body. Positions, velocities, impulses, and forces are in
+  pixels; angles in radians; torque and angular impulse in Box2D's units
+  (kg m² per s² and per s), as in Vulkan. Vulkan's `setPhysicsActive`,
+  `setPhysicsContactFilter`, `destroyPhysics`, and `physicsUpdate` aren't
+  ported: a body is enabled while its head is active, filters come from
+  object data, a body lives as long as its node, and `update()` applies
+  poses. `CPhysicsWorld2D` binds `fixedTimeStep`,
   `variableTimeStep`, `setActive`, and `isActive`; the
   `PhysicsWorldManager2D` global binds `loadListTable`, `createWorld`,
   `destroyWorld`, `getWorld`, and `clear`. A world handle is good only

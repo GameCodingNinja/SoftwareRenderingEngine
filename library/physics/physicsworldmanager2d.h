@@ -32,13 +32,13 @@ public:
     // Create a group's world from the one file the list table gives it
     void LoadGroup( const std::string & group );
 
-    // Free a group's world
+    // Free a group's world. Throws from the world's own contact listener.
     void FreeGroup( const std::string & group );
 
     // Get a group's world
     CPhysicsWorld2D & getWorld( const std::string & group );
 
-    // Free all worlds
+    // Free all worlds. Throws from a world's contact listener.
     void clear();
 
 private:
@@ -48,6 +48,9 @@ private:
 
     // Destructor
     ~CPhysicsWorldMgr2D();
+
+    // Throw if the world is sending contact events
+    void throwIfSendingEvents( const CPhysicsWorld2D & world, const std::string & group );
 
 private:
 
