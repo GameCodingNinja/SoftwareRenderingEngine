@@ -104,6 +104,7 @@ set(LIBRARY_SOURCES
     script/scriptmenu.cpp
     script/scriptmenumanager.cpp
     script/scriptstrategy.cpp
+    script/scriptcollision.cpp
     script/scriptvisual.cpp )
 
 # Linux-only source files

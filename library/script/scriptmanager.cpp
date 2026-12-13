@@ -12,6 +12,7 @@
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/statcounter.h>
+#include <collision/collisioncomponent2d.h>
 
 // AngelScript lib dependencies
 #include <angelscript.h>
@@ -75,6 +76,9 @@ void CScriptMgr::cleanup()
 {
     if( m_pEngine != nullptr )
     {
+        // A script collision signal holds a script function
+        CCollisionComponent2D::clearSignal();
+
         clear();
 
         m_scriptFunctMapMap.clear();
@@ -448,6 +452,42 @@ void CScriptMgr::prepare(
                 NGenFunc::FormatString("There was an error setting the script parameter (%s).\n\n%s\nLine: %d", pScriptFunc->GetName(), __FUNCTION__, __LINE__));
         }
     }
+}
+
+
+//
+//  DESC: Run a function to its end now on a pooled context, such as a
+//        callback from C++ while another script may be running
+//  PARAM: asIScriptFunction * pScriptFunc - the function to run
+//         std::span<const CScriptParam> params - its arguments
+//  NOTE: Throws if the script fails or suspends
+//
+void CScriptMgr::call( asIScriptFunction * pScriptFunc, std::span<const CScriptParam> params )
+{
+    asIScriptContext * pContext = getContext();
+
+    try
+    {
+        prepare( pScriptFunc, pContext, params );
+        executeScript( pContext );
+
+        // A callback has to finish: there's no update to resume it
+        if( pContext->GetState() == asEXECUTION_SUSPENDED )
+        {
+            pContext->Abort();
+
+            throw NExcept::CCriticalException( "Error Calling Script!",
+                NGenFunc::FormatString( "%s can't Suspend(): it's called from C++ and has to finish.\n\n%s\nLine: %d",
+                    pScriptFunc->GetDeclaration(), __FUNCTION__, __LINE__ ) );
+        }
+    }
+    catch( ... )
+    {
+        recycleContext( pContext );
+        throw;
+    }
+
+    recycleContext( pContext );
 }
 
 

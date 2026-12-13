@@ -79,7 +79,8 @@ deliberately differs from them.
   `RegisterScriptArray`, `RegisterStdStringUtils`, and the remaining
   `NScript*::Register()` calls in dependency order: value types (size,
   point, bitmask), timer, settings, device, action manager, sound, sprite,
-  then uiControl, CMenu, CMenuMgr, and the strategy bindings. The game frees
+  then uiControl, CMenu, CMenuMgr, the strategy bindings, and the
+  collision bindings (`NScriptCollision`). The game frees
   its state and calls
   `CStrategyMgr::clear()` and `CMenuMgr::clear()` before
   `CScriptMgr::cleanup()` so sprites recycle their contexts first.

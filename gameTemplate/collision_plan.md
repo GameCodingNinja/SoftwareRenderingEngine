@@ -204,10 +204,12 @@ Howard approved every decision below.
     `void SetCollisionSignal(CollisionSignal @)` (null clears it). The
     binding keeps a reference to the script function and sets the slot to
     a call that runs it.
-  - Checks run inside a sprite's script, so the call runs the function
-    nested on the active context (`PushState()`, prepare, execute,
-    `PopState()`), synchronously, as in JavaScript. A check made from C++
-    with no script running uses a context from `CScriptMgr`.
+  - The call runs the function synchronously, as in JavaScript, on its
+    own pooled context through a new `CScriptMgr::call()`, whether or not
+    a script is running (a check usually runs inside a sprite's script).
+    A separate context, not `PushState()` on the active one, so a signal
+    that suspends can be aborted without leaving abort flags on the
+    script that made the check.
   - The function must finish without `Suspend()`; a suspend, or a script
     exception inside it, throws with the call stack like any script
     error.
@@ -238,12 +240,14 @@ Howard approved every decision below.
   be registered first, so `NScriptCollision::Register()` runs right after
   the strategy bindings on the load thread. Add it to the registration
   order in `library/AGENTS.md`.
-- Test: a temporary script in the `(run)` group moves a sprite into
-  another and logs each hit; the signal logs once from a C++ callback and
-  once from a script `OnCollision` set with `SetCollisionSignal`
-  (including a check made from C++ with no script running, and clearing
-  it with null). Phase 4's
-  test scene grows from it and is removed with it.
+- Test: a scratch program (deleted afterward) builds a script group and
+  runs real scripts that check, sweep, offset, and enable through the
+  bindings, connect `OnCollision` with `SetCollisionSignal`, and check
+  the signal from a script and from C++ with no script running, its
+  reference count, clearing with null, one slot shared with a C++
+  signal, a signal that clears itself, one that suspends or throws, and
+  `CScriptMgr::cleanup()` with a signal connected. The game template
+  itself gets its test scene in phase 4.
 
 ## Phase 4: test scene and documentation
 

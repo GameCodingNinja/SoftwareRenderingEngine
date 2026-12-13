@@ -104,6 +104,11 @@ public:
         asIScriptContext * pContext,
         std::span<const CScriptParam> params = {} );
 
+    // Run a function to its end now on a pooled context, such as a callback
+    // from C++ while another script may be running. Throws if the script
+    // fails or suspends.
+    void call( asIScriptFunction * pScriptFunc, std::span<const CScriptParam> params = {} );
+
     // Prepare the spawn script function to run
     void prepareSpawn( const std::string & funcName, const std::string & group = "" );
 

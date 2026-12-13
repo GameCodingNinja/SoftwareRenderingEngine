@@ -20,6 +20,7 @@
 // Standard lib dependencies
 #include <vector>
 #include <span>
+#include <functional>
 
 // Forward declaration(s)
 class CObjectCollisionData2D;
@@ -31,6 +32,15 @@ class CNode;
 class CCollisionComponent2D
 {
 public:
+
+    // The collision signal: the sprite that checked, then the sprite it hit
+    typedef std::function<void( CSprite & checker, CSprite & hit )> CollisionSignal;
+
+    // Set the one collision signal slot, replacing what was set. A hit by a
+    // component whose data sets collisionSignal calls it before the check
+    // returns. A state that sets it clears it before it's freed.
+    static void setSignal( CollisionSignal signal );
+    static void clearSignal();
 
     // Constructor. The data and the sprite outlive the component.
     CCollisionComponent2D( const CObjectCollisionData2D & data, CSprite & sprite );
@@ -99,6 +109,9 @@ private:
     static bool polygonToPolygon( const CCollisionComponent2D & polygon1, const CCollisionComponent2D & polygon2 );
 
 private:
+
+    // The collision signal slot, empty when there's no signal
+    static CollisionSignal m_signal;
 
     // The collision data, with the shapes in model space
     const CObjectCollisionData2D & m_data;

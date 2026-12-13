@@ -128,6 +128,29 @@ namespace
 }
 
 
+// The collision signal slot
+CCollisionComponent2D::CollisionSignal CCollisionComponent2D::m_signal;
+
+
+//
+//  DESC: Set the one collision signal slot, replacing what was set
+//  PARAM: CollisionSignal signal - called with the checker, then the sprite it hit
+//
+void CCollisionComponent2D::setSignal( CollisionSignal signal )
+{
+    m_signal = std::move( signal );
+}
+
+
+//
+//  DESC: Clear the collision signal slot
+//
+void CCollisionComponent2D::clearSignal()
+{
+    m_signal = nullptr;
+}
+
+
 //
 //  DESC: Constructor
 //  PARAM: const CObjectCollisionData2D & data - the object's collision data
@@ -396,6 +419,14 @@ bool CCollisionComponent2D::checkSprite( CSprite & sprite )
 
             default:
                 break;
+        }
+
+        // The checker is always the first parameter. The call runs on a copy,
+        // so the signal can set or clear the slot.
+        if( result && m_data.isCollisionSignal() && m_signal )
+        {
+            const CollisionSignal signal = m_signal;
+            signal( m_sprite, sprite );
         }
     }
 
