@@ -39,6 +39,7 @@
 #include <script/scriptmenumanager.h>
 #include <script/scriptstrategy.h>
 #include <script/scriptcollision.h>
+#include <script/scriptphysics.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/highresolutiontimer.h>
@@ -187,6 +188,7 @@ void CStartUpState::AssetLoad()
         NScriptMenuManager::Register();
         NScriptStrategy::Register();
         NScriptCollision::Register();
+        NScriptPhysics::Register();
 
         // Load the list tables
         CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );

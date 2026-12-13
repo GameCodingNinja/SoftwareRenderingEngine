@@ -62,6 +62,12 @@ lives in `../library/`, in the same repository.
   and renders the menus last.
 - **`data/`** — Runtime assets: `objects/`, `saves/`, `settings/`, `sound/`,
   `textures/`.
+- The template has no physics scene. `data/objects/2d/physics/` holds an
+  example world list table and `gamePhysics.cfg` that nothing loads, and the
+  default of `data/objects/2d/objectDataList/runData.lst` shows every
+  `<physics>` member. A state that uses physics loads its world group,
+  steps it before its strategy updates, and creates its physics sprites
+  after the world loads.
 
 ## Strategy and Menu Usage
 - The game's sprites are defined in XML under `data/objects/strategy/`.
@@ -88,9 +94,10 @@ lives in `../library/`, in the same repository.
 ## Engine Integration
 - Light data lives in `data/objects/lightDataList/`.
 - Initialize `CSoundMgr` in `CGame::Create()` and call its `cleanup()` in
-  `CGame::~CGame()`. `~CGame()` frees the state, the strategies, and the
-  menus before `CScriptMgr::cleanup()`, so their scripts' contexts are
-  recycled before the engine shuts down.
+  `CGame::~CGame()`. `~CGame()` frees the state, the strategies, the
+  menus, and the physics worlds (`CPhysicsWorldMgr2D::clear()`) before
+  `CScriptMgr::cleanup()`, so their scripts' contexts are recycled and the
+  worlds release their contact scripts before the engine shuts down.
 - Everything else that can load on the load thread does. It builds the
   `(menu)` and `(run)` script groups before the run state's assets. No
   script runs on the main thread while it runs: the fade in ends before it

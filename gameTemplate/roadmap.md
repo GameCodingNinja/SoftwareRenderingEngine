@@ -61,12 +61,18 @@
   strategies, and UI controls are counted proxies, so a handle kept after
   its object is freed gives a script error instead of a crash.
 
+- **2D physics:** Box2D 3.2 bodies on sprites in node trees, heads and
+  children, from the JavaScript engine's physics XML, Y up. Worlds step on a
+  fixed or variable step, serially or across the thread pool, and sprites
+  blend between steps. Contact and sensor events reach C++ signals and
+  each world's contact scripts, and scripts move bodies with Vulkan's
+  names.
+
 ## Deferred until needed
 
 - Stencil masking in 3D.
 - AI
 - Fully scripted game development (angelscript)
-- 2D node physics (Box2D, as in the other engines).
 - Reparenting or removing children at runtime.
 - Swapping a node's payload at runtime.
 - Render order beyond insertion order.
@@ -99,3 +105,4 @@
 - AngelScript port: https://ampcode.com/threads/T-01a25ab8-025a-76b8-b5b6-0db93fd04832
 - Collision system (phases 1–4): https://ampcode.com/threads/T-01a26f32-79a7-75a3-b026-168f9dbb4a42
 - Counted script handles (phases 1–4): https://ampcode.com/threads/T-01a26fd9-472b-7001-8f3e-6a322c8c80b4
+- Box2D 2D physics (phases 1–5): https://ampcode.com/threads/T-01a2701f-f731-7124-83ee-a4ff3ca7e958

@@ -16,9 +16,15 @@
 #include <utilities/highresolutiontimer.h>
 #include <utilities/threadpool.h>
 #include <utilities/genfunc.h>
+#include <script/scriptmanager.h>
+#include <script/scriptparam.h>
+#include <sprite/sprite.h>
 
 // Box2D lib dependencies
 #include <box2d/box2d.h>
+
+// AngelScript lib dependencies
+#include <angelscript.h>
 
 // Standard lib dependencies
 #include <algorithm>
@@ -38,6 +44,8 @@ CPhysicsWorld2D::CPhysicsWorld2D() :
     m_subStepCount( 4 ),
     m_stepCount( 0 ),
     m_pixelsPerMeter( 0 ),
+    m_pBeginContactFunc( nullptr ),
+    m_pEndContactFunc( nullptr ),
     m_taskCount( 0 )
 {
     setFPS( 60 );
@@ -51,6 +59,13 @@ CPhysicsWorld2D::~CPhysicsWorld2D()
 {
     if( b2World_IsValid( m_worldId ) )
         b2DestroyWorld( m_worldId );
+
+    // The game frees its worlds before CScriptMgr::cleanup()
+    if( m_pBeginContactFunc != nullptr )
+        m_pBeginContactFunc->Release();
+
+    if( m_pEndContactFunc != nullptr )
+        m_pEndContactFunc->Release();
 }
 
 
@@ -62,7 +77,7 @@ CPhysicsWorld2D::~CPhysicsWorld2D()
 void CPhysicsWorld2D::loadFromXML( const XMLNode & xmlNode, const std::string & context )
 {
     NParseHelper::checkAttributes( xmlNode, {}, context );
-    NParseHelper::checkChildren( xmlNode, {"settings", "gravity", "stepping", "conversion"}, context );
+    NParseHelper::checkChildren( xmlNode, {"settings", "gravity", "stepping", "conversion", "beginContactListener", "endContactListener"}, context );
 
     b2WorldDef worldDef = b2DefaultWorldDef();
     worldDef.gravity = { 0, 0 };
@@ -116,6 +131,15 @@ void CPhysicsWorld2D::loadFromXML( const XMLNode & xmlNode, const std::string & 
         NParseHelper::checkAttributes( conversionXMLNode, {"pixelsPerMeter"}, context );
         m_pixelsPerMeter = NParseHelper::loadFloat( conversionXMLNode, "pixelsPerMeter", 0, 0, FLT_MAX, context );
     }
+
+    // The contact scripts, resolved now so a bad name or signature throws at load
+    const XMLNode beginXMLNode = xmlNode.getChildNode( "beginContactListener" );
+    if( !beginXMLNode.isEmpty() )
+        m_pBeginContactFunc = loadListenerFromXML( beginXMLNode, context );
+
+    const XMLNode endXMLNode = xmlNode.getChildNode( "endContactListener" );
+    if( !endXMLNode.isEmpty() )
+        m_pEndContactFunc = loadListenerFromXML( endXMLNode, context );
 
     if( !(m_pixelsPerMeter > 0) )
     {
@@ -205,6 +229,104 @@ void CPhysicsWorld2D::step( float seconds )
         const b2BodyMoveEvent & event = events.moveEvents[i];
         static_cast<CPhysicsComponent2D *>(event.userData)->onStep( event.transform, m_stepCount );
     }
+
+    // Box2D's events last until the next step, so each step sends its own
+    if( m_beginContactSignal || m_endContactSignal || (m_pBeginContactFunc != nullptr) || (m_pEndContactFunc != nullptr) )
+        sendContactEvents();
+}
+
+
+//
+//  DESC: Send the step's contact and sensor events to the signals and
+//        scripts. They run outside the step, so they may move bodies and
+//        destroy nodes.
+//
+void CPhysicsWorld2D::sendContactEvents()
+{
+    const b2ContactEvents contactEvents = b2World_GetContactEvents( m_worldId );
+    const b2SensorEvents sensorEvents = b2World_GetSensorEvents( m_worldId );
+
+    for( int i = 0; i < contactEvents.beginCount; ++i )
+        sendContact( m_beginContactSignal, m_pBeginContactFunc, contactEvents.beginEvents[i].shapeIdA, contactEvents.beginEvents[i].shapeIdB );
+
+    for( int i = 0; i < sensorEvents.beginCount; ++i )
+        sendContact( m_beginContactSignal, m_pBeginContactFunc, sensorEvents.beginEvents[i].sensorShapeId, sensorEvents.beginEvents[i].visitorShapeId );
+
+    for( int i = 0; i < contactEvents.endCount; ++i )
+        sendContact( m_endContactSignal, m_pEndContactFunc, contactEvents.endEvents[i].shapeIdA, contactEvents.endEvents[i].shapeIdB );
+
+    for( int i = 0; i < sensorEvents.endCount; ++i )
+        sendContact( m_endContactSignal, m_pEndContactFunc, sensorEvents.endEvents[i].sensorShapeId, sensorEvents.endEvents[i].visitorShapeId );
+}
+
+
+//
+//  DESC: Send one contact to a signal and a script function. Every shape's
+//        user data is its sprite. A shape destroyed since is skipped.
+//
+void CPhysicsWorld2D::sendContact( const ContactSignal & signal, asIScriptFunction * pFunc, b2ShapeId shapeIdA, b2ShapeId shapeIdB )
+{
+    if( b2Shape_IsValid( shapeIdA ) && b2Shape_IsValid( shapeIdB ) )
+    {
+        CSprite & spriteA = *static_cast<CSprite *>(b2Shape_GetUserData( shapeIdA ));
+        CSprite & spriteB = *static_cast<CSprite *>(b2Shape_GetUserData( shapeIdB ));
+
+        if( signal )
+            signal( spriteA, spriteB );
+
+        if( pFunc != nullptr )
+        {
+            const CScriptParam params[] = { CScriptParam( spriteA.getScriptRef() ), CScriptParam( spriteB.getScriptRef() ) };
+            CScriptMgr::Instance().call( pFunc, params );
+        }
+    }
+}
+
+
+//
+//  DESC: Load a contact listener's group and script, and resolve its function
+//  RET: asIScriptFunction * - the function, with a reference the world holds
+//
+asIScriptFunction * CPhysicsWorld2D::loadListenerFromXML( const XMLNode & listenerXMLNode, const std::string & context )
+{
+    NParseHelper::checkAttributes( listenerXMLNode, {"group", "script"}, context );
+
+    if( !listenerXMLNode.isAttributeSet( "group" ) || !listenerXMLNode.isAttributeSet( "script" ) )
+    {
+        throw NExcept::CCriticalException( "Physics Load Error!",
+            NGenFunc::FormatString( "<%s> needs group and script (%s).\n\n%s\nLine: %d",
+                listenerXMLNode.getName(), context, __FUNCTION__, __LINE__ ) );
+    }
+
+    const std::string group = listenerXMLNode.getAttribute( "group" );
+    const std::string script = listenerXMLNode.getAttribute( "script" );
+    asIScriptFunction * pFunc = CScriptMgr::Instance().getPtrToFunc( group, script );
+
+    // NScriptPhysics::Register() registers the funcdef
+    asITypeInfo * pListenerType = CScriptMgr::Instance().getEnginePtr()->GetTypeInfoByDecl( "ContactListener" );
+    if( (pListenerType == nullptr) || !pFunc->IsCompatibleWithTypeId( pListenerType->GetTypeId() ) )
+    {
+        throw NExcept::CCriticalException( "Physics Load Error!",
+            NGenFunc::FormatString( "<%s> script %s must be void %s(CSprite &, CSprite &), after NScriptPhysics::Register() (%s, %s).\n\n%s\nLine: %d",
+                listenerXMLNode.getName(), pFunc->GetDeclaration(), script, group, context, __FUNCTION__, __LINE__ ) );
+    }
+
+    pFunc->AddRef();
+    return pFunc;
+}
+
+
+//
+//  DESC: Set the C++ begin and end contact signals. An empty function clears one.
+//
+void CPhysicsWorld2D::setBeginContactSignal( ContactSignal signal )
+{
+    m_beginContactSignal = std::move( signal );
+}
+
+void CPhysicsWorld2D::setEndContactSignal( ContactSignal signal )
+{
+    m_endContactSignal = std::move( signal );
 }
 
 

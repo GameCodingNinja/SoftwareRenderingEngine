@@ -125,6 +125,10 @@ void CPhysicsComponent2D::createShapes( CSprite & sprite, float sx, float sy )
         shapeDef.filter.groupIndex = fixture.m_filterGroupIndex;
         shapeDef.isSensor = fixture.m_sensor;
 
+        // Report contacts, and be seen by sensors, for the world's contact events
+        shapeDef.enableContactEvents = true;
+        shapeDef.enableSensorEvents = true;
+
         // The verts in meters, scaled
         const size_t vertCount = fixture.m_modelVertVec.size();
         auto vert = [&]( size_t v ) -> b2Vec2
@@ -176,6 +180,7 @@ void CPhysicsComponent2D::createShapes( CSprite & sprite, float sx, float sy )
             chainDef.materialCount = 1;
             chainDef.filter = shapeDef.filter;
             chainDef.isLoop = fixture.m_chainLoop;
+            chainDef.enableSensorEvents = true;
 
             b2CreateChain( m_bodyId, &chainDef );
         }

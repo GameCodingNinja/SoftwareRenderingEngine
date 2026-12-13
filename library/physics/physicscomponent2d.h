@@ -65,7 +65,7 @@ public:
 
     // Set the position, in pixels in the strategy's space, and the angle in
     // radians. The sprite jumps there without blending, and a sleeping body wakes.
-    void setTransform( float x, float y, float angle, bool resetVelocity = false );
+    void setTransform( float x, float y, float angle = 0, bool resetVelocity = true );
 
     // Set-Get the velocity in pixels per second, and radians per second
     void setLinearVelocity( float x, float y );
@@ -74,13 +74,14 @@ public:
     float getAngularVelocity() const;
 
     // Apply an impulse (pixels per second times mass) or a force (pixels per
-    // second squared times mass) to the center of mass
-    void applyLinearImpulse( float x, float y, bool wake = true );
-    void applyForce( float x, float y, bool wake = true );
+    // second squared times mass) to the center of mass. As in Vulkan, they
+    // don't wake a sleeping body unless wake is set.
+    void applyLinearImpulse( float x, float y, bool wake = false );
+    void applyForce( float x, float y, bool wake = false );
 
     // Apply an angular impulse or a torque
-    void applyAngularImpulse( float value, bool wake = true );
-    void applyTorque( float value, bool wake = true );
+    void applyAngularImpulse( float value, bool wake = false );
+    void applyTorque( float value, bool wake = false );
 
     // Set-Get the awake state
     void setAwake( bool awake );

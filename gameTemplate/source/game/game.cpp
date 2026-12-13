@@ -34,6 +34,7 @@
 #include <sound/soundmanager.h>
 #include <script/scriptmanager.h>
 #include <gui/menumanager.h>
+#include <physics/physicsworldmanager2d.h>
 #include <strategy/strategymanager.h>
 
 // Game dependencies
@@ -62,6 +63,10 @@ CGame::~CGame()
     spGameState.reset();
     CStrategyMgr::Instance().clear();
     CMenuMgr::Instance().clear();
+
+    // Free the physics worlds after their bodies' nodes, and before the
+    // script engine, since a world holds its contact scripts
+    CPhysicsWorldMgr2D::Instance().clear();
 
     // Shut down the script engine
     CScriptMgr::Instance().cleanup();

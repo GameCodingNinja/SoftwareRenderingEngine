@@ -58,6 +58,8 @@ deliberately differs from them.
   trees, menus). See GUI below.
 - `collision/` contains the sprites' 2D collision component. See Collision
   below.
+- `physics/` contains Box2D 2D physics: worlds, the world manager, and the
+  sprites' physics component. See Physics below.
 - `system/` contains platform windows, framebuffers, devices, and events.
 - `sound/` contains the custom audio engine, codecs, and platform backends.
 - `script/` contains the AngelScript manager and the script bindings.
@@ -84,10 +86,11 @@ deliberately differs from them.
   `NScript*::Register()` calls in dependency order: value types (size,
   point, bitmask), timer, settings, device, action manager, sound, sprite,
   then uiControl, CMenu, CMenuMgr, the strategy bindings, and the
-  collision bindings (`NScriptCollision`). The game frees
-  its state and calls
-  `CStrategyMgr::clear()` and `CMenuMgr::clear()` before
-  `CScriptMgr::cleanup()` so sprites recycle their contexts first.
+  collision bindings (`NScriptCollision`), then the physics bindings
+  (`NScriptPhysics`). The game frees its state and calls
+  `CStrategyMgr::clear()`, `CMenuMgr::clear()`, and
+  `CPhysicsWorldMgr2D::clear()` before `CScriptMgr::cleanup()` so sprites
+  recycle their contexts first and worlds release their contact scripts.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
 - Scripts run on the main thread, with one exception: menus init on the
@@ -398,6 +401,89 @@ deliberately differs from them.
   (`CScriptMgr::call()`), so it must not `Suspend()`; a suspend or script
   exception throws with the call stack. `CScriptMgr::cleanup()` clears the
   slot.
+
+## Physics
+
+- Box2D 3.2.0 lives unmodified in `../box2d/`; the game template's CMake
+  adds it as a subproject (only its static library builds) and the library
+  links `box2d`. Box2D 3 is a C API with ids (`b2WorldId`, `b2BodyId`);
+  fixtures are shapes. The JavaScript engine's physics XML is ported, with
+  Vulkan's list names (`fixtureList`, `vertList`); physics is Y up, so
+  ported world data negates its Y values (`gravity y="40"` becomes `-40`).
+- Object data takes one `<physics world>` with `<body type linearDamping
+  angularDamping fixedRotation>` and a `<fixtureList>` of `<fixture shape
+  radius chainLoop friction density restitution sensor>`, each with
+  optional `<collisionFilter categoryBits maskBits groupIndex>`,
+  `<vertList>` of `<vert x y>`, and `<sizeMod top bottom left right>`.
+  A body type makes a body. Shapes: circle (radius in pixels), polygon (3
+  to 8 verts, or none for the object's rect adjusted by the size mods),
+  edge (2 verts), and chain (2 or more, 3 for a loop; one-sided; can't be a
+  sensor). Verts are art pixels from the top left. The body overrides the
+  default's attributes and the fixtures update the default's in order.
+  `CObjectPhysicsData2D::createFromData()` converts verts to centered, Y up
+  model space; bad data throws naming the object. The 2D `runData.lst`
+  default shows every member as an example.
+- `CPhysicsWorld2D` (`physics/physicsworld2d.h`) owns one Box2D world loaded
+  from `<physics2d>`: `<settings active threaded>`, `<gravity x y>` (meters
+  per second squared), `<stepping velocity position fps>`, `<conversion
+  pixelsPerMeter>`, and optional `<beginContactListener group script>` and
+  `<endContactListener group script>`. Velocity plus position, halved, is
+  Box2D's sub step count (6 and 2 give 4). `fixedTimeStep()` runs at most
+  5 steps a frame and drops the rest after a stall; `getTimeRatio()` is the
+  leftover fraction of a step; `variableTimeStep()` steps the frame time.
+  A world steps only while active.
+- A world runs serially on the main thread unless `threaded="true"`, which
+  splits Box2D's solver across `CThreadPool` while the update runs, before
+  rendering uses the pool (20,000 boxes: 5.1 ms serial, 2.9 ms threaded;
+  small worlds are about 0.1 ms slower threaded).
+- `CPhysicsWorldMgr2D : CManagerBase` loads one world file per list table
+  group (`LoadGroup`, `FreeGroup`, `getWorld`, `clear`), like `CLightMgr`.
+  The game state steps its worlds, before its strategy updates, as in
+  Vulkan and JavaScript. `gameTemplate/data/objects/2d/physics/` holds an
+  example list table and world that the template doesn't load.
+- `CPhysicsComponent2D` (`physics/physicscomponent2d.h`) gives a sprite its
+  body, in pixels and radians. `CSprite::initPhysics()` makes it, in the
+  world its object data names (which must be loaded), and
+  `CCompositeNode::init()` creates the body, disabled, after the loader's
+  overrides. Only sprites in node trees get bodies. Any sprite node may hold
+  one: bodies live in the strategy's space, a child's starting at its pose
+  combined from its ancestors, with shapes sized by their scale. A body
+  under a node with unequal X and Y scale throws. Moving the strategy or a
+  parent doesn't move bodies.
+- After each step the world gives every body that moved its pose, from
+  Box2D's move events. After the scripts run, `CCompositeNode::update()`
+  sets each sprite to its body's last two poses blended by the time ratio,
+  converted back to the parent's space for a child; a head whose body
+  stopped is left alone. `setTransform()` jumps the sprite and wakes the
+  body. Sprite angles become rotations with exact cos and sin
+  (`CPhysicsComponent2D::makeRot()`), never `b2MakeRot()`, which
+  approximates them.
+- `CStrategy` enables a head's bodies when it joins the active list and
+  disables them when it leaves at the end of that frame's update; freeing a
+  node destroys its body, and a body whose world is gone is skipped.
+- After each step the world sends Box2D's contact and sensor begin and end
+  events to its C++ signals (`setBeginContactSignal()`,
+  `setEndContactSignal()`; empty clears) and then its contact scripts, with
+  both sprites, a sensor's first. Shapes destroyed since are skipped. The
+  scripts run to their end through `CScriptMgr::call()`, outside the step,
+  so they may move bodies and destroy nodes, but not `Suspend()`. A
+  listener resolves at load and must match the funcdef `ContactListener`
+  (`void f(CSprite &, CSprite &)`), so register `NScriptPhysics` and build
+  the script group before loading the world.
+- Box2D isn't thread safe: nothing may step or touch a world on the main
+  thread while the load thread creates bodies in it.
+- `script/scriptphysics.cpp` binds Vulkan's names on `CSprite`:
+  `setPhysicsTransform( x, y, angle = 0, resetVelocity = true )`,
+  `setLinearVelocity`, `setAngularVelocity`, `applyAngularImpulse( value,
+  wake = false )`, `setPhysicsAwake`; and this engine's `getLinearVelocity`
+  (a `CPoint`), `getAngularVelocity`, `applyLinearImpulse`, `applyForce`,
+  `applyTorque` (all `wake = false`), `isPhysicsAwake`, `isPhysicsEnabled`,
+  and `hasPhysics`. All but `hasPhysics()` throw a script exception on a
+  sprite with no body. `CPhysicsWorld2D` binds `fixedTimeStep`,
+  `variableTimeStep`, `setActive`, and `isActive`; the
+  `PhysicsWorldManager2D` global binds `loadListTable`, `createWorld`,
+  `destroyWorld`, `getWorld`, and `clear`. A world handle is good only
+  until its group is destroyed.
 
 ## Build and Language
 

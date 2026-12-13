@@ -172,7 +172,9 @@ commits it before the next phase starts.
 - One contact function per world, as in Vulkan. The world XML names it with
   Vulkan's `<beginContactListener group script>` and
   `<endContactListener group script>`; the functions resolve once at load,
-  and a missing group or function throws.
+  and a missing group, function, or attribute, or a function that doesn't
+  match the funcdef `ContactListener`, throws. The world holds a reference
+  to each, so the game frees its worlds before `CScriptMgr::cleanup()`.
 - After each step the world reads Box2D's begin and end contact events and
   calls the function with both sprites (`void f( CSprite & a, CSprite &
   b )`) through `CScriptMgr::call()`, so it runs to its end before the next
@@ -182,13 +184,20 @@ commits it before the next phase starts.
 - Vulkan's `deleteFixtureListener` and `deleteJointListener` aren't ported:
   Box2D 3 has no destruction callbacks, and joints are out of scope. Those
   elements throw.
-- C++ gets the same events through a `std::function` slot per world, like
-  the collision signal.
-- `script/scriptphysics.cpp` binds the component calls on `CSprite`, and a
-  `PhysicsWorldMgr` global to start, pause, and step worlds. Calls on a
-  sprite with no body throw a script exception.
-- Test: the world's contact functions fire once per begin and end, with
-  the right sprites; script calls work.
+- C++ gets the same events first, through `setBeginContactSignal()` and
+  `setEndContactSignal()` on the world, like the collision signal. Every
+  shape reports contacts and is seen by sensors.
+- `script/scriptphysics.cpp` binds Vulkan's names: `setPhysicsTransform`,
+  `setLinearVelocity`, `setAngularVelocity`, `applyAngularImpulse`, and
+  `setPhysicsAwake` on `CSprite`, with Vulkan's defaults (`resetVelocity =
+  true`, `wake = false`, which the C++ calls share), plus this engine's
+  getters, impulse, force, and torque calls; `CPhysicsWorld2D`; and the
+  `PhysicsWorldManager2D` global (`loadListTable`, `createWorld`,
+  `destroyWorld`, `getWorld`, `clear`). Calls on a sprite with no body
+  throw a script exception.
+- Test: every Box2D begin and end reaches the signal and the script once,
+  with the right sprites; sensors; destroyed shapes; script calls; load
+  errors.
 - Update `library/AGENTS.md`, `gameTemplate/AGENTS.md`, and `roadmap.md`.
 
 

@@ -16,13 +16,20 @@
 #include <string>
 #include <array>
 #include <future>
+#include <functional>
 
 // Forward declaration(s)
 struct XMLNode;
+class CSprite;
+class asIScriptFunction;
 
 class CPhysicsWorld2D
 {
 public:
+
+    // A contact signal: the two sprites whose shapes began or ended touching.
+    // A sensor's sprite comes first.
+    typedef std::function<void( CSprite & spriteA, CSprite & spriteB )> ContactSignal;
 
     // Constructor
     CPhysicsWorld2D();
@@ -67,10 +74,25 @@ public:
     // Get the number of steps run. A body records it when it moves.
     uint32_t getStepCount() const;
 
+    // Set the C++ begin and end contact signals. An empty function clears one.
+    // They run after each step, before the world's contact scripts.
+    void setBeginContactSignal( ContactSignal signal );
+    void setEndContactSignal( ContactSignal signal );
+
 private:
 
-    // Run one Box2D step, then give each body that moved its new pose
+    // Run one Box2D step, give each body that moved its new pose, then send
+    // the contact events
     void step( float seconds );
+
+    // Send the step's contact and sensor events to the signals and scripts
+    void sendContactEvents();
+
+    // Send one contact to a signal and a script function
+    void sendContact( const ContactSignal & signal, asIScriptFunction * pFunc, b2ShapeId shapeIdA, b2ShapeId shapeIdB );
+
+    // Load a contact listener's group and script, and resolve its function
+    asIScriptFunction * loadListenerFromXML( const XMLNode & listenerXMLNode, const std::string & context );
 
     // Box2D task callbacks that run a threaded world's solver tasks on the
     // thread pool. The step runs in the update, before rendering uses the pool.
@@ -107,6 +129,13 @@ private:
 
     // Pixels per meter
     float m_pixelsPerMeter;
+
+    // The contact signals and the contact script functions, or null. The
+    // world holds a reference to each function.
+    ContactSignal m_beginContactSignal;
+    ContactSignal m_endContactSignal;
+    asIScriptFunction * m_pBeginContactFunc;
+    asIScriptFunction * m_pEndContactFunc;
 
     // The tasks of the step running now. Box2D enqueues at most B2_MAX_TASKS per step.
     std::array<std::future<void>, B2_MAX_TASKS> m_taskArray;
