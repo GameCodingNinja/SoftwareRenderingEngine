@@ -140,6 +140,28 @@ deliberately differs from them.
   (`NCodecFactory`), and `NGenFunc::FileToBuf()` (scripts) count where
   they read the file. A new kind of file load must count too.
 
+## Easing
+
+- `utilities/easing.h` ports Vulkan's `NEasing` curves and `CEasing` with
+  the JavaScript engine's formulas (`easingfunc.js`): correct sine and
+  circle curves, Penner's bounce, tunable back, elastic, and the
+  JavaScript-only pow curves. Curves: `linear`, then `in`/`out`/`inOut`
+  of `Quad`, `Cubic`, `Quart`, `Sine`, `Circ`, `Back`, `Bounce`,
+  `Elastic`, and `Pow`. Each maps t in [0, 1] to 0 at 0 and 1 at 1.
+- Every curve is an `EasingFunc( float t, float a, float b )`, so tunable
+  curves need no closures. Back takes the amount in `a` (usually 1.7);
+  elastic the amplitude in `a` (below 1 is taken as 1) and period in `b`
+  (usually 1 and 0.3); pow the power in `a`. Other curves ignore both.
+- `CEasing::init()` takes seconds; `execute()` advances by the frame time
+  in milliseconds. `a` and `b` default to 0, so back and elastic tweens
+  must pass theirs.
+- `script/scripteasing.cpp` binds `CEasing` (a value type), the
+  `NEasing::EEasing` enum with the same curve names, and
+  `NEasing::ease( type, t, a = 0, b = 0 )`. One table, indexed by the
+  enum, maps each value to its curve and names the enum values; an out of
+  range value throws a script exception. `CStartUpState::Init()` registers
+  it, so the `(state)` group can use it.
+
 ## GUI
 
 - The GUI is ported from the Vulkan engine (`library/gui`), with its menu and

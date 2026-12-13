@@ -2,8 +2,7 @@
 
 Port the Vulkan engine's easing functions and `CEasing` tween class into
 `library/utilities/`, add the easing curves only the JavaScript engine has,
-bind them to AngelScript, and add eased versions of the shared `ColorTo`
-script helpers. This plan stands on its own; it was approved with every
+bind them to AngelScript, and document them. This plan stands on its own; it was approved with every
 decision below settled.
 
 ## Before starting
@@ -31,8 +30,8 @@ decision below settled.
    under Vulkan's names.
 2. **JavaScript's bounce.** Use Penner's standard bounce from
    `easingfunc.js`, not Vulkan's decaying-sine bounce.
-3. **Eased helpers.** Add eased `ColorTo` helpers to the shared scripts
-   (Phase 3).
+3. **No eased script helpers.** Nothing needs eased `ColorTo` helpers
+   yet; add them when something does.
 4. **Script name `CEasing`**, the Vulkan C++ name.
 
 ## Curve list
@@ -111,9 +110,8 @@ checks it reaches `end`, reports finished, and that `finish()` jumps to
   for scripts that drive their own time.
 - **Register it in `CStartUpState::Init()`** (`gameTemplate/source/state/startupstate.cpp`),
   right after `NScriptHighResolutionTimer::Register()`, not on the load
-  thread: Phase 3's eased `NVisualUtils::ColorTo` lives in
-  `shared_visual_utilities.as`, which the `(state)` script group compiles
-  during `Init()`. Update the registration order described in
+  thread, so the `(state)` script group, which `Init()` compiles, can use
+  it. Update the registration order described in
   `library/AGENTS.md` (AngelScript section) to match.
 
 **Testing:** a temporary script on the run state's cube (`run.as`,
@@ -121,29 +119,16 @@ checks it reaches `end`, reports finished, and that `finish()` jumps to
 elastic, bounce); watch it in the running game, then remove the temporary
 script. Then review and commit.
 
-## Phase 3: Eased helpers and documentation
+## Phase 3: Documentation
 
-- In `gameTemplate/data/objects/scripts/shared_sprite_utilities.as`
-  (`namespace NSpriteUtils`, `(menu)` group) and
-  `shared_visual_utilities.as` (`namespace NVisualUtils`, `(state)` group),
-  add eased overloads next to the existing linear `ColorTo( float time, CColor &in final, ... )`
-  helpers, for example
-  `shared void ColorTo( float time, CColor &in final, CSprite & sprite, NEasing::EEasing type, float a = 0, float b = 0 )`.
-  Each frame it eases from the start color to `final` with
-  `NEasing::ease()` on elapsed / time, sets the color, and `Suspend()`s,
-  like the linear versions. Keep the helpers' time in milliseconds, as the
-  linear ones take it. Leave the linear helpers and their callers
-  unchanged, so the menu animations and state fades look the same.
 - Add an Easing section to `library/AGENTS.md`: the curve names and
   formula sources, the `EasingFunc` type and its two parameters, units
   (`init()` in seconds, `execute()` by the frame time in milliseconds),
   the script enum and binding, and where it registers.
 - In `gameTemplate/roadmap.md`, move the easing item from "Deferred until
-  needed" to "Done".
+  needed" to "Completed features" (formerly "Done").
 
-**Testing:** the state fades and menu animations look the same as before;
-a temporary eased `ColorTo` call on a sprite works (then remove it). Then
-review and commit.
+**Testing:** read through the documentation. Then review and commit.
 
 ## Suggestions
 

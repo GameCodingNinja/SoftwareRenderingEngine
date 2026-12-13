@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done
+## Completed features
 
 - **GUI / menus:** the Vulkan GUI is ported into `library/gui/`. The run
   state starts behind the pause menu, with settings, key bindings, and exit
@@ -26,12 +26,38 @@
   when the load is done and the run state runs `State_FadeIn`, through the
   `CVisual` additive color.
 
+- **Easing:** `NEasing` curves and `CEasing` in `library/utilities/`,
+  bound to AngelScript with the `NEasing::EEasing` enum.
+
+- **Software renderer:** threaded SSE rasterizer for 2D and 3D, with batched
+  2D draws, clip rects, 2D stencil masks, and a global additive color.
+
+- **Lighting:** ambient, directional, point, and spot lights, with Gouraud
+  or Phong shading chosen at compile time.
+
+- **Text:** BMFont fonts drawn through font sprites.
+
+- **Window resize:** resizable windows on X11, Wayland, and Windows, with a
+  fixed vertical FOV in 3D and an aspect-locked display rect in 2D.
+
+- **Node system:** `CNode` and `CCompositeNode` trees of objects, sprites,
+  and UI controls, defined in XML.
+
+- **Sound system:** custom mixer (ALSA and WASAPI) playing WAV, OGG, MP3,
+  and FLAC, with streaming, pitch and volume ranges, fades, playlists, and
+  script playlists, following the JavaScript engine's XML.
+
+- **AngelScript:** scripts drive sprites, menus, controls, strategies, and
+  state fades, with Vulkan's script names.
+
+- **Loading screen:** assets load on a thread behind a progress bar that
+  counts loaded files.
+
 ## Deferred until needed
 
 - Stencil masking in 3D.
 - AI
 - Collision. A collision component like in JavaScript plus line and polygon shapes.
-- Easing functions. Both engines have them, for tweening in scripts and transitions.
 - Fully scripted game development (angelscript)
 - Counted script handles for nodes and strategies
 - 2D node physics (Box2D, as in the other engines).

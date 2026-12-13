@@ -13,7 +13,7 @@ What we'll bring over:
 Decided:
 - Use the correct sine and circle curves (Vulkan's are swapped or off).
 - Use JavaScript's bounce curve.
-- Add eased versions of the color fade helpers.
+- No eased color fade helpers until something needs them.
 - Call it CEasing in scripts.
 
 Phase 1 - Add the easing curves and CEasing to the engine library. Test
@@ -22,8 +22,7 @@ that every curve starts at 0, ends at 1, and matches the JavaScript engine.
 Phase 2 - Make them usable from AngelScript, so scripts pick a curve by
 name. Test with a script that moves the cube.
 
-Phase 3 - Add eased color fade helpers for scripts, then update AGENTS.md
-and the roadmap. The existing fades and menu animations stay the same.
+Phase 3 - Document easing in AGENTS.md and update the roadmap.
 
 Each phase ends with testing, your code review, and your commit.
 The full details, formulas, and file locations are in easing_plan.md.
