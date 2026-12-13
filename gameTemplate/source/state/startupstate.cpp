@@ -28,6 +28,7 @@
 #include <script/scriptbitmask.h>
 #include <script/scripttimer.h>
 #include <script/scripthighresolutiontimer.h>
+#include <script/scripteasing.h>
 #include <script/scriptsettings.h>
 #include <script/scriptdevice.h>
 #include <script/scriptactionmanager.h>
@@ -92,6 +93,7 @@ void CStartUpState::Init()
     NScriptColor::Register();
     NScriptVisual::Register();
     NScriptHighResolutionTimer::Register();
+    NScriptEasing::Register();
 
     // Load the state scripts for the fades. The load thread builds the other
     // groups; no script runs on this thread while it does.

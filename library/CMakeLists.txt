@@ -91,6 +91,7 @@ set(LIBRARY_SOURCES
     script/scriptcolor.cpp
     script/scripttimer.cpp
     script/scripthighresolutiontimer.cpp
+    script/scripteasing.cpp
     script/scriptsettings.cpp
     script/scriptdevice.cpp
     script/scriptactionmanager.cpp

@@ -74,8 +74,8 @@ deliberately differs from them.
   manager, script manager, stat counter, and the dictionary and math
   add-ons) may be ported from it.
 - The game's startup state calls `CScriptMgr::init()` and registers what
-  its fade scripts use: `RegisterStdString`, globals, color, visual, and
-  the high resolution timer. Its load thread then registers
+  its fade scripts use: `RegisterStdString`, globals, color, visual, the
+  high resolution timer, and easing. Its load thread then registers
   `RegisterScriptArray`, `RegisterStdStringUtils`, and the remaining
   `NScript*::Register()` calls in dependency order: value types (size,
   point, bitmask), timer, settings, device, action manager, sound, sprite,
