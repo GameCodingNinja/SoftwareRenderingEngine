@@ -7,7 +7,7 @@
 //         game's C++ loads, updates, and draws them. Calls that can find
 //         nothing return a handle (CNode@) that may be null. A bad name
 //         throws, which becomes a script exception naming it.
-//  NOTE:  CNode, CStrategy, CSprite, and CObject handles are counted
+//  NOTE:  CNode, CStrategy, CSprite, CObject, and uiControl handles are counted
 //         proxies (CScriptRef): a handle kept after its node or object is
 //         freed throws when used.
 //
@@ -20,6 +20,7 @@
 #include <strategy/strategy.h>
 #include <node/compositenode.h>
 #include <sprite/sprite.h>
+#include <gui/uicontrol.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
 #include <script/scriptobject.h>
@@ -73,7 +74,7 @@ namespace NScriptStrategy
     //
     CObjectRef * GetSprite( CNodeRef & ref )                        { return NScriptObject::ToRef( Get( ref ).getSprite() ); }
     CObjectRef & GetObject( CNodeRef & ref )                        { return *Get( ref ).getObject()->getScriptRef(); }
-    CUIControl * GetControl( CNodeRef & ref )                       { return Get( ref ).getControl(); }
+    CObjectRef * GetControl( CNodeRef & ref )                       { return NScriptObject::ToRef( Get( ref ).getControl() ); }
     int GetType( CNodeRef & ref )                                   { return (int)Get( ref ).getType(); }
     int GetId( CNodeRef & ref )                                     { return Get( ref ).getId(); }
     CNodeRef * GetParent( CNodeRef & ref )                          { return ToRef( Get( ref ).getParent() ); }

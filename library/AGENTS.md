@@ -113,12 +113,26 @@ deliberately differs from them.
   `getNode`, `setCamera`, `clear`, and the `CObject` transforms), and the
   `StrategyMgr` global (`getStrategy`, `activateStrategy`,
   `deactivateStrategy`, `deleteStrategy`). Calls that can find nothing
-  return a handle that may be null; a bad name throws. Handles aren't
-  counted, so a script must drop a node's handle once it destroys the node.
+  return a handle that may be null; a bad name throws. `getStrategy` and
+  `activateStrategy` return `CStrategy@`.
   A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
   thread must not activate strategies.
 - `CSprite` and `CObject` share the `CObject` visibility and transform
   calls through `NScriptObject::Register()`.
+- `CNode`, `CObject`, `CSprite`, `CStrategy`, and `uiControl` handles are
+  counted proxies (`CScriptRef<T>`, `script/scriptref.h`), never the
+  object. `CNode` and `CObject` each make theirs on a script's first
+  request (`getScriptRef()`) and detach it in their destructors; a handle
+  never keeps an object alive. Using a handle whose object is freed throws
+  a script exception, except `CStrategy::destroy()` with a dead node,
+  which posts a warning and does nothing. Bindings take the proxy: CObject
+  types use `NScriptObject::Get<T>()`, `ToRef()`, and `WRAP_REF()` in
+  `scriptobject.h`, and register with `RegisterCountedType()` and
+  `Register( ..., true )`. A call returning a handle adds a reference
+  (`ToRef()`); a binding that takes a handle (`@`, not `@+`) releases it.
+  The count isn't atomic. A script receives its owner through the virtual
+  `CObject::getScriptArg()`, which returns the proxy; `CMenu` and the
+  manager globals aren't counted, so `CMenu` returns itself.
 - Errors abort with `NExcept::CCriticalException`. A build failure lists
   every compiler message. A C++ exception thrown inside a script becomes a
   script exception through `SetTranslateAppExceptionCallback`, and
@@ -232,8 +246,8 @@ deliberately differs from them.
   only so children owned as `CNode` delete correctly. Every node in a
   composite tree is a `CCompositeNode` (the factory makes them), so its
   walks `static_cast` their children. Do not use `std::variant`,
-  `std::visit`, or lambdas for payload dispatch. Nodes are referenced by
-  pointer; they have no handles.
+  `std::visit`, or lambdas for payload dispatch. C++ references nodes by
+  pointer; scripts hold counted proxies (see AngelScript).
 - `CNode::setPayload()` sets the payload's `CObject::getNode()` back pointer,
   so a sprite, object, or control reaches its node with no cast or search.
   Objects that aren't payloads keep it null.

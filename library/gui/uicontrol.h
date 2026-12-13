@@ -168,9 +168,6 @@ public:
 
 protected:
 
-    // Scripts receive the control itself; uiControl handles aren't counted
-    void * getScriptArg() override;
-
     // Load the .ctrl file's sprites
     virtual void loadControlFromXML( const XMLNode & xmlNode );
 

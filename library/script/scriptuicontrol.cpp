@@ -5,6 +5,8 @@
 //         Vulkan engine's names. Calls for one control type throw on
 //         another type, which becomes a script exception. Calls that
 //         can find no control return a handle (uiControl@) that may be null.
+//         Handles are counted proxies: one kept after its control is
+//         freed throws when used.
 //
 
 // Physical component dependency
@@ -53,47 +55,55 @@ namespace NScriptUIControl
     CUIScrollBox & asScrollBox( CUIControl & control )   { return as<CUIScrollBox>( control, EControlType::SCROLL_BOX, "scroll box" ); }
     CUIMeter & asMeter( CUIControl & control )           { return as<CUIMeter>( control, EControlType::METER, "meter" ); }
 
+    // Scripts hold a control's counted proxy, never the control
+    using NScriptObject::CObjectRef;
+
+    //
+    //  DESC: Get a handle's control. Throws once the control is freed.
+    //
+    CUIControl & Ctl( CObjectRef & ref )                               { return NScriptObject::Get<CUIControl>( ref ); }
+
     //
     //  DESC: Wrappers
     //
-    void ChangeState( int state, CUIControl & control )                { control.changeState( static_cast<EControlState>(state) ); }
-    void SetActionType( const std::string & type, CUIControl & control ) { control.setActionType( type ); }
-    CUIControl * FindControl( const std::string & name, CUIControl & control ) { return control.findControl( name ); }
-    uint Size( CUIControl & control )                                  { return (uint)control.size(); }
+    void ChangeState( int state, CObjectRef & ref )                { Ctl( ref ).changeState( static_cast<EControlState>(state) ); }
+    void SetActionType( const std::string & type, CObjectRef & ref ) { Ctl( ref ).setActionType( type ); }
+    CObjectRef * FindControl( const std::string & name, CObjectRef & ref ) { return NScriptObject::ToRef( Ctl( ref ).findControl( name ) ); }
+    uint Size( CObjectRef & ref )                                  { return (uint)Ctl( ref ).size(); }
 
     // Button list
-    int GetActiveIndex( CUIControl & control )                         { return asButtonList( control ).getActiveIndex(); }
-    void SetActiveIndex( int index, CUIControl & control )             { asButtonList( control ).setActiveIndex( index ); }
+    int GetActiveIndex( CObjectRef & ref )                         { return asButtonList( Ctl( ref ) ).getActiveIndex(); }
+    void SetActiveIndex( int index, CObjectRef & ref )             { asButtonList( Ctl( ref ) ).setActiveIndex( index ); }
 
     // Check box
-    bool GetToggleState( CUIControl & control )                        { return asCheckBox( control ).getToggleState(); }
-    void SetToggleState( bool value, CUIControl & control )            { asCheckBox( control ).setToggleState( value ); }
+    bool GetToggleState( CObjectRef & ref )                        { return asCheckBox( Ctl( ref ) ).getToggleState(); }
+    void SetToggleState( bool value, CObjectRef & ref )            { asCheckBox( Ctl( ref ) ).setToggleState( value ); }
 
     // Progress bar
-    void SetProgressBarValue( float value, CUIControl & control )      { asProgressBar( control ).setProgressBarValue( value ); }
-    float GetProgressBarValue( CUIControl & control )                  { return asProgressBar( control ).getProgressBarValue(); }
-    void IncProgressBarValue( float value, CUIControl & control )      { asProgressBar( control ).incProgressBarValue( value ); }
-    void SetProgressBarMinValue( float value, CUIControl & control )   { asProgressBar( control ).setProgressBarMinValue( value ); }
-    float GetProgressBarMinValue( CUIControl & control )               { return asProgressBar( control ).getProgressBarMinValue(); }
-    void SetProgressBarMaxValue( float value, CUIControl & control )   { asProgressBar( control ).setProgressBarMaxValue( value ); }
-    float GetProgressBarMaxValue( CUIControl & control )               { return asProgressBar( control ).getProgressBarMaxValue(); }
+    void SetProgressBarValue( float value, CObjectRef & ref )      { asProgressBar( Ctl( ref ) ).setProgressBarValue( value ); }
+    float GetProgressBarValue( CObjectRef & ref )                  { return asProgressBar( Ctl( ref ) ).getProgressBarValue(); }
+    void IncProgressBarValue( float value, CObjectRef & ref )      { asProgressBar( Ctl( ref ) ).incProgressBarValue( value ); }
+    void SetProgressBarMinValue( float value, CObjectRef & ref )   { asProgressBar( Ctl( ref ) ).setProgressBarMinValue( value ); }
+    float GetProgressBarMinValue( CObjectRef & ref )               { return asProgressBar( Ctl( ref ) ).getProgressBarMinValue(); }
+    void SetProgressBarMaxValue( float value, CObjectRef & ref )   { asProgressBar( Ctl( ref ) ).setProgressBarMaxValue( value ); }
+    float GetProgressBarMaxValue( CObjectRef & ref )               { return asProgressBar( Ctl( ref ) ).getProgressBarMaxValue(); }
 
     // Slider
-    void SetSliderPosValue( float value, CUIControl & control )        { asSlider( control ).setSliderPosValue( value ); }
-    float GetSliderPosValue( CUIControl & control )                    { return asSlider( control ).getSliderPosValue(); }
-    void SetSliderMinValue( float value, CUIControl & control )        { asSlider( control ).setSliderMinValue( value ); }
-    void SetSliderMaxValue( float value, CUIControl & control )        { asSlider( control ).setSliderMaxValue( value ); }
+    void SetSliderPosValue( float value, CObjectRef & ref )        { asSlider( Ctl( ref ) ).setSliderPosValue( value ); }
+    float GetSliderPosValue( CObjectRef & ref )                    { return asSlider( Ctl( ref ) ).getSliderPosValue(); }
+    void SetSliderMinValue( float value, CObjectRef & ref )        { asSlider( Ctl( ref ) ).setSliderMinValue( value ); }
+    void SetSliderMaxValue( float value, CObjectRef & ref )        { asSlider( Ctl( ref ) ).setSliderMaxValue( value ); }
 
     // Scroll box
-    CUIControl * GetScrollBoxControl( uint index, CUIControl & control ) { return asScrollBox( control ).getScrollBoxControl( index ); }
+    CObjectRef * GetScrollBoxControl( uint index, CObjectRef & ref ) { return NScriptObject::ToRef( asScrollBox( Ctl( ref ) ).getScrollBoxControl( index ) ); }
 
     // Meter
-    void SetMeterValue( double amount, CUIControl & control )          { asMeter( control ).setMeterValue( amount ); }
-    void StartBangUp( double amount, CUIControl & control )            { asMeter( control ).startBangUp( amount ); }
-    void IncBangUp( double amount, CUIControl & control )              { asMeter( control ).incBangUp( amount ); }
-    void FastBang( CUIControl & control )                              { asMeter( control ).fastBang(); }
-    bool IsBanging( CUIControl & control )                             { return asMeter( control ).isBanging(); }
-    void ClearMeter( CUIControl & control )                            { asMeter( control ).clearMeter(); }
+    void SetMeterValue( double amount, CObjectRef & ref )          { asMeter( Ctl( ref ) ).setMeterValue( amount ); }
+    void StartBangUp( double amount, CObjectRef & ref )            { asMeter( Ctl( ref ) ).startBangUp( amount ); }
+    void IncBangUp( double amount, CObjectRef & ref )              { asMeter( Ctl( ref ) ).incBangUp( amount ); }
+    void FastBang( CObjectRef & ref )                              { asMeter( Ctl( ref ) ).fastBang(); }
+    bool IsBanging( CObjectRef & ref )                             { return asMeter( Ctl( ref ) ).isBanging(); }
+    void ClearMeter( CObjectRef & ref )                            { asMeter( Ctl( ref ) ).clearMeter(); }
 
 
     //
@@ -105,29 +115,29 @@ namespace NScriptUIControl
 
         asIScriptEngine * pEngine = CScriptMgr::Instance().getEnginePtr();
 
-        // Register type
-        Throw( pEngine->RegisterObjectType( "uiControl", 0, asOBJ_REF|asOBJ_NOCOUNT) );
+        // Register type. Its handles are the control's counted proxy.
+        NScriptObject::RegisterCountedType( pEngine, "uiControl" );
 
-        Throw( pEngine->RegisterObjectMethod("uiControl", "void setStringToList(string &in)",                                WRAP_MFN(CUIControl, setStringToList), asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "void createFontString(string &in, int spriteIndex = 0)",          WRAP_MFN_PR(CUIControl, createFontString, (const std::string &, int), void), asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "void createFontString(int stringIndex = 0, int spriteIndex = 0)", WRAP_MFN_PR(CUIControl, createFontString, (int, int), void),                 asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void setStringToList(string &in)",                                WRAP_REF(CUIControl, &CUIControl::setStringToList), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void createFontString(string &in, int spriteIndex = 0)",          WRAP_REF(CUIControl, static_cast<void (CUIControl::*)(const std::string &, int)>(&CUIControl::createFontString)), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void createFontString(int stringIndex = 0, int spriteIndex = 0)", WRAP_REF(CUIControl, static_cast<void (CUIControl::*)(int, int)>(&CUIControl::createFontString)),                 asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("uiControl", "void setActionType(string &in)",                                  WRAP_OBJ_LAST(SetActionType),          asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "void setExecutionAction(string &in)",                             WRAP_MFN(CUIControl, setExecutionAction), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "void setExecutionAction(string &in)",                             WRAP_REF(CUIControl, &CUIControl::setExecutionAction), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("uiControl", "void changeState(int)",                                           WRAP_OBJ_LAST(ChangeState),            asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("uiControl", "uiControl @ findControl(string &in)",                             WRAP_OBJ_LAST(FindControl),            asCALL_GENERIC) );
 
-        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isDisabled() const",                   WRAP_MFN(CUIControl, isDisabled),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isInactive() const",                   WRAP_MFN(CUIControl, isInactive),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isActive() const",                     WRAP_MFN(CUIControl, isActive),           asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isSelected() const",                   WRAP_MFN(CUIControl, isSelected),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isSelectable() const",                 WRAP_MFN(CUIControl, isSelectable),       asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getName() const",            WRAP_MFN(CUIControl, getName),            asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getGroup() const",           WRAP_MFN(CUIControl, getGroup),           asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getFaction() const",         WRAP_MFN(CUIControl, getFaction),         asCALL_GENERIC) );
-        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getExecutionAction() const", WRAP_MFN(CUIControl, getExecutionAction), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isDisabled() const",                   WRAP_REF(CUIControl, &CUIControl::isDisabled),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isInactive() const",                   WRAP_REF(CUIControl, &CUIControl::isInactive),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isActive() const",                     WRAP_REF(CUIControl, &CUIControl::isActive),           asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isSelected() const",                   WRAP_REF(CUIControl, &CUIControl::isSelected),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "bool isSelectable() const",                 WRAP_REF(CUIControl, &CUIControl::isSelectable),       asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getName() const",            WRAP_REF(CUIControl, &CUIControl::getName),            asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getGroup() const",           WRAP_REF(CUIControl, &CUIControl::getGroup),           asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getFaction() const",         WRAP_REF(CUIControl, &CUIControl::getFaction),         asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("uiControl", "const string & getExecutionAction() const", WRAP_REF(CUIControl, &CUIControl::getExecutionAction), asCALL_GENERIC) );
 
         // Visible, position, rotation, and scale
-        NScriptObject::Register( pEngine, "uiControl", false );
+        NScriptObject::Register( pEngine, "uiControl", true );
 
         // Sub control and button list
         Throw( pEngine->RegisterObjectMethod("uiControl", "uint size()",                               WRAP_OBJ_LAST(Size),                      asCALL_GENERIC) );

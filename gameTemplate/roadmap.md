@@ -57,12 +57,15 @@
   circle, line, rect, and polygon shapes, collision filters, sweeps for
   fast objects, and a collision signal, from C++ and from scripts.
 
+- **Counted script handles:** script handles to nodes, objects, sprites,
+  strategies, and UI controls are counted proxies, so a handle kept after
+  its object is freed gives a script error instead of a crash.
+
 ## Deferred until needed
 
 - Stencil masking in 3D.
 - AI
 - Fully scripted game development (angelscript)
-- Counted script handles for nodes and strategies
 - 2D node physics (Box2D, as in the other engines).
 - Reparenting or removing children at runtime.
 - Swapping a node's payload at runtime.
@@ -95,3 +98,4 @@
 - Windows build: https://ampcode.com/threads/T-019e2e58-c542-7436-bc41-3a51b4e128f3
 - AngelScript port: https://ampcode.com/threads/T-01a25ab8-025a-76b8-b5b6-0db93fd04832
 - Collision system (phases 1–4): https://ampcode.com/threads/T-01a26f32-79a7-75a3-b026-168f9dbb4a42
+- Counted script handles (phases 1–4): https://ampcode.com/threads/T-01a26fd9-472b-7001-8f3e-6a322c8c80b4

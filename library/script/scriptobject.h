@@ -36,7 +36,7 @@ namespace NScriptObject
     {
         if( ref.get() == nullptr )
             throw NExcept::CCriticalException( "Script Object Error!",
-                "Script handle (CSprite, CObject, or CStrategy) used after its object was destroyed." );
+                "Script handle (CSprite, CObject, CStrategy, or uiControl) used after its object was destroyed." );
 
         return *static_cast<T *>(ref.get());
     }
