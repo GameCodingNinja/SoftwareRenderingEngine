@@ -2,9 +2,10 @@
 //
 //  FILE:  strategymanager.h
 //  DESC:  Owns the strategies and updates, transforms, and renders the
-//         active ones in activation order. Activate, deactivate, and
-//         delete called during a pass are checked at once and applied
-//         after the pass. Only the main thread activates strategies.
+//         active ones in activation order, or in z order after sort().
+//         Activate, deactivate, delete, and sort called during a pass
+//         are checked at once and applied after the pass. Only the main
+//         thread activates or sorts strategies.
 //
 
 #pragma once
@@ -51,6 +52,11 @@ public:
 
     // Delete every strategy now. Not for use during a pass.
     void clear();
+
+    // Sort the active strategies by z position, highest first, so the
+    // lowest z draws on top. Equal z keeps the current order. Called
+    // during a pass, it sorts once after the pass. Throws off the main thread.
+    void sort();
 
     // Update, transform, and render the active strategies
     void update();
@@ -104,4 +110,7 @@ private:
 
     // Is a pass walking the active strategies?
     bool m_inPass;
+
+    // Was a sort asked for during a pass?
+    bool m_sortPending;
 };

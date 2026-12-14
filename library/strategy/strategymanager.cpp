@@ -22,7 +22,8 @@
 //
 CStrategyMgr::CStrategyMgr() :
     m_mainThreadId(std::this_thread::get_id()),
-    m_inPass(false)
+    m_inPass(false),
+    m_sortPending(false)
 {
 }
 
@@ -137,6 +138,26 @@ void CStrategyMgr::clear()
     m_changeVec.clear();
     m_strategyMap.clear();
     m_inPass = false;
+    m_sortPending = false;
+}
+
+//
+//  DESC: Sort the active strategies by z, highest first, so the lowest z
+//        draws last, on top. Equal z keeps the current order. During a pass
+//        the sort waits until the pass ends.
+//
+void CStrategyMgr::sort()
+{
+    if( std::this_thread::get_id() != m_mainThreadId )
+        throw NExcept::CCriticalException( "Strategy Manager Error!",
+            NGenFunc::FormatString( "Only the main thread can sort the strategies.\n\n%s\nLine: %d", __FUNCTION__, __LINE__ ) );
+
+    else if( m_inPass )
+        m_sortPending = true;
+
+    else
+        std::stable_sort( m_activeVec.begin(), m_activeVec.end(),
+            []( const CStrategy * pA, const CStrategy * pB ) { return pA->getPos().z > pB->getPos().z; } );
 }
 
 //
@@ -190,7 +211,8 @@ void CStrategyMgr::apply( EChange change, const std::string & name )
 }
 
 //
-//  DESC: Apply the changes queued during a pass
+//  DESC: Apply the changes queued during a pass, then a sort asked for
+//        during it, so strategies activated in the pass are sorted too
 //
 void CStrategyMgr::applyQueued()
 {
@@ -198,6 +220,12 @@ void CStrategyMgr::applyQueued()
         apply( rChange.change, rChange.name );
 
     m_changeVec.clear();
+
+    if( m_sortPending )
+    {
+        m_sortPending = false;
+        sort();
+    }
 }
 
 //

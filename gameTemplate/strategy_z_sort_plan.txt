@@ -1,0 +1,32 @@
+Strategy Z Sorting Plan - Summary
+
+Goal: let a game decide what draws on top by giving strategies, and the
+objects inside a strategy, a z value and sorting by it. Today things draw
+in the order they were turned on.
+
+The work comes in three phases. Each ends with testing and your review, and
+you commit it before the next one starts.
+
+1. Sort whole strategies by z (for example background, buildings, enemies,
+   HUD), from C++ and from scripts, like the JavaScript invaders game does.
+   A higher z draws first, as in the reference engines.
+2. Sort the objects inside one strategy by z the same way.
+3. For 3D, sort a strategy's objects by distance from its camera instead
+   of by z, since z stops matching depth once the camera moves or turns.
+   Near first is for solid objects: the depth test then skips the work for
+   anything hidden behind them. Far first is for see-through objects,
+   which need what's behind them drawn first. This phase also updates the
+   roadmap.
+
+Nothing sorts on its own. The game or a script asks for a sort, it happens
+once, and the order holds until the next request. A sort asked for while
+the game is running a script waits until that pass ends, so it can't skip
+or repeat anything. Objects with the same z keep
+their current order, so nothing in today's game changes until a game uses
+it.
+
+Your decisions:
+- Sorting happens only when the game or a script asks for it.
+- No XML setting sorts every frame.
+- The game template stays as it is; tests use temporary setups.
+- Whole strategies sort by z only, not by camera distance.

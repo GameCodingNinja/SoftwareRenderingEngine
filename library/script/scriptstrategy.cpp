@@ -183,6 +183,7 @@ namespace NScriptStrategy
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void activateStrategyLst(const array<string> &in)",   WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::activateStrategy>),   asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deactivateStrategyLst(const array<string> &in)", WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::deactivateStrategy>), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deleteStrategyLst(const array<string> &in)",     WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::deleteStrategy>),     asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void sort()",                                    WRAP_MFN(CStrategyMgr, sort),               asCALL_GENERIC) );
 
         Throw( pEngine->RegisterGlobalProperty("CStrategyMgr StrategyMgr", &CStrategyMgr::Instance()) );
     }

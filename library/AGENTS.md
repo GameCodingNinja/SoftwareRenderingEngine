@@ -117,8 +117,9 @@ deliberately differs from them.
   `CStrategy` (`create`, `destroy`, `activateNode`, `deactivateNode`,
   `getNode`, `setCamera`, `clear`, and the `CObject` transforms), and the
   `StrategyMgr` global (`getStrategy`, `activateStrategy`,
-  `deactivateStrategy`, `deleteStrategy`, and their `array<string>` forms
-  `activateStrategyLst`, `deactivateStrategyLst`, `deleteStrategyLst`).
+  `deactivateStrategy`, `deleteStrategy`, their `array<string>` forms
+  `activateStrategyLst`, `deactivateStrategyLst`, `deleteStrategyLst`,
+  and `sort`).
   Calls that can find nothing return a handle that may be null; a bad name
   throws. `getStrategy` and `activateStrategy` return `CStrategy@`.
   A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
@@ -310,11 +311,16 @@ deliberately differs from them.
 - `CStrategyMgr : CManagerBase` (`strategy/strategymanager.h`) owns the
   strategies by name; `addStrategy` loads the list table's files for that
   name, or makes an empty strategy. It runs the active ones in activation
-  order. `activateStrategy`, `deactivateStrategy`, and `deleteStrategy`
+  order until `sort()`, which orders them once by `getPos().z`, highest
+  first, so the lowest z draws on top (the reference engines' order). The
+  sort is stable, so equal z keeps the current order; it runs only when
+  called, and strategies activated later go last until the next call.
+  `activateStrategy`, `deactivateStrategy`, `deleteStrategy`, and `sort`
   called during its update, transform, or render pass are checked at once
-  and applied after the pass, so a script can delete its own strategy.
+  and applied after the pass (the sort after the queued changes), so a
+  script can delete its own strategy.
   `clear()` frees everything at once and is not for use during a pass.
-  Only the main thread activates, deactivates, or deletes strategies;
+  Only the main thread activates, deactivates, deletes, or sorts strategies;
   `CStrategyMgr` records the thread that first uses it and throws on any
   other.
 - `CStrategyLoader : CManagerBase` (`strategy/strategyloader.h`) loads
