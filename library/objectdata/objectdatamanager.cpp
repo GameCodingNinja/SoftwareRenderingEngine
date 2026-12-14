@@ -76,6 +76,17 @@ void CObjectDataMgr::LoadGroup( const std::string & group )
 
 
 //
+//  DESC: Load all of the meshes and materials of each data group in the list
+//  PARAM: vector<string> & groupVec - groups of meshes and materials to load
+//
+void CObjectDataMgr::LoadGroupLst( const std::vector<std::string> & groupVec )
+{
+    for( const auto & group : groupVec )
+        LoadGroup( group );
+}
+
+
+//
 //  DESC: Load all object information from an xml
 //  PARAM: string & filePath - file path of the object data list XML
 //

@@ -58,7 +58,7 @@
 // The number of files AssetLoad() loads, which fill the loading bar, as
 // the JavaScript engine's STARTUP_ASSET_COUNT does. The load logs the real
 // count when it's done; update this when it changes.
-constexpr int LOAD_FILE_COUNT = 138;
+constexpr int LOAD_FILE_COUNT = 133;
 
 //
 //  DESC: Constructer
@@ -191,13 +191,11 @@ void CStartUpState::AssetLoad()
         NScriptPhysics::Register();
 
         // Load the list tables
-        CObjectDataMgr::Instance().LoadListTable( "data/objects/3d/objectDataList/dataListTable.lst" );
         CLightMgr::Instance().LoadListTable( "data/objects/lightDataList/dataListTable.lst" );
         CMenuMgr::Instance().LoadListTable( "data/objects/2d/menu/menuListTable.lst" );
 
         // Build the scripts before the objects whose script lists name them
-        CScriptMgr::Instance().loadGroup( "(menu)" );
-        CScriptMgr::Instance().loadGroup( "(run)" );
+        CScriptMgr::Instance().loadGroupLst( {"(menu)", "(run)"} );
 
         // Load the run state assets
         CRunState::Load();

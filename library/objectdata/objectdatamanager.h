@@ -30,6 +30,9 @@ public:
     // Load all of the meshes and materials of a specific data group
     void LoadGroup( const std::string & group );
 
+    // Load all of the meshes and materials of each data group in the list
+    void LoadGroupLst( const std::vector<std::string> & groupVec );
+
     // Free all of the meshes and materials of a specific data group
     void FreeGroup( const std::string & group );
 

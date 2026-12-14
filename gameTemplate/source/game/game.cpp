@@ -317,8 +317,7 @@ void CGame::render()
 
     m_pFrameBuffer->Clear();
 
-    // Clear the z-buffer for 3D rendering and the stencil rect 2D masks wrote
-    CSoftwareRender::Instance().clearZBuffer();
+    // Clear the stencil rect 2D masks
     CSoftwareRender::Instance().clearStencilBuffer();
 
     // Render game content

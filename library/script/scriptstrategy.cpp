@@ -30,6 +30,7 @@
 // AngelScript lib dependencies
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
+#include <scriptarray/scriptarray.h>
 
 namespace NScriptStrategy
 {
@@ -91,6 +92,18 @@ namespace NScriptStrategy
     // The strategy manager hands out counted strategy handles
     CObjectRef * GetStrategy( const std::string & name, CStrategyMgr & mgr )      { return NScriptObject::ToRef( &mgr.getStrategy( name ) ); }
     CObjectRef * ActivateStrategy( const std::string & name, CStrategyMgr & mgr ) { return NScriptObject::ToRef( &mgr.activateStrategy( name ) ); }
+
+    //
+    //  DESC: The list forms: call a strategy manager method for each name
+    //  PARAM: const CScriptArray & nameAry - array<string> of strategy names
+    //         CStrategyMgr & mgr - the strategy manager
+    //
+    template<auto FUNC>
+    void ForEachStrategy( const CScriptArray & nameAry, CStrategyMgr & mgr )
+    {
+        for( asUINT i = 0; i < nameAry.GetSize(); ++i )
+            (mgr.*FUNC)( *static_cast<const std::string *>(nameAry.At( i )) );
+    }
 
     //
     //  DESC: Destroy a head node. A null handle does nothing; a handle whose
@@ -167,6 +180,9 @@ namespace NScriptStrategy
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "CStrategy @ activateStrategy(const string &in)", WRAP_OBJ_LAST(ActivateStrategy),           asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deactivateStrategy(const string &in)",      WRAP_MFN(CStrategyMgr, deactivateStrategy), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deleteStrategy(const string &in)",          WRAP_MFN(CStrategyMgr, deleteStrategy),     asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void activateStrategyLst(const array<string> &in)",   WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::activateStrategy>),   asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deactivateStrategyLst(const array<string> &in)", WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::deactivateStrategy>), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategyMgr", "void deleteStrategyLst(const array<string> &in)",     WRAP_OBJ_LAST(ForEachStrategy<&CStrategyMgr::deleteStrategy>),     asCALL_GENERIC) );
 
         Throw( pEngine->RegisterGlobalProperty("CStrategyMgr StrategyMgr", &CStrategyMgr::Instance()) );
     }

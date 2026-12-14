@@ -70,12 +70,8 @@
 
 ## Deferred until needed
 
-- Stencil masking in 3D.
 - AI
 - Fully scripted game development (angelscript)
-- Reparenting or removing children at runtime.
-- Swapping a node's payload at runtime.
-- Render order beyond insertion order.
 - Strategy z sorting.
 - Attached controls with mouse input. Buttons and other UI controls as node
   payloads attached to game objects (such as a button on a ship). The game
@@ -90,6 +86,10 @@
 - Gamepad rumble.
 - Interface (HUD) trees; a tree with `interfaceTree="true"` throws.
 - Object pool for created heads.
+- Stencil masking in 3D.
+- Reparenting or removing children at runtime.
+- Swapping a node's payload at runtime.
+- Render order beyond insertion order
 
 ## Related Amp threads
 

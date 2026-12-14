@@ -8,8 +8,4 @@
         <file path="data/sound/music.lst"/>
     </groupList>
 
-    <groupList groupName="(level_1)">
-        <file path="data/sound/enemySound.lst"/>
-    </groupList>
-
 </listTable>

@@ -51,6 +51,9 @@ public:
     // Load all of the scripts of a specific group
     void loadGroup( const std::string & group );
 
+    // Load all of the scripts of each group in the list
+    void loadGroupLst( const std::vector<std::string> & groupVec );
+
     // Free all of the scripts of a specific data group
     void freeGroup( const std::string & group );
 

@@ -23,13 +23,11 @@
 void CRunState::Load()
 {
     // Load all of the meshes and materials in these groups
-    CObjectDataMgr::Instance().LoadGroup( "(run)" );
-    CObjectDataMgr::Instance().LoadGroup( "(3d)" );
-    CObjectDataMgr::Instance().LoadGroup( "(menu)" );
+    CObjectDataMgr::Instance().LoadGroupLst( {"(run)", "(menu)"} );
 
     CLightMgr::Instance().LoadGroup( "(default)" );
 
-    // Create the _run_ and _run3d_ strategies and their nodes
+    // Create the _run_ strategies and their nodes
     CStrategyLoader::Instance().loadGroup( "-run-" );
 
 }   // Load
@@ -49,7 +47,7 @@ CRunState::CRunState()
 void CRunState::Init()
 {
     // The 2D strategy draws first, then the 3D one
-    CStrategyMgr::Instance().activateStrategyLst( {"_run_", "_run3d_"} );
+    CStrategyMgr::Instance().activateStrategyLst( {"_run_"} );
 
     // One update moves the new nodes into the active lists, so they show
     // behind the pause menu while the strategy updates are paused

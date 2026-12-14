@@ -6,8 +6,4 @@
         <file path="data/objects/strategy/state/startup.strategy"/>
     </groupList>
 
-    <groupList groupName="_run3d_">
-        <file path="data/objects/strategy/run/run3d.strategy"/>
-    </groupList>
-
 </listTable>

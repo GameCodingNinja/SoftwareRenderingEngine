@@ -53,9 +53,9 @@ SWavData NOggCodec::load( const std::string & filePath )
 
     stb_vorbis_close( vorbis );
 
-    NGenFunc::PostDebugMsg( NGenFunc::FormatString(
+    /*NGenFunc::PostDebugMsg( NGenFunc::FormatString(
         "OGG loaded: %s (%d Hz, %d ch, %d frames)",
-        filePath.c_str(), wavData.sampleRate, wavData.channels, wavData.frameCount ) );
+        filePath.c_str(), wavData.sampleRate, wavData.channels, wavData.frameCount ) );*/
 
     return wavData;
 }

@@ -141,6 +141,17 @@ void CScriptMgr::loadGroup( const std::string & group )
 
 
 //
+//  DESC: Load all of the scripts of each group in the list, in order
+//  PARAM: vector<string> & groupVec - groups of scripts to load
+//
+void CScriptMgr::loadGroupLst( const std::vector<std::string> & groupVec )
+{
+    for( const auto & group : groupVec )
+        loadGroup( group );
+}
+
+
+//
 //  DESC: Add the script to the module
 //
 void CScriptMgr::addScript( asIScriptModule * pScriptModule, const std::string & filePath )

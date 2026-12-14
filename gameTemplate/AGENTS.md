@@ -54,7 +54,7 @@ lives in `../library/`, in the same repository.
   `controllerMapping.cfg`. Player choices go in the save file
   `data/saves/save.xml`, never in `settings.cfg`.
 - `CRunState` starts paused behind the pause menu: its `Init()` activates
-  `_run_` and `_run3d_`, runs one strategy update so their nodes show behind
+  `_run_`, runs one strategy update so its nodes show behind
   the menu, then activates `pause_tree` and transitions it in. Its strategy
   updates stop while `CMenuMgr::isActive()` and start when the last menu
   closes; transform and render always run, strategies before menus. It reopens the
@@ -76,15 +76,13 @@ lives in `../library/`, in the same repository.
   `state/startup.loader` (loaded by file on the main thread, and the only
   loader that activates) builds `_startup_`. The `-run-` group's
   `run/run.loader`, loaded on the load thread by `CRunState::Load()`, builds
-  `_run_` (the backgrounds, which need no template) and `_run3d_` (the lit
-  cube from `run/run3d.strategy`, camera `3d`). A loader on the
-  load thread must not
-  use `activate="true"`, and the startup state must not activate, deactivate,
-  or delete strategies while the thread runs, because the thread adds them
-  to the strategy manager.
+  `_run_` (the backgrounds, which need no template). A loader on the load
+  thread must not use `activate="true"`, and the startup state must not
+  activate, deactivate, or delete strategies while the thread runs, because
+  the thread adds them to the strategy manager.
 - The `(run)` script group (`run.as`) holds the run state's sprite scripts.
-  The cube's spin script `Suspend()`s once first, so the update that
-  activates its node behind the pause menu doesn't turn it.
+  A sprite script that shouldn't act during the update that activates its
+  node behind the pause menu `Suspend()`s once first.
 
 ## Build
 - CMake ≥ 3.25, C++26, Linux (X11 + Wayland) and Windows.
@@ -117,10 +115,8 @@ lives in `../library/`, in the same repository.
 - `CGame` calls `CSoundMgr::update()` once per frame to run script playlists,
   and answers window focus loss and gain with `pauseAll()` and `resumeAll()`.
 - Load a group before any group whose playlists use its sounds (for example
-  `(music)` and `(menu)` before `(level_1)`), and free them in the reverse
+  `(music)` and `(menu)` before a level group), and free them in the reverse
   order; `freeGroup()` throws otherwise.
 - `data/settings/settings.cfg` `<sound><channels>` sets the mixer channels per
   sound type. Ambient and dialog are 0 (unused); raise them before adding
   sounds of those types.
-- `(level_1)` (`enemySound.lst`) holds the invaders boss music scripts as
-  sample data. Nothing loads it yet.

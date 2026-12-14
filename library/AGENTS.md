@@ -117,9 +117,10 @@ deliberately differs from them.
   `CStrategy` (`create`, `destroy`, `activateNode`, `deactivateNode`,
   `getNode`, `setCamera`, `clear`, and the `CObject` transforms), and the
   `StrategyMgr` global (`getStrategy`, `activateStrategy`,
-  `deactivateStrategy`, `deleteStrategy`). Calls that can find nothing
-  return a handle that may be null; a bad name throws. `getStrategy` and
-  `activateStrategy` return `CStrategy@`.
+  `deactivateStrategy`, `deleteStrategy`, and their `array<string>` forms
+  `activateStrategyLst`, `deactivateStrategyLst`, `deleteStrategyLst`).
+  Calls that can find nothing return a handle that may be null; a bad name
+  throws. `getStrategy` and `activateStrategy` return `CStrategy@`.
   A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
   thread must not activate strategies.
 - `CSprite` and `CObject` share the `CObject` visibility and transform
