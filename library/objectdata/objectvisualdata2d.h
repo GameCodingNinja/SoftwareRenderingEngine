@@ -69,6 +69,9 @@ public:
     // Get the shader function (nullptr = use default)
     FragmentShaderFunc getShader() const;
 
+    // Get the filter shader function (nullptr = use the shader above)
+    FilterShaderFunc getFilterShader() const;
+
     // Get the stencil mode and reference value
     EStencilMode getStencilMode() const;
     uint8_t getStencilRef() const;
@@ -122,6 +125,9 @@ private:
 
     // Fragment shader function pointer (nullptr = use default built-in)
     FragmentShaderFunc m_shader;
+
+    // Filter shader function pointer (nullptr = use m_shader)
+    FilterShaderFunc m_filterShader;
 
     // Sprite sheet XML file and the glyphs to use from it
     std::string m_spriteSheetFile;

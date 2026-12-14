@@ -182,6 +182,14 @@ FragmentShaderFunc CVisualComponent2d::getShader() const
     return m_visualData.getShader();
 }
 
+//
+//  DESC: Get the filter shader function
+//
+FilterShaderFunc CVisualComponent2d::getFilterShader() const
+{
+    return m_visualData.getFilterShader();
+}
+
 
 //
 //  DESC: Get the stencil mode and reference value

@@ -22,6 +22,7 @@ public:
         m_pSurface(pSurface),
         m_color(color),
         m_shader(shader),
+        m_filterShader(nullptr),
         m_clipX1(0),
         m_clipY1(0),
         m_clipX2(pSurface->w),
@@ -44,6 +45,9 @@ public:
 
     // The fragment shader function called per pixel
     FragmentShaderFunc m_shader;
+
+    // The filter shader called per pixel instead of m_shader when set
+    FilterShaderFunc m_filterShader;
 
     // Three 2D vertexes
     CVertex m_vec[TRI];

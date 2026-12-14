@@ -32,6 +32,7 @@ CObjectVisualData2D::CObjectVisualData2D()
       m_uv(0,0,1,1),
       m_vertexScale(1,1,1),
       m_shader(nullptr),
+      m_filterShader(nullptr),
       m_stencilMode(EStencilMode::OFF),
       m_stencilRef(0)
 {
@@ -157,7 +158,11 @@ void CObjectVisualData2D::loadFromXML( const XMLNode & objectNode )
         const XMLNode shaderNode = visualNode.getChildNode("shader");
         if( !shaderNode.isEmpty() && shaderNode.isAttributeSet("name") )
         {
-            m_shader = CShaderMgr::Instance().get( shaderNode.getAttribute("name") );
+            // A filter shader replaces the per-texel shader
+            const std::string name = shaderNode.getAttribute("name");
+            m_filterShader = CShaderMgr::Instance().getFilter( name );
+            if( m_filterShader == nullptr )
+                m_shader = CShaderMgr::Instance().get( name );
         }
 
         // Check for a stencil state
@@ -490,6 +495,14 @@ const CPoint<float> & CObjectVisualData2D::getVertexScale() const
 FragmentShaderFunc CObjectVisualData2D::getShader() const
 {
     return m_shader;
+}
+
+//
+//  DESC: Get the filter shader function
+//
+FilterShaderFunc CObjectVisualData2D::getFilterShader() const
+{
+    return m_filterShader;
 }
 
 

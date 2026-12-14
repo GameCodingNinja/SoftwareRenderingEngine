@@ -57,6 +57,15 @@ enum class ERasterStencil : uint8_t
 typedef bool (*FragmentShaderFunc)( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color );
 
 //
+//  Filter shader function signature (2D only).
+//  The rasterizer calls this once per pixel with the texture and the
+//  pixel's sample point in texels as 32.32 fixed point, for shaders that
+//  read more than one texel, such as bilinear filtering. The sample point
+//  may lie up to a texel outside the texture, so the shader clamps.
+//
+typedef bool (*FilterShaderFunc)( const uint32_t * pText, uint32_t textureW, uint32_t textureH, int64_t fixU, int64_t fixV, uint32_t * pDBuffer, const CColor<uint32_t> & color );
+
+//
 //  Default fallback shader (engine-side, no game dependency)
 //
 namespace NShaderDefault

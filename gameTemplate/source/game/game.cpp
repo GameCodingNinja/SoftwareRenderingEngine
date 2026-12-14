@@ -100,6 +100,7 @@ void CGame::Create()
     CShaderMgr::Instance().registerShader( "colorAlphaBlend", NShader::shaderColorAlphaBlend );
     CShaderMgr::Instance().registerShader( "tintAlphaBlend",  NShader::shaderTintAlphaBlend );
     CShaderMgr::Instance().registerShader( "solidAlphaBlend", NShader::shaderSolidAlphaBlend );
+    CShaderMgr::Instance().registerFilterShader( "tintAlphaBlendBilinear", NShader::shaderTintAlphaBlendBilinear );
 
     // Load the camera data early because many objects init the default camera in their constructor
     CCameraMgr::Instance().load( "data/objects/camera.lst" );

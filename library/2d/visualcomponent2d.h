@@ -77,6 +77,9 @@ public:
     // Get the shader function
     FragmentShaderFunc getShader() const;
 
+    // Get the filter shader function
+    FilterShaderFunc getFilterShader() const;
+
     // Get the stencil mode and reference value
     EStencilMode getStencilMode() const;
     uint8_t getStencilRef() const;

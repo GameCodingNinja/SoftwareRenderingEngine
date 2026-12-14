@@ -185,6 +185,84 @@ namespace NShader
         return written;
     }
 
+    // tintAlphaBlend with bilinear filtering, for scaled or rotated GUI art (a filter shader).
+    // Each texel is premultiplied by its alpha before filtering, so transparent texels add
+    // no color fringe. The sample point moves half a texel to land between texel centers,
+    // so 1:1 art (sampled at texel centers) stays sharp.
+    inline bool shaderTintAlphaBlendBilinear( const uint32_t * pText, uint32_t textureW, uint32_t textureH, int64_t fixU, int64_t fixV, uint32_t * pDBuffer, const CColor<uint32_t> & color )
+    {
+        bool written(false);
+
+        // Top left texel and 8-bit fractions toward the next texel
+        const int64_t u = fixU - (1LL << 31);
+        const int64_t v = fixV - (1LL << 31);
+        const int x = (int)(u >> 32);
+        const int y = (int)(v >> 32);
+        const int fu = (int)((u >> 24) & 0xFF);
+        const int fv = (int)((v >> 24) & 0xFF);
+
+        const int maxX = (int)textureW - 1;
+        const int maxY = (int)textureH - 1;
+        const int x0 = std::clamp( x, 0, maxX );
+        const int x1 = std::clamp( x + 1, 0, maxX );
+        const uint32_t * pRow0 = pText + (std::clamp( y, 0, maxY ) * textureW);
+        const uint32_t * pRow1 = pText + (std::clamp( y + 1, 0, maxY ) * textureW);
+
+        const __m128i zero = _mm_setzero_si128();
+        const __m128i alphaLanes = _mm_set_epi16( -1, 0, 0, 0, -1, 0, 0, 0 );
+
+        // Each row's two texels in 16-bit lanes (b, g, r, a, b, g, r, a), premultiplied: rgb * a / 255
+        __m128i row0 = _mm_unpacklo_epi8( _mm_set_epi32( 0, 0, (int)pRow0[x1], (int)pRow0[x0] ), zero );
+        __m128i row1 = _mm_unpacklo_epi8( _mm_set_epi32( 0, 0, (int)pRow1[x1], (int)pRow1[x0] ), zero );
+        __m128i a0 = _mm_shufflehi_epi16( _mm_shufflelo_epi16( row0, 0xFF ), 0xFF );
+        __m128i a1 = _mm_shufflehi_epi16( _mm_shufflelo_epi16( row1, 0xFF ), 0xFF );
+        a0 = _mm_or_si128( _mm_andnot_si128( alphaLanes, a0 ), _mm_and_si128( alphaLanes, _mm_set1_epi16( 255 ) ) );
+        a1 = _mm_or_si128( _mm_andnot_si128( alphaLanes, a1 ), _mm_and_si128( alphaLanes, _mm_set1_epi16( 255 ) ) );
+        row0 = div255Epi16( _mm_mullo_epi16( row0, a0 ) );
+        row1 = div255Epi16( _mm_mullo_epi16( row1, a1 ) );
+
+        // Horizontal lerp (weights sum to 256), then vertical, rounding each
+        const __m128i round = _mm_set1_epi16( 128 );
+        const __m128i wx = _mm_set_epi16( (short)fu, (short)fu, (short)fu, (short)fu,
+            (short)(256 - fu), (short)(256 - fu), (short)(256 - fu), (short)(256 - fu) );
+        row0 = _mm_mullo_epi16( row0, wx );
+        row1 = _mm_mullo_epi16( row1, wx );
+        const __m128i top = _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16( row0, _mm_srli_si128( row0, 8 ) ), round ), 8 );
+        const __m128i bot = _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16( row1, _mm_srli_si128( row1, 8 ) ), round ), 8 );
+        const __m128i texel = _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16(
+            _mm_mullo_epi16( top, _mm_set1_epi16( (short)(256 - fv) ) ),
+            _mm_mullo_epi16( bot, _mm_set1_epi16( (short)fv ) ) ), round ), 8 );
+
+        // Filtered alpha times the fade
+        const uint32_t texA = (uint32_t)_mm_extract_epi16( texel, 3 );
+        const uint32_t pa = texA * color.a;
+        const uint32_t alpha = (pa + 1 + (pa >> 8)) >> 8;
+
+        if( alpha != 0 )
+        {
+            // Tint as in shaderTintAlphaBlend (8.8, may exceed 1.0). Premultiplied color clamps
+            // to the texel's alpha, which matches clamping the straight color to 255
+            const __m128i tint = _mm_set_epi16( 0, 0, 0, 0, 256,
+                (short)(color.r + (color.r >> 7)), (short)(color.g + (color.g >> 7)), (short)(color.b + (color.b >> 7)) );
+            __m128i src = _mm_min_epi16( _mm_mulhi_epu16( _mm_slli_epi16( texel, 8 ), tint ),
+                _mm_shufflelo_epi16( texel, 0xFF ) );
+
+            if( alpha != 255 )
+            {
+                // out = src * fade + dst * (1 - alpha)
+                const __m128i dst = _mm_unpacklo_epi8( _mm_cvtsi32_si128( (int)*pDBuffer ), zero );
+                src = div255Epi16( _mm_add_epi16(
+                    _mm_mullo_epi16( src, _mm_set1_epi16( (short)color.a ) ),
+                    _mm_mullo_epi16( dst, _mm_set1_epi16( (short)(255 - alpha) ) ) ) );
+            }
+
+            *pDBuffer = (uint32_t)_mm_cvtsi128_si32( _mm_packus_epi16( src, zero ) ) | 0xFF000000;
+            written = true;
+        }
+
+        return written;
+    }
+
     // Solid color at color.a over the destination. The texel is not read.
     inline bool shaderSolidAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
@@ -192,8 +270,8 @@ namespace NShader
 
         if( color.a == 255 )
         {
-            // Brightened colors can exceed 255
-            *pDBuffer = 0xFF000000 | (std::min( color.r, 255u ) << 16) | (std::min( color.g, 255u ) << 8) | std::min( color.b, 255u );
+            // Brightened colors can exceed 255. (std::min) keeps windows.h's min macro from expanding
+            *pDBuffer = 0xFF000000 | ((std::min)( color.r, 255u ) << 16) | ((std::min)( color.g, 255u ) << 8) | (std::min)( color.b, 255u );
             written = true;
         }
         else if( color.a != 0 )

@@ -26,8 +26,9 @@
 #include <system/iframebuffer.h>
 #include <utilities/settings.h>
 
-// Render a single triangle within a screen strip, specialized for its stencil operation
-template<ERasterStencil OP>
+// Render a single triangle within a screen strip, specialized for its stencil
+// operation and for whether it calls a filter shader
+template<ERasterStencil OP, bool FILTER>
 void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax );
 
 // Render all triangles within a screen strip (binned pointer list)
@@ -432,6 +433,7 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
 
     // Settings shared by every triangle of this draw
     CRender2d proto( pText, &m_surfaceData, color32, visualComponent.getShader() );
+    proto.m_filterShader = visualComponent.getFilterShader();
 
     if( m_clipEnabled )
     {
@@ -694,26 +696,38 @@ void RenderStrip2d( const std::vector<const CRender2d *> * pTriList, int yMin, i
 {
     for( const auto * pTri : *pTriList )
     {
+        const bool filter( pTri->m_filterShader != nullptr );
+
         switch( pTri->m_stencilOp )
         {
             case ERasterStencil::OFF:
-                RenderTriStrip2d<ERasterStencil::OFF>( *pTri, yMin, yMax );
+                if( filter )
+                    RenderTriStrip2d<ERasterStencil::OFF, true>( *pTri, yMin, yMax );
+                else
+                    RenderTriStrip2d<ERasterStencil::OFF, false>( *pTri, yMin, yMax );
                 break;
 
+            // Stencil writes draw no color, so they never shade
             case ERasterStencil::WRITE_SPAN:
-                RenderTriStrip2d<ERasterStencil::WRITE_SPAN>( *pTri, yMin, yMax );
+                RenderTriStrip2d<ERasterStencil::WRITE_SPAN, false>( *pTri, yMin, yMax );
                 break;
 
             case ERasterStencil::WRITE_ALPHA:
-                RenderTriStrip2d<ERasterStencil::WRITE_ALPHA>( *pTri, yMin, yMax );
+                RenderTriStrip2d<ERasterStencil::WRITE_ALPHA, false>( *pTri, yMin, yMax );
                 break;
 
             case ERasterStencil::TEST_EQUAL:
-                RenderTriStrip2d<ERasterStencil::TEST_EQUAL>( *pTri, yMin, yMax );
+                if( filter )
+                    RenderTriStrip2d<ERasterStencil::TEST_EQUAL, true>( *pTri, yMin, yMax );
+                else
+                    RenderTriStrip2d<ERasterStencil::TEST_EQUAL, false>( *pTri, yMin, yMax );
                 break;
 
             case ERasterStencil::TEST_NOT_EQUAL:
-                RenderTriStrip2d<ERasterStencil::TEST_NOT_EQUAL>( *pTri, yMin, yMax );
+                if( filter )
+                    RenderTriStrip2d<ERasterStencil::TEST_NOT_EQUAL, true>( *pTri, yMin, yMax );
+                else
+                    RenderTriStrip2d<ERasterStencil::TEST_NOT_EQUAL, false>( *pTri, yMin, yMax );
                 break;
         }
     }
@@ -722,9 +736,12 @@ void RenderStrip2d( const std::vector<const CRender2d *> * pTriList, int yMin, i
 //
 //  DESC: Render a single triangle, only writing scanlines in [yMin, yMax)
 //        inside the triangle's clip rect. OP selects the stencil work at
-//        compile time, so OFF is the plain shader loop.
+//        compile time, so OFF is the plain shader loop. FILTER calls the
+//        filter shader instead of the per-texel shader. The shading is
+//        written out at each site, not in a helper, so debug builds don't
+//        add a call per pixel.
 //
-template<ERasterStencil OP>
+template<ERasterStencil OP, bool FILTER>
 void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
 {
     // Limit the strip to the clip rect
@@ -914,14 +931,21 @@ void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
                         {
                             while( width-- > 0 )
                             {
-                                uint texU = (uint)(fixU >> UV_SHIFT);
-                                uint texV = (uint)(fixV >> UV_SHIFT);
+                                if constexpr( FILTER )
+                                {
+                                    render.m_filterShader( pText, textureW, textureH, fixU, fixV, pDBuffer, render.m_color );
+                                }
+                                else
+                                {
+                                    uint texU = (uint)(fixU >> UV_SHIFT);
+                                    uint texV = (uint)(fixV >> UV_SHIFT);
 
-                                // Clamp texture coordinates
-                                if( texU >= textureW ) texU = textureW - 1;
-                                if( texV >= textureH ) texV = textureH - 1;
+                                    // Clamp texture coordinates
+                                    if( texU >= textureW ) texU = textureW - 1;
+                                    if( texV >= textureH ) texV = textureH - 1;
 
-                                render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                    render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                }
 
                                 ++pDBuffer;
                                 fixU += fixStepU;
@@ -978,14 +1002,21 @@ void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
                                     {
                                         if( mask & (1 << i) )
                                         {
-                                            uint texU = (uint)(fixU >> UV_SHIFT);
-                                            uint texV = (uint)(fixV >> UV_SHIFT);
+                                            if constexpr( FILTER )
+                                            {
+                                                render.m_filterShader( pText, textureW, textureH, fixU, fixV, pDBuffer, render.m_color );
+                                            }
+                                            else
+                                            {
+                                                uint texU = (uint)(fixU >> UV_SHIFT);
+                                                uint texV = (uint)(fixV >> UV_SHIFT);
 
-                                            // Clamp texture coordinates
-                                            if( texU >= textureW ) texU = textureW - 1;
-                                            if( texV >= textureH ) texV = textureH - 1;
+                                                // Clamp texture coordinates
+                                                if( texU >= textureW ) texU = textureW - 1;
+                                                if( texV >= textureH ) texV = textureH - 1;
 
-                                            render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                                render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                            }
                                         }
 
                                         ++pDBuffer;
@@ -1007,14 +1038,21 @@ void RenderTriStrip2d( const CRender2d & render, int yMin, int yMax )
 
                                 if( pass )
                                 {
-                                    uint texU = (uint)(fixU >> UV_SHIFT);
-                                    uint texV = (uint)(fixV >> UV_SHIFT);
+                                    if constexpr( FILTER )
+                                    {
+                                        render.m_filterShader( pText, textureW, textureH, fixU, fixV, pDBuffer, render.m_color );
+                                    }
+                                    else
+                                    {
+                                        uint texU = (uint)(fixU >> UV_SHIFT);
+                                        uint texV = (uint)(fixV >> UV_SHIFT);
 
-                                    // Clamp texture coordinates
-                                    if( texU >= textureW ) texU = textureW - 1;
-                                    if( texV >= textureH ) texV = textureH - 1;
+                                        // Clamp texture coordinates
+                                        if( texU >= textureW ) texU = textureW - 1;
+                                        if( texV >= textureH ) texV = textureH - 1;
 
-                                    render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                        render.m_shader( *(pText + texV * textureW + texU), pDBuffer, texU, texV, render.m_color );
+                                    }
                                 }
 
                                 ++pSten;

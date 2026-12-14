@@ -556,6 +556,14 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   different gets its own fragment shader (registered by the game in
   `CShaderMgr`) or its own templated span loop, never a flag the common path
   checks. GUI art uses `tintAlphaBlend`; solid fills use `solidAlphaBlend`.
+- A 2D filter shader (`FilterShaderFunc`, registered with
+  `CShaderMgr::registerFilterShader()`) gets the texture and the pixel's
+  32.32 fixed point texel position instead of one texel, for shaders that
+  read several texels. Object data names it like any shader; the 2D span
+  loop's `FILTER` template parameter calls it, so the per-texel path has no
+  check. `tintAlphaBlendBilinear` is `tintAlphaBlend` with premultiplied
+  bilinear filtering for scaled or rotated art; it costs about four point
+  samples per pixel.
 - `CTextureMgr` loads textures with stb_image (`utilities/stb_image.h`), built
   for JPEG (baseline and progressive), PNG, TGA, HDR (converted to 8-bit),
   and BMP. Another format needs its `STBI_ONLY_*` define in

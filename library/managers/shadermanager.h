@@ -29,8 +29,14 @@ public:
     // Register a named shader function (called from game side at startup)
     void registerShader( const std::string & name, FragmentShaderFunc func );
 
+    // Register a named 2D filter shader (called from game side at startup)
+    void registerFilterShader( const std::string & name, FilterShaderFunc func );
+
     // Look up a shader by name. Returns nullptr if not found.
     FragmentShaderFunc get( const std::string & name ) const;
+
+    // Look up a filter shader by name. Returns nullptr if not found.
+    FilterShaderFunc getFilter( const std::string & name ) const;
 
     // Check if a shader is registered
     bool has( const std::string & name ) const;
@@ -47,4 +53,7 @@ private:
 
     // Map of named shader functions
     std::map<std::string, FragmentShaderFunc> m_shaderMap;
+
+    // Map of named 2D filter shader functions
+    std::map<std::string, FilterShaderFunc> m_filterShaderMap;
 };
