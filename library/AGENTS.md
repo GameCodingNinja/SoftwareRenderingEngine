@@ -115,7 +115,8 @@ deliberately differs from them.
   `getObject`, `getControl`, `getType` with the `ENodeType` enum, `getId`,
   `getParent`, `findChild`), `getNode()` on `CSprite` and `CObject`,
   `CStrategy` (`create`, `destroy`, `activateNode`, `deactivateNode`,
-  `getNode`, `setCamera`, `clear`, and the `CObject` transforms), and the
+  `getNode`, `setCamera`, `clear`, `sortActive`, and the `CObject`
+  transforms), and the
   `StrategyMgr` global (`getStrategy`, `activateStrategy`,
   `deactivateStrategy`, `deleteStrategy`, their `array<string>` forms
   `activateStrategyLst`, `deactivateStrategyLst`, `deleteStrategyLst`,
@@ -301,7 +302,18 @@ deliberately differs from them.
   the active heads, then activates the queued ones (one transform and one
   update each, by index, so nodes created during it activate the same
   frame), then removes deactivated and deleted heads in one compacting pass
-  that keeps render order. Destroying a named head frees its name at once;
+  that keeps render order. Heads render in activation order until
+  `sortActive( order = Z_DESCENDING, type = STD_SORT )`, which only
+  records the request (the last one wins): the end of the next
+  `update()`, after the activations and removals, sorts once. The
+  `CStrategy::ESortOrder` `Z_DESCENDING` sorts by each head's
+  `getPos().z`, highest first, so the lowest z draws on top. The
+  `CStrategy::ESortType` picks `std::sort` (`STD_SORT`) or
+  `std::stable_sort` (`STABLE_SORT`); `std::sort` may reorder heads that
+  sort equal, so overlapping 2D heads with the same z need `STABLE_SORT`.
+  Heads activated later go last until the next call. Script names the
+  enums `ESortOrder` and `ESortType`. Destroying a named head frees its
+  name at once;
   the head keeps a pointer to its map key, so there's no name scan. Only
   heads can be destroyed; a child throws.
 - `CStrategy::render(camera)` wraps an orthographic camera's draws in
@@ -312,9 +324,10 @@ deliberately differs from them.
   strategies by name; `addStrategy` loads the list table's files for that
   name, or makes an empty strategy. It runs the active ones in activation
   order until `sort()`, which orders them once by `getPos().z`, highest
-  first, so the lowest z draws on top (the reference engines' order). The
-  sort is stable, so equal z keeps the current order; it runs only when
-  called, and strategies activated later go last until the next call.
+  first, so the lowest z draws on top (the reference engines' order). It
+  uses `std::sort`, so strategies with equal z may change order; it runs
+  only when called, and strategies activated later go last until the next
+  call.
   `activateStrategy`, `deactivateStrategy`, `deleteStrategy`, and `sort`
   called during its update, transform, or render pass are checked at once
   and applied after the pass (the sort after the queued changes), so a

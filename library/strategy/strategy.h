@@ -37,6 +37,20 @@ class CStrategy : public CObject
 {
 public:
 
+    // What sortActive() sorts the head nodes by
+    enum class ESortOrder
+    {
+        Z_DESCENDING    // Position z, highest first, so the lowest z draws on top
+    };
+
+    // How sortActive() sorts: STD_SORT is faster, STABLE_SORT keeps the
+    // current order of heads that sort equal
+    enum class ESortType
+    {
+        STD_SORT,
+        STABLE_SORT
+    };
+
     // Constructor. The name appears in load and run errors.
     CStrategy( const std::string & name );
 
@@ -90,6 +104,12 @@ public:
 
     // Update the active nodes, then apply this frame's queued changes
     void update();
+
+    // Sort the active head nodes. The sort runs once, at the end of the next
+    // update(), after that frame's activations; the last request wins.
+    // STD_SORT may reorder heads that sort equal, so overlapping 2D heads
+    // with the same z need STABLE_SORT to keep their order.
+    void sortActive( ESortOrder order = ESortOrder::Z_DESCENDING, ESortType type = ESortType::STD_SORT );
 
     // Transform the strategy and its active nodes
     void transform();
@@ -159,4 +179,9 @@ private:
 
     // Does the active list hold nodes to deactivate or delete?
     bool m_removePending;
+
+    // Was a sort of the active list asked for, and how?
+    bool m_sortPending;
+    ESortOrder m_sortOrder;
+    ESortType m_sortType;
 };

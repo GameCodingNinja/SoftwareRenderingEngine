@@ -24,6 +24,7 @@
 
 // Standard lib dependencies
 #include <cstring>
+#include <algorithm>
 
 //
 //  DESC: Constructor. The name appears in load and run errors.
@@ -32,7 +33,10 @@ CStrategy::CStrategy( const std::string & name ) :
     m_name(name),
     m_pCamera(&CCameraMgr::Instance().getDefault()),
     m_pLights(nullptr),
-    m_removePending(false)
+    m_removePending(false),
+    m_sortPending(false),
+    m_sortOrder(ESortOrder::Z_DESCENDING),
+    m_sortType(ESortType::STD_SORT)
 {
 }
 
@@ -523,6 +527,32 @@ void CStrategy::update()
 
     if( m_removePending )
         removeMarked();
+
+    // After the changes, so heads activated this frame are sorted too
+    if( m_sortPending )
+    {
+        auto zDescending = []( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
+            { return upA->getObject()->getPos().z > upB->getObject()->getPos().z; };
+
+        if( m_sortType == ESortType::STABLE_SORT )
+            std::stable_sort( m_activeVec.begin(), m_activeVec.end(), zDescending );
+        else
+            std::sort( m_activeVec.begin(), m_activeVec.end(), zDescending );
+
+        m_sortPending = false;
+    }
+}
+
+//
+//  DESC: Sort the active head nodes at the end of the next update
+//  PARAM: ESortOrder order - what to sort by
+//         ESortType type - std::sort or std::stable_sort
+//
+void CStrategy::sortActive( ESortOrder order, ESortType type )
+{
+    m_sortPending = true;
+    m_sortOrder = order;
+    m_sortType = type;
 }
 
 //

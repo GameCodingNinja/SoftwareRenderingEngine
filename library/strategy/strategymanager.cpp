@@ -143,8 +143,8 @@ void CStrategyMgr::clear()
 
 //
 //  DESC: Sort the active strategies by z, highest first, so the lowest z
-//        draws last, on top. Equal z keeps the current order. During a pass
-//        the sort waits until the pass ends.
+//        draws last, on top. Strategies with equal z may change order.
+//        During a pass the sort waits until the pass ends.
 //
 void CStrategyMgr::sort()
 {
@@ -156,7 +156,7 @@ void CStrategyMgr::sort()
         m_sortPending = true;
 
     else
-        std::stable_sort( m_activeVec.begin(), m_activeVec.end(),
+        std::sort( m_activeVec.begin(), m_activeVec.end(),
             []( const CStrategy * pA, const CStrategy * pB ) { return pA->getPos().z > pB->getPos().z; } );
 }
 

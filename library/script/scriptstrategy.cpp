@@ -144,6 +144,14 @@ namespace NScriptStrategy
         Throw( pEngine->RegisterEnumValue( "ENodeType", "SPRITE",     (int)ENodeType::SPRITE ) );
         Throw( pEngine->RegisterEnumValue( "ENodeType", "UI_CONTROL", (int)ENodeType::UI_CONTROL ) );
 
+        // CStrategy::sortActive() arguments
+        Throw( pEngine->RegisterEnum( "ESortOrder" ) );
+        Throw( pEngine->RegisterEnumValue( "ESortOrder", "Z_DESCENDING", (int)CStrategy::ESortOrder::Z_DESCENDING ) );
+
+        Throw( pEngine->RegisterEnum( "ESortType" ) );
+        Throw( pEngine->RegisterEnumValue( "ESortType", "STD_SORT",    (int)CStrategy::ESortType::STD_SORT ) );
+        Throw( pEngine->RegisterEnumValue( "ESortType", "STABLE_SORT", (int)CStrategy::ESortType::STABLE_SORT ) );
+
         // A node in a strategy's tree. Its handles are counted proxies.
         Throw( pEngine->RegisterObjectType( "CNode", 0, asOBJ_REF) );
         Throw( pEngine->RegisterObjectBehaviour("CNode", asBEHAVE_ADDREF,  "void f()", WRAP_MFN(CNodeRef, addRef),  asCALL_GENERIC) );
@@ -172,6 +180,7 @@ namespace NScriptStrategy
         Throw( pEngine->RegisterObjectMethod("CStrategy", "CNode @ getNode(const string &in)",        WRAP_OBJ_LAST(GetNode),                asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategy", "void setCamera(const string &in)",         WRAP_REF(CStrategy, &CStrategy::setCamera),      asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CStrategy", "void clear()",                             WRAP_REF(CStrategy, &CStrategy::clear),          asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CStrategy", "void sortActive(ESortOrder order = Z_DESCENDING, ESortType type = STD_SORT)", WRAP_REF(CStrategy, &CStrategy::sortActive), asCALL_GENERIC) );
 
         // The strategy manager as the StrategyMgr global
         Throw( pEngine->RegisterObjectType( "CStrategyMgr", 0, asOBJ_REF|asOBJ_NOCOUNT) );

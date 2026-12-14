@@ -45,9 +45,9 @@ the next phase starts.
 
 ## Phase 1: Sort the strategies
 
-- Add `CStrategyMgr::sort()`: a `std::stable_sort` of `m_activeVec` by the
-  strategy's `getPos().z`, descending (the reference order). Stable, so
-  strategies with the same z (every one today, at 0) keep activation order.
+- Add `CStrategyMgr::sort()`: a `std::sort` of `m_activeVec` by the
+  strategy's `getPos().z`, descending (the reference order). Strategies
+  with the same z may change order.
   `getPos()` instead of `getTransPos()`, since a strategy has no parent and
   its transformed position is stale until the next `transform()`.
 - Called outside a pass, it sorts at once. Called during a pass, it sets a
@@ -58,14 +58,15 @@ the next phase starts.
   `strategymanager.h` file header ("in activation order").
 - Testing: a temporary run state setup with three overlapping strategies
   at different z, activated out of order; screenshots before and after
-  `sort()`, and with equal z to show activation order is kept. A script
+  `sort()`. A script
   that calls `StrategyMgr.sort()` from a sprite's update every frame, while
   strategies activate and deactivate, runs clean under AddressSanitizer.
   The temporary setup is removed afterwards.
 
 ## Phase 2: Sort a strategy's head nodes
 
-- Add `CStrategy::sortActive()`: a `std::stable_sort` of `m_activeVec` by
+- Add `CStrategy::sortActive( ESortOrder order = Z_DESCENDING, ESortType
+  type = STD_SORT )`. `Z_DESCENDING` sorts `m_activeVec` by
   each head's `getObject()->getPos().z`, descending. The head's own z, for
   the same staleness reason; heads share the strategy as parent, so it
   orders them as their world z does. A head being deactivated or deleted
@@ -74,7 +75,13 @@ the next phase starts.
   `activateQueued()` and `removeMarked()`, and clears the flag, so nodes
   created or activated that frame are in place before the render. A call
   from C++ outside `update()` waits for the next one. No `sortPending()`.
-- Bind it as `CStrategy::sortActive()`.
+- `ESortType` picks `std::sort` (`STD_SORT`, the default, faster) or
+  `std::stable_sort` (`STABLE_SORT`, keeps the order of heads that sort
+  equal, which overlapping 2D heads with the same z need).
+- `CStrategyMgr::sort()` switches from `std::stable_sort` to `std::sort`.
+- Bind both enums to script as `ESortOrder` and `ESortType`, and
+  `CStrategy::sortActive( ESortOrder order = Z_DESCENDING, ESortType type =
+  STD_SORT )`.
 - Docs: the Strategy section of `library/AGENTS.md` ("keeps render order"
   becomes "keeps render order until a sort") and the `strategy.h` comments.
 - Testing: a temporary strategy whose heads overlap, created out of z
@@ -90,8 +97,8 @@ the next phase starts.
   use each head's depth from the strategy's camera: the z of the head's
   `getTransPos()` after the camera's `getMatrix()`, which is its view
   matrix (the camera inverts its own position and rotation).
-- `sortActive()` takes the order: `sortActive( ESortOrder order =
-  ESortOrder::Z_DESCENDING )`, with `NEAR_FIRST` and `FAR_FIRST`. One call
+- `ESortOrder` gains `NEAR_FIRST` and `FAR_FIRST`; `ESortType` applies to
+  them as to `Z_DESCENDING`. One call
   with the same deferral as phase 2; the last request before `update()`
   wins.
   - `NEAR_FIRST` is for opaque 3D. The 3D span loop tests the z-buffer
@@ -104,8 +111,7 @@ the next phase starts.
   lag doesn't show; a newly activated head has its transform from
   `activateQueued()`.
 - Only heads sort; children draw in tree order under their head, as in 2D.
-- Bind the enum to script as `ESortOrder` with the same value names, and
-  `CStrategy::sortActive( ESortOrder order = Z_DESCENDING )`.
+- Bind the two new values on the script enum `ESortOrder`.
 - Docs: the Strategy section of `library/AGENTS.md`, the `strategy.h`
   comments, and the roadmap: move z sorting to Completed, drop "Strategy z
   sorting" from Deferred, and reword the Obsolete line "Render order beyond
@@ -123,12 +129,9 @@ the next phase starts.
 - 2D sorts keep the reference direction (higher z draws first) so
   `invaders` data ports unchanged; 3D sorts use camera depth instead
   (phase 3), so neither has to bend to the other.
-- Use `std::stable_sort` over Vulkan's `std::sort`; with z at 0 everywhere
-  an unstable sort would shuffle today's draw order.
-- `std::stable_sort` may allocate a buffer each call. If the phase 2 timing
-  shows that matters for a sort every frame, an insertion sort is stable,
-  allocates nothing, and is near linear on lists that are mostly sorted
-  from the frame before.
+- The manager uses `std::sort`, as Vulkan does. Heads default to
+  `std::sort`, and a strategy passes `STABLE_SORT` when heads with equal
+  sort keys overlap; `std::stable_sort` allocates a buffer each call.
 - Leave out JavaScript's custom comparator (`sortFunc`) until a game needs
   one, such as sorting by y for a top-down game; a script funcdef can add
   it later without changing these calls.

@@ -54,7 +54,7 @@ public:
     void clear();
 
     // Sort the active strategies by z position, highest first, so the
-    // lowest z draws on top. Equal z keeps the current order. Called
+    // lowest z draws on top. Equal z may change order. Called
     // during a pass, it sorts once after the pass. Throws off the main thread.
     void sort();
 
