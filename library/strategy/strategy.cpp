@@ -531,16 +531,51 @@ void CStrategy::update()
     // After the changes, so heads activated this frame are sorted too
     if( m_sortPending )
     {
-        auto zDescending = []( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
-            { return upA->getObject()->getPos().z > upB->getObject()->getPos().z; };
-
-        if( m_sortType == ESortType::STABLE_SORT )
-            std::stable_sort( m_activeVec.begin(), m_activeVec.end(), zDescending );
+        if( m_sortOrder == ESortOrder::Z_DESCENDING )
+        {
+            sortActiveVec( []( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
+                { return upA->getObject()->getPos().z > upB->getObject()->getPos().z; } );
+        }
+        else if( m_sortOrder == ESortOrder::Z_ASCENDING )
+        {
+            sortActiveVec( []( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
+                { return upA->getObject()->getPos().z < upB->getObject()->getPos().z; } );
+        }
         else
-            std::sort( m_activeVec.begin(), m_activeVec.end(), zDescending );
+        {
+            // Depth is the z of the head's last transformed position in view
+            // space; the camera's matrix is its view matrix. Nearer is higher.
+            const CMatrix & viewMatrix = m_pCamera->getMatrix();
+            auto viewZ = [&viewMatrix]( CCompositeNode & node )
+            {
+                CPoint<float> viewPos;
+                viewMatrix.transform( viewPos, node.getObject()->getTransPos() );
+                return viewPos.z;
+            };
+
+            if( m_sortOrder == ESortOrder::NEAR_FIRST )
+                sortActiveVec( [&viewZ]( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
+                    { return viewZ( *upA ) > viewZ( *upB ); } );
+            else
+                sortActiveVec( [&viewZ]( const std::unique_ptr<CCompositeNode> & upA, const std::unique_ptr<CCompositeNode> & upB )
+                    { return viewZ( *upA ) < viewZ( *upB ); } );
+        }
 
         m_sortPending = false;
     }
+}
+
+//
+//  DESC: Sort the active list with std::sort or std::stable_sort, as asked
+//  PARAM: const Compare & compare - returns true when the first head draws first
+//
+template<typename Compare>
+void CStrategy::sortActiveVec( const Compare & compare )
+{
+    if( m_sortType == ESortType::STABLE_SORT )
+        std::stable_sort( m_activeVec.begin(), m_activeVec.end(), compare );
+    else
+        std::sort( m_activeVec.begin(), m_activeVec.end(), compare );
 }
 
 //

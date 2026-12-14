@@ -40,7 +40,10 @@ public:
     // What sortActive() sorts the head nodes by
     enum class ESortOrder
     {
-        Z_DESCENDING    // Position z, highest first, so the lowest z draws on top
+        Z_DESCENDING,   // Position z, highest first, so the lowest z draws on top (2D)
+        Z_ASCENDING,    // Position z, lowest first, so the highest z draws on top (2D)
+        NEAR_FIRST,     // Nearest the camera first, for opaque 3D: the z-buffer skips hidden pixels
+        FAR_FIRST       // Farthest from the camera first, for 3D sprites that blend
     };
 
     // How sortActive() sorts: STD_SORT is faster, STABLE_SORT keeps the
@@ -146,6 +149,10 @@ private:
 
     // Move a pending node back out of the activate queue
     std::unique_ptr<CCompositeNode> takePending( CCompositeNode * pNode );
+
+    // Sort the active list with the requested sort type
+    template<typename Compare>
+    void sortActiveVec( const Compare & compare );
 
     // Activate the queued nodes, then remove the deactivated and deleted ones
     void activateQueued();

@@ -307,8 +307,17 @@ deliberately differs from them.
   records the request (the last one wins): the end of the next
   `update()`, after the activations and removals, sorts once. The
   `CStrategy::ESortOrder` `Z_DESCENDING` sorts by each head's
-  `getPos().z`, highest first, so the lowest z draws on top. The
-  `CStrategy::ESortType` picks `std::sort` (`STD_SORT`) or
+  `getPos().z`, highest first, so the lowest z draws on top (2D);
+  `Z_ASCENDING` sorts lowest first, so the highest z draws on top.
+  `NEAR_FIRST` and `FAR_FIRST` sort 3D heads by depth from the strategy's
+  camera: the z of the head's last `getTransPos()` after the camera's
+  `getMatrix()`, its view matrix, so they follow the camera as it moves
+  and turns. Positions come from the last `transform()`, one frame old.
+  `NEAR_FIRST` is for opaque 3D: the 3D span loop tests the z-buffer
+  before the texture fetch and shader, so hidden pixels cost little (300
+  overlapping cubes ran at 60 fps near first against 32 unsorted).
+  `FAR_FIRST` is for 3D heads that blend. Only heads sort; children draw
+  in tree order. The `CStrategy::ESortType` picks `std::sort` (`STD_SORT`) or
   `std::stable_sort` (`STABLE_SORT`); `std::sort` may reorder heads that
   sort equal, so overlapping 2D heads with the same z need `STABLE_SORT`.
   Heads activated later go last until the next call. Script names the

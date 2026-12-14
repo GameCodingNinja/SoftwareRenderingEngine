@@ -15,6 +15,12 @@
   1,000+ nodes with heads created and destroyed every frame runs clean
   under AddressSanitizer.
 
+- **Strategy z sorting:** `StrategyMgr.sort()` orders the active
+  strategies by z, and `CStrategy::sortActive()` orders a strategy's heads
+  by z (2D) or by depth from its camera, near first for opaque 3D or far
+  first for blending, with `std::sort` or `std::stable_sort`. Sorts run
+  only when called.
+
 - **Gamepad support:** `CGamepadMgr` reads pads through evdev on Linux
   (with hotplug), mapped by SDL's `gamecontrollerdb.txt` or SDL's guessed
   mapping, and on Windows through XInput, plus Raw Input with the
@@ -72,7 +78,6 @@
 
 - AI
 - Fully scripted game development (angelscript)
-- Strategy z sorting.
 - Attached controls with mouse input. Buttons and other UI controls as node
   payloads attached to game objects (such as a button on a ship). The game
   passes mouse events to the strategy, which hit tests its active, visible
@@ -89,10 +94,12 @@
 - Stencil masking in 3D.
 - Reparenting or removing children at runtime.
 - Swapping a node's payload at runtime.
-- Render order beyond insertion order
+- Render order beyond insertion order and the strategy z and camera depth
+  sorts
 
 ## Related Amp threads
 
+- Strategy z sorting (phases 1–3): https://ampcode.com/threads/T-01a273c7-e68d-70d3-a142-6e5c3391c570
 - Gamepad support: https://ampcode.com/threads/T-01a26af1-8d84-7145-85a5-e06f4c062d9b
 - Strategy system (phases 1–6): https://ampcode.com/threads/T-01a2658a-f58a-72f0-b59c-43576b8244c4
 - Node system: https://ampcode.com/threads/T-019e7ea2-2534-7510-85cb-c3981e089fca

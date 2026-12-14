@@ -147,6 +147,9 @@ namespace NScriptStrategy
         // CStrategy::sortActive() arguments
         Throw( pEngine->RegisterEnum( "ESortOrder" ) );
         Throw( pEngine->RegisterEnumValue( "ESortOrder", "Z_DESCENDING", (int)CStrategy::ESortOrder::Z_DESCENDING ) );
+        Throw( pEngine->RegisterEnumValue( "ESortOrder", "Z_ASCENDING",  (int)CStrategy::ESortOrder::Z_ASCENDING ) );
+        Throw( pEngine->RegisterEnumValue( "ESortOrder", "NEAR_FIRST",   (int)CStrategy::ESortOrder::NEAR_FIRST ) );
+        Throw( pEngine->RegisterEnumValue( "ESortOrder", "FAR_FIRST",    (int)CStrategy::ESortOrder::FAR_FIRST ) );
 
         Throw( pEngine->RegisterEnum( "ESortType" ) );
         Throw( pEngine->RegisterEnumValue( "ESortType", "STD_SORT",    (int)CStrategy::ESortType::STD_SORT ) );
