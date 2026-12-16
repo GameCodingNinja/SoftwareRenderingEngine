@@ -9,6 +9,11 @@
 
 // Game lib dependencies
 #include <system/device.h>
+#include <system/iframebuffer.h>
+#include <softwareRender/softwareRender.h>
+#include <strategy/strategymanager.h>
+#include <gui/menumanager.h>
+#include <utilities/exceptionhandling.h>
 #include <script/scriptmanager.h>
 #include <script/scriptglobals.h>
 
@@ -41,10 +46,36 @@ namespace NScriptDevice
     }
 
     //
+    //  DESC: Render a frame as CGame does: clear the back buffer and the
+    //        stencil masks, render the active strategies, then the menus,
+    //        apply the fade's additive color, and flip. Throws during a
+    //        strategy pass.
+    //
+    void Render( CDevice & )
+    {
+        if( CStrategyMgr::Instance().isInPass() )
+            throw NExcept::CCriticalException( "Device Error!",
+                "StrategyMgr update(), transform(), clear(), and Device.render() can't be called during a strategy pass." );
+
+        // The frame buffer changes when the window resizes, so get it each frame
+        IFrameBuffer * pFrameBuffer = CDevice::Instance().GetFrameBuffer();
+
+        CSoftwareRender::Instance().setSurface( pFrameBuffer );
+        pFrameBuffer->Clear();
+        CSoftwareRender::Instance().clearStencilBuffer();
+
+        CStrategyMgr::Instance().render();
+        CMenuMgr::Instance().render();
+
+        CSoftwareRender::Instance().applyAdditiveColor();
+        pFrameBuffer->Flip();
+    }
+
+    //
     //  DESC: Register the class with AngelScript. Register CSize first.
-    //        CGame creates the device, so the Vulkan engine's create isn't
-    //        registered; its other missing methods are Vulkan only. The
-    //        window answers size changes with EVENT_WINDOW_RESIZE.
+    //        The game creates the device, so the Vulkan engine's create
+    //        isn't registered; its other missing methods are Vulkan only.
+    //        The window answers size changes with EVENT_WINDOW_RESIZE.
     //
     void Register()
     {
@@ -58,6 +89,7 @@ namespace NScriptDevice
         Throw( pEngine->RegisterObjectMethod("CDevice", "void showWindow(bool visible = true)", WRAP_MFN(CDevice, ShowWindow),    asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CDevice", "void setFullScreen(bool)",             WRAP_MFN(CDevice, SetFullScreen), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CDevice", "void changeResolution(const CSize &in, bool)", WRAP_MFN(CDevice, ChangeResolution), asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CDevice", "void render()",                        WRAP_OBJ_LAST(Render),            asCALL_GENERIC) );
 
         Throw( pEngine->RegisterGlobalFunction("array<CSize> @ GetScreenResolutions()", asFUNCTION(GetScreenResolutions), asCALL_GENERIC) );
 

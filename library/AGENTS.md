@@ -70,15 +70,15 @@ deliberately differs from them.
 - AngelScript 2.39.0 lives unmodified in `../angelscript/`. The game
   template's CMake builds it with upstream's CMake file plus an
   `angelscript_addons` target (`scriptstdstring`, `scriptstdstring_utils`,
-  `scriptarray`), compiled with `-fno-strict-aliasing` as AngelScript
+  `scriptarray`, `scriptdictionary`, `scriptmath`), compiled with `-fno-strict-aliasing` as AngelScript
   requires. The library links `angelscript_addons`.
 - Scripts add behavior to game objects such as GUI controls, menus, and
   sprites, like the Vulkan engine's `data/objects/scripts/applybtn.as`.
-  Games may also be written entirely in script, like the Vulkan engine's
-  `scriptGameTemplate`, which drives the game loop and states from script.
-  Bindings that script-only games need (camera, camera manager, object data
-  manager, script manager, stat counter, and the dictionary and math
-  add-ons) may be ported from it.
+  Games may also be written entirely in script: the loading, per-frame,
+  camera, and event queue bindings below, `SpawnByThread`, and the
+  dictionary and math add-ons (a script game registers them with
+  `RegisterScriptDictionary` and `RegisterScriptMath`) give a game's
+  scripts its loop, states, and loading.
 - The game's startup state calls `CScriptMgr::init()` and registers what
   its fade scripts use: `RegisterStdString`, globals, color, visual, the
   high resolution timer, and easing. Its load thread then registers
@@ -93,9 +93,18 @@ deliberately differs from them.
   recycle their contexts first and worlds release their contact scripts.
 - Script-visible names match the Vulkan engine. Never port anything that
   depends on SDL3, boost, or another system this engine removed.
-- Scripts run on the main thread, with one exception: menus init on the
+- Scripts run on the main thread, with two exceptions. Menus init on the
   load thread, so a menu control's `prepareOnInit` + `forceUpdate` script
   runs there and must not play sounds or touch other main-thread state.
+  `SpawnByThread( func, group = '' )` (`CScriptMgr::spawnByThread()`)
+  runs a function to its end on a new thread, on its own context, since
+  the context pool isn't thread safe; the function is found on the main
+  thread, without a group in the caller's module. Its error, or a
+  `Suspend()`, is kept with the call stack and rethrown by the next
+  `CScriptMgr::update()` on the main thread. A game that uses it calls
+  `CScriptMgr::waitForThreads()` first when it shuts down, before freeing
+  the managers a thread loads into; `cleanup()` also joins any still
+  running. It's for loading.
   There is no bytecode cache. Script groups may be built on the load
   thread, before any object whose script list names them, while nothing
   runs a script on the main thread.
@@ -125,6 +134,56 @@ deliberately differs from them.
   throws. `getStrategy` and `activateStrategy` return `CStrategy@`.
   A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
   thread must not activate strategies.
+- Loading bindings, for games written only in script: `ObjectDataMgr`
+  (`loadListTable`, `loadGroup`, `freeGroup`, and the `array<string>`
+  forms `loadGroupLst`, `freeGroupLst`), `LightMgr` (`loadListTable`,
+  `loadGroup`, `freeGroup`), `FontMgr.load`, `ScriptMgr`
+  (`loadListTable`, `loadGroup`, `freeGroup`, `setMaxPoolPercentage`),
+  `StrategyMgr.loadListTable`, the `StrategyLoader` global
+  (`loadListTable`, `loadGroup`, `load`), `MenuMgr` (`loadListTable`,
+  `loadMenuAction`, `loadGroup( group, doInit = true )`, `initGroup`,
+  `freeGroup`), and `ActionMgr.loadFromFile`. Each is a thin call into its
+  manager, so bad data throws as in C++. `ScriptMgr.clear()` isn't bound:
+  it releases every context, including the running one. Register
+  `NScriptObjectDataManager`, `NScriptLightManager`, `NScriptFontManager`,
+  and `NScriptScriptManager` after the script array; the strategy, menu,
+  and action calls register with their types.
+- Per-frame bindings, for games written only in script:
+  `StrategyMgr.update`, `transform`, `clear`; `MenuMgr.update`,
+  `transform`; `Device.render()`, which renders a frame as `CGame` does
+  (clears the back buffer and stencil masks, renders the active
+  strategies and then the menus, applies the additive color, and flips);
+  `HighResTimer.calcElapsedTime`; and `StatCounter.incCycle()`. A game
+  whose C++ loop does these must not call them from script too. The
+  three `StrategyMgr` calls and `Device.render()` throw during a strategy pass
+  (`CStrategyMgr::isInPass()`), where a script would re-enter or free the
+  active list.
+- `NScriptCamera` binds `CCamera` (the `CObject` visibility and transform
+  calls, `toOrthoCoord`, `toScreenCoord`, `transform`) as references to
+  the manager's cameras, and the `CameraMgr` global (`getDefault`,
+  `get`, `addToTransList`, `removeFromTransList`, `clearTransList`,
+  `transform`, `rebuildProjectionMatrix`).
+  `CameraMgr.clear()` isn't bound: strategies and scripts keep camera
+  references. Register it after `CPoint`, and `NScriptStatCounter` with
+  it.
+- Event queue, for games written only in script: once the game's C++
+  calls `CActionMgr::enableEventQueue()` (off by default, so a game that
+  never clears it doesn't grow it), `handleEvent()` also keeps each
+  event with the actions it hit, and the game's own `PollEvents()` calls
+  `clearQueue()` before it polls each frame. The queue keeps its
+  capacity. Scripts get `CEvent` (a value type: `type`, plus getters
+  that throw on another event type: `getCode` for game events,
+  `getKeyCode`, `isRepeat`, `getButton` for mouse and gamepad,
+  `getMousePos`, `getMouseRelPos`, `getWheel`, `getPadId`, `getAxis`,
+  `getAxisValue`, `getResize`), the `EEventType` and `EActionPress`
+  enums, and on `ActionMgr`: `pollEvent( CEvent &out )` (false when every
+  event was read), `isQueueEmpty` (no events this frame, read or not), `clearQueue`, `getActionId`,
+  `wasAction( event, actionId, press = EAP_DOWN )`, the frame-wide
+  `wasActionEvent`, `wasEvent`, `wasGameEvent( type, code = 0 )`, and
+  `wasKeyboardEvent`, `wasMouseBtnEvent`, `wasGamepadBtnEvent` by the key
+  names of `controllerMapping.cfg` (unknown names throw; OS key repeats
+  don't count), plus `getMouseAbsolutePos`, `getMouseRelativePos`, and
+  `resetLastUsedDevice`.
 - `CSprite` and `CObject` share the `CObject` visibility and transform
   calls through `NScriptObject::Register()`.
 - `CNode`, `CObject`, `CSprite`, `CStrategy`, and `uiControl` handles are
@@ -890,7 +949,11 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 
   `../tools/convert_headers.py FILE...` converts old `/******` headers.
   Leave third-party code alone (`sound/dr_libs`, `sound/minimp3`,
-  `sound/stb`, `utilities/stb_image.h`, `utilities/xmlParser.*`).
+  `sound/stb`, `utilities/stb_image.h`, `utilities/xmlParser.*`). One
+  change is ours: `XMLNode::openFileHelper()` throws
+  `NExcept::CCriticalException` with the parser's message (file, error,
+  line, column) instead of printing it and calling `exit(255)`; keep it
+  through parser updates.
 - Name `XMLNode` parameters and variables `xmlNode` (or `childXMLNode` and
   the like), never `node`, which means a `CNode`. Functions that load from
   XML end in `FromXML`, such as `loadTransFromXML()`.
