@@ -88,6 +88,23 @@ lives in `../library/`, in the same repository.
 - CMake ≥ 3.25, C++26, Linux (X11 + Wayland) and Windows.
 - Debug: `mkdir build && cd build && cmake -DCMAKE_BUILD_TYPE=Debug .. && make`
 - Release: `mkdir release && cd release && cmake -DCMAKE_BUILD_TYPE=Release .. && make`
+- Windows smoke test on Linux: cross-build with MinGW-w64 through
+  `mingw-w64.cmake`, then run the `.exe` under Steam's Proton. From
+  `gameTemplate/`:
+
+  ```bash
+  cmake -S . -B mingw -DCMAKE_TOOLCHAIN_FILE=mingw-w64.cmake -DCMAKE_BUILD_TYPE=Debug
+  cmake --build mingw
+  WINEPREFIX=$HOME/.local/share/wineprefixes/gametemplate WINEPATH='Z:\usr\x86_64-w64-mingw32\bin' \
+      "$HOME/.steam/steam/steamapps/common/Proton - Experimental/files/bin/wine" \
+      mingw/source/gametemplate.exe
+  ```
+
+  `WINEPATH` finds MinGW's runtime DLLs. Keep the Wine prefix out of the
+  workspace: its `z:` link points at `/`, and VS Code's search follows it.
+  Wine isn't Windows: Howard still builds with MSVC and tests on Windows.
+  GCC ignores `#pragma comment(lib, ...)`, so list every Windows library in
+  `source/CMakeLists.txt`.
 
 ## Engine Integration
 - Light data lives in `data/objects/lightDataList/`.

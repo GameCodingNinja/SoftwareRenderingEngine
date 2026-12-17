@@ -19,6 +19,8 @@
 /gameTemplate/build/
 /gameTemplate/release/
 /gameTemplate/data/saves/
+/gameTemplate/mingw/
+/gameTemplate/mingw-release/
 
 /library/build/
 
