@@ -1,0 +1,24 @@
+box2d/src/CMakeFiles/box2d.dir/aabb.c.obj: \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/aabb.c \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/aabb.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/math_functions.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/base.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stddef.h \
+ /usr/x86_64-w64-mingw32/include/stddef.h \
+ /usr/x86_64-w64-mingw32/include/crtdefs.h \
+ /usr/x86_64-w64-mingw32/include/corecrt.h \
+ /usr/x86_64-w64-mingw32/include/_mingw.h \
+ /usr/x86_64-w64-mingw32/include/_mingw_mac.h \
+ /usr/x86_64-w64-mingw32/include/_mingw_secapi.h \
+ /usr/x86_64-w64-mingw32/include/vadefs.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
+ /usr/x86_64-w64-mingw32/include/stdint.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/config.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/math_types.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/float.h \
+ /usr/x86_64-w64-mingw32/include/float.h \
+ /usr/x86_64-w64-mingw32/include/math.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/types.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/collision.h \
+ /home/howie/Development/SoftwareRenderingEngine/box2d/src/../include/box2d/id.h

@@ -1,0 +1,1 @@
+ ../library/liblibrary.a -luser32 -lgdi32 -lxinput9_1_0 -lhid -lole32 -lavrt ../libangelscript_addons.a ../angelscript/libangelscript.a ../box2d/src/libbox2dd.a -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 

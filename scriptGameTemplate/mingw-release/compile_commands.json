@@ -1,0 +1,260 @@
+[
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/aabb.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/aabb.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/aabb.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/aabb.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/arena_allocator.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/arena_allocator.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/arena_allocator.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/arena_allocator.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/bitset.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/bitset.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/bitset.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/bitset.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/body.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/body.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/body.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/body.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/broad_phase.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/broad_phase.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/broad_phase.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/broad_phase.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/constraint_graph.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/constraint_graph.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/constraint_graph.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/constraint_graph.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/contact_solver.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/contact_solver.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/contact_solver_w4.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver_w4.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver_w4.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/contact_solver_w4.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/contact_solver_w8.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver_w8.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/contact_solver_w8.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/contact_solver_w8.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/contact.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/contact.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/contact.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/contact.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/core.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/core.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/core.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/core.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/distance_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/distance_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/distance_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/distance_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/distance.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/distance.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/distance.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/distance.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/dynamic_tree.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/dynamic_tree.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/dynamic_tree.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/dynamic_tree.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/geometry.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/geometry.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/geometry.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/geometry.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/hull.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/hull.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/hull.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/hull.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/id_pool.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/id_pool.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/id_pool.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/id_pool.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/island.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/island.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/island.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/island.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/manifold.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/manifold.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/manifold.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/manifold.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/math_functions.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/math_functions.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/math_functions.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/math_functions.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/motor_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/motor_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/motor_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/motor_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/mover_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/mover_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/mover_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/mover_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/mover.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/mover.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/mover.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/mover.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/parallel_for.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/parallel_for.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/parallel_for.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/parallel_for.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/physics_world.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/physics_world.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/physics_world.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/physics_world.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/pogo_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/pogo_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/pogo_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/pogo_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/prismatic_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/prismatic_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/prismatic_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/prismatic_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/recording.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/recording.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/recording.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/recording.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/replay.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/replay.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/replay.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/replay.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/revolute_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/revolute_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/revolute_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/revolute_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/scheduler.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/scheduler.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/scheduler.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/scheduler.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/sensor.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/sensor.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/sensor.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/sensor.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/shape.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/shape.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/shape.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/shape.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/simd.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/simd.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/simd.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/simd.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/snapshot.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/snapshot.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/snapshot.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/snapshot.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/solver_set.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/solver_set.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/solver_set.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/solver_set.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/solver.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/solver.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/solver.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/solver.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/table.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/table.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/table.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/table.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/timer.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/timer.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/timer.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/timer.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/types.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/types.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/types.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/types.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/weld_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/weld_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/weld_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/weld_joint.c.obj"
+},
+{
+  "directory": "/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src",
+  "command": "/usr/bin/x86_64-w64-mingw32-gcc  @CMakeFiles/box2d.dir/includes_C.rsp -O3 -DNDEBUG -std=gnu17 -fvisibility=hidden -ffp-contract=off -Wmissing-prototypes -Wall -Wextra -pedantic -Wno-unused-value -o CMakeFiles/box2d.dir/wheel_joint.c.obj -c /home/howie/Development/SoftwareRenderingEngine/box2d/src/wheel_joint.c",
+  "file": "/home/howie/Development/SoftwareRenderingEngine/box2d/src/wheel_joint.c",
+  "output": "box2d/src/CMakeFiles/box2d.dir/wheel_joint.c.obj"
+}
+]

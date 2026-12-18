@@ -1,0 +1,1 @@
+-I/home/howie/Development/SoftwareRenderingEngine/gameTemplate/.. -I/home/howie/Development/SoftwareRenderingEngine/gameTemplate/../library -I/home/howie/Development/SoftwareRenderingEngine/box2d/src/../include -I"/home/howie/Development/SoftwareRenderingEngine/gameTemplate/mingw-release/box2d/src" -I/home/howie/Development/SoftwareRenderingEngine/box2d/src

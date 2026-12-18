@@ -1,0 +1,19 @@
+library/CMakeFiles/library.dir/utilities/timer.cpp.obj: \
+ /home/howie/Development/SoftwareRenderingEngine/library/utilities/timer.cpp \
+ /home/howie/Development/SoftwareRenderingEngine/gameTemplate/../library/utilities/timer.h \
+ /home/howie/Development/SoftwareRenderingEngine/gameTemplate/../library/utilities/highresolutiontimer.h \
+ /usr/x86_64-w64-mingw32/include/c++/16.2.0/cstdint \
+ /usr/x86_64-w64-mingw32/include/c++/16.2.0/x86_64-w64-mingw32/bits/c++config.h \
+ /usr/x86_64-w64-mingw32/include/c++/16.2.0/x86_64-w64-mingw32/bits/os_defines.h \
+ /usr/x86_64-w64-mingw32/include/c++/16.2.0/x86_64-w64-mingw32/bits/cpu_defines.h \
+ /usr/x86_64-w64-mingw32/include/c++/16.2.0/pstl/pstl_config.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
+ /usr/x86_64-w64-mingw32/include/stdint.h \
+ /usr/x86_64-w64-mingw32/include/crtdefs.h \
+ /usr/x86_64-w64-mingw32/include/corecrt.h \
+ /usr/x86_64-w64-mingw32/include/_mingw.h \
+ /usr/x86_64-w64-mingw32/include/_mingw_mac.h \
+ /usr/x86_64-w64-mingw32/include/_mingw_secapi.h \
+ /usr/x86_64-w64-mingw32/include/vadefs.h \
+ /usr/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stddef.h \
+ /usr/x86_64-w64-mingw32/include/stddef.h
