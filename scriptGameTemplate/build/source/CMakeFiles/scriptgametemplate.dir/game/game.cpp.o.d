@@ -115,8 +115,13 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /usr/include/c++/16/bits/memory_resource.h /usr/include/c++/16/cstddef \
  /usr/include/c++/16/bits/uses_allocator.h \
  /usr/include/c++/16/bits/uses_allocator_args.h /usr/include/c++/16/tuple \
+ /usr/include/c++/16/vector /usr/include/c++/16/bits/stl_uninitialized.h \
+ /usr/include/c++/16/bits/stl_vector.h \
+ /usr/include/c++/16/bits/stl_bvector.h \
+ /usr/include/c++/16/bits/vector.tcc /usr/include/c++/16/bits/formatfwd.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/exceptionhandling.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/genfunc.h \
  /usr/include/c++/16/memory /usr/include/c++/16/bits/stl_tempbuf.h \
- /usr/include/c++/16/bits/stl_uninitialized.h \
  /usr/include/c++/16/bits/stl_raw_storage_iter.h \
  /usr/include/c++/16/bits/align.h /usr/include/c++/16/bits/unique_ptr.h \
  /usr/include/c++/16/bits/ostream.h /usr/include/c++/16/ios \
@@ -172,10 +177,8 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /usr/include/c++/16/bits/ranges_uninitialized.h \
  /usr/include/c++/16/bits/out_ptr.h /usr/include/c++/16/bits/indirect.h \
  /usr/include/c++/16/pstl/glue_memory_defs.h \
- /usr/include/c++/16/pstl/execution_defs.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/exceptionhandling.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/genfunc.h \
- /usr/include/c++/16/cassert /usr/include/assert.h \
+ /usr/include/c++/16/pstl/execution_defs.h /usr/include/c++/16/cassert \
+ /usr/include/assert.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/settings.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/xmlParser.h \
  /usr/include/c++/16/stdlib.h \
@@ -209,31 +212,26 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /usr/include/c++/16/bits/locale_facets_nonio.tcc \
  /usr/include/c++/16/bits/locale_conv.h /usr/include/c++/16/optional \
  /usr/include/c++/16/bits/enable_special_members.h \
- /usr/include/c++/16/bits/formatfwd.h /usr/include/c++/16/span \
- /usr/include/c++/16/bits/monostate.h \
+ /usr/include/c++/16/span /usr/include/c++/16/bits/monostate.h \
  /usr/include/c++/16/bits/ostream_print.h \
  /usr/include/c++/16/bits/ostream.tcc \
  /usr/include/c++/16/bits/istream.tcc \
  /usr/include/c++/16/bits/sstream.tcc \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/defs.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/highresolutiontimer.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/statcounter.h \
- /usr/include/c++/16/atomic \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/timer.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/utilities/threadpool.h \
- /usr/include/c++/16/vector /usr/include/c++/16/bits/stl_vector.h \
- /usr/include/c++/16/bits/stl_bvector.h \
- /usr/include/c++/16/bits/vector.tcc /usr/include/c++/16/queue \
- /usr/include/c++/16/deque /usr/include/c++/16/bits/stl_deque.h \
- /usr/include/c++/16/bits/deque.tcc /usr/include/c++/16/bits/stl_queue.h \
- /usr/include/c++/16/ranges /usr/include/c++/16/iterator \
- /usr/include/c++/16/bits/stream_iterator.h /usr/include/c++/16/utility \
- /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h \
- /usr/include/c++/16/variant /usr/include/c++/16/bits/parse_numbers.h \
+ /usr/include/c++/16/queue /usr/include/c++/16/deque \
+ /usr/include/c++/16/bits/stl_deque.h /usr/include/c++/16/bits/deque.tcc \
+ /usr/include/c++/16/bits/stl_queue.h /usr/include/c++/16/ranges \
+ /usr/include/c++/16/iterator /usr/include/c++/16/bits/stream_iterator.h \
+ /usr/include/c++/16/utility /usr/include/c++/16/bits/stl_relops.h \
+ /usr/include/c++/16/bits/intcmp.h /usr/include/c++/16/variant \
+ /usr/include/c++/16/bits/parse_numbers.h \
  /usr/include/c++/16/bits/binders.h \
  /usr/include/c++/16/bits/elements_of.h /usr/include/c++/16/thread \
- /usr/include/c++/16/stop_token /usr/include/c++/16/bits/std_thread.h \
- /usr/include/c++/16/semaphore /usr/include/c++/16/bits/semaphore_base.h \
+ /usr/include/c++/16/stop_token /usr/include/c++/16/atomic \
+ /usr/include/c++/16/bits/std_thread.h /usr/include/c++/16/semaphore \
+ /usr/include/c++/16/bits/semaphore_base.h \
  /usr/include/c++/16/bits/chrono.h /usr/include/c++/16/ratio \
  /usr/include/c++/16/bits/atomic_timed_wait.h \
  /usr/include/c++/16/bits/this_thread_sleep.h /usr/include/sys/time.h \
@@ -256,26 +254,16 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/system/iframebuffer.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/system/eventqueue.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/system/gamepadmanager.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/softwareRender/softwareRender.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/color.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/point.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/rect.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/texture.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/vertex.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/uv.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/light.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/lightdefs.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/softwareRender/renderdefs.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/softwareRender/render2d.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/softwareRender/render3d.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/managers/cameramanager.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/camera.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/object.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/point.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/bitmask.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/matrix.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/normal.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/quaternion.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/radian.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/rect.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/quad.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/xmmintrin.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/mmintrin.h \
@@ -289,6 +277,10 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /usr/include/c++/16/bits/stl_map.h \
  /usr/include/c++/16/bits/stl_multimap.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/managers/shadermanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/softwareRender/renderdefs.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/vertex.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/uv.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/common/color.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/managers/actionmanager.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/sound/soundmanager.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/managers/managerbase.h \
@@ -299,7 +291,6 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_set.h \
  /usr/include/c++/16/bits/stl_multiset.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/sound/soundchannel.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptmanager.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/gui/menumanager.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/gui/menu.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/gui/uidefs.h \
@@ -314,9 +305,38 @@ source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o: \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/node/node.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/node/nodedefs.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/node/nodedatalist.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/../state/startupstate.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/../state/igamestate.h \
- /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/../state/runstate.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptmanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptglobals.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptsize.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptpoint.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptcolor.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptvisual.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptbitmask.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scripttimer.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scripthighresolutiontimer.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scripteasing.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptsettings.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptdevice.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptactionmanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptsound.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptsprite.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptuicontrol.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptmenu.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptmenumanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptstrategy.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptcollision.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptphysics.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptcamera.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptstatcounter.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptobjectdatamanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptlightmanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptfontmanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../library/script/scriptscriptmanager.h \
+ /home/howie/Development/SoftwareRenderingEngine/angelscript/angelscript/projects/cmake/../../include/angelscript.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../angelscript/add_on/scriptstdstring/scriptstdstring.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../angelscript/add_on/scriptarray/scriptarray.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../angelscript/add_on/scriptdictionary/scriptdictionary.h \
+ /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/../angelscript/add_on/scriptmath/scriptmath.h \
  /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/softshader.h \
  /usr/include/c++/16/algorithm /usr/include/c++/16/bits/ranges_algo.h \
  /usr/include/c++/16/pstl/glue_algorithm_defs.h

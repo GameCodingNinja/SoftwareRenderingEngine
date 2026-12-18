@@ -106,8 +106,11 @@ deliberately differs from them.
   the managers a thread loads into; `cleanup()` also joins any still
   running. It's for loading.
   There is no bytecode cache. Script groups may be built on the load
-  thread, before any object whose script list names them, while nothing
-  runs a script on the main thread.
+  thread, before any object whose script list names them. AngelScript
+  lets the main thread keep running scripts meanwhile, as a script
+  game's `main()` does, but `CScriptMgr`'s function map and context pool
+  aren't locked: until the load completes, the main thread must not
+  `Spawn()`, prepare scripts, or run scripts of objects the thread loads.
 - Objects get scripts from a `<scriptList>` of `<script key="Function"/>`
   lines with optional `group`, `prepareOnInit`, and `forceUpdate`.
   `CScriptTable` resolves each function pointer once at load and throws on
@@ -223,6 +226,7 @@ deliberately differs from them.
   directly, so they count; textures, OBJ meshes, sounds
   (`NCodecFactory`), and `NGenFunc::FileToBuf()` (scripts) count where
   they read the file. A new kind of file load must count too.
+- Scripts read it with the global `GetLoadCount()` (`scriptglobals.cpp`).
 
 ## Easing
 

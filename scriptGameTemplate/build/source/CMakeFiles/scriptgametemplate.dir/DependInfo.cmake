@@ -10,8 +10,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/game.cpp" "source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o" "gcc" "source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o.d"
   "/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/main.cpp" "source/CMakeFiles/scriptgametemplate.dir/game/main.cpp.o" "gcc" "source/CMakeFiles/scriptgametemplate.dir/game/main.cpp.o.d"
-  "/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/runstate.cpp" "source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o" "gcc" "source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o.d"
-  "/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/startupstate.cpp" "source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o" "gcc" "source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o.d"
   "" "source/scriptgametemplate" "gcc" "source/CMakeFiles/scriptgametemplate.dir/link.d"
   )
 

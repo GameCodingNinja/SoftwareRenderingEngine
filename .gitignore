@@ -1,15 +1,3 @@
-/org.libsdl.testgles
-
-/cmakeTutoral/build/
-
-/cmakeTutoralLib/build/
-
-/testApp/Win32/
-/testApp/AS_DEBUG/
-/testApp/.vs/
-/testApp/DesignerApp.sdf
-/testApp/DesignerApp.VC.opendb
-/testApp/build/
 
 /gameTemplate/Win32/
 /gameTemplate/AS_DEBUG/
@@ -22,8 +10,6 @@
 /gameTemplate/mingw/
 /gameTemplate/mingw-release/
 
-/library/build/
-
 /angelscript/projects/msvc2015/Win32/
 /angelscript/projects/msvc2015/angelscript.vcxproj.user
 /angelscript/build/
@@ -33,4 +19,13 @@
 /Box2D/build/
 
 /*.user
+/scriptGameTestEnvironment/Win32/
+/scriptGameTestEnvironment/AS_DEBUG/
+/scriptGameTestEnvironment/.vs/
+/scriptGameTestEnvironment/scriptGameTestEnvironment.sdf
+/scriptGameTestEnvironment/scriptGameTestEnvironment.VC.opendb
 /scriptGameTestEnvironment/build/
+/scriptGameTestEnvironment/release/
+/scriptGameTestEnvironment/data/saves/
+/scriptGameTestEnvironment/mingw/
+/scriptGameTestEnvironment/mingw-release/

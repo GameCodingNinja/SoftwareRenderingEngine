@@ -223,54 +223,6 @@ game/main.cpp.s:
 	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/game/main.cpp.s
 .PHONY : game/main.cpp.s
 
-state/runstate.o: state/runstate.cpp.o
-.PHONY : state/runstate.o
-
-# target to build an object file
-state/runstate.cpp.o:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o
-.PHONY : state/runstate.cpp.o
-
-state/runstate.i: state/runstate.cpp.i
-.PHONY : state/runstate.i
-
-# target to preprocess a source file
-state/runstate.cpp.i:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.i
-.PHONY : state/runstate.cpp.i
-
-state/runstate.s: state/runstate.cpp.s
-.PHONY : state/runstate.s
-
-# target to generate assembly for a file
-state/runstate.cpp.s:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.s
-.PHONY : state/runstate.cpp.s
-
-state/startupstate.o: state/startupstate.cpp.o
-.PHONY : state/startupstate.o
-
-# target to build an object file
-state/startupstate.cpp.o:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o
-.PHONY : state/startupstate.cpp.o
-
-state/startupstate.i: state/startupstate.cpp.i
-.PHONY : state/startupstate.i
-
-# target to preprocess a source file
-state/startupstate.cpp.i:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.i
-.PHONY : state/startupstate.cpp.i
-
-state/startupstate.s: state/startupstate.cpp.s
-.PHONY : state/startupstate.s
-
-# target to generate assembly for a file
-state/startupstate.cpp.s:
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build && $(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.s
-.PHONY : state/startupstate.cpp.s
-
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -290,12 +242,6 @@ help:
 	@echo "... game/main.o"
 	@echo "... game/main.i"
 	@echo "... game/main.s"
-	@echo "... state/runstate.o"
-	@echo "... state/runstate.i"
-	@echo "... state/runstate.s"
-	@echo "... state/startupstate.o"
-	@echo "... state/startupstate.i"
-	@echo "... state/startupstate.s"
 .PHONY : help
 
 

@@ -4,8 +4,6 @@ scriptgametemplate: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbegin.o \
   CMakeFiles/scriptgametemplate.dir/game/game.cpp.o \
   CMakeFiles/scriptgametemplate.dir/game/main.cpp.o \
-  CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o \
-  CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o \
   ../library/liblibrary.a \
   /usr/lib/libSM.so \
   /usr/lib/libICE.so \
@@ -73,10 +71,6 @@ scriptgametemplate: \
 CMakeFiles/scriptgametemplate.dir/game/game.cpp.o:
 
 CMakeFiles/scriptgametemplate.dir/game/main.cpp.o:
-
-CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o:
-
-CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o:
 
 ../library/liblibrary.a:
 

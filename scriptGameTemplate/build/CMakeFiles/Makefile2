@@ -293,12 +293,12 @@ library/CMakeFiles/library.dir/all: angelscript/CMakeFiles/angelscript.dir/all
 library/CMakeFiles/library.dir/all: box2d/src/CMakeFiles/box2d.dir/all
 	$(MAKE) $(MAKESILENT) -f library/CMakeFiles/library.dir/build.make library/CMakeFiles/library.dir/depend
 	$(MAKE) $(MAKESILENT) -f library/CMakeFiles/library.dir/build.make library/CMakeFiles/library.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97 "Built target library"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98 "Built target library"
 .PHONY : library/CMakeFiles/library.dir/all
 
 # Build rule for subdir invocation for target.
 library/CMakeFiles/library.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles 97
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles 98
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 library/CMakeFiles/library.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles 0
 .PHONY : library/CMakeFiles/library.dir/rule
@@ -310,7 +310,7 @@ library: library/CMakeFiles/library.dir/rule
 # codegen rule for target.
 library/CMakeFiles/library.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f library/CMakeFiles/library.dir/build.make library/CMakeFiles/library.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97 "Finished codegen for target library"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98 "Finished codegen for target library"
 .PHONY : library/CMakeFiles/library.dir/codegen
 
 # clean rule for target.
@@ -328,7 +328,7 @@ source/CMakeFiles/scriptgametemplate.dir/all: box2d/src/CMakeFiles/box2d.dir/all
 source/CMakeFiles/scriptgametemplate.dir/all: library/CMakeFiles/library.dir/all
 	$(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/depend
 	$(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=98,99,100 "Built target scriptgametemplate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=99,100 "Built target scriptgametemplate"
 .PHONY : source/CMakeFiles/scriptgametemplate.dir/all
 
 # Build rule for subdir invocation for target.
@@ -345,7 +345,7 @@ scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/rule
 # codegen rule for target.
 source/CMakeFiles/scriptgametemplate.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f source/CMakeFiles/scriptgametemplate.dir/build.make source/CMakeFiles/scriptgametemplate.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=98,99,100 "Finished codegen for target scriptgametemplate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=99,100 "Finished codegen for target scriptgametemplate"
 .PHONY : source/CMakeFiles/scriptgametemplate.dir/codegen
 
 # clean rule for target.

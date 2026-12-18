@@ -100,48 +100,16 @@ source/CMakeFiles/scriptgametemplate.dir/game/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/scriptgametemplate.dir/game/main.cpp.s"
 	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/game/main.cpp -o CMakeFiles/scriptgametemplate.dir/game/main.cpp.s
 
-source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o: source/CMakeFiles/scriptgametemplate.dir/flags.make
-source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o: /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/startupstate.cpp
-source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o: source/CMakeFiles/scriptgametemplate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o -MF CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o.d -o CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o -c /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/startupstate.cpp
-
-source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.i"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/startupstate.cpp > CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.i
-
-source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.s"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/startupstate.cpp -o CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.s
-
-source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o: source/CMakeFiles/scriptgametemplate.dir/flags.make
-source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o: /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/runstate.cpp
-source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o: source/CMakeFiles/scriptgametemplate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o -MF CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o.d -o CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o -c /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/runstate.cpp
-
-source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.i"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/runstate.cpp > CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.i
-
-source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.s"
-	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/source/state/runstate.cpp -o CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.s
-
 # Object files for target scriptgametemplate
 scriptgametemplate_OBJECTS = \
 "CMakeFiles/scriptgametemplate.dir/game/game.cpp.o" \
-"CMakeFiles/scriptgametemplate.dir/game/main.cpp.o" \
-"CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o" \
-"CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o"
+"CMakeFiles/scriptgametemplate.dir/game/main.cpp.o"
 
 # External object files for target scriptgametemplate
 scriptgametemplate_EXTERNAL_OBJECTS =
 
 source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/game/game.cpp.o
 source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/game/main.cpp.o
-source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/state/startupstate.cpp.o
-source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/state/runstate.cpp.o
 source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/build.make
 source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/compiler_depend.ts
 source/scriptgametemplate: library/liblibrary.a
@@ -153,7 +121,7 @@ source/scriptgametemplate: libangelscript_addons.a
 source/scriptgametemplate: angelscript/libangelscript.a
 source/scriptgametemplate: box2d/src/libbox2dd.a
 source/scriptgametemplate: source/CMakeFiles/scriptgametemplate.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX executable scriptgametemplate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable scriptgametemplate"
 	cd /home/howie/Development/SoftwareRenderingEngine/scriptGameTemplate/build/source && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/scriptgametemplate.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -81,6 +81,12 @@
   event queue on `ActionMgr`; `SpawnByThread` for loading; and the
   dictionary and math add-ons. A bad XML file throws instead of exiting.
 
+- **Script game template:** `scriptGameTemplate` is `gameTemplate`
+  written entirely in AngelScript: a small C++ host runs the script's
+  `main()`, and the game loop, startup state with its load thread, and
+  run state are scripts (`scriptGameTemplate/script_template_plan.md`),
+  ported from the Vulkan Game Engine.
+
 ## Deferred until needed
 
 - AI
@@ -120,3 +126,4 @@
 - Counted script handles (phases 1–4): https://ampcode.com/threads/T-01a26fd9-472b-7001-8f3e-6a322c8c80b4
 - Box2D 2D physics (phases 1–5): https://ampcode.com/threads/T-01a2701f-f731-7124-83ee-a4ff3ca7e958
 - Script-only game support (phases 1–4): https://ampcode.com/threads/T-01a27f35-0ffa-7736-938d-c5bbfbb539a5
+- Script game template (phases 1–4, and this engine's port): https://ampcode.com/threads/T-01a284f6-c76a-746d-a4bd-e82f6ab29696
