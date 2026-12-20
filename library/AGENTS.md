@@ -149,7 +149,7 @@ deliberately differs from them.
   (`loadListTableFromXML`/`loadListTableFromJSON`, `loadGroup`, `load`),
   `MenuMgr` (`loadListTableFromXML`/`loadListTableFromJSON`,
   `loadMenuActionFromXML`/`loadMenuActionFromJSON`, `loadGroup( group, doInit = true )`, `initGroup`,
-  `freeGroup`), and `ActionMgr.loadFromFile`. Each is a thin call into its
+  `freeGroup`), and `ActionMgr.loadFromJSON`. Each is a thin call into its
   manager, so bad data throws as in C++. `ScriptMgr.clear()` isn't bound:
   it releases every context, including the running one. Register
   `NScriptObjectDataManager`, `NScriptLightManager`, `NScriptFontManager`,
@@ -755,7 +755,7 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 - OS key repeats hit no actions. Rebinding (`resetAction()`) changes the
   bindings in memory; `saveToFile()` saves them, and
   `resetKeyBindingsToDefault()` saves its reset. Only configurable player
-  visible bindings go in the save file, and `loadFromFile()` copies them back
+  visible bindings go in the save file, and `loadFromSaveFile()` copies them back
   onto the mapping, so mapping file changes still load.
 - Actions are in three groups, as in the JavaScript engine: exclusive
   (menu toggle and escape, checked on every input), menu (the other
@@ -928,7 +928,7 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 - `settings.cfg` holds only static settings the game reads at startup; never
   write player choices back to it. `CSaveFile` holds them in
   `data/saves/save.xml`, which works on every platform.
-  `CSettings::loadFromXML()` reads it after `settings.cfg`; the native aspect
+  `CSettings::loadFromJSON()` reads it after `settings.cfg`; the native aspect
   ratio still comes from `settings.cfg`'s device resolution. Resolution is the windowed size
   (`getResolution()`); full screen fills the desktop. A save file of another
   version starts over.

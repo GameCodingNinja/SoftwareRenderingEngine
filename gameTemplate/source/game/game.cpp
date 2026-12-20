@@ -88,7 +88,7 @@ CGame::~CGame()
 void CGame::Create()
 {
     // Load the settings file
-    CSettings::Instance().loadFromXML("data/settings/settings.cfg");
+    CSettings::Instance().loadFromJSON("data/settings/settings.cfg");
 
     // Register game-side shaders before any object data is loaded
     CShaderMgr::Instance().registerShader( "default",         NShader::shaderDefault );
