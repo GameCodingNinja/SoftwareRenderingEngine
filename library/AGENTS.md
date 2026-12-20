@@ -63,7 +63,7 @@ deliberately differs from them.
 - `system/` contains platform windows, framebuffers, devices, and events.
 - `sound/` contains the custom audio engine, codecs, and platform backends.
 - `script/` contains the AngelScript manager and the script bindings.
-- `utilities/` contains settings, timing, threading, XML, and helper code.
+- `utilities/` contains settings, timing, threading, XML/JSON, and helper code.
 
 ## AngelScript
 
@@ -138,12 +138,16 @@ deliberately differs from them.
   A `prepareOnInit` + `forceUpdate` script on a node loaded on the load
   thread must not activate strategies.
 - Loading bindings, for games written only in script: `ObjectDataMgr`
-  (`loadListTable`, `loadGroup`, `freeGroup`, and the `array<string>`
-  forms `loadGroupLst`, `freeGroupLst`), `LightMgr` (`loadListTable`,
-  `loadGroup`, `freeGroup`), `FontMgr.load`, `ScriptMgr`
-  (`loadListTable`, `loadGroup`, `freeGroup`, `setMaxPoolPercentage`),
-  `StrategyMgr.loadListTable`, the `StrategyLoader` global
-  (`loadListTable`, `loadGroup`, `load`), `MenuMgr` (`loadListTable`,
+  (`loadListTableFromXML`/`loadListTableFromJSON`, `loadGroup`, `freeGroup`,
+  and the `array<string>` forms `loadGroupLst`, `freeGroupLst`), `LightMgr`
+  (`loadListTableFromXML`/`loadListTableFromJSON`, `loadGroup`, `freeGroup`),
+  `FontMgr.load`, `ScriptMgr`
+  (`loadListTableFromXML`/`loadListTableFromJSON`, `loadGroup`, `freeGroup`,
+  `setMaxPoolPercentage`),
+  `StrategyMgr.loadListTableFromXML`/`loadListTableFromJSON`, the
+  `StrategyLoader` global
+  (`loadListTableFromXML`/`loadListTableFromJSON`, `loadGroup`, `load`),
+  `MenuMgr` (`loadListTableFromXML`/`loadListTableFromJSON`,
   `loadMenuAction`, `loadGroup( group, doInit = true )`, `initGroup`,
   `freeGroup`), and `ActionMgr.loadFromFile`. Each is a thin call into its
   manager, so bad data throws as in C++. `ScriptMgr.clear()` isn't bound:
@@ -223,7 +227,9 @@ deliberately differs from them.
   JavaScript engine's `broadcast_loadComplete()` does, and
   `GetLoadCount()` reads it from any thread for a loading bar. XML opens go
   through `NParseHelper::openFile()`, never `XMLNode::openFileHelper()`
-  directly, so they count; textures, OBJ meshes, sounds
+  directly, so they count; JSON opens go through
+  `NJsonParseHelper::openFile()`, which reads with
+  `NGenFunc::FileToBuf()`, so they count once; textures, OBJ meshes, sounds
   (`NCodecFactory`), and `NGenFunc::FileToBuf()` (scripts) count where
   they read the file. A new kind of file load must count too.
 - Scripts read it with the global `GetLoadCount()` (`scriptglobals.cpp`).
@@ -587,7 +593,8 @@ deliberately differs from them.
   object data, a body lives as long as its node, and `update()` applies
   poses. `CPhysicsWorld2D` binds `fixedTimeStep`,
   `variableTimeStep`, `setActive`, and `isActive`; the
-  `PhysicsWorldManager2D` global binds `loadListTable`, `createWorld`,
+  `PhysicsWorldManager2D` global binds `loadListTableFromXML` and
+  `loadListTableFromJSON`, `createWorld`,
   `destroyWorld`, `getWorld`, and `clear`. A world handle is good only
   until its group is destroyed.
 
@@ -682,7 +689,8 @@ These rules apply to all rasterizer and hot pixel-processing loops:
   per-triangle data belongs on `CRender3d`.
 - `CSprite::render(const CCamera &)` passes the model matrix and camera to
   `CVisualComponent3d`, which builds the MVP and world matrices internally.
-- `CLightMgr` follows the `CManagerBase` `LoadListTable`/`LoadGroup` pattern.
+- `CLightMgr` follows the `CManagerBase`
+  `LoadListTableFromXML`/`LoadListTableFromJSON`/`LoadGroup` pattern.
   Light XML uses `<lightList>` as its root.
 - `CSprite::setLights()` stores a raw pointer on `CVisualComponent3d`. The light
   vector must outlive the sprite. Capture manager results using `const auto &`,
@@ -953,14 +961,16 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 
   `../tools/convert_headers.py FILE...` converts old `/******` headers.
   Leave third-party code alone (`sound/dr_libs`, `sound/minimp3`,
-  `sound/stb`, `utilities/stb_image.h`, `utilities/xmlParser.*`). One
+  `sound/stb`, `utilities/stb_image.h`, `utilities/xmlParser.*`,
+  `utilities/json.hpp`). One
   change is ours: `XMLNode::openFileHelper()` throws
   `NExcept::CCriticalException` with the parser's message (file, error,
   line, column) instead of printing it and calling `exit(255)`; keep it
   through parser updates.
 - Name `XMLNode` parameters and variables `xmlNode` (or `childXMLNode` and
   the like), never `node`, which means a `CNode`. Functions that load from
-  XML end in `FromXML`, such as `loadTransFromXML()`.
+  XML end in `FromXML`, such as `loadTransFromXML()`, and ones that load
+  from JSON end in `FromJSON`, such as `LoadListTableFromJSON()`.
 - Prefer a single exit point. Avoid guard-clause and mid-function returns when a
   positive conditional block is practical.
 - Prefer `if (ptr != nullptr) { ... }` over

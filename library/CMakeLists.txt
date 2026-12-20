@@ -15,6 +15,7 @@ set(LIBRARY_SOURCES
     system/gamepadmapping.cpp
     system/windowfactory.cpp
     utilities/xmlparsehelper.cpp
+    utilities/jsonparsehelper.cpp
     utilities/statcounter.cpp
     utilities/genfunc.cpp
     utilities/settings.cpp
