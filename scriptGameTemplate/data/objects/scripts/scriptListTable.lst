@@ -22,8 +22,5 @@
         "data/objects/scripts/deadzoneslider.as",
         "data/objects/scripts/applybtn.as",
         "data/objects/scripts/keybindbtn.as"
-    ],
-    "(run)": [
-        "data/objects/scripts/run.as"
     ]
 }
