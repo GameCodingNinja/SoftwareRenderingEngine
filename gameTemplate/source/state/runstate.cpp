@@ -25,7 +25,6 @@ void CRunState::Load()
     // Load all of the meshes and materials in these groups
     CObjectDataMgr::Instance().LoadGroupLst( {"(run)", "(menu)"} );
 
-    CLightMgr::Instance().LoadGroup( "(default)" );
 
     // Create the _run_ strategies and their nodes
     CStrategyLoader::Instance().loadGroup( "-run-" );

@@ -1,0 +1,11 @@
+{
+    "display": {
+        "fullscreen": false,
+        "height": 720,
+        "width": 1280
+    },
+    "gamepad": {
+        "stickDeadZone": 10
+    },
+    "version": 1
+}

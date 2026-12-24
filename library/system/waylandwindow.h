@@ -33,6 +33,8 @@ struct xdg_surface;
 struct xdg_toplevel;
 struct zxdg_decoration_manager_v1;
 struct zxdg_toplevel_decoration_v1;
+struct org_kde_plasma_shell;
+struct org_kde_plasma_surface;
 
 class CWaylandWindow : public IWindow
 {
@@ -62,6 +64,9 @@ public:
     // Set the windowed size of the client area
     void SetSize(int width, int height) override;
 
+    // Center a windowed window of the given client size on the screen
+    void CenterWindow(int width, int height) override;
+
     // Get the size of the output's current mode
     void GetDesktopSize(int & width, int & height) override;
 
@@ -89,6 +94,7 @@ public:
     void OnToplevelClose(struct xdg_toplevel* toplevel);
 
     // wl_output
+    void OnOutputGeometry(int32_t x, int32_t y);
     void OnOutputMode(uint32_t flags, int32_t width, int32_t height);
 
     // wl_keyboard
@@ -126,12 +132,23 @@ private:
     struct zxdg_decoration_manager_v1* m_pDecorationManager;
     struct zxdg_toplevel_decoration_v1* m_pDecoration;
 
+    // KDE plasma shell positioning, when the compositor provides it
+    struct org_kde_plasma_shell* m_pPlasmaShell;
+    struct org_kde_plasma_surface* m_pPlasmaSurface;
+
     // Owned framebuffer
     std::unique_ptr<CWaylandFrameBuffer> m_upFrameBuffer;
+
+    // Apply a pending center request once the compositor is done with full screen
+    void ApplyCenter(int width, int height);
+
+    // Finish a center request after the commit that acknowledges leaving full screen
+    void OnSurfaceCommitted();
 
     // Track state
     bool m_configured;
     bool m_fullscreen;
+    bool m_compositorFullscreen;
     int m_width;
     int m_height;
 
@@ -140,7 +157,17 @@ private:
     int m_windowedWidth;
     int m_windowedHeight;
 
-    // The output's current mode. 0 x 0 until the compositor sends it.
+    // A center request waiting until the compositor has left full screen and
+    // the client committed the windowed frame. Moving the window before then
+    // shifts the full-screen surface toward the window's windowed position.
+    bool m_centerPending;
+    bool m_centerCommitPending;
+    int m_centerWidth;
+    int m_centerHeight;
+
+    // The output's position and current mode. 0 x 0 until the compositor sends it.
+    int m_desktopX;
+    int m_desktopY;
     int m_desktopWidth;
     int m_desktopHeight;
 

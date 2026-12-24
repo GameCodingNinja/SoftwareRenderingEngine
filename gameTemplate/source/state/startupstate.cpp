@@ -58,7 +58,7 @@
 // The number of files AssetLoad() loads, which fill the loading bar, as
 // the JavaScript engine's STARTUP_ASSET_COUNT does. The load logs the real
 // count when it's done; update this when it changes.
-constexpr int LOAD_FILE_COUNT = 133;
+constexpr int LOAD_FILE_COUNT = 131;
 
 //
 //  DESC: Constructer
@@ -79,13 +79,13 @@ CStartUpState::CStartUpState()
 void CStartUpState::Init()
 {
     // Load the startup screen assets
-    CObjectDataMgr::Instance().LoadListTableFromJSON( "data/objects/2d/objectDataList/dataListTable.lst" );
+    CObjectDataMgr::Instance().LoadListTableFromJSON( "data/objects/2d/objectDataList/dataListTable.json" );
     CObjectDataMgr::Instance().LoadGroup( "(startup)" );
     m_startupLoaded = true;
 
     // The strategy and loader list tables. The load thread only reads them.
-    CStrategyMgr::Instance().LoadListTableFromJSON( "data/objects/strategy/strategyListTable.lst" );
-    CStrategyLoader::Instance().LoadListTableFromJSON( "data/objects/strategy/loaderListTable.lst" );
+    CStrategyMgr::Instance().LoadListTableFromJSON( "data/objects/strategy/strategyListTable.json" );
+    CStrategyLoader::Instance().LoadListTableFromJSON( "data/objects/strategy/loaderListTable.json" );
 
     // Create the script engine and register only what the fade scripts
     // use. The load thread registers the rest.
@@ -164,10 +164,10 @@ void CStartUpState::AssetLoad()
     try
     {
         // Load the fonts first; menus and text need them
-        CFontMgr::Instance().loadFromJSON( "data/textures/fonts/font.lst" );
+        CFontMgr::Instance().loadFromJSON( "data/textures/fonts/font.json" );
 
         // Load the key and mouse bindings
-        CActionMgr::Instance().loadFromJSON( "data/settings/controllerMapping.cfg" );
+        CActionMgr::Instance().loadFromJSON( "data/settings/controllerMapping.json" );
 
 
         // Register the rest of the script bindings in dependency order.
@@ -191,8 +191,7 @@ void CStartUpState::AssetLoad()
         NScriptPhysics::Register();
 
         // Load the list tables
-        CLightMgr::Instance().LoadListTableFromJSON( "data/objects/lightDataList/dataListTable.lst" );
-        CMenuMgr::Instance().LoadListTableFromJSON( "data/objects/2d/menu/menuListTable.lst" );
+        CMenuMgr::Instance().LoadListTableFromJSON( "data/objects/2d/menu/menuListTable.json" );
 
         // Build the scripts before the objects whose script lists name them
         CScriptMgr::Instance().loadGroupLst( {"(menu)", "(run)"} );
@@ -202,7 +201,7 @@ void CStartUpState::AssetLoad()
 
         // Load and init the menus. Init prepares the controls' scripts; none
         // run on the main thread until the load is done.
-        CMenuMgr::Instance().loadMenuActionFromJSON( "data/objects/2d/menu/menu_action.lst" );
+        CMenuMgr::Instance().loadMenuActionFromJSON( "data/objects/2d/menu/menu_action.json" );
         CMenuMgr::Instance().loadGroup( "(menu)" );
     }
     catch( NExcept::CCriticalException & ex )
@@ -256,7 +255,7 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
 
         // Load the sound list table and initial sound groups.
         // The music group starts the title music through playOnLoad.
-        CSoundMgr::Instance().LoadListTableFromJSON( "data/sound/soundListTable.lst" );
+        CSoundMgr::Instance().LoadListTableFromJSON( "data/sound/soundListTable.json" );
         CSoundMgr::Instance().loadGroup( "(menu)" );
         CSoundMgr::Instance().loadGroup( "(music)" );
 

@@ -67,7 +67,7 @@ void CDevice::ShowWindow( bool visible )
 //
 //  DESC: Set full screen or windowed mode. Windowed mode sets the picked
 //        resolution again, since a window manager restores the size the
-//        window had when it went full screen.
+//        window had when it went full screen, and centers the window.
 //
 void CDevice::SetFullScreen( bool fullscreen )
 {
@@ -77,6 +77,7 @@ void CDevice::SetFullScreen( bool fullscreen )
     {
         const CSize<int> size( CSettings::Instance().getResolution() );
         m_upWindow->SetSize( size.getW(), size.getH() );
+        m_upWindow->CenterWindow( size.getW(), size.getH() );
     }
 }
 

@@ -165,6 +165,15 @@ CWaylandFrameBuffer::~CWaylandFrameBuffer()
 
 
 //
+//  DESC: Set the callback invoked right after the surface commit
+//
+void CWaylandFrameBuffer::SetCommitCallback(std::function<void()> callback)
+{
+    m_commitCallback = std::move(callback);
+}
+
+
+//
 //  DESC: Get the raw pixel buffer (returns the back buffer)
 //
 uint32_t* CWaylandFrameBuffer::getPixels()
@@ -286,6 +295,10 @@ void CWaylandFrameBuffer::Flip()
 
     wl_surface_commit(m_pSurface);
     wl_display_flush(m_pDisplay);
+
+    // Notify the window that the committed state is on its way
+    if( m_commitCallback )
+        m_commitCallback();
 
     // Swap to the other buffer index
     m_backIndex = 1 - m_backIndex;

@@ -926,8 +926,8 @@ These rules apply to all rasterizer and hot pixel-processing loops:
 ## Settings and Save File
 
 - `settings.cfg` holds only static settings the game reads at startup; never
-  write player choices back to it. `CSaveFile` holds them in
-  `data/saves/save.xml`, which works on every platform.
+  write player choices back to it. `CUserSettings` holds them in
+  `data/settings/usersettings.json`, which works on every platform.
   `CSettings::loadFromJSON()` reads it after `settings.cfg`; the native aspect
   ratio still comes from `settings.cfg`'s device resolution. Resolution is the windowed size
   (`getResolution()`); full screen fills the desktop. A save file of another

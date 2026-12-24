@@ -19,7 +19,7 @@ set(LIBRARY_SOURCES
     utilities/statcounter.cpp
     utilities/genfunc.cpp
     utilities/settings.cpp
-    utilities/savefile.cpp
+    utilities/usersettings.cpp
     utilities/highresolutiontimer.cpp
     utilities/timer.cpp
     utilities/easing.cpp
@@ -124,6 +124,7 @@ if(UNIX)
         system/waylandwindow.cpp
         system/xdg-shell-protocol.c
         system/xdg-decoration-protocol.c
+        system/plasma-shell-protocol.c
         system/linuxgamepad.cpp
         sound/alsaaudiodevice.cpp )
 endif()

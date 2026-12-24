@@ -12,6 +12,7 @@
 
 // Standard lib dependencies
 #include <atomic>
+#include <functional>
 
 // Game lib dependencies
 #include <system/iframebuffer.h>
@@ -48,6 +49,9 @@ public:
 
     // Swap buffers and display the back buffer contents
     void Flip() override;
+
+    // Called right after the surface commit
+    void SetCommitCallback(std::function<void()> callback);
 
     // Called when the compositor releases a buffer
     void OnBufferRelease(struct wl_buffer* buffer);
@@ -88,6 +92,9 @@ private:
 
     // VSync enabled flag
     bool m_vSync;
+
+    // Notified after the surface commit
+    std::function<void()> m_commitCallback;
 };
 
 #endif

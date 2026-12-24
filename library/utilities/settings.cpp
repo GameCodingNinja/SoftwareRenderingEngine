@@ -9,7 +9,7 @@
 
 // Game lib dependencies
 #include <utilities/jsonparsehelper.h>
-#include <utilities/savefile.h>
+#include <utilities/usersettings.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 
@@ -18,6 +18,35 @@
 #include <cstring>
 #include <cmath>
 #include <algorithm>
+
+namespace
+{
+    //
+    //  DESC: Read a whole number from a save node, or the default when
+    //        it isn't set
+    //
+    int GetSaveInt( const NJsonParseHelper::Json & node, const char * pName, int defaultValue )
+    {
+        const auto iter = node.find( pName );
+        if( (iter == node.end()) || !iter->is_number_integer() )
+            return defaultValue;
+
+        return iter->get<int>();
+    }
+
+    //
+    //  DESC: Read a boolean from a save node, or the default when
+    //        it isn't set
+    //
+    bool GetSaveBool( const NJsonParseHelper::Json & node, const char * pName, bool defaultValue )
+    {
+        const auto iter = node.find( pName );
+        if( (iter == node.end()) || !iter->is_boolean() )
+            return defaultValue;
+
+        return iter->get<bool>();
+    }
+}
 
 //
 //  DESC: Constructor
@@ -156,7 +185,7 @@ void CSettings::postLoad()
     m_deviceSizeHalf = m_deviceSize / 2.f;
 
     // The player's choices in the save file replace the defaults above
-    CSaveFile::Instance().load();
+    CUserSettings::Instance().load();
     loadFromSaveFile();
 }
 
@@ -166,23 +195,22 @@ void CSettings::postLoad()
 //
 void CSettings::loadFromSaveFile()
 {
-    const XMLNode displayNode = CSaveFile::Instance().getNode("display");
-    if( !displayNode.isEmpty() )
+    const NJsonParseHelper::Json * pDisplay = CUserSettings::Instance().getNode("display");
+    if( (pDisplay != nullptr) && pDisplay->is_object() )
     {
-        const int width = displayNode.isAttributeSet("width") ? std::atoi(displayNode.getAttribute("width")) : 0;
-        const int height = displayNode.isAttributeSet("height") ? std::atoi(displayNode.getAttribute("height")) : 0;
+        const int width = GetSaveInt( *pDisplay, "width", 0 );
+        const int height = GetSaveInt( *pDisplay, "height", 0 );
 
         // Keep the default for a size too small to use
         if( (width >= MIN_WINDOW_SIZE) && (height >= MIN_WINDOW_SIZE) )
             m_size = CSize<float>( width, height );
 
-        if( displayNode.isAttributeSet("fullscreen") )
-            m_fullScreen = ( std::strcmp( displayNode.getAttribute("fullscreen"), "true" ) == 0 );
+        m_fullScreen = GetSaveBool( *pDisplay, "fullscreen", m_fullScreen );
     }
 
-    const XMLNode gamepadNode = CSaveFile::Instance().getNode("gamepad");
-    if( !gamepadNode.isEmpty() && gamepadNode.isAttributeSet("stickDeadZone") )
-        m_gamePadStickDeadZone = std::atoi(gamepadNode.getAttribute("stickDeadZone"));
+    const NJsonParseHelper::Json * pGamepad = CUserSettings::Instance().getNode("gamepad");
+    if( (pGamepad != nullptr) && pGamepad->is_object() )
+        m_gamePadStickDeadZone = GetSaveInt( *pGamepad, "stickDeadZone", m_gamePadStickDeadZone );
 }
 
 
@@ -410,13 +438,13 @@ int CSettings::getEffectChannelCount() const
 //
 void CSettings::saveSettings()
 {
-    XMLNode displayNode = CSaveFile::Instance().replaceNode("display");
-    displayNode.addAttribute( "width", std::to_string((int)m_resolution.w).c_str() );
-    displayNode.addAttribute( "height", std::to_string((int)m_resolution.h).c_str() );
-    displayNode.addAttribute( "fullscreen", m_fullScreen ? "true" : "false" );
+    NJsonParseHelper::Json & displayNode = CUserSettings::Instance().replaceNode("display");
+    displayNode["width"] = (int)m_resolution.w;
+    displayNode["height"] = (int)m_resolution.h;
+    displayNode["fullscreen"] = m_fullScreen;
 
-    XMLNode gamepadNode = CSaveFile::Instance().replaceNode("gamepad");
-    gamepadNode.addAttribute( "stickDeadZone", std::to_string(m_gamePadStickDeadZone).c_str() );
+    NJsonParseHelper::Json & gamepadNode = CUserSettings::Instance().replaceNode("gamepad");
+    gamepadNode["stickDeadZone"] = m_gamePadStickDeadZone;
 
-    CSaveFile::Instance().save();
+    CUserSettings::Instance().save();
 }
