@@ -6,7 +6,8 @@
         "resolution": { "width": 1280, "height": 720 },
         "projection": { "minZDist": 5, "maxZDist": 10000, "view_angle": 45 },
         "backbuffer": { "VSync": false },
-        "gamepad": { "stickDeadZone": 0.1 } },
+        "gamepad": { "stickDeadZone": 0.1 },
+        "cursor": { "hideDuringGamePlay": false, "lockToWindow": false } },
 
     "sound": {
         "frequency": 44100,

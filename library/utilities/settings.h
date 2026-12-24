@@ -79,6 +79,10 @@ public:
     const CSize<float> & getResolution() const;
     void setResolution( const CSize<float> & size );
 
+    // Get the developer-only cursor settings (loaded from settings.json)
+    bool getHideDuringGamePlay() const;
+    bool getLockToWindow() const;
+
     // Get/Set the gamepad stick dead zone, as a percentage
     int getGamePadStickDeadZone() const;
     void setGamePadStickDeadZone( int value );
@@ -143,6 +147,10 @@ private:
 
     // VSync flag
     bool m_vSync;
+
+    // Developer-only cursor settings
+    bool m_hideDuringGamePlay;
+    bool m_lockToWindow;
 
     // Gamepad stick dead zone, as a percentage
     int m_gamePadStickDeadZone;
