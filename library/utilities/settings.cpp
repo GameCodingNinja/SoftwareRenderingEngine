@@ -62,6 +62,11 @@ CSettings::CSettings() :
     m_hideDuringGamePlay(false),
     m_lockToWindow(false),
     m_gamePadStickDeadZone(0),
+    m_soundEnabled(true),
+    m_soundMusicEnabled(true),
+    m_soundAmbientEnabled(true),
+    m_soundDialogEnabled(true),
+    m_soundEffectEnabled(true),
     m_viewAngle(45.f * (float)defs_DEG_TO_RAD),
     m_minZdist(5.f),
     m_maxZdist(1000.f),
@@ -220,6 +225,16 @@ void CSettings::loadFromSaveFile()
     const NJsonParseHelper::Json * pGamepad = CUserSettings::Instance().getNode("gamepad");
     if( (pGamepad != nullptr) && pGamepad->is_object() )
         m_gamePadStickDeadZone = GetSaveInt( *pGamepad, "stickDeadZone", m_gamePadStickDeadZone );
+
+    const NJsonParseHelper::Json * pSound = CUserSettings::Instance().getNode("sound");
+    if( (pSound != nullptr) && pSound->is_object() )
+    {
+        m_soundEnabled = GetSaveBool( *pSound, "enabled", m_soundEnabled );
+        m_soundMusicEnabled = GetSaveBool( *pSound, "music", m_soundMusicEnabled );
+        m_soundAmbientEnabled = GetSaveBool( *pSound, "ambient", m_soundAmbientEnabled );
+        m_soundDialogEnabled = GetSaveBool( *pSound, "dialog", m_soundDialogEnabled );
+        m_soundEffectEnabled = GetSaveBool( *pSound, "effect", m_soundEffectEnabled );
+    }
 }
 
 
@@ -414,6 +429,59 @@ void CSettings::setGamePadStickDeadZone( int value )
 }
 
 //
+//  DESC: Get/Set the master and per-type sound switches
+//
+bool CSettings::getSoundEnabled() const
+{
+    return m_soundEnabled;
+}
+
+void CSettings::setSoundEnabled( bool value )
+{
+    m_soundEnabled = value;
+}
+
+bool CSettings::getSoundMusicEnabled() const
+{
+    return m_soundMusicEnabled;
+}
+
+void CSettings::setSoundMusicEnabled( bool value )
+{
+    m_soundMusicEnabled = value;
+}
+
+bool CSettings::getSoundAmbientEnabled() const
+{
+    return m_soundAmbientEnabled;
+}
+
+void CSettings::setSoundAmbientEnabled( bool value )
+{
+    m_soundAmbientEnabled = value;
+}
+
+bool CSettings::getSoundDialogEnabled() const
+{
+    return m_soundDialogEnabled;
+}
+
+void CSettings::setSoundDialogEnabled( bool value )
+{
+    m_soundDialogEnabled = value;
+}
+
+bool CSettings::getSoundEffectEnabled() const
+{
+    return m_soundEffectEnabled;
+}
+
+void CSettings::setSoundEffectEnabled( bool value )
+{
+    m_soundEffectEnabled = value;
+}
+
+//
 //  DESC: Get the sound device settings
 //
 int CSettings::getFrequency() const
@@ -455,8 +523,8 @@ int CSettings::getEffectChannelCount() const
 }
 
 //
-//  DESC: Save the player's choices (resolution, full screen, and dead zone)
-//        to the save file. settings.cfg is never written.
+//  DESC: Save the player's choices (resolution, full screen, dead zone, and
+//        sound switches) to the save file. settings.cfg is never written.
 //
 void CSettings::saveSettings()
 {
@@ -467,6 +535,13 @@ void CSettings::saveSettings()
 
     NJsonParseHelper::Json & gamepadNode = CUserSettings::Instance().replaceNode("gamepad");
     gamepadNode["stickDeadZone"] = m_gamePadStickDeadZone;
+
+    NJsonParseHelper::Json & soundNode = CUserSettings::Instance().replaceNode("sound");
+    soundNode["enabled"] = m_soundEnabled;
+    soundNode["music"] = m_soundMusicEnabled;
+    soundNode["ambient"] = m_soundAmbientEnabled;
+    soundNode["dialog"] = m_soundDialogEnabled;
+    soundNode["effect"] = m_soundEffectEnabled;
 
     CUserSettings::Instance().save();
 }

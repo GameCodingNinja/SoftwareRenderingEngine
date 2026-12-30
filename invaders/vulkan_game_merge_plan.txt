@@ -1,0 +1,51 @@
+Vulkan Invaders Merge Plan Summary
+
+Goal: bring the Vulkan Invaders game code and converted data into this
+software-rendered Invaders workspace without refactoring. Copy game code
+straight across, changing only the renderer boundary and existing API name
+differences. Ask before any behavior change.
+
+Important: the shared libraries are not identical outside the renderer. The
+software library is missing Vulkan library features the game needs: the AI
+behavior-tree system, newer script manager calls and threading support, new
+timers/high-resolution timer behavior, sound-switch settings, gameplay script
+bindings (node IDs, sprite prepare calls, collision masks/polygons, camera
+wrap/reset, strategy accessors), and modal-menu/UI support. The plan copies
+those renderer-independent pieces first.
+
+Phases:
+1. Add library support for AI, scripts, timers, saved sound switches, and the
+   sound manager restore. Leave out MSAA settings.
+2. Add library gameplay/object/collision/camera/script binding updates.
+3. Add library menu/UI updates needed by the new game and settings menus.
+4. Add 2D viewport support to the software renderer and device for the HUD
+   radar strip, including Device.setViewport/clearViewport script bindings,
+   keeping normal rendering unchanged.
+5. Copy the Vulkan Invaders game source and data. Keep the copied Vulkan
+   game-loop behavior (coalesced resize, initial PollEvents before the black
+   frame, cleanup on state change, timer restart, physics hook). Adapt data
+   filtering to the software renderer's existing convention (font bilinear
+   shader, no Vulkan filter attributes, nearest menu backgrounds/buttons).
+   Keep the Howard-updated settings.json and only set the dialog sound
+   channel count to 4; usersettings.json stays absent. Keep the software
+   renderer's shader registrations and render calls, and adapt only
+   device/renderer names. Set the loading bar count from the real log.
+6. Full parity audit, cleanup, documentation, and complete Linux/Windows
+   playtests. Remove the five approved obsolete template data files.
+
+Each phase ends with builds, tests, Howard's review, and a commit. No
+gameplay logic changes are planned.
+
+Decisions:
+- OQ1 approved: copy the required renderer-independent Vulkan library updates.
+- OQ2: keep the existing software texture-filtering convention (no general
+  linear filtering for menu backgrounds/buttons).
+- OQ3 resolved: usersettings.json deleted; settings.json updated and kept,
+  with only required dialog channel count added.
+- OQ4 approved: delete the five obsolete template data files during cleanup.
+- OQ5 approved: keep the copied Vulkan game-loop behavior.
+- OQ6 resolved: include Device.setViewport/clearViewport script bindings; leave
+  out MSAA settings, NEON mixer paths, and Device.beginFrame/endFrame bindings.
+
+Open questions: none. Clarify if OQ2 meant adding general linear filtering
+instead of keeping the existing software convention.

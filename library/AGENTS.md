@@ -35,6 +35,7 @@ Only change files in this repository.
 ## Architecture
 
 - `2d/`, `3d/`: visual components; `softwareRender/`: rasterizer and hot loops.
+- `ai/`: AI behavior-tree system and `script/scriptai.cpp` script bindings.
 - `common/`: math, geometry, cameras, lighting, render types.
 - `sprite/`, `node/`, `objectdata/`: scene composition and object creation data.
 - `managers/`: singleton resource managers; `gui/`: controls, menus, `CMenuMgr`.
@@ -106,10 +107,20 @@ written entirely in script. Script-visible names follow the Vulkan API.
   `SpawnByThread(func, group = '')`, which runs a function to completion on its
   own thread/context; its error or `Suspend()` is rethrown by the next main
   update. A game calls `waitForThreads()` before freeing managers at shutdown;
-  `cleanup()` joins leftover threads and clears the collision signal slot. A
-  load thread may build script groups before objects name them, but while it
-  runs the main thread must not `Spawn()`, prepare, or run scripts of objects
-  it loads (function map and context pool aren't locked).
+  `cleanup()` clears the collision signal and script cleanup callback, joins
+  leftover threads, calls `CAIMgr::cleanup()`, then shuts down. Script engine
+  access uses a shared/exclusive lock: script execution shares it, while
+  building/freeing groups and cleanup are exclusive; function/type maps and
+  the context pool have a data mutex. A load thread may build script groups
+  before objects name them, but main-thread scripts must not touch objects
+  being loaded.
+- Cross-group calls run to completion on pooled contexts and throw if the
+  script fails or suspends: `CScriptMgr::call(group, func)`/
+  `callBool`, `callMethod`/`callIntMethod`/`callBoolMethod` on a script object,
+  and `createScriptObject` for a class constructor. `ScriptMgr.call`/
+  `callBool` are bound. `CScriptCleanup` (`scriptcleanup.*`) is one optional
+  zero-argument `ScriptCleanupFunc` callback from another group; `cleanup()`
+  clears it.
 - Objects use `<scriptList>` of `<script key="Function">` with optional
   `group`, `prepareOnInit`, `forceUpdate`. `CScriptTable` resolves pointers at
   load and throws on bad data; fixed keys use index position, other keys file
@@ -157,6 +168,53 @@ written entirely in script. Script-visible names follow the Vulkan API.
   need no try/catch. Register value types with `asGetTypeTraits<T>()`, never
   manual flags. The autowrapper takes at most four arguments; longer calls use
   generic calls (see `scriptsound.cpp`).
+
+## AI
+
+- `library/ai/` is a behavior-tree system; `scriptai.cpp` binds it with
+  Vulkan names. `CAIMgr` (`AIMgr` global) owns registered script classes,
+  loaded trees, head instances, and shared group script objects.
+- Scripts register classes from the current module with
+  `AIMgr.registerHead/registerLeaf/registerCondition/registerGroup(name,
+  className = '')`. Head/leaf/condition constructors take `AINodeData@`
+  (leaves/conditions also allow `AIHead@` and `CSprite@`); leaves implement
+  `int evaluate()`, conditions `bool check()`, groups implement `IAIGroup`
+  (`update()`, `clear()`). Scripts can use `AIHead.execute()`, `recycle()`,
+  `resetTree()`, `getGroup()`, `getNodeData()`, `getSprite()`, `getInstanceId()`,
+  debug calls, and `AINodeData` getters.
+- `<ai>` XML holds named behavior trees; each `<node>` has one behavior
+  element: `head`, `composite` (`until_success`, `until_failure`,
+  `all_success`, `all_failure`, or `parallel` with `main`/`all`/`any` policy;
+  optional `order`/`reactive`), `decorator` (`repeater`, `inverter`,
+  `always_succeed`, `always_fail`, `timeout`, `cooldown`, `guard`), `wait`,
+  `leaf`, or `condition`. Bad attributes, missing scripts, wrong child
+  counts/conditions, and duplicate names throw naming the tree/file.
+  `loadFromXML` validates against registered scripts and may run on the load
+  thread after registration; construct `CAIMgr` on the main thread first
+  because it records the main thread ID. Create, destroy, getGroup,
+  clearGroups, clear, and tick are main-thread only.
+- The AI clock advances once per frame from `CHighResTimer::GetFrameCount()`
+  and elapsed time; each tree's group `update()` runs at most once per frame.
+  `CScriptMgr::cleanup()` calls `CAIMgr::cleanup()` before engine shutdown to
+  release script objects and references. Debug tracing is controlled with
+  `AIMgr.setDebug()` (`treeName` or `CSprite`) and `getActivePath(sprite)`.
+
+## Timers
+
+- `CHighResTimer::CalcElapsedTime()` clamps elapsed time to 0.0001..100 ms,
+  updates FPS, increments the frame count, and sets `GetTimeScale()` to
+  elapsed / target frame time. Target frame time starts at 60 fps, calibrates
+  from the median of the first 60 frames snapped to known refresh rates, and
+  never assumes faster than 60 fps. `Restart()` backdates the last time by one
+  target frame after a pause/load; `GetFrameCount()` counts updates. Scripts
+  bind `getElapsedTime`, `getTimeScale`, `getTime`, `calcElapsedTime`, and
+  `restart`.
+- `CTimer` matches the JavaScript timer: `Expired(resetOnExpire = false,
+  disableOnExpire = false)` accumulates time from `CHighResTimer::GetTime()`;
+  `Reset(interval = -1)` keeps the current interval when negative; `Set`,
+  `Disable`, `Pause`, `Resume`, `GetElapsedTime` (capped at interval),
+  `SetDisableValue`, `GetInterval`/`SetInterval`, `IsDisabled`, and `IsPaused`.
+  It is not copyable; all methods are bound to AngelScript.
 
 ## Load Count
 
@@ -568,9 +626,10 @@ camera references, not copies, so `rebuildProjectionMatrix()` stays visible.
 - `settings.json` `sound` has `frequency`, `sound_channels`, `chunksize`, and
   `channels` per type; `CMixEngine` sizes pools once in `init()`. Count 0
   (default ambient/dialog) means unused and loading that type throws.
-  `CSoundMgr` has in-memory on/off switches (all on); off blocks new plays/
-  resumes but playing sounds continue; `play()` still stops looping/paused
-  plays and replaces oldest first. Focus loss/gain calls
+  `CSoundMgr` has in-memory on/off switches (all on by default; `init()`
+  restores saved values from `CSettings`); off blocks new plays/resumes but
+  playing sounds continue; `play()` still stops looping/paused plays and
+  replaces oldest first. Focus loss/gain calls
   `CSoundMgr::pauseAll()`/`resumeAll()`.
 
 ## Settings and Save File
@@ -580,9 +639,11 @@ it. `CUserSettings` stores choices in `data/settings/usersettings.json` on all
 platforms; missing/unreadable/wrong-version saves start empty, save failures
 are reported without throwing. `CSettings::loadFromJSON()` reads `settings.json`
 then the save. Choices: windowed resolution (`getResolution()`), full screen,
-gamepad dead zone, key bindings. Full screen fills desktop; native aspect ratio
-comes only from `settings.json` `device.resolution`. Scripts change full
-screen/dead zone via `Settings` and window size via `Device.changeResolution()`;
+gamepad dead zone, master sound and per-type sound switches (`enabled`,
+`music`, `ambient`, `dialog`, `effect`), and key bindings. Full screen fills
+desktop; native aspect ratio comes only from `settings.json`
+`device.resolution`. Scripts change full screen, dead zone, and sound switches
+via `Settings` and window size via `Device.changeResolution()`;
 `Settings.saveSettings()` and `ActionMgr.saveToFile()` write
 `usersettings.json`.
 
