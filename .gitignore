@@ -20,3 +20,15 @@
 /scriptGameTemplate/data/saves/
 /scriptGameTemplate/mingw/
 /scriptGameTemplate/mingw-release/
+
+/invaders/Win32/
+/invaders/AS_DEBUG/
+/invaders/.vs/
+/invaders/scriptInvaders.sdf
+/invaders/scriptInvaders.VC.opendb
+/invaders/build/
+/invaders/release/
+/invaders/data/saves/
+/invaders/data/settings/usersettings.json
+/invaders/mingw/
+/invaders/mingw-release/

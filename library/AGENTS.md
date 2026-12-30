@@ -125,25 +125,36 @@ written entirely in script. Script-visible names follow the Vulkan API.
   `group`, `prepareOnInit`, `forceUpdate`. `CScriptTable` resolves pointers at
   load and throws on bad data; fixed keys use index position, other keys file
   order. `CObject` owns the table and a `CScriptComponent`, prepares by index
-  or key (passing itself, event type, code), and `update()` runs it. `CSprite`,
-  `CUIControl`, and `CMenu` inherit it; scripts receive `CSprite &`,
-  `uiControl &`, `CMenu &`, or `CObject &` for object nodes.
-- `scriptstrategy.cpp` binds `CNode`, `CStrategy` (create/destroy/activate/
-  deactivate/getNode/setCamera/clear/sortActive/transforms), and `StrategyMgr`
-  (`getStrategy`, `activateStrategy`, `deactivateStrategy`, `deleteStrategy`,
-  `*Lst` forms, `sort`). Missing lookups return possibly null handles; bad
-  names throw. A load-thread `prepareOnInit` + `forceUpdate` node script must
-  not activate strategies.
+  or key (passing itself, event type, code; the span-parameter forms pass
+  itself followed by up to 15 extra parameters, throwing above that), and
+  `update()` runs it. `transformPoint(point)` transforms a point by the
+  object's matrix. `CSprite`, `CUIControl`, and `CMenu` inherit it; scripts
+  receive `CSprite &`, `uiControl &`, `CMenu &`, or `CObject &` for object
+  nodes.
+- `scriptstrategy.cpp` binds `CNode` (including `getUniqueId()`,
+  `getRadius()`, `findChild`, payload accessors), `CStrategy`
+  (create/destroy/activate/deactivate/getNode/setCamera/getCamera/clear/
+  sortActive/transforms/update/render/getActiveCount/getActiveNode, and
+  `render(camera)`), and `StrategyMgr` (`getStrategy`, `activateStrategy`,
+  `deactivateStrategy`, `deleteStrategy`, `*Lst` forms, `sort`, `render`).
+  Missing lookups return possibly null handles; bad names throw. A load-thread
+  `prepareOnInit` + `forceUpdate` node script must not activate strategies.
+  `scriptsprite.cpp` binds dynamic `prepare` overloads with extra sprite,
+  strategy, and float parameters (the strategy overload is registered after
+  `CStrategy`), `stopAndRecycle`/`stopAndRestart`/`resetAndRecycle`, and
+  `getSize()`; `scriptobject.h` binds `transform`, `forceTransform`,
+  `getTransPos`, and `transformPoint` for objects and sprites.
 - Manager bindings cover list tables, groups, and file loads for
   `ObjectDataMgr`, `LightMgr`, `FontMgr`, `ScriptMgr`, `StrategyMgr`,
   `StrategyLoader`, `MenuMgr`, and `ActionMgr` (XML/JSON where supported).
   `ScriptMgr.clear()` and `CameraMgr.clear()` are not bound.
-- Script-only-game loop calls: `StrategyMgr.update`/`transform`/`clear`,
-  `MenuMgr.update`/`transform`, `Device.render()`, `HighResTimer.calcElapsedTime`,
-  `StatCounter.incCycle()`; don't duplicate them in a game's C++ loop.
-  StrategyMgr update/transform/clear and `Device.render()` throw during a
-  strategy pass (`CStrategyMgr::isInPass()`). `NScriptCamera` binds `CCamera`
-  and the `CameraMgr` global; register after `CPoint` with
+- Script-only-game loop calls: `StrategyMgr.update`/`transform`/`render`/
+  `clear`, `MenuMgr.update`/`transform`, `Device.render()`,
+  `HighResTimer.calcElapsedTime`, `StatCounter.incCycle()`; don't duplicate
+  them in a game's C++ loop. StrategyMgr update/transform/render/clear and
+  `Device.render()` throw during a strategy pass (`CStrategyMgr::isInPass()`).
+  `NScriptCamera` binds `CCamera` (view tests, projection size, reset) and
+  the `CameraMgr` global (including `reset()`); register after `CPoint` with
   `NScriptStatCounter`.
 - Event queue is off by default. `CActionMgr::enableEventQueue()` retains each
   event with the actions it hit; clear it before polling each frame. Scripts
@@ -283,7 +294,9 @@ and non-positive elastic period/pow power throw.
   `CObject *` cast by `m_type` and freed in the destructor. `~CNode()` is
   virtual only so children owned as `CNode` delete correctly. Children live in
   a lazily allocated `SBranch`; names are only `uint16_t m_crcName` via
-  `NGenFunc::CalcCRC16()`, with no `getName()`.
+  `NGenFunc::CalcCRC16()`, with no `getName()`. Each node also gets a unique
+  runtime `uint32_t` id from an atomic counter (never reused while the process
+  runs), returned by `getUniqueId()` and bound to scripts.
 - `CCompositeNode : CNode` groups payloads and runs `init()`, `update()`,
   `transform()`, `render()`, and `calcRadius()`; one non-virtual class handles
   one object or many. Every node in a composite tree is a `CCompositeNode`, so
@@ -323,8 +336,11 @@ and non-positive elastic period/pow power throw.
   heads need `STABLE_SORT`. Later activations go last until next sort. Scripts
   name `ESortOrder`/`ESortType`. Destroying a named head frees its name at
   once; only heads can be destroyed (child throws).
-- `render(camera)` wraps orthographic draws in `begin2DBatch()`/`end2DBatch()`
-  and culls heads by position/radius per camera cull type.
+- `render()` uses the strategy camera; `render(camera)` wraps orthographic
+  draws in `begin2DBatch()`/`end2DBatch()` and culls heads by position/radius
+  per camera cull type. Scripts can read active heads with
+  `getActiveCount()`/`getActiveNode(index)` (possibly null when out of range),
+  update/render the strategy directly, and get the camera.
 - `CStrategyMgr : CManagerBase` owns strategies by name. `addStrategy` loads
   list-table files or makes an empty strategy. Active strategies run in
   activation order until `sort()` orders once by `getPos().z` highest first
@@ -346,6 +362,18 @@ and non-positive elastic period/pow power throw.
   overrides. Object data holds reusable creation data; strategies hold
   instance behavior. `UI_CONTROL` is for in-game sprite controls, not menus.
 
+## Cameras
+
+- `CCamera` checks view bounds with `inView`/`inViewX`/`inViewY` and
+  `inViewWrapped(pos, radius, wrapSpan)`, which also tests the position shifted
+  by `±wrapSpan` on X. `setProjHeight()` updates the orthographic projection
+  width/height (positive values only).
+- `CCameraMgr::load()` saves each camera's loaded transform/visibility with
+  `CCamera::captureInitialState()`; `CCameraMgr::reset()` restores every
+  camera to that state (`CCamera::reset()`), so level restarts recover camera
+  motion. Scripts bind the `inView*` methods, `getProjSize()`, `reset()`, and
+  `CameraMgr.reset()`, plus `CStrategy.render(camera)` and `getCamera()`.
+
 ## Collision
 
 - 2D only. Object data has `<collision filterCategoryBits filterMaskBits
@@ -361,7 +389,12 @@ and non-positive elastic period/pow power throw.
 - `CSprite` owns `CCollisionComponent2D` when 2D data has collision
   (`getCollisionComponent()`). `transform()` updates shapes only when matrix
   changed or stale after enable/offset; radius scales with matrix including
-  parents. Checks allocate nothing and count pairs in `CStatCounter`.
+  parents. Checks allocate nothing and count pairs in `CStatCounter`. Each
+  component keeps its filter mask bits from data and allows runtime
+  `setFilterMaskBits()`/`getFilterMaskBits()` (other objects' checks use the
+  target's current mask). `getPolygonCount()`, `getPolygonPointCount()`, and
+  `getPolygonPoint()` expose model-space polygons with range checks; scripts
+  bind these and the filter mask calls on `CSprite`.
 - `checkForCollision(strategy, checkChildren = false)` checks active heads
   (skipping deactivation/deletion), optionally children; returns first hit,
   never self. Targets need enabled component and checker category bits sharing
