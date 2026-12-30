@@ -15,7 +15,7 @@ void Menu_TransIn( CMenu & menu )
     
     AlphaTo( 250, 1.f, menu );
     
-    DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END );
+    DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END, menu );
 }
 
 
@@ -30,7 +30,7 @@ void Menu_TransOut( CMenu & menu )
     
     menu.setVisible( false );
     
-    DispatchEvent( NMenuEvent::TRANS_OUT, NTransCode::END );
+    DispatchEvent( NMenuEvent::TRANS_OUT, NTransCode::END, menu );
 }
 
 
@@ -59,6 +59,39 @@ void AlphaTo( float time, float final, CMenu & menu )
         Suspend();
     }
     while( time > 0 );
+}
+
+
+/************************************************************************
+*    DESC:  Menu transition in script, shown at once
+************************************************************************/
+void Menu_Show( CMenu & menu )
+{
+    menu.setAlpha( 1.f );
+    menu.setVisible( true );
+
+    DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END, menu );
+}
+
+
+/************************************************************************
+*    DESC:  Menu transition out script, hidden at once
+************************************************************************/
+void Menu_Hide( CMenu & menu )
+{
+    menu.setAlpha( 1.f );
+    menu.setVisible( false );
+
+    DispatchEvent( NMenuEvent::TRANS_OUT, NTransCode::END, menu );
+}
+
+
+/************************************************************************
+*    DESC:  The game over menu's Ok: the run state restarts the game
+************************************************************************/
+void GameOver_Ok_execute( uiControl & control )
+{
+    DispatchEvent( EGE_RESTART );
 }
 
 

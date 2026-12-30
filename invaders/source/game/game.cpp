@@ -48,7 +48,8 @@
 CGame::CGame()
     : m_pWindow(nullptr),
       m_pFrameBuffer(nullptr),
-      m_gameRunning(false)
+      m_gameRunning(false),
+      m_restartTimer(true)
 {
 }   // constructor
 
@@ -135,6 +136,10 @@ void CGame::Init()
     // Show the window
     CDevice::Instance().ShowWindow( true );
 
+    // Apply the first configure's size change, such as full screen at
+    // startup, before the black frame so the first buffer has that size.
+    PollEvents();
+
     // Display a black screen
     m_pFrameBuffer->Clear();
     m_pFrameBuffer->Flip();
@@ -152,16 +157,22 @@ void CGame::Init()
 //
 //  DESC: Handle the state change
 //
-void CGame::DoStateChange()
+bool CGame::DoStateChange()
 {
     // The startup state is the only one that changes state
     if( spGameState->DoStateChange() )
     {
+        spGameState->cleanUp();
         spGameState.reset( new CRunState );
         spGameState->Init();
+        m_restartTimer = true;
+
+        return true;
     }
 
-}   // DoStateChange */
+    return false;
+
+}   // DoStateChange
 
 
 //
@@ -192,6 +203,14 @@ void CGame::PollEvents()
             break;
         }
     }
+
+    // A drag resize sends many sizes; only the last one matters
+    if( m_pendingResize.has_value() )
+    {
+        CDevice::Instance().HandleResolutionChange( m_pendingResize->w, m_pendingResize->h );
+        m_pFrameBuffer = CDevice::Instance().GetFrameBuffer();
+        m_pendingResize.reset();
+    }
 }   // PollEvents
 
 
@@ -203,14 +222,11 @@ bool CGame::HandleEvent( const CEvent & rEvent )
     if( rEvent.type == EVENT_QUIT )
         return true;
 
-    // Handle resolution change between frames, not during rendering
+    // Keep the newest size; PollEvents() handles it once after the events,
+    // between frames
     if( rEvent.type == EVENT_WINDOW_RESIZE )
     {
-        CDevice::Instance().HandleResolutionChange(
-            rEvent.resize.width, rEvent.resize.height );
-
-        // Update the local framebuffer pointer
-        m_pFrameBuffer = CDevice::Instance().GetFrameBuffer();
+        m_pendingResize = CSize<int>( rEvent.resize.width, rEvent.resize.height );
     }
     else if( rEvent.type == EVENT_WINDOW_FOCUS_LOST )
     {
@@ -229,7 +245,8 @@ bool CGame::HandleEvent( const CEvent & rEvent )
     CActionMgr::Instance().handleEvent( rEvent );
 
     // Handle events
-    spGameState->HandleEvent( rEvent );
+    if( spGameState )
+        spGameState->HandleEvent( rEvent );
 
     return false;
 
@@ -242,18 +259,26 @@ bool CGame::HandleEvent( const CEvent & rEvent )
 bool CGame::GameLoop()
 {
     // Handle the state change
-    DoStateChange();
+    if( DoStateChange() )
+        return m_gameRunning;
 
     // Poll for game events
     PollEvents();
+
+    // Restart the frame timing after a load or state change
+    if( m_restartTimer )
+    {
+        CHighResTimer::Instance().Restart();
+        m_restartTimer = false;
+    }
 
     // First thing we need to do is get our elapsed time
     CHighResTimer::Instance().CalcElapsedTime();
 
     if( m_gameRunning )
     {
-        // Check for collision and react to it
-        ReactToCollision();
+        // Handle the state's physics
+        spGameState->physics();
 
         // Update animations, Move sprites, Check for collision
         Update();
@@ -271,15 +296,6 @@ bool CGame::GameLoop()
     return m_gameRunning;
 
 }   // GameLoop
-
-
-//
-//  DESC: Check for collision and react to it.
-//
-void CGame::ReactToCollision()
-{
-
-}	// ReactToCollision
 
 
 //

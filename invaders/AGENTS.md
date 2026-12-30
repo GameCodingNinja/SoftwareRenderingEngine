@@ -5,36 +5,46 @@
 ## Project Overview
 
 This repository contains the game executable, states, strategies, and runtime
-assets for a C++26 software-rendering game. The shared engine lives in
-`../library/`, in the same repository.
+assets for a C++26 software-rendering game ported from Vulkan Invaders. The
+shared engine lives in `../library/`, in the same repository.
 
 ## Architecture
 
 - **`source/game/`** — Main loop, entry point (`main.cpp`), `CGame`, and
-  `softshader.h`.
+  `softshader.h`. `CGame::Create()` registers the software shaders used by the
+  data (`default`, `colorMod`, `alphaTest`, `colorModulation`, `grayscale`,
+  `alphaBlend`, `colorAlphaBlend`, `tintAlphaBlend`, `solidAlphaBlend`, and the
+  filter shader `tintAlphaBlendBilinear`) before any data loads.
 - **`source/state/`** — `iGameState`, `CStartUpState`, and `CRunState`. State
-  events are in `statedefs.h` and `state_defs.as` (user events start at 0x9000).
-  There is no CommonState; startup-to-run is the only state change.
-- **Startup** — `CStartUpState::Init()` loads `(startup)` objects and `_startup_`
-  (logo and loading bar), strategy/loader list tables, the script engine with
-  fade bindings (std string, globals, color, visual, high-res timer, easing),
-  `(state)` scripts, and `state/startup.loader`. It sets `loading_bar` max to
-  `LOAD_FILE_COUNT`, disables actions, records `NGenFunc::GetLoadCount()`, and
-  prepares `State_StartUpFadeIn` (250 ms black, 500 ms fade in). Main thread
-  updates the bar each frame. `ESE_FADE_IN_COMPLETE` (0x9001) starts the load
-  thread.
+  events are in `statedefs.h` (user events start at 0x9000), `state_defs.as`,
+  and `gamedefs.h` (gameplay events start at 0x9100). There is no CommonState;
+  startup-to-run is the only state change.
+- **Startup** — `CStartUpState::Init()` loads `(startup)` objects and the
+  `_startup_` strategy (logo and loading bar), loads strategy/loader list
+  tables, constructs `CAIMgr` on the main thread, creates the script engine and
+  registers the fade bindings (std string, array, utilities, globals, color,
+  visual, high-res timer, easing), loads `(state)` scripts, and disables
+  actions. It sets `loading_bar` max to `LOAD_FILE_COUNT` (185, verified from
+  the real load log; update it when assets change), records
+  `NGenFunc::GetLoadCount()`, and starts `ScreenFade` with fade event type
+  `ESE_FADE_GAME_STATE_CHANGE` (250 ms black hold, 500 ms fade in). Main thread
+  updates the bar each frame. `ESE_FADE_IN_COMPLETE` with that fade type starts
+  the load thread.
 - **Load thread** — `AssetLoad()` loads `font.json`,
-  `controllerMapping.json`, remaining bindings in dependency order, menu list
-  table, `(menu)` scripts, `CRunState::Load()`, `menu_action.json`, and
-  `(menu)` menus. It catches errors into members, calls `asThreadCleanup()`,
-  and dispatches `ESE_THREAD_LOAD_COMPLETE` (0x9003). Main thread rethrows
-  errors, logs the real file count, loads `soundListTable.json` and groups
-  `(menu)`/`(music)` (`playOnLoad` starts music), enables actions, and schedules
-  fade-out after a 500 ms finished-bar hold and at least 1500 ms
-  (`MIN_LOAD_TIME`) from `AssetLoad` start. `State_FadeOut` sends
-  `ESE_FADE_OUT_COMPLETE` (0x9002); `CGame::DoStateChange()` swaps to `CRunState`,
-  whose `Init()` prepares `State_FadeIn`. Update `LOAD_FILE_COUNT` when assets
-  change.
+  `controllerMapping.json`, registers the remaining script bindings in
+  dependency order (including AI, math, menu/control/strategy/camera/
+  collision/physics/sound bindings), loads the menu list table, builds the
+  `(menu)` and `(run)` script groups, calls `CRunState::Load()`, then loads
+  `menu_action.json` and initializes the `(menu)` menus. It catches errors into
+  members, calls `asThreadCleanup()`, and dispatches
+  `ESE_THREAD_LOAD_COMPLETE` (0x9003). Main thread rethrows errors, logs the
+  real file count, loads `soundListTable.json` and sound groups `(menu)`,
+  `(music)`, and `(run)` (music starts through `playOnLoad`), enables actions,
+  and schedules fade-out after a 500 ms finished-bar hold and at least 1500 ms
+  (`MIN_LOAD_TIME`) from `AssetLoad` start. `ScreenFade` sends
+  `ESE_FADE_OUT_COMPLETE` (0x9002); `CGame::DoStateChange()` calls the startup
+  state's `cleanUp()`, swaps to `CRunState`, calls its `Init()`, and restarts
+  the frame timer. Update `LOAD_FILE_COUNT` when assets change.
 - **Load rules** — Load only data the main thread doesn't read during loading;
   sound loads on the main thread (`CSoundMgr::update()` walks groups each
   frame). Errors are caught on the thread and rethrown on the main thread. A
@@ -44,30 +54,44 @@ assets for a C++26 software-rendering game. The shared engine lives in
   it ends). Load-thread loaders can't use `activate="true"`, and the startup
   state must not activate/deactivate/delete strategies meanwhile.
 - **`CRunState`** — `Load()` (load thread) loads object groups `(run)`/`(menu)`
-  and strategy group `-run-` (`run/run.loader`, backgrounds with no template).
-  `Init()` activates `_run_`, runs one strategy update behind the menu,
-  activates/transitions `pause_tree`, allows menus, and prepares `State_FadeIn`;
-  gameplay starts paused behind the menu. `Update()` runs fade and menu update,
-  with strategy updates only while `!CMenuMgr::isActive()`. Transform/render
-  run strategies then menus; events go to `CMenuMgr`; focus loss reopens
-  `pause_tree` when no menu is active.
+  and strategy group `-run-`. `Init()` installs the collision signal, starts
+  `ScreenFade` (500 ms fade in), clears the event queue, resets the last input
+  device, allows menus, activates `pause_tree`, `game_start_tree`, and
+  `game_over_tree`, transitions to `game_start_tree` (so gameplay starts paused
+  behind the start menu), activates `_background_`, `_buildingsback_`,
+  `_buildingsfront_`, `_buildings_`, and `_forground_`, gets the HUD/enemy/
+  player strategies, queues `Run_RegisterAndLoadAI` in the `(run)` group,
+  initializes cameras/clouds/player/HUD, primes the thrust loop, and resets
+  music rotation. `Update()` runs menus and gameplay (including enemy spawning,
+  music rotation, boss/restart flow) only while `!CMenuMgr::isActive()`;
+  `Transform()` runs menus, cameras, then world strategies. `render()` draws the
+  world strategies, uses `CDevice::SetViewport()` for the top radar strip, then
+  draws the upper HUD and menus. Restart calls `Run_ClearRunAI` and reloads the
+  `-reload-` strategies. State handles the game start/over/reload events.
 - **Data and menus** — `data/objects/2d/menu/` has `menuListTable.json`,
-  `main_menu.cfg` (tree `pause_tree` with pause, settings, key-binding, and
-  confirmation menus; default `pause_menu`), `.menu`/`.ctrl` files, and
-  `menu_action.json` (default tree `pause_tree`). `(menu)` scripts hold menu,
-  confirmation, settings, and key-binding behavior. Key-binding scroll box rows
-  must match `playerVisible` actions in `controllerMapping.json`; player
-  choices go in `usersettings.json`, never `settings.json`.
-- **Strategies and data** — XML sprites live under `data/objects/strategy/`;
-  `strategyListTable.json` maps strategies to `.strategy`, `loaderListTable.json`
-  maps groups to `.loader`. `state/startup.loader` is loaded on the main thread
-  and is the only loader with `activate="true"` (`_startup_`);
-  `run/run.loader` loads on the load thread (`_run_`, no template). Runtime
-  assets live in `data/{objects,scripts,settings,sound,textures}/`.
-- **Physics** — No physics scene. The default in
-  `data/objects/2d/objectDataList/runData.lst` shows every `<physics>` member.
-  A physics state loads its world group, steps it before strategy updates, and
-  creates physics sprites after the world loads.
+  `main_menu.cfg` (`defaultCamera="menuCamera"`, tree `pause_tree` with pause,
+  settings, key-binding, confirmation, and modal `game_start_tree` /
+  `game_over_tree` menus), `.menu`/`.ctrl` files, and `menu_action.json`
+  (default tree `pause_tree`). `(menu)` scripts include `menusettings.as` for
+  the sound switches. Key-binding scroll box rows match `playerVisible` actions
+  in `controllerMapping.json`; player choices go in `usersettings.json`, never
+  `settings.json`. `settings.json` configures 4 dialog channels for run dialog
+  sounds and uses the 0–1 `device.gamepad.stickDeadZone` fraction.
+- **Strategies and data** — XML sprites live under
+  `data/objects/2d/objectDataList/` (`runSpriteSheetDataList.lst` for run
+  sprites; menu/startup lists); strategy templates/loaders live under
+  `data/objects/strategy/`. `strategyListTable.json` maps strategies to
+  `.strategy`, `loaderListTable.json` maps `-run-` and `-reload-` groups to
+  `.loader` files. `state/startup.loader` is loaded on the main thread and is
+  the only loader with `activate="true"` (`_startup_`); run loaders load on the
+  load thread and activate from `CRunState::Init()`. AI trees live in
+  `data/objects/ai/`, run/enemy scripts in `data/scripts/run/`, and runtime
+  assets live in `data/{objects,scripts,settings,sound,textures}/`. Font objects
+  use `tintAlphaBlendBilinear` (the software conversion); Vulkan `filter=`
+  attributes and shaders are not used.
+- **Physics / collision** — No Box2D physics scene is loaded. Gameplay
+  collisions use the library collision signal and per-sprite collision data;
+  `CGame::GameLoop()` still calls the state `physics()` hook before updates.
 
 ## Build
 
@@ -93,21 +117,26 @@ assets for a C++26 software-rendering game. The shared engine lives in
 
 ## Engine Integration
 
-- `CGame::Create()` loads `data/settings/settings.json`, registers shaders,
-  loads cameras, initializes sound and the thread pool, creates the window, and
-  initializes `CGamepadMgr` with `data/settings/gamecontrollerdb.txt`.
-  `~CGame()` frees state, strategies, menus, and physics worlds before
-  `CScriptMgr::cleanup()`, then cleans up `CSoundMgr` and `CGamepadMgr`.
-- `CGame` polls the window and `CGamepadMgr::poll()`, handles events (defer
-  resize to `CDevice::HandleResolutionChange()`, pause/resume sound and gamepad
-  focus on focus changes, call `CActionMgr::handleEvent()` before the state),
-  updates sound/scripts/state, transforms, renders (clear, clear stencil masks,
-  state, additive color, flip), and counts the cycle. Startup disables actions
-  until the load thread finishes loading `controllerMapping.json`.
+- `CGame::Create()` loads `data/settings/settings.json`, registers the software
+  shaders, loads cameras, initializes sound and the thread pool, creates the
+  window (and its framebuffer), and initializes `CGamepadMgr` with
+  `data/settings/gamecontrollerdb.txt`. `~CGame()` frees state, strategies,
+  menus, and physics worlds before `CScriptMgr::cleanup()`, then cleans up
+  `CSoundMgr` and `CGamepadMgr`.
+- `CGame::Init()` shows the window, polls the first window events (applying an
+  initial resize/full-screen size), clears and flips a black frame, creates the
+  startup state, and starts the game.
+- `CGame::GameLoop()` returns early on a state change; otherwise it polls the
+  window and `CGamepadMgr::poll()`, coalesces resize events and applies only the
+  newest through `CDevice::HandleResolutionChange()` (refreshing the framebuffer
+  pointer), restarts the high-resolution timer after load/state change,
+  computes elapsed time, calls the state `physics()` hook, updates
+  sound/scripts/state, transforms, renders (set surface, clear, clear stencil
+  masks, state, additive color, flip), and counts the cycle. Focus loss/gain
+  pauses/resumes sound and toggles gamepad focus. Startup disables actions until
+  the load thread finishes `controllerMapping.json`.
 - Sounds load after the load thread completes. Load a group before playlists
   using its sounds and free in reverse order (`freeGroup()` throws otherwise);
-  runtime sound data is in `data/sound/`. `settings.json` `<sound><channels>`
-  sets mixer channels per type; ambient/dialog are 0 (unused), raise before
-  adding sounds. `CGame` calls `CGamepadMgr::init()` after window creation,
-  `poll()`, `setFocus()`, and `cleanup()`; `CSoundMgr::update()` runs once per
-  frame.
+  runtime sound data is in `data/sound/`. `CGame` calls
+  `CGamepadMgr::init()` after window creation, `poll()`, `setFocus()`, and
+  `cleanup()`; `CSoundMgr::update()` runs once per frame.

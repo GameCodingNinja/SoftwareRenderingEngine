@@ -3,7 +3,7 @@
     <!-- DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT -->
     <default name="">
         <visual>
-            <texture file="data/textures/menu/menu_spriteSheet.png"/>
+            <texture file="data/textures/menu/menu_spriteSheet.png"/> <!-- or "nearest" -->
             <mesh genType="scaled_frame">
                 <spriteSheet file="data/objects/2d/mesh/menu/menu.xml"/>
                 <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
@@ -15,6 +15,17 @@
     <!-- DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT -->
   
     <objectList>
+
+        <object name="400x55_button_frame">
+            <visual>
+                <mesh>
+                    <spriteSheet>
+                        <glyph id="16x16_3_pixel_frame"/>
+                    </spriteSheet>
+                </mesh>
+            </visual>
+            <size width="400" height="55"/>
+        </object>
 
         <object name="275x55_button_frame">
             <visual>
@@ -36,6 +47,17 @@
                 </mesh>
             </visual>
             <size width="145" height="55"/>
+        </object>
+
+        <object name="200x55_button_frame">
+            <visual>
+                <mesh>
+                    <spriteSheet>
+                        <glyph id="16x16_3_pixel_frame"/>
+                    </spriteSheet>
+                </mesh>
+            </visual>
+            <size width="200" height="55"/>
         </object>
         
         <object name="125x55_button_frame">

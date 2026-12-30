@@ -187,8 +187,11 @@ private:
             m_slope.norm.z += m_step.norm.z * step;
 #endif
 
-            // Reduce the length
+            // Reduce the length. An edge entirely above the screen clips to
+            // zero length; a negative length would stall the scanline loop.
             m_length -= step;
+            if( m_length < 0 )
+                m_length = 0;
         }
     }
 

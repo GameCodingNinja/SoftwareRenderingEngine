@@ -1,4 +1,3 @@
-
 //
 //  FILE:  startupstate.cpp
 //  DESC:  CStartUpState Class State. Shows the startup screen
@@ -10,7 +9,6 @@
 
 // Game lib dependencies
 #include <objectdata/objectdatamanager.h>
-#include <managers/lightmanager.h>
 #include <managers/fontmanager.h>
 #include <managers/actionmanager.h>
 #include <gui/menumanager.h>
@@ -23,6 +21,7 @@
 #include <script/scriptglobals.h>
 #include <script/scriptsize.h>
 #include <script/scriptpoint.h>
+#include <script/scriptparam.h>
 #include <script/scriptcolor.h>
 #include <script/scriptvisual.h>
 #include <script/scriptbitmask.h>
@@ -34,15 +33,18 @@
 #include <script/scriptactionmanager.h>
 #include <script/scriptsound.h>
 #include <script/scriptsprite.h>
+#include <script/scriptai.h>
 #include <script/scriptuicontrol.h>
 #include <script/scriptmenu.h>
 #include <script/scriptmenumanager.h>
 #include <script/scriptstrategy.h>
+#include <script/scriptcamera.h>
 #include <script/scriptcollision.h>
 #include <script/scriptphysics.h>
 #include <utilities/genfunc.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/highresolutiontimer.h>
+#include <ai/aimanager.h>
 
 // Game dependencies
 #include "runstate.h"
@@ -51,16 +53,20 @@
 // AngelScript lib dependencies
 #include <scriptstdstring/scriptstdstring.h>
 #include <scriptarray/scriptarray.h>
+#include <scriptmath/scriptmath.h>
 
 // Standard lib dependencies
 #include <exception>
+#include <vector>
 
 // The number of files AssetLoad() loads, which fill the loading bar, as
 // the JavaScript engine's STARTUP_ASSET_COUNT does. The load logs the real
 // count when it's done; update this when it changes.
-constexpr int LOAD_FILE_COUNT = 124;
-constexpr double MIN_LOAD_TIME = 1500.0;       // ms
-constexpr double POST_LOAD_HOLD_TIME = 500.0;  // ms
+constexpr int LOAD_FILE_COUNT = 185;
+
+// Minimum time the logo stays visible (ms), and the post-load progress hold
+constexpr double MIN_LOAD_TIME = 1500.0;
+constexpr double POST_LOAD_HOLD_TIME = 500.0;
 
 //
 //  DESC: Constructer
@@ -70,10 +76,13 @@ CStartUpState::CStartUpState()
       m_loadCountStart(0),
       m_loadStartTime(0.0),
       m_fadeOutReadyTime(0.0),
+      m_loadStarted(false),
       m_fadeOutPending(false),
       m_fadeOutStarted(false),
       m_changeState(false),
-      m_startupLoaded(false)
+      m_startupLoaded(false),
+      m_startupStrategyLoaded(false),
+      m_cleanupDone(false)
 {
 }	// Constructer
 
@@ -93,10 +102,16 @@ void CStartUpState::Init()
     CStrategyMgr::Instance().LoadListTableFromJSON( "data/objects/strategy/strategyListTable.json" );
     CStrategyLoader::Instance().LoadListTableFromJSON( "data/objects/strategy/loaderListTable.json" );
 
+    // Construct the AI manager on the main thread, before the load thread
+    // registers the script AI bindings and checks its thread id
+    (void)CAIMgr::Instance();
+
     // Create the script engine and register only what the fade scripts
     // use. The load thread registers the rest.
     CScriptMgr::Instance().init();
     RegisterStdString( CScriptMgr::Instance().getEnginePtr() );
+    RegisterScriptArray( CScriptMgr::Instance().getEnginePtr(), true );
+    RegisterStdStringUtils( CScriptMgr::Instance().getEnginePtr() );
     NScriptGlobals::Register();
     NScriptColor::Register();
     NScriptVisual::Register();
@@ -111,6 +126,7 @@ void CStartUpState::Init()
     // The startup screen is the _startup_ strategy: the logo and the loading
     // bar. Its nodes have no fonts or scripts.
     CStrategyLoader::Instance().load( "data/objects/strategy/state/startup.loader" );
+    m_startupStrategyLoaded = true;
 
     // The loading_bar node must hold a progress bar control
     m_pLoadBar = dynamic_cast<CUIProgressBar *>(
@@ -133,7 +149,12 @@ void CStartUpState::Init()
     m_loadCountStart = NGenFunc::GetLoadCount();
 
     // Start the fade in. The load thread starts when it's done.
-    m_scriptComponent.prepare( "(state)", "State_StartUpFadeIn" );
+    const std::vector<CScriptParam> fadeParams = {
+        CScriptParam( 0.0f ),
+        CScriptParam( 1.0f ),
+        CScriptParam( 500.0f ),
+        CScriptParam( NStateDefs::ESE_FADE_GAME_STATE_CHANGE ) };
+    m_scriptComponent.prepare( "(state)", "ScreenFade", fadeParams );
 
     // Reset the elapsed time before entering the render loop
     CHighResTimer::Instance().CalcElapsedTime();
@@ -146,17 +167,42 @@ void CStartUpState::Init()
 //
 CStartUpState::~CStartUpState()
 {
-    // Wait for the load thread before freeing anything it might still use
+    cleanUp();
+
+}	// Destructer
+
+
+//
+//  DESC: Free the startup screen and its data
+//
+void CStartUpState::cleanUp()
+{
+    if( m_cleanupDone )
+        return;
+
+    m_cleanupDone = true;
+
+    // Stop the fade and wait for the load thread before freeing anything
+    m_scriptComponent.resetAndRecycle();
+
     if( m_loadThread.joinable() )
         m_loadThread.join();
 
     // Free the startup screen. Its sprites go before their data. Init() may
     // have stopped before loading them.
-    CStrategyMgr::Instance().deleteStrategy( "_startup_" );
-    if( m_startupLoaded )
-        CObjectDataMgr::Instance().FreeGroup( "(startup)" );
+    if( m_startupStrategyLoaded )
+    {
+        CStrategyMgr::Instance().deleteStrategy( "_startup_" );
+        m_startupStrategyLoaded = false;
+    }
 
-}	// Destructer
+    if( m_startupLoaded )
+    {
+        CObjectDataMgr::Instance().FreeGroup( "(startup)" );
+        m_startupLoaded = false;
+    }
+
+}	// cleanUp
 
 
 //
@@ -178,8 +224,6 @@ void CStartUpState::AssetLoad()
 
         // Register the rest of the script bindings in dependency order.
         // Nothing runs a script until this thread is done.
-        RegisterScriptArray( CScriptMgr::Instance().getEnginePtr(), true );
-        RegisterStdStringUtils( CScriptMgr::Instance().getEnginePtr() );
         NScriptSize::Register();
         NScriptPoint::Register();
         NScriptBitmask::Register();
@@ -189,18 +233,23 @@ void CStartUpState::AssetLoad()
         NScriptActionManager::Register();
         NScriptSound::Register();
         NScriptSprite::Register();
+        NScriptAI::Register();
         NScriptUIControl::Register();
         NScriptMenu::Register();
         NScriptMenuManager::Register();
         NScriptStrategy::Register();
+        NScriptCamera::Register();
         NScriptCollision::Register();
         NScriptPhysics::Register();
+
+        // The run's AI scripts use the math functions (abs, sin, sqrt)
+        RegisterScriptMath( CScriptMgr::Instance().getEnginePtr() );
 
         // Load the list tables
         CMenuMgr::Instance().LoadListTableFromJSON( "data/objects/2d/menu/menuListTable.json" );
 
         // Build the scripts before the objects whose script lists name them
-        CScriptMgr::Instance().loadGroup( "(menu)" );
+        CScriptMgr::Instance().loadGroupLst( {"(menu)", "(run)"} );
 
         // Load the run state assets
         CRunState::Load();
@@ -242,12 +291,17 @@ void CStartUpState::AssetLoad()
 //
 void CStartUpState::HandleEvent( const CEvent & rEvent )
 {
-    // Event sent from the State_StartUpFadeIn script: load the rest
+    // Event sent from the ScreenFade script: load the rest
     // while the game loop draws the startup screen
-    if( rEvent.type == NStateDefs::ESE_FADE_IN_COMPLETE )
+    if( (rEvent.type == NStateDefs::ESE_FADE_IN_COMPLETE) &&
+        (rEvent.user.code == NStateDefs::ESE_FADE_GAME_STATE_CHANGE) )
     {
-        m_loadStartTime = CHighResTimer::Instance().GetTime();
-        m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );
+        if( !m_loadStarted )
+        {
+            m_loadStarted = true;
+            m_loadStartTime = CHighResTimer::Instance().GetTime();
+            m_loadThread = std::jthread( &CStartUpState::AssetLoad, this );
+        }
     }
     // Event sent from the load thread
     else if( rEvent.type == NStateDefs::ESE_THREAD_LOAD_COMPLETE )
@@ -265,6 +319,7 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
         CSoundMgr::Instance().LoadListTableFromJSON( "data/sound/soundListTable.json" );
         CSoundMgr::Instance().loadGroup( "(menu)" );
         CSoundMgr::Instance().loadGroup( "(music)" );
+        CSoundMgr::Instance().loadGroup( "(run)" );
 
         // The bindings are loaded
         CActionMgr::Instance().enableAction( true );
@@ -272,12 +327,14 @@ void CStartUpState::HandleEvent( const CEvent & rEvent )
         // Hold the finished loading bar for 500 ms and keep the logo up
         // for at least MIN_LOAD_TIME before fading out
         const double now = CHighResTimer::Instance().GetTime();
-        m_fadeOutReadyTime = (now + POST_LOAD_HOLD_TIME > m_loadStartTime + MIN_LOAD_TIME) ?
-            (now + POST_LOAD_HOLD_TIME) : (m_loadStartTime + MIN_LOAD_TIME);
+        const double holdTime = now + POST_LOAD_HOLD_TIME;
+        const double minTime = m_loadStartTime + MIN_LOAD_TIME;
+        m_fadeOutReadyTime = (holdTime > minTime) ? holdTime : minTime;
         m_fadeOutPending = true;
     }
-    // Event sent from the State_FadeOut script
-    else if( rEvent.type == NStateDefs::ESE_FADE_OUT_COMPLETE )
+    // Event sent from the ScreenFade script
+    else if( (rEvent.type == NStateDefs::ESE_FADE_OUT_COMPLETE) &&
+             (rEvent.user.code == NStateDefs::ESE_FADE_GAME_STATE_CHANGE) )
     {
         m_changeState = true;
     }
@@ -304,7 +361,13 @@ void CStartUpState::Update()
     {
         m_fadeOutStarted = true;
         m_fadeOutPending = false;
-        m_scriptComponent.prepare( "(state)", "State_FadeOut" );
+
+        const std::vector<CScriptParam> fadeParams = {
+            CScriptParam( 1.0f ),
+            CScriptParam( 0.0f ),
+            CScriptParam( 500.0f ),
+            CScriptParam( NStateDefs::ESE_FADE_GAME_STATE_CHANGE ) };
+        m_scriptComponent.prepare( "(state)", "ScreenFade", fadeParams );
     }
 
     // Run the fade script

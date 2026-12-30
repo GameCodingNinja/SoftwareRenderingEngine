@@ -9,10 +9,12 @@
 
 // Game lib dependencies
 #include <system/event.h>
+#include <common/size.h>
 
 // Standard lib dependencies
 #include <string>
 #include <memory>
+#include <optional>
 
 // Forward declaration(s)
 class IWindow;
@@ -50,10 +52,7 @@ private:
     bool HandleEvent( const CEvent & rEvent );
 
     // Handle the state change
-    void DoStateChange();
-
-    // Check for collision and react to it
-    void ReactToCollision();
+    bool DoStateChange();
 
     // Update animations, Move sprites, Check for collision
     void Update();
@@ -83,6 +82,12 @@ private:
 
     // flag to indicate the game is running
     bool m_gameRunning;
+
+    // Restart the frame timer on the next frame (first frame or state change)
+    bool m_restartTimer;
+
+    // The newest window size the frame's events sent, if any
+    std::optional<CSize<int>> m_pendingResize;
 
     // scoped pointer Game State
     std::unique_ptr<iGameState> spGameState;

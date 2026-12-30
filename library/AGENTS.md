@@ -503,6 +503,8 @@ and non-positive elastic period/pow power throw.
   texel position instead of one texel; object data names them and span loop
   `FILTER` template parameter calls them without per-texel checks.
   `tintAlphaBlendBilinear` is premultiplied bilinear for scaled/rotated art.
+- Object data `mesh genType="null"` makes an inactive visual component (no
+  draw, but its size/collision data still works).
 - `CTextureMgr` uses stb_image for JPEG (baseline/progressive), PNG, TGA, HDR
   (to 8-bit), and BMP; adding a format needs its `STBI_ONLY_*` define. Null
   texture is a solid draw sampling a 1×1 white texel.

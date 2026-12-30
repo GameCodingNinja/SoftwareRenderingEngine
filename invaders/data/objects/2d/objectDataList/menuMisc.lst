@@ -3,7 +3,7 @@
     <!-- DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT -->
     <default  name="">
         <visual>
-            <texture count="0" file="" compressed="false"/>
+            <texture count="0" file="" compressed="false"/> <!-- or "nearest" -->
             <mesh genType="quad" file="">
                 <spriteSheet defIndex="0" glyphCount="0" columns="0"/>
                 <scaledFrame thicknessWidth="" thicknessHeight="" centerQuad="" frameBottom=""/>
@@ -21,6 +21,14 @@
             <visual>
                 <mesh genType="font"/>
                 <shader name="tintAlphaBlendBilinear"/>
+            </visual>
+        </object>
+        
+        <object name="meter_font">
+            <visual>
+                <mesh genType="font"/>
+                <shader name="tintAlphaBlendBilinear"/>
+                <color r="64" g="125" b="192" a="0"/>
             </visual>
         </object>
 
