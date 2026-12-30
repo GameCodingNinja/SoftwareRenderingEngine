@@ -36,6 +36,7 @@ CMenu::CMenu( const std::string & name, const std::string & group ) :
     m_group( group ),
     m_pActiveNode( nullptr ),
     m_state( EMenuState::INACTIVE ),
+    m_type( EMT_NON_MODAL ),
     m_alpha( 0.f )
 {
     // The menu starts hidden
@@ -72,6 +73,18 @@ void CMenu::load( const std::string & filePath )
     {
         const XMLNode mainNode = NParseHelper::openFile( filePath.c_str(), "menu" );
         const std::string context = NGenFunc::FormatString( "menu \"%s\", %s", m_name, filePath );
+
+        // The menu type: a modal menu can't be closed with Escape, Toggle, or Back
+        if( mainNode.isAttributeSet( "type" ) )
+        {
+            const std::string type = mainNode.getAttribute( "type" );
+            if( type == "modal" )
+                m_type = EMT_MODAL;
+            else
+                throw NExcept::CCriticalException( "Menu Load Error!",
+                    NGenFunc::FormatString( "Unknown menu type \"%s\" (%s).\n\n%s\nLine: %d",
+                        type.c_str(), context, __FUNCTION__, __LINE__ ) );
+        }
 
         loadScriptFromXML( mainNode, m_group, context, SCRIPT_KEYS );
 
@@ -407,7 +420,10 @@ void CMenu::navigateMenu( EAction action )
         for( size_t i = 1; (i < m_controlNodeVec.size()) && (pNavNode != nullptr) && pNavNode->getControl()->isDisabled(); ++i )
             pNavNode = pNavNode->getNode( action );
 
-        if( (pNavNode != nullptr) && (pNavNode != m_pActiveNode) && !pNavNode->getControl()->isDisabled() )
+        // The JavaScript engine re-sends ACTIVE even when the nav points back
+        // to the active control: that is how a one-control menu reactivates
+        // its button after the control was deactivated (focus loss, mouse)
+        if( (pNavNode != nullptr) && !pNavNode->getControl()->isDisabled() )
         {
             m_pActiveNode = pNavNode;
 
@@ -717,6 +733,15 @@ bool CMenu::isIdle() const
     return (m_state == EMenuState::IDLE);
 }
 
+bool CMenu::isModal() const
+{
+    return (m_type == EMT_MODAL);
+}
+
+
+//
+//  DESC: Is the menu active (transitioning or acting on a select)
+//
 bool CMenu::isActive() const
 {
     return (m_state == EMenuState::ACTIVE);

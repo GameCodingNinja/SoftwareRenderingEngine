@@ -255,14 +255,27 @@ and non-positive elastic period/pow power throw.
   check box, slider, progress bar, scroll box, and meter derive from it.
   `NUIControlFactory::create()` builds from `controlType`, throwing on unknown
   types. A meter/progress bar can be a node `UI_CONTROL` payload. Controls use
-  fixed script keys `CUIControl::SCRIPT_KEYS` in `EControlState` order.
+  fixed script keys `CUIControl::SCRIPT_KEYS` in `EControlState` order. A
+  control without a `.ctrl` file can load sprites inline from the menu node's
+  `<spriteList>`; `prepareSpriteScript(key)` prepares that key on all its
+  sprites. Control action `action_event` dispatches `NMenuEvent::ACTION_EVENT`
+  (code: CRC16 of `executionAction`, data1: control); `script_execute`
+  prepares `executionAction` as a control script.
+- Sliders execute their script when a drag ends or the control is
+  deactivated/reset; progress bar values are clamped to their min/max.
 - Menu events (`NMenuEvent`, from 0x8000 in `gui/uidefs.h`) carry no string
   pointers: tree/menu targets use name CRC16, transition events carry
   `CMenu *` (null from script means any), control events carry the control
-  pointer (compared only). Game state events start at 0x9000, gameplay events
-  at 0x9100. `CONTROL_STATE_CHANGE` routes to `onStateChange()` (sub controls
-  forward). Collision quads are world coords Y up; hit tests use menu camera
-  `toOrthoCoord(p) - camera.getPos()`.
+  pointer (compared only). `USER_FOCUS_LOST`/`USER_FOCUS_GAINED` are 0x8019/
+  0x801A and `ACTION_EVENT` is 0x801B. Game state events start at 0x9000,
+  gameplay events at 0x9100. `CONTROL_STATE_CHANGE` routes to
+  `onStateChange()` (sub controls forward). Collision quads are world coords
+  Y up; hit tests use menu camera `toOrthoCoord(p) - camera.getPos()`.
+- `<menu type="modal">` marks a modal menu (unknown types throw). A modal menu
+  can't be closed by the user's Escape, Toggle, or Back while idle; a
+  control's own action still closes it. Navigate re-sends ACTIVE even when it
+  points at the current control, so a one-control menu reactivates after
+  focus/mouse deactivation.
 - `CMenuMgr` loads list tables and menu actions, resolving action names to
   `CActionMgr` IDs. Call `handleEvent()` after `CActionMgr::handleEvent()`.
   Scroll repeat runs in `update()` from frame time; only top/visible menus
@@ -282,10 +295,14 @@ and non-positive elastic period/pow power throw.
   `interfaceTree="true"`.
 - Script bindings (`uiControl`, `CMenu`, `MenuMgr`) follow Vulkan names;
   `findControl()`/`getActiveControl()` return possibly null handles and
-  type-specific calls throw on wrong type. `MenuMgr` binds only what menu
-  scripts use; game C++ loads/updates/draws menus.
-  `DispatchEvent(NMenuEvent::TRANS_IN, NTransCode::END)` ends every tree's top
-  transition.
+  type-specific calls throw on wrong type. `MenuMgr` binds `render()` and
+  menu management calls; C++ games load/update/draw menus, script games can
+  render them too. `CMenu.getName()` returns the name; the three-argument
+  `DispatchEvent(type, code, CMenu @)` carries a specific menu (others use the
+  two-argument form); two-argument `DispatchEvent(NMenuEvent::TRANS_IN,
+  NTransCode::END)` ends every tree's top transition.
+  `uiControl.prepareSpriteScript(key)` prepares a script on all control
+  sprites; `CalcCRC16(string)` is a global helper.
 
 ## Node Architecture
 
