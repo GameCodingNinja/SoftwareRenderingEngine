@@ -1,0 +1,30 @@
+Script Game Template Script Parity - Summary
+
+What it is:
+Update the generic scripts in both SoftwareRenderingEngine/scriptGameTemplate
+and Vulkan-Game-Engine/scriptGameTemplate using the non-Invaders changes
+from Vulkan-Game-Engine/invaders/data/scripts.
+
+What changes (both script templates):
+- Confirm button script: remove the unused continue/main-menu cases that
+  the script templates do not have.
+- Key binding script: Enter now cancels key capture along with Escape.
+- Shared utilities: add WrapDelta, RandomArbitrary, ClampValue, and
+  ShuffleIntArray from upstream.
+- Menu script: add instant Menu_Show and Menu_Hide helpers. The workspace
+  copy uses the existing two-argument DispatchEvent call; the Vulkan copy
+  keeps its menu-carrying dispatch call.
+
+What stays out:
+Invaders gameplay scripts (run/), the game-over restart script, the extra
+state event IDs, and the sound settings script. No new script files are
+loaded, so neither template's load count changes.
+
+Phases (each ends with testing, your review, and your commit):
+1. Update the workspace scriptGameTemplate scripts and verify build/run,
+   menus, key binding capture, and load count.
+2. Update the Vulkan-Game-Engine/scriptGameTemplate scripts with the same
+   generic changes and verify its build/run, menus, key binding capture,
+   and load count.
+
+Full plan: script_parity_plan.md

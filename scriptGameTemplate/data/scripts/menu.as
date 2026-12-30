@@ -63,6 +63,30 @@ void AlphaTo( float time, float final, CMenu & menu )
 
 
 /************************************************************************
+*    DESC:  Menu transition in script, shown at once
+************************************************************************/
+void Menu_Show( CMenu & menu )
+{
+    menu.setAlpha( 1.f );
+    menu.setVisible( true );
+
+    DispatchEvent( NMenuEvent::TRANS_IN, NTransCode::END );
+}
+
+
+/************************************************************************
+*    DESC:  Menu transition out script, hidden at once
+************************************************************************/
+void Menu_Hide( CMenu & menu )
+{
+    menu.setAlpha( 1.f );
+    menu.setVisible( false );
+
+    DispatchEvent( NMenuEvent::TRANS_OUT, NTransCode::END );
+}
+
+
+/************************************************************************
 *    DESC:  Sound to play when the menu control becomes active
 ************************************************************************/
 void Control_OnActive( uiControl & control )

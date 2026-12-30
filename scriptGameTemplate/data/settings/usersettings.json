@@ -7,5 +7,89 @@
     "gamepad": {
         "stickDeadZone": 10
     },
+    "keyBindings": {
+        "gamepad": [
+            {
+                "action": "menu_select",
+                "componetId": "A"
+            },
+            {
+                "action": "menu_back",
+                "componetId": "B"
+            },
+            {
+                "action": "menu_toggle",
+                "componetId": "START"
+            },
+            {
+                "action": "menu_tab_left",
+                "componetId": "L BUMPER"
+            },
+            {
+                "action": "menu_tab_right",
+                "componetId": "R BUMPER"
+            },
+            {
+                "action": "shoot",
+                "componetId": "B"
+            },
+            {
+                "action": "deccelerate",
+                "componetId": "X"
+            }
+        ],
+        "keyboard": [
+            {
+                "action": "menu_toggle",
+                "componetId": "LEFT SHIFT"
+            },
+            {
+                "action": "menu_tab_left",
+                "componetId": "["
+            },
+            {
+                "action": "menu_tab_right",
+                "componetId": "]"
+            },
+            {
+                "action": "up",
+                "componetId": "W"
+            },
+            {
+                "action": "down",
+                "componetId": "S"
+            },
+            {
+                "action": "left",
+                "componetId": "A"
+            },
+            {
+                "action": "right",
+                "componetId": "D"
+            },
+            {
+                "action": "shoot",
+                "componetId": "E"
+            },
+            {
+                "action": "deccelerate",
+                "componetId": "X"
+            }
+        ],
+        "mouse": [
+            {
+                "action": "menu_select",
+                "componetId": "LEFT MOUSE"
+            },
+            {
+                "action": "shoot",
+                "componetId": "LEFT MOUSE"
+            },
+            {
+                "action": "deccelerate",
+                "componetId": "MIDDLE MOUSE"
+            }
+        ]
+    },
     "version": 1
 }
