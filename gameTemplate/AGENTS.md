@@ -68,8 +68,8 @@ lives in `../library/`, in the same repository.
   the pointer to the window while windowed and hidden. When the window cannot
   lock the pointer (Wayland without `zwp_pointer_constraints_v1`), hiding only
   happens in full screen.
-- **`data/`** — Runtime assets: `objects/`, `settings/`, `sound/`,
-  `textures/`.
+- **`data/`** — Runtime assets: `objects/`, `scripts/`, `settings/`,
+  `sound/`, `textures/`.
 - The template has no physics scene. `data/objects/2d/physics/` holds an
   example world list table and `gamePhysics.cfg` that nothing loads, and the
   default of `data/objects/2d/objectDataList/runData.lst` shows every
@@ -124,7 +124,7 @@ lives in `../library/`, in the same repository.
   `(menu)` and `(run)` script groups before the run state's assets. No
   script runs on the main thread while it runs: the fade in ends before it
   starts and the fade out starts after it ends. Script files live in
-  `data/objects/scripts/`.
+  `data/scripts/`.
 - The load thread loads `data/settings/controllerMapping.json` into
   `CActionMgr`. `CStartUpState` turns actions off with `enableAction(false)`
   until the load completes, because `CActionMgr::handleEvent()` runs on the
