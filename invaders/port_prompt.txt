@@ -1,0 +1,11 @@
+load agents.md files from this workspace only. Develop a plan to merge the game code from Vulkan-Game-Engine/invaders to this Invaders workspace.
+- Both workspaces are identical except this workspace uses a software renderer and the other uses Vulkan
+- Absolute RULE: do not refactor. Most of the code is a straight copy except where it might interface with the renderer
+- Ask before making logic changes if you feel it would be benifical
+- Reuse the already-converted data from Vulkan-Game-Engine/invaders/data
+- The last phase will be a full parity audit, cleanup, and full playtests.
+
+
+
+load agents.md files from this workspace only. Condence both agents.md files. scan the code base and weed out insignificant and outdated data. 
+Some examples are old data about a change. The agents.md files should state about "what is" and not about "what was".
