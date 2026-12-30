@@ -72,9 +72,31 @@ namespace NScriptDevice
     }
 
     //
+    //  DESC: Set a 2D viewport from a design-space rect (x, y, width, height,
+    //        from the top left), mapped through the aspect-locked display rect
+    //
+    void SetViewport( asIScriptGeneric * pScriptGen )
+    {
+        const float x = pScriptGen->GetArgFloat(0);
+        const float y = pScriptGen->GetArgFloat(1);
+        const float width = pScriptGen->GetArgFloat(2);
+        const float height = pScriptGen->GetArgFloat(3);
+
+        CDevice::Instance().SetViewport( x, y, width, height );
+    }
+
+    //
+    //  DESC: Restore the full 2D display viewport
+    //
+    void ClearViewport( CDevice & )
+    {
+        CDevice::Instance().ClearViewport();
+    }
+
+    //
     //  DESC: Register the class with AngelScript. Register CSize first.
     //        The game creates the device, so the Vulkan engine's create
-    //        isn't registered; its other missing methods are Vulkan only.
+    //        isn't registered; beginFrame/endFrame are Vulkan only.
     //        The window answers size changes with EVENT_WINDOW_RESIZE.
     //
     void Register()
@@ -90,6 +112,8 @@ namespace NScriptDevice
         Throw( pEngine->RegisterObjectMethod("CDevice", "void setFullScreen(bool)",             WRAP_MFN(CDevice, SetFullScreen), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CDevice", "void changeResolution(const CSize &in, bool)", WRAP_MFN(CDevice, ChangeResolution), asCALL_GENERIC) );
         Throw( pEngine->RegisterObjectMethod("CDevice", "void render()",                        WRAP_OBJ_LAST(Render),            asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CDevice", "void setViewport(float, float, float, float)", asFUNCTION(SetViewport),   asCALL_GENERIC) );
+        Throw( pEngine->RegisterObjectMethod("CDevice", "void clearViewport()",                 WRAP_OBJ_LAST(ClearViewport),     asCALL_GENERIC) );
 
         Throw( pEngine->RegisterGlobalFunction("array<CSize> @ GetScreenResolutions()", asFUNCTION(GetScreenResolutions), asCALL_GENERIC) );
 

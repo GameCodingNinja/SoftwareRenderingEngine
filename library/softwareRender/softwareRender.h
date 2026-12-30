@@ -57,6 +57,11 @@ public:
     void setClipRect( const CRect<int> & rect );
     void clearClipRect();
 
+    // Set 2D draws to a rect in screen pixels (x2 and y2 exclusive), mapped
+    // from NDC and clipped to the rect, or restore the full display rect
+    void setViewport( const CRect<float> & rect );
+    void clearViewport();
+
     // Render 3D (perspective with z-buffer)
     void render3D( const CMatrix & matrix, const CMatrix & modelViewMatrix, const CVisualComponent3d & visualComponent );
 
@@ -88,6 +93,9 @@ private:
 
     // Render the collected 2D triangles
     void flush2D();
+
+    // Update the integer clip bounds from m_viewportRect
+    void updateViewportClip();
 
     // Struct for unique transformed positions
     struct SUniqueVert
@@ -136,6 +144,10 @@ private:
     // 2D clip rect in screen pixels
     CRect<int> m_clipRect;
     bool m_clipEnabled;
+
+    // 2D viewport in screen pixels: the display rect unless a sub-viewport is set
+    CRect<float> m_viewportRect;
+    CRect<int> m_viewportClip;
 
     // The color the finished frame is multiplied by
     CColor<float> m_additiveColor;

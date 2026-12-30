@@ -515,11 +515,16 @@ and non-positive elastic period/pow power throw.
   finished frame (threaded SSE) unless white. A game render clears stencil
   masks before drawing and applies additive color before flip.
 - `setClipRect()` (window pixels, x2/y2 exclusive) clips until
-  `clearClipRect()`. Wrap draw groups in `begin2DBatch()`/`end2DBatch()` for
-  one strip dispatch; order is kept within strips. 2D positions/UVs snap to
-  1/256; UV is a plane per triangle sampled at each span's first pixel center
-  nudged 1/1024 inward. `toOrthoCoord()`/`toScreenCoord()` map via the
-  aspect-locked display rect.
+  `clearClipRect()`. `setViewport(CRect<float>)` maps 2D NDC into a rect in
+  window pixels and clips 2D draws to it; `clearViewport()` restores the
+  aspect-locked display rect, and `setSurface()` resets to it. `CDevice::
+  SetViewport(x, y, width, height)` maps a design-space rect through the
+  display rect; `CDevice::ClearViewport()` restores the full view; the script
+  bindings are lowercase `setViewport`/`clearViewport`. Wrap draw groups in
+  `begin2DBatch()`/`end2DBatch()` for one strip dispatch; order is kept within
+  strips. 2D positions/UVs snap to 1/256; UV is a plane per triangle sampled at
+  each span's first pixel center nudged 1/1024 inward. `toOrthoCoord()`/
+  `toScreenCoord()` map via the aspect-locked display rect.
 - Text: `CFontMgr` loads `font.json` (BMFont `.fnt` + `.png`); genType `font`
   becomes `CVisualComponentFont`, driven with `setFontProperties()` or
   `loadFontPropFromXML()`, then `createFontString()`. Glyph quads are one mesh

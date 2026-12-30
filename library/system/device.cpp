@@ -15,6 +15,7 @@
 #include <utilities/settings.h>
 #include <utilities/genfunc.h>
 #include <common/size.h>
+#include <common/rect.h>
 #include <softwareRender/softwareRender.h>
 #include <managers/cameramanager.h>
 #include <system/windowfactory.h>
@@ -189,4 +190,37 @@ IWindow * CDevice::GetNativeWindow()
 IFrameBuffer * CDevice::GetFrameBuffer()
 {
     return m_upWindow->GetFrameBuffer();
+}
+
+//
+//  DESC: Set a 2D viewport from a design-space rect (x, y, width, height,
+//        from the top left). The rect is mapped through the aspect-locked
+//        display rect to window pixels.
+//  PARAM: float x, y - top left in design coordinates
+//         float width, height - size in design coordinates
+//
+void CDevice::SetViewport( float x, float y, float width, float height )
+{
+    const CSize<float> & deviceSize = CSettings::Instance().getDeviceSize();
+    const CSize<float> & halfDisplay = CSoftwareRender::Instance().getHalfDisplay();
+    const CSize<float> & displayOffset = CSoftwareRender::Instance().getDisplayOffset();
+
+    const float scaleX = (halfDisplay.w * 2.f) / deviceSize.w;
+    const float scaleY = (halfDisplay.h * 2.f) / deviceSize.h;
+
+    CRect<float> rect(
+        displayOffset.w + x * scaleX,
+        displayOffset.h + y * scaleY,
+        displayOffset.w + (x + width) * scaleX,
+        displayOffset.h + (y + height) * scaleY );
+
+    CSoftwareRender::Instance().setViewport( rect );
+}
+
+//
+//  DESC: Restore the full 2D display viewport
+//
+void CDevice::ClearViewport()
+{
+    CSoftwareRender::Instance().clearViewport();
 }

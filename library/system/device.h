@@ -66,6 +66,13 @@ public:
     // Handle the resolution change
     void HandleResolutionChange( int width, int height );
 
+    // Set a 2D viewport from a design-space rect (x, y, width, height,
+    // from the top left), mapped through the aspect-locked display rect
+    void SetViewport( float x, float y, float width, float height );
+
+    // Restore the full 2D display viewport
+    void ClearViewport();
+
 private:
 
     // Constructor

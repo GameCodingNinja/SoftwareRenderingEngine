@@ -172,6 +172,9 @@ void CSoftwareRender::setSurface( IFrameBuffer * pFrameBuffer )
     }
 
     m_surfaceData.stencil = m_stencilBuffer.data();
+
+    // A new surface starts with the full display viewport
+    clearViewport();
 }
 
 
@@ -407,14 +410,17 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
     m_transVerts2D.resize( vertCount );
     CVertex * pTrans = m_transVerts2D.data();
 
+    const float halfViewportW = (m_viewportRect.x2 - m_viewportRect.x1) * 0.5f;
+    const float halfViewportH = (m_viewportRect.y2 - m_viewportRect.y1) * 0.5f;
+
     for( uint i = 0; i < vertCount; ++i )
     {
         // Transform the verts
         matrix.transform( pTrans[i].vert, pVert[i].vert );
 
-        // Convert to screen coordinates using the aspect-locked display rect (+Y is up)
-        pTrans[i].vert.x = (pTrans[i].vert.x * m_halfDisplay.w) + m_halfDisplay.w + m_displayOffset.w;
-        pTrans[i].vert.y = (-pTrans[i].vert.y * m_halfDisplay.h) + m_halfDisplay.h + m_displayOffset.h;
+        // Convert to screen coordinates in the current viewport (+Y is up)
+        pTrans[i].vert.x = (pTrans[i].vert.x * halfViewportW) + halfViewportW + m_viewportRect.x1;
+        pTrans[i].vert.y = (-pTrans[i].vert.y * halfViewportH) + halfViewportH + m_viewportRect.y1;
 
         // Snap to 1/256 of a pixel, as GPUs do, so float error can't move an
         // edge that should be on a pixel boundary into the neighboring pixel
@@ -435,13 +441,22 @@ void CSoftwareRender::render2D( const CMatrix & matrix, const CVisualComponent2d
     CRender2d proto( pText, &m_surfaceData, color32, visualComponent.getShader() );
     proto.m_filterShader = visualComponent.getFilterShader();
 
+    // The viewport clips draws as well as mapping them; an explicit clip rect
+    // further narrows that
+    int clipX1(0), clipY1(0), clipX2(m_surfaceData.w), clipY2(m_surfaceData.h);
+
     if( m_clipEnabled )
     {
-        proto.m_clipX1 = std::max( m_clipRect.x1, 0 );
-        proto.m_clipY1 = std::max( m_clipRect.y1, 0 );
-        proto.m_clipX2 = std::min( m_clipRect.x2, m_surfaceData.w );
-        proto.m_clipY2 = std::min( m_clipRect.y2, m_surfaceData.h );
+        clipX1 = std::max( m_clipRect.x1, clipX1 );
+        clipY1 = std::max( m_clipRect.y1, clipY1 );
+        clipX2 = std::min( m_clipRect.x2, clipX2 );
+        clipY2 = std::min( m_clipRect.y2, clipY2 );
     }
+
+    proto.m_clipX1 = std::max( clipX1, m_viewportClip.x1 );
+    proto.m_clipY1 = std::max( clipY1, m_viewportClip.y1 );
+    proto.m_clipX2 = std::min( clipX2, m_viewportClip.x2 );
+    proto.m_clipY2 = std::min( clipY2, m_viewportClip.y2 );
 
     proto.m_stencilRef = visualComponent.getStencilRef();
 
@@ -580,6 +595,48 @@ void CSoftwareRender::setClipRect( const CRect<int> & rect )
 void CSoftwareRender::clearClipRect()
 {
     m_clipEnabled = false;
+}
+
+//
+//  DESC: Update the integer clip bounds from the viewport rect
+//
+void CSoftwareRender::updateViewportClip()
+{
+    m_viewportClip.x1 = std::clamp( (int)std::lround( m_viewportRect.x1 ), 0, m_surfaceData.w );
+    m_viewportClip.y1 = std::clamp( (int)std::lround( m_viewportRect.y1 ), 0, m_surfaceData.h );
+    m_viewportClip.x2 = std::clamp( (int)std::lround( m_viewportRect.x2 ), 0, m_surfaceData.w );
+    m_viewportClip.y2 = std::clamp( (int)std::lround( m_viewportRect.y2 ), 0, m_surfaceData.h );
+}
+
+//
+//  DESC: Draw 2D into a rect in window pixels, x2 and y2 exclusive
+//  PARAM: const CRect<float> & rect - the viewport
+//
+void CSoftwareRender::setViewport( const CRect<float> & rect )
+{
+    const float maxX = static_cast<float>(m_surfaceData.w);
+    const float maxY = static_cast<float>(m_surfaceData.h);
+    const float x1 = std::clamp( rect.x1, -maxX, maxX );
+    const float y1 = std::clamp( rect.y1, -maxY, maxY );
+    const float x2 = std::clamp( rect.x2, x1, maxX );
+    const float y2 = std::clamp( rect.y2, y1, maxY );
+
+    m_viewportRect = CRect<float>( x1, y1, x2, y2 );
+    updateViewportClip();
+}
+
+//
+//  DESC: Restore the full aspect-locked 2D display rect
+//
+void CSoftwareRender::clearViewport()
+{
+    m_viewportRect = CRect<float>(
+        m_displayOffset.w,
+        m_displayOffset.h,
+        m_displayOffset.w + m_halfDisplay.w * 2.f,
+        m_displayOffset.h + m_halfDisplay.h * 2.f );
+
+    updateViewportClip();
 }
 
 //
