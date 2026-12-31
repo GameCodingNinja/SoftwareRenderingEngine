@@ -87,12 +87,12 @@ shared engine lives in `../library/`, in the same repository.
   sprites, with `runDataList.lst` mirroring the current run object data using
   original per-texture file paths; menu/startup lists); strategy
   templates/loaders live under
-  `data/objects/strategy/`. `strategyListTable.json` maps strategies to
+  `data/strategy/`. `strategyListTable.json` maps strategies to
   `.strategy`, `loaderListTable.json` maps `-run-` and `-reload-` groups to
   `.loader` files. `state/startup.loader` is loaded on the main thread and is
   the only loader with `activate="true"` (`_startup_`); run loaders load on the
   load thread and activate from `CRunState::Init()`. AI trees live in
-  `data/objects/ai/`, run/enemy scripts in `data/scripts/run/`, and runtime
+  `data/ai/`, run/enemy scripts in `data/scripts/run/`, and runtime
   assets live in `data/{objects,scripts,settings,sound,textures}/`. Font objects
   use `textTintAlphaBlendBilinear` (the software conversion); Vulkan `filter=`
   attributes and shaders are not used.

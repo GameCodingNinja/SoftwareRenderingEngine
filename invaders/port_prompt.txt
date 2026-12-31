@@ -9,3 +9,6 @@ load agents.md files from this workspace only. Develop a plan to merge the game 
 
 load agents.md files from this workspace only. Condence both agents.md files. scan the code base and weed out insignificant and outdated data. 
 Some examples are old data about a change. The agents.md files should state about "what is" and not about "what was".
+
+
+Go into each folder (gameTemplate, gameTemplateSimple, invaders, library) and load the agents.md file at it's root and scan the code base to weed out insignificant and stale data to condence the agent. Remove historical/porting comparisons and stale references. The agents.md files should contain "what is" and not "what was".
