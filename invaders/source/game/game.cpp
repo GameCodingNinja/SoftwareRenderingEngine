@@ -92,16 +92,19 @@ void CGame::Create()
     CSettings::Instance().loadFromJSON("data/settings/settings.json");
 
     // Register game-side shaders before any object data is loaded
-    CShaderMgr::Instance().registerShader( "default",         NShader::shaderDefault );
-    CShaderMgr::Instance().registerShader( "colorMod",        NShader::shaderColorMod );
-    CShaderMgr::Instance().registerShader( "alphaTest",       NShader::shaderAlphaTest );
-    CShaderMgr::Instance().registerShader( "colorModulation", NShader::shaderColorModulation );
-    CShaderMgr::Instance().registerShader( "grayscale",       NShader::shaderGrayscale );
-    CShaderMgr::Instance().registerShader( "alphaBlend",      NShader::shaderAlphaBlend );
-    CShaderMgr::Instance().registerShader( "colorAlphaBlend", NShader::shaderColorAlphaBlend );
-    CShaderMgr::Instance().registerShader( "tintAlphaBlend",  NShader::shaderTintAlphaBlend );
-    CShaderMgr::Instance().registerShader( "solidAlphaBlend", NShader::shaderSolidAlphaBlend );
-    CShaderMgr::Instance().registerFilterShader( "tintAlphaBlendBilinear", NShader::shaderTintAlphaBlendBilinear );
+    CShaderMgr::Instance().registerShader( "textDefault",          NShader::textDefault );
+    CShaderMgr::Instance().registerShader( "textColorMod",          NShader::textColorMod );
+    CShaderMgr::Instance().registerShader( "textColorModAlphaTest", NShader::textColorModAlphaTest );
+    CShaderMgr::Instance().registerShader( "textAlphaTest",        NShader::textAlphaTest );
+    CShaderMgr::Instance().registerShader( "textColorModulation",  NShader::textColorModulation );
+    CShaderMgr::Instance().registerShader( "textGrayscale",        NShader::textGrayscale );
+    CShaderMgr::Instance().registerShader( "textAlphaBlend",       NShader::textAlphaBlend );
+    CShaderMgr::Instance().registerShader( "textColorAlphaBlend",  NShader::textColorAlphaBlend );
+    CShaderMgr::Instance().registerShader( "textTintAlphaBlend",   NShader::textTintAlphaBlend );
+    CShaderMgr::Instance().registerShader( "solidNoAlphaTest",     NShader::solidNoAlphaTest );
+    CShaderMgr::Instance().registerShader( "solidAlphaTest",       NShader::solidAlphaTest );
+    CShaderMgr::Instance().registerShader( "solidAlphaBlend",      NShader::solidAlphaBlend );
+    CShaderMgr::Instance().registerFilterShader( "textTintAlphaBlendBilinear", NShader::textTintAlphaBlendBilinear );
 
     // Load the camera data early because many objects init the default camera in their constructor
     CCameraMgr::Instance().load( "data/objects/camera.lst" );

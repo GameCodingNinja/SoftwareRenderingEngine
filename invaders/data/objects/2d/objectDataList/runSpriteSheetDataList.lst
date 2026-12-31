@@ -7,7 +7,7 @@
             <mesh genType="sprite_sheet">
                 <spriteSheet file="data/objects/2d/mesh/run/run.xml"/>
             </mesh>
-            <shader name="tintAlphaBlend"/>
+            <shader name="textAlphaTest"/>
             <color r="1" g="1" b="1" a="1"/>
         </visual>
     </default>
@@ -23,7 +23,7 @@
                     </spriteSheet>
                     <scaledFrame thicknessWidth="3" thicknessHeight="3" centerQuad="true"/>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textColorModAlphaTest"/>
                 <color r="0" g="0" b="0" a="1"/>
             </visual>
             <size width="60" height="8"/>
@@ -32,7 +32,7 @@
         <object name="progress_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="255" b="0" a="1"/>
             </visual>
@@ -42,7 +42,7 @@
         <object name="boost_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="100" g="140" b="250" a="1"/>
             </visual>
@@ -52,7 +52,7 @@
         <object name="shield_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="255" g="140" b="0" a="1"/>
             </visual>
@@ -326,8 +326,8 @@
         <object name="null_player_ship">
             <visual>
                 <mesh genType="null"/>
-                <shader name="tintAlphaBlend"/>
                 <texture file=""/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <!-- Don't need a collision signal for the player ship since other elements initiate the collision -->
             <collision filterCategoryBits="0x00000000" filterMaskBits="0x00000006" collisionSignal="false">
@@ -358,6 +358,7 @@
                         <glyph id="player_shield"/>
                     </spriteSheet>
                 </mesh>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <!-- Same filter as null_player_ship. Oval matching the art (radii 30x18 in the 64x40 image) -->
             <collision filterCategoryBits="0x00000000" filterMaskBits="0x00000006" collisionSignal="false">
@@ -404,6 +405,7 @@
                         <glyph id="firetail_halfsize_pixel_11"/>
                     </spriteSheet>
                 </mesh>
+                <shader name="textTintAlphaBlend"/>
             </visual>
         </object>
 
@@ -541,8 +543,8 @@
         <object name="null_boss00_ship">
             <visual>
                 <mesh genType="null"/>
-                <shader name="tintAlphaBlend"/>
                 <texture file=""/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <collision filterCategoryBits="0x00000002" filterMaskBits="0x00000001" collisionSignal="true">
                 <!--<circle radius="120"/>-->
@@ -585,7 +587,7 @@
         <object name="boss00_health_frame">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="0" b="0" a="1"/>
             </visual>
@@ -595,7 +597,7 @@
         <object name="boss00_health_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="200" b="0" a="1"/>
             </visual>
@@ -605,7 +607,7 @@
         <object name="boss00_hit_frame">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="0" b="0" a="1"/>
             </visual>
@@ -615,7 +617,7 @@
         <object name="boss00_hit_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="140" b="255" a="1"/>
             </visual>
@@ -715,7 +717,7 @@
         <object name="hud_background">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="150" b="255" a="1"/>
             </visual>
@@ -730,7 +732,7 @@
                     </spriteSheet>
                     <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textColorModAlphaTest"/>
                 <color r="48" g="97" b="153" a="1"/>
             </visual>
             <size width="1288" height="77"/>
@@ -744,7 +746,7 @@
                     </spriteSheet>
                     <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textColorModAlphaTest"/>
                 <color r="48" g="97" b="153" a="1"/>
             </visual>
             <size width="158" height="77"/>
@@ -758,7 +760,7 @@
                     </spriteSheet>
                     <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textColorModAlphaTest"/>
                 <color r="28" g="77" b="123" a="1"/>
             </visual>
             <size width="140" height="70"/>
@@ -767,7 +769,7 @@
         <object name="run_background">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="150" b="255" a="1"/>
             </visual>
@@ -777,7 +779,7 @@
         <object name="run_font">
             <visual>
                 <mesh genType="font"/>
-                <shader name="tintAlphaBlendBilinear"/>
+                <shader name="textTintAlphaBlendBilinear"/>
                 <texture file=""/>
                 <color r="48" g="97" b="153" a="1"/>
             </visual>
@@ -791,7 +793,7 @@
                     </spriteSheet>
                     <scaledFrame thicknessWidth="3" thicknessHeight="3" centerQuad="true"/>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textColorModAlphaTest"/>
                 <color r="0" g="0" b="0" a="1"/>
             </visual>
             <size width="120" height="8"/>
@@ -800,7 +802,7 @@
         <object name="run_progress_solid">
             <visual>
                 <mesh genType="quad"/>
-                <shader name="solidAlphaBlend"/>
+                <shader name="solidNoAlphaTest"/>
                 <texture file=""/>
                 <color r="0" g="255" b="0" a="0.8"/>
             </visual>
@@ -856,7 +858,7 @@
             <visual>
                 <texture file="data/textures/run/projectile02-4.png"/>
                 <mesh genType="quad"/>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
         </object>-->
 

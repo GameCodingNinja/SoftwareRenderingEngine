@@ -9,7 +9,7 @@
                 <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
             </mesh>
             <color r="48" g="97" b="153" a="1"/>
-            <shader name="tintAlphaBlend"/>
+            <shader name="textTintAlphaBlend"/>
         </visual>
     </default>
     <!-- DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT DEFAULT -->
@@ -157,7 +157,7 @@
                         <glyph id="16x16_3_pixel_frame"/>
                     </spriteSheet>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <size width="908" height="40"/>
         </object>
@@ -169,7 +169,7 @@
                         <glyph id="16x16_3_pixel_frame"/>
                     </spriteSheet>
                 </mesh>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <size width="908" height="40"/>
         </object>

@@ -12,9 +12,11 @@ shared engine lives in `../library/`, in the same repository.
 
 - **`source/game/`** — Main loop, entry point (`main.cpp`), `CGame`, and
   `softshader.h`. `CGame::Create()` registers the software shaders used by the
-  data (`default`, `colorMod`, `alphaTest`, `colorModulation`, `grayscale`,
-  `alphaBlend`, `colorAlphaBlend`, `tintAlphaBlend`, `solidAlphaBlend`, and the
-  filter shader `tintAlphaBlendBilinear`) before any data loads.
+  data (`textDefault`, `textColorMod`, `textColorModAlphaTest`,
+  `textAlphaTest`, `textColorModulation`, `textGrayscale`, `textAlphaBlend`,
+  `textColorAlphaBlend`, `textTintAlphaBlend`, `solidNoAlphaTest`,
+  `solidAlphaTest`, `solidAlphaBlend`, and the filter shader
+  `textTintAlphaBlendBilinear`) before any data loads.
 - **`source/state/`** — `iGameState`, `CStartUpState`, and `CRunState`. State
   events are in `statedefs.h` (user events start at 0x9000), `state_defs.as`,
   and `gamedefs.h` (gameplay events start at 0x9100). There is no CommonState;
@@ -87,7 +89,7 @@ shared engine lives in `../library/`, in the same repository.
   load thread and activate from `CRunState::Init()`. AI trees live in
   `data/objects/ai/`, run/enemy scripts in `data/scripts/run/`, and runtime
   assets live in `data/{objects,scripts,settings,sound,textures}/`. Font objects
-  use `tintAlphaBlendBilinear` (the software conversion); Vulkan `filter=`
+  use `textTintAlphaBlendBilinear` (the software conversion); Vulkan `filter=`
   attributes and shaders are not used.
 - **Physics / collision** — No Box2D physics scene is loaded. Gameplay
   collisions use the library collision signal and per-sprite collision data;

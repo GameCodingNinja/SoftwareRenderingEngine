@@ -16,15 +16,20 @@
 //
 namespace NShader
 {
-    // Default: write the texel as-is
-    inline bool shaderDefault( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGB; alpha is ignored.
+    // Copies the texel's color directly to the screen with no tinting,
+    // blending, or filtering effects.
+    inline bool textDefault( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         *pDBuffer = texel;
         return true;
     }
 
-    // Color modulation: multiply each channel by the uniform color
-    inline bool shaderColorMod( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGB; alpha is ignored.
+    // Tints the texel by multiplying each RGB channel with the matching color
+    // channel. This is the simple version: it always multiplies, truncates the
+    // result, ignores the uniform alpha, and always writes opaque alpha 255.
+    inline bool textColorMod( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         uint32_t r = ((texel >> 16) & 0xFF) * color.r / 255;
         uint32_t g = ((texel >>  8) & 0xFF) * color.g / 255;
@@ -33,8 +38,28 @@ namespace NShader
         return true;
     }
 
-    // Alpha test: only write fully opaque texels
-    inline bool shaderAlphaTest( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGBA with hard alpha; alpha 255 is opaque, any lower alpha is
+    // discarded.
+    // Applies the same RGB tint as textColorMod, but skips any texel whose
+    // alpha is not exactly 255 instead of drawing it. Written pixels are
+    // opaque, and the uniform color's alpha is ignored.
+    inline bool textColorModAlphaTest( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    {
+        if( ((texel >> 24) & 0xFF) != 255 )
+            return false;
+
+        uint32_t r = ((texel >> 16) & 0xFF) * color.r / 255;
+        uint32_t g = ((texel >>  8) & 0xFF) * color.g / 255;
+        uint32_t b = ( texel        & 0xFF) * color.b / 255;
+        *pDBuffer = (255u << 24) | (r << 16) | (g << 8) | b;
+        return true;
+    }
+
+    // Texture: RGBA with hard alpha; alpha 255 is opaque, any lower alpha is
+    // discarded.
+    // Keeps fully opaque pixels and drops any pixel with partial or zero
+    // transparency, leaving the screen untouched where pixels are dropped.
+    inline bool textAlphaTest( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         if( ((texel >> 24) & 0xFF) != 255 )
             return false;
@@ -43,8 +68,13 @@ namespace NShader
         return true;
     }
 
-    // Color modulation
-    inline bool shaderColorModulation( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGB; alpha is ignored when tinting.
+    // Same tint as textColorMod, but with two differences: when the uniform
+    // color is pure white (r, g, b, and a all 255) it copies the texel
+    // unchanged, including alpha; otherwise it multiplies with rounded results
+    // and writes opaque alpha 255. The uniform alpha only affects whether the
+    // pure-white fast path is used; it does not fade the tint.
+    inline bool textColorModulation( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         if( color.r != 255 || color.g != 255 || color.b != 255 || color.a != 255 )
         {
@@ -65,8 +95,10 @@ namespace NShader
         return true;
     }
 
-    // Example custom shader: grayscale
-    inline bool shaderGrayscale( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGB; alpha is ignored.
+    // Converts each texel's color to a weighted grayscale value, writes it
+    // opaque, and ignores the uniform color.
+    inline bool textGrayscale( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         uint32_t r = (texel >> 16) & 0xFF;
         uint32_t g = (texel >>  8) & 0xFF;
@@ -76,8 +108,12 @@ namespace NShader
         return true;
     }
 
-    // Alpha blend: src * alpha + dst * (1 - alpha)
-    inline bool shaderAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGBA with straight alpha; alpha controls blending.
+    // Blends the texel over the existing screen color using the texel's own
+    // alpha as opacity. Fully transparent pixels are skipped, fully opaque
+    // pixels replace the screen color, and partial alpha blends the two. The
+    // written result is opaque, and the uniform color is ignored.
+    inline bool textAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         uint32_t srcA = (texel >> 24) & 0xFF;
 
@@ -108,8 +144,11 @@ namespace NShader
         return true;
     }
 
-    // Color modulation + alpha blend using color.a as the blend factor
-    inline bool shaderColorAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGB; alpha is ignored (opacity comes from the uniform color).
+    // Tints the texel by the uniform color's RGB, then blends it onto the
+    // screen using the uniform color's alpha as opacity. Zero alpha skips the
+    // pixel, 255 replaces the screen color, and values in between blend.
+    inline bool textColorAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         if( color.a == 0 )
             return false;
@@ -150,9 +189,14 @@ namespace NShader
         return _mm_srli_epi16( _mm_add_epi16( _mm_add_epi16( p, _mm_set1_epi16(1) ), _mm_srli_epi16( p, 8 ) ), 8 );
     }
 
-    // Tint and alpha blend for GUI art: rgb = min(texel.rgb * color.rgb, 255),
-    // alpha = texel.a * color.a (color.a is the fade), then blend over the destination
-    inline bool shaderTintAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: RGBA GUI art with straight alpha; alpha is used as a mask and
+    // faded by the uniform color.
+    // Tints the texel by the uniform color and combines the texel's alpha with
+    // the uniform color's alpha for the final opacity. Fully transparent
+    // pixels are skipped, fully opaque pixels replace the screen color, and
+    // partial alpha blends over the existing color. Brightened tint colors are
+    // clamped, which allows highlighting selected GUI elements.
+    inline bool textTintAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         bool written(false);
 
@@ -185,11 +229,13 @@ namespace NShader
         return written;
     }
 
-    // tintAlphaBlend with bilinear filtering, for scaled or rotated GUI art (a filter shader).
-    // Each texel is premultiplied by its alpha before filtering, so transparent texels add
-    // no color fringe. The sample point moves half a texel to land between texel centers,
-    // so 1:1 art (sampled at texel centers) stays sharp.
-    inline bool shaderTintAlphaBlendBilinear( const uint32_t * pText, uint32_t textureW, uint32_t textureH, int64_t fixU, int64_t fixV, uint32_t * pDBuffer, const CColor<uint32_t> & color )
+    // Texture: RGBA GUI art with straight alpha; alpha is used and filtered,
+    // for scaled or rotated sprites; sampling clamps at the texture edges.
+    // Smoothly samples the surrounding four texels so scaled or rotated GUI
+    // art stays smooth instead of blocky, then applies the same tint and alpha
+    // fade as textTintAlphaBlend. Transparent texels do not add dark or
+    // colored fringes.
+    inline bool textTintAlphaBlendBilinear( const uint32_t * pText, uint32_t textureW, uint32_t textureH, int64_t fixU, int64_t fixV, uint32_t * pDBuffer, const CColor<uint32_t> & color )
     {
         bool written(false);
 
@@ -240,7 +286,7 @@ namespace NShader
 
         if( alpha != 0 )
         {
-            // Tint as in shaderTintAlphaBlend (8.8, may exceed 1.0). Premultiplied color clamps
+            // Tint as in textTintAlphaBlend (8.8, may exceed 1.0). Premultiplied color clamps
             // to the texel's alpha, which matches clamping the straight color to 255
             const __m128i tint = _mm_set_epi16( 0, 0, 0, 0, 256,
                 (short)(color.r + (color.r >> 7)), (short)(color.g + (color.g >> 7)), (short)(color.b + (color.b >> 7)) );
@@ -263,8 +309,42 @@ namespace NShader
         return written;
     }
 
-    // Solid color at color.a over the destination. The texel is not read.
-    inline bool shaderSolidAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    // Texture: none; texel data and alpha are ignored (use a 1x1 white texture).
+    // Draws a solid color box using the uniform color's RGB. The color's alpha
+    // is ignored (never blends), the result is always opaque, and RGB channels
+    // brighter than 255 are clamped.
+    inline bool solidNoAlphaTest( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    {
+        *pDBuffer = 0xFF000000 |
+            ((std::min)( color.r, 255u ) << 16) |
+            ((std::min)( color.g, 255u ) << 8) |
+            (std::min)( color.b, 255u );
+        return true;
+    }
+
+    // Texture: none; texel data is ignored.
+    // Draws an opaque solid color box using the uniform color's RGB only when
+    // the uniform color's alpha is 255. Any lower alpha discards the pixel
+    // without blending, leaving the destination untouched. RGB channels
+    // brighter than 255 are clamped.
+    inline bool solidAlphaTest( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
+    {
+        if( color.a != 255 )
+            return false;
+
+        *pDBuffer = 0xFF000000 |
+            ((std::min)( color.r, 255u ) << 16) |
+            ((std::min)( color.g, 255u ) << 8) |
+            (std::min)( color.b, 255u );
+        return true;
+    }
+
+    // Texture: none; texel data and alpha are ignored (use a 1x1 white texture).
+    // Draws a solid color using the uniform color's RGB and alpha, ignoring the
+    // texture. Zero alpha skips the pixel, 255 replaces the screen color, and
+    // values in between blend over the existing color. Brightened colors are
+    // clamped to 255 when written.
+    inline bool solidAlphaBlend( uint32_t texel, uint32_t * pDBuffer, uint32_t texU, uint32_t texV, const CColor<uint32_t> & color )
     {
         bool written(false);
 

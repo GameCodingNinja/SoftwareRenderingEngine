@@ -497,12 +497,15 @@ and non-positive elastic period/pow power throw.
 ## 2D Rendering
 
 - No per-draw option flags: use a separate shader (registered in
-  `CShaderMgr`) or templated span loop. GUI uses `tintAlphaBlend`, solid fills
-  `solidAlphaBlend`. Filter shaders (`FilterShaderFunc`, registered with
+  `CShaderMgr`) or templated span loop. Texture shaders use the `text` prefix
+  (`textTintAlphaBlend` for GUI), solid shaders use the `solid` prefix
+  (`solidAlphaBlend` for solid fills, `solidNoAlphaTest` for opaque untextured
+  boxes, and `solidAlphaTest` for unblended full-alpha-tested boxes). Filter
+  shaders (`FilterShaderFunc`, registered with
   `CShaderMgr::registerFilterShader()`) get the texture and 32.32 fixed-point
   texel position instead of one texel; object data names them and span loop
   `FILTER` template parameter calls them without per-texel checks.
-  `tintAlphaBlendBilinear` is premultiplied bilinear for scaled/rotated art.
+  `textTintAlphaBlendBilinear` is premultiplied bilinear for scaled/rotated art.
 - Object data `mesh genType="null"` makes an inactive visual component (no
   draw, but its size/collision data still works).
 - `CTextureMgr` uses stb_image for JPEG (baseline/progressive), PNG, TGA, HDR
@@ -696,7 +699,8 @@ it. `CUserSettings` stores choices in `data/settings/usersettings.json` on all
 platforms; missing/unreadable/wrong-version saves start empty, save failures
 are reported without throwing. `CSettings::loadFromJSON()` reads `settings.json`
 then the save. Choices: windowed resolution (`getResolution()`), full screen,
-gamepad dead zone, master sound and per-type sound switches (`enabled`,
+gamepad dead zone (stored as a 0–1 fraction like `settings.json`; older
+whole-percentage saves are still accepted), master sound and per-type sound switches (`enabled`,
 `music`, `ambient`, `dialog`, `effect`), and key bindings. Full screen fills
 desktop; native aspect ratio comes only from `settings.json`
 `device.resolution`. Scripts change full screen, dead zone, and sound switches

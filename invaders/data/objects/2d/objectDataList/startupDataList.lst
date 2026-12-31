@@ -9,7 +9,7 @@
           <scaledFrame thicknessWidth="" thicknessHeight="" centerQuad=""/>
         </mesh>
         <color r="1" g="1" b="1" a="1"/>
-        <shader name="default"/>
+        <shader name="textDefault"/>
       </visual>
       <scale x="1" y="1" z="1"/>
       <size width="0" height="0"/>
@@ -21,7 +21,7 @@
         <object name="logo">
           <visual>
             <texture file="data/textures/startup/logo-720.png"/>
-            <shader name="alphaBlend"/>
+            <shader name="textAlphaBlend"/>
           </visual>
         </object>
         
@@ -33,7 +33,7 @@
                     <scaledFrame thicknessWidth="5" thicknessHeight="5" centerQuad="false"/>
                 </mesh>
                 <color r="48" g="97" b="153" a="1"/>
-                <shader name="tintAlphaBlend"/>
+                <shader name="textTintAlphaBlend"/>
             </visual>
             <size width="800" height="14"/>
         </object>
