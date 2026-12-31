@@ -699,8 +699,7 @@ it. `CUserSettings` stores choices in `data/settings/usersettings.json` on all
 platforms; missing/unreadable/wrong-version saves start empty, save failures
 are reported without throwing. `CSettings::loadFromJSON()` reads `settings.json`
 then the save. Choices: windowed resolution (`getResolution()`), full screen,
-gamepad dead zone (stored as a 0–1 fraction like `settings.json`; older
-whole-percentage saves are still accepted), master sound and per-type sound switches (`enabled`,
+gamepad dead zone, master sound and per-type sound switches (`enabled`,
 `music`, `ambient`, `dialog`, `effect`), and key bindings. Full screen fills
 desktop; native aspect ratio comes only from `settings.json`
 `device.resolution`. Scripts change full screen, dead zone, and sound switches

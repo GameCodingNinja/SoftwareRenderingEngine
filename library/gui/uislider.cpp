@@ -333,12 +333,8 @@ void CUISlider::handleSliderChange( float value, bool prepareOnSelect )
     {
         NGenFunc::DispatchEvent( NMenuEvent::CONTROL_STATE_CHANGE, static_cast<int>(EControlState::SELECT), getSubControl() );
 
-        const float oldValue = m_curValue;
         m_curValue += value;
         updateSlider();
-
-        if( m_curValue != oldValue )
-            prepareControlScript( EControlState::CHANGE );
 
         if( prepareOnSelect )
             prepareControlScript( EControlState::SELECT );

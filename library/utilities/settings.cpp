@@ -229,14 +229,10 @@ void CSettings::loadFromSaveFile()
         if( (iter != pGamepad->end()) && iter->is_number() )
         {
             double fraction = iter->get<double>();
-
-            // Older saves stored the dead zone as a whole percentage; convert
-            // those to the 0-1 fraction used by settings.json.
             if( iter->is_number_integer() )
                 fraction /= 100.0;
 
-            m_gamePadStickDeadZone = (int)std::lround(
-                std::clamp( fraction, 0.0, 1.0 ) * 100.0 );
+            m_gamePadStickDeadZone = (int)std::lround( std::clamp( fraction, 0.0, 1.0 ) * 100.0 );
         }
     }
 
@@ -548,8 +544,6 @@ void CSettings::saveSettings()
     displayNode["fullscreen"] = m_fullScreen;
 
     NJsonParseHelper::Json & gamepadNode = CUserSettings::Instance().replaceNode("gamepad");
-
-    // Match settings.json: store the dead zone as a 0-1 fraction
     gamepadNode["stickDeadZone"] = m_gamePadStickDeadZone / 100.0;
 
     NJsonParseHelper::Json & soundNode = CUserSettings::Instance().replaceNode("sound");
