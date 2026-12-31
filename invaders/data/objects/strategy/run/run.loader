@@ -1,7 +1,7 @@
 <loader>
 
     <!-- Loaded on the load thread, so no strategy activates here.
-         CRunState (runstate.as) activates them on the main thread. -->
+         CRunState activates them on the main thread. -->
 
     <strategy defaultGroup="(run)" name="_background_">
 

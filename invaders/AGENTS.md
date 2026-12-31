@@ -77,11 +77,16 @@ shared engine lives in `../library/`, in the same repository.
   (default tree `pause_tree`). `(menu)` scripts include `menusettings.as` for
   the sound switches. Key-binding scroll box rows match `playerVisible` actions
   in `controllerMapping.json`; player choices go in `usersettings.json`, never
-  `settings.json`. `settings.json` configures 4 dialog channels for run dialog
-  sounds and uses the 0–1 `device.gamepad.stickDeadZone` fraction.
+  `settings.json`. `usersettings.json` stores the dead zone as a 0–1 fraction
+  (older whole-percentage saves still load), and moving its slider saves
+  immediately without the Apply button. `settings.json` configures 4 dialog
+  channels for run dialog sounds and uses the 0–1
+  `device.gamepad.stickDeadZone` fraction.
 - **Strategies and data** — XML sprites live under
   `data/objects/2d/objectDataList/` (`runSpriteSheetDataList.lst` for run
-  sprites; menu/startup lists); strategy templates/loaders live under
+  sprites, with `runDataList.lst` mirroring the current run object data using
+  original per-texture file paths; menu/startup lists); strategy
+  templates/loaders live under
   `data/objects/strategy/`. `strategyListTable.json` maps strategies to
   `.strategy`, `loaderListTable.json` maps `-run-` and `-reload-` groups to
   `.loader` files. `state/startup.loader` is loaded on the main thread and is
