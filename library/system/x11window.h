@@ -77,18 +77,23 @@ private:
     // Read the frame extents the window manager publishes on the window
     bool ReadFrameExtents(long & left, long & right, long & top, long & bottom);
 
-    // Whether the window manager currently has the window full screen
-    bool IsFullScreen();
+    // Read whether the window manager has the full screen state on the
+    // window. A pending full screen request doesn't change this yet.
+    bool IsFullScreenState() const;
 
     // Apply the current cursor visibility and pointer confinement state
     void ApplyMouseCursor();
     void ApplyMouseLock();
 
+    // Send the window's requested full screen state to the window manager
+    void ApplyFullScreenState();
+
     // Move the window so its frame of the given client size is centered
     void ApplyCenter(int width, int height, long frameLeft, long frameRight,
         long frameTop, long frameBottom);
 
-    // Center again once the window manager finishes leaving full screen
+    // Center again once the window manager maps the window and finishes
+    // leaving full screen
     void UpdatePendingCenter();
 
     // X11 display connection
@@ -115,6 +120,9 @@ private:
     // Owned framebuffer
     std::unique_ptr<CX11FrameBuffer> m_upFrameBuffer;
 
+    // Whether the window has been mapped
+    bool m_mapped;
+
     // Track fullscreen state
     bool m_fullscreen;
 
@@ -126,7 +134,8 @@ private:
     long m_frameTop;
     long m_frameBottom;
 
-    // A center request waiting for the window manager to leave full screen
+    // A center request waiting for the window manager to map the window and
+    // leave full screen
     bool m_centerPending;
     int m_centerWidth;
     int m_centerHeight;

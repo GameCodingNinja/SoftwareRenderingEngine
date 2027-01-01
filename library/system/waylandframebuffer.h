@@ -50,6 +50,12 @@ public:
     // Swap buffers and display the back buffer contents
     void Flip() override;
 
+    // Swap buffers without flushing, to batch with the next request
+    void FlipNoFlush();
+
+    // Called right before the surface commit; false skips this commit
+    void SetPreCommitCallback(std::function<bool()> callback);
+
     // Called right after the surface commit
     void SetCommitCallback(std::function<void()> callback);
 
@@ -63,6 +69,9 @@ private:
 
     // Create a single shm buffer and return the pixel pointer
     struct wl_buffer* CreateBuffer(struct wl_shm* pShm, uint32_t*& pPixelsOut);
+
+    // Commit the back buffer; optionally flush the display
+    void FlipImpl(bool flush);
 
     // Wayland handles (not owned — the window class owns these)
     struct wl_display* m_pDisplay;
@@ -92,6 +101,9 @@ private:
 
     // VSync enabled flag
     bool m_vSync;
+
+    // Notified before the surface commit; false skips this commit
+    std::function<bool()> m_preCommitCallback;
 
     // Notified after the surface commit
     std::function<void()> m_commitCallback;

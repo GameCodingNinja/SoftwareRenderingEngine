@@ -165,6 +165,15 @@ CWaylandFrameBuffer::~CWaylandFrameBuffer()
 
 
 //
+//  DESC: Set the callback invoked right before the surface commit
+//
+void CWaylandFrameBuffer::SetPreCommitCallback(std::function<bool()> callback)
+{
+    m_preCommitCallback = std::move(callback);
+}
+
+
+//
 //  DESC: Set the callback invoked right after the surface commit
 //
 void CWaylandFrameBuffer::SetCommitCallback(std::function<void()> callback)
@@ -269,6 +278,27 @@ void CWaylandFrameBuffer::Resize(int width, int height)
 //
 void CWaylandFrameBuffer::Flip()
 {
+    FlipImpl(true);
+
+}
+
+
+//
+//  DESC: Swap buffers without flushing the display, so the commit can be
+//        sent with the next request in the same batch.
+//
+void CWaylandFrameBuffer::FlipNoFlush()
+{
+    FlipImpl(false);
+
+}
+
+
+//
+//  DESC: Commit the back buffer, flushing the display when requested
+//
+void CWaylandFrameBuffer::FlipImpl(bool flush)
+{
     // If VSync is enabled, wait for the compositor to signal it's ready
     if( m_vSync )
     {
@@ -277,6 +307,10 @@ void CWaylandFrameBuffer::Flip()
             wl_display_dispatch(m_pDisplay);
         }
     }
+
+    // Let the window skip the commit while a configure resize is pending
+    if( m_preCommitCallback && !m_preCommitCallback() )
+        return;
 
     // Mark the buffer we're about to submit as owned by the compositor
     m_bufferReleased[m_backIndex].store(false);
@@ -294,11 +328,14 @@ void CWaylandFrameBuffer::Flip()
     }
 
     wl_surface_commit(m_pSurface);
-    wl_display_flush(m_pDisplay);
 
-    // Notify the window that the committed state is on its way
+    // Notify the window before flushing so any follow-up requests can be
+    // sent in the same batch as this commit
     if( m_commitCallback )
         m_commitCallback();
+
+    if( flush )
+        wl_display_flush(m_pDisplay);
 
     // Swap to the other buffer index
     m_backIndex = 1 - m_backIndex;

@@ -177,16 +177,31 @@ private:
     // Owned framebuffer
     std::unique_ptr<CWaylandFrameBuffer> m_upFrameBuffer;
 
-    // Apply a pending center request once the compositor is done with full screen
+    // Move the window so its client area is centered on the output
     void ApplyCenter(int width, int height);
+
+    // Center once the compositor has left full screen, the client committed
+    // the windowed frame, and the output size is known
+    void UpdatePendingCenter();
 
     // Finish a center request after the commit that acknowledges leaving full screen
     void OnSurfaceCommitted();
 
+    // Acknowledge the latest configure once the framebuffer matches its size.
+    // Returns false to skip a commit that still has the old buffer size.
+    bool AckPendingConfigure();
+
     // Track state
     bool m_configured;
     bool m_fullscreen;
-    bool m_compositorFullscreen;
+    bool m_configuredFullscreen;
+    bool m_pendingUnsetFullscreen;
+    uint32_t m_configureSerial;
+    bool m_configureSerialValid;
+
+    // Whether the first frame has been committed to the surface
+    bool m_shown;
+
     int m_width;
     int m_height;
 

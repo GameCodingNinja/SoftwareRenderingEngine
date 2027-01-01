@@ -137,6 +137,7 @@ CX11Window::CX11Window() :
     m_pointerGrabbed(false),
     m_gc(nullptr),
     m_wmDeleteMessage(0),
+    m_mapped(false),
     m_fullscreen(false),
     m_frameLeft(0),
     m_frameRight(0),
@@ -238,6 +239,7 @@ void CX11Window::Create(int width, int height, const char* title)
         m_pDisplay, m_window, m_gc, width, height,
         CSettings::Instance().getVSync());
 
+    m_mapped = false;
     m_frameLeft = 0;
     m_frameRight = 0;
     m_frameTop = 0;
@@ -294,6 +296,7 @@ void CX11Window::Destroy()
     m_mouseHidden = false;
     m_mouseLocked = false;
     m_pointerGrabbed = false;
+    m_mapped = false;
 
 }
 
@@ -310,12 +313,19 @@ void CX11Window::Show(bool visible)
     {
         XMapWindow(m_pDisplay, m_window);
         XFlush(m_pDisplay);
+
+        // A window manager ignores EWMH state changes sent before the
+        // window is mapped, so apply a startup full screen request now.
+        m_mapped = true;
+        if( m_fullscreen )
+            ApplyFullScreenState();
     }
     else
     {
         m_focused = false;
         m_mouseHidden = false;
         m_mouseLocked = false;
+        m_mapped = false;
         ApplyMouseLock();
         ApplyMouseCursor();
 
@@ -425,7 +435,8 @@ void CX11Window::SetTitle(const std::string& title)
 
 
 //
-//  DESC: Set full screen mode using _NET_WM_STATE_FULLSCREEN
+//  DESC: Set full screen mode using _NET_WM_STATE_FULLSCREEN. A request
+//        made before the window is mapped is applied by Show().
 //
 void CX11Window::SetFullScreen(bool fullscreen)
 {
@@ -433,6 +444,22 @@ void CX11Window::SetFullScreen(bool fullscreen)
         return;
 
     m_fullscreen = fullscreen;
+
+    if( m_mapped )
+        ApplyFullScreenState();
+
+    ApplyMouseLock();
+
+}
+
+
+//
+//  DESC: Send the requested full screen state to the window manager
+//
+void CX11Window::ApplyFullScreenState()
+{
+    if( (m_pDisplay == nullptr) || (m_window == 0) )
+        return;
 
     Atom wmState = XInternAtom(m_pDisplay, "_NET_WM_STATE", False);
     Atom wmFullscreen = XInternAtom(m_pDisplay, "_NET_WM_STATE_FULLSCREEN", False);
@@ -443,7 +470,7 @@ void CX11Window::SetFullScreen(bool fullscreen)
     xev.xclient.window = m_window;
     xev.xclient.message_type = wmState;
     xev.xclient.format = 32;
-    xev.xclient.data.l[0] = fullscreen ? 1 : 0;    // _NET_WM_STATE_ADD or _REMOVE
+    xev.xclient.data.l[0] = m_fullscreen ? 1 : 0;    // _NET_WM_STATE_ADD or _REMOVE
     xev.xclient.data.l[1] = wmFullscreen;
     xev.xclient.data.l[2] = 0;
 
@@ -453,8 +480,6 @@ void CX11Window::SetFullScreen(bool fullscreen)
         False,
         SubstructureRedirectMask | SubstructureNotifyMask,
         &xev );
-
-    ApplyMouseLock();
 
     XFlush(m_pDisplay);
 
@@ -522,44 +547,47 @@ bool CX11Window::ReadFrameExtents(long & left, long & right, long & top, long & 
 
 
 //
-//  DESC: Whether the window manager currently has the window full screen
+//  DESC: Read whether the window manager has the full screen state on the
+//        window. A pending full screen request doesn't change this yet.
 //
-bool CX11Window::IsFullScreen()
+bool CX11Window::IsFullScreenState() const
 {
-    if( (m_pDisplay == nullptr) || (m_window == 0) )
-        return false;
-
-    Atom wmStateAtom = XInternAtom(m_pDisplay, "_NET_WM_STATE", True);
-    Atom fullscreenAtom = XInternAtom(m_pDisplay, "_NET_WM_STATE_FULLSCREEN", True);
-    if( (wmStateAtom == 0) || (fullscreenAtom == 0) )
-        return false;
-
-    Atom actualType = 0;
-    int actualFormat = 0;
-    unsigned long itemCount = 0;
-    unsigned long bytesAfter = 0;
-    unsigned char * pData = nullptr;
-
     bool isFullscreen = false;
-    if( XGetWindowProperty(m_pDisplay, m_window, wmStateAtom, 0, 16, False,
-            XA_ATOM, &actualType, &actualFormat, &itemCount, &bytesAfter, &pData) == Success )
+
+    if( (m_pDisplay != nullptr) && (m_window != 0) )
     {
-        if( (pData != nullptr) && (actualFormat == 32) )
+        Atom wmStateAtom = XInternAtom(m_pDisplay, "_NET_WM_STATE", True);
+        Atom fullscreenAtom = XInternAtom(m_pDisplay, "_NET_WM_STATE_FULLSCREEN", True);
+
+        if( (wmStateAtom != 0) && (fullscreenAtom != 0) )
         {
-            const Atom * pValues = reinterpret_cast<const Atom *>(pData);
-            for( unsigned long i = 0; i < itemCount; ++i )
+            Atom actualType = 0;
+            int actualFormat = 0;
+            unsigned long itemCount = 0;
+            unsigned long bytesAfter = 0;
+            unsigned char * pData = nullptr;
+
+            if( XGetWindowProperty(m_pDisplay, m_window, wmStateAtom, 0, 16, False,
+                    XA_ATOM, &actualType, &actualFormat, &itemCount, &bytesAfter, &pData) == Success )
             {
-                if( pValues[i] == fullscreenAtom )
+                if( (pData != nullptr) && (actualFormat == 32) )
                 {
-                    isFullscreen = true;
-                    break;
+                    const Atom * pValues = reinterpret_cast<const Atom *>(pData);
+                    for( unsigned long i = 0; i < itemCount; ++i )
+                    {
+                        if( pValues[i] == fullscreenAtom )
+                        {
+                            isFullscreen = true;
+                            break;
+                        }
+                    }
                 }
+
+                if( pData != nullptr )
+                    XFree(pData);
             }
         }
     }
-
-    if( pData != nullptr )
-        XFree(pData);
 
     return isFullscreen;
 }
@@ -567,8 +595,8 @@ bool CX11Window::IsFullScreen()
 
 //
 //  DESC: Move the window so its frame of the given client size is centered
-//        in the desktop's work area. XMoveWindow positions the frame's
-//        top-left corner with these extents in mind.
+//        on the full screen. XMoveWindow positions the frame's top-left
+//        corner with these extents in mind.
 //
 void CX11Window::ApplyCenter(int width, int height, long frameLeft, long frameRight,
     long frameTop, long frameBottom)
@@ -576,61 +604,14 @@ void CX11Window::ApplyCenter(int width, int height, long frameLeft, long frameRi
     if( (m_pDisplay == nullptr) || (m_window == 0) )
         return;
 
-    const Window rootWindow = DefaultRootWindow(m_pDisplay);
     const int screen = DefaultScreen(m_pDisplay);
-
-    // Start with the whole screen
-    long workX = 0;
-    long workY = 0;
-    long workW = DisplayWidth(m_pDisplay, screen);
-    long workH = DisplayHeight(m_pDisplay, screen);
-
-    Atom actualType = 0;
-    int actualFormat = 0;
-    unsigned long itemCount = 0;
-    unsigned long bytesAfter = 0;
-    unsigned char * pData = nullptr;
-
-    // Find the current desktop
-    long currentDesktop = 0;
-    Atom currentDesktopAtom = XInternAtom(m_pDisplay, "_NET_CURRENT_DESKTOP", True);
-    if( (currentDesktopAtom != 0) &&
-        (XGetWindowProperty(m_pDisplay, rootWindow, currentDesktopAtom, 0, 1, False,
-            XA_CARDINAL, &actualType, &actualFormat, &itemCount, &bytesAfter, &pData) == Success) )
-    {
-        if( (pData != nullptr) && (actualFormat == 32) && (itemCount >= 1) )
-            currentDesktop = *reinterpret_cast<long *>(pData);
-
-        if( pData != nullptr )
-            XFree(pData);
-    }
-    pData = nullptr;
-
-    // Prefer the current desktop's work area when published, so the
-    // window avoids panels and taskbars
-    Atom workAreaAtom = XInternAtom(m_pDisplay, "_NET_WORKAREA", True);
-    if( (currentDesktop >= 0) && (workAreaAtom != 0) &&
-        (XGetWindowProperty(m_pDisplay, rootWindow, workAreaAtom, 0, 64, False,
-            XA_CARDINAL, &actualType, &actualFormat, &itemCount, &bytesAfter, &pData) == Success) )
-    {
-        const unsigned long base = static_cast<unsigned long>(currentDesktop) * 4;
-        if( (pData != nullptr) && (actualFormat == 32) && (itemCount >= base + 4) )
-        {
-            const long * pValues = reinterpret_cast<const long *>(pData) + base;
-            workX = pValues[0];
-            workY = pValues[1];
-            workW = pValues[2];
-            workH = pValues[3];
-        }
-
-        if( pData != nullptr )
-            XFree(pData);
-    }
+    const long screenW = DisplayWidth(m_pDisplay, screen);
+    const long screenH = DisplayHeight(m_pDisplay, screen);
 
     const long frameW = width + frameLeft + frameRight;
     const long frameH = height + frameTop + frameBottom;
-    const int x = static_cast<int>( workX + ((workW - frameW) / 2) );
-    const int y = static_cast<int>( workY + ((workH - frameH) / 2) );
+    const int x = static_cast<int>( (screenW - frameW) / 2 );
+    const int y = static_cast<int>( (screenH - frameH) / 2 );
 
     XMoveWindow(m_pDisplay, m_window, x, y);
     XFlush(m_pDisplay);
@@ -638,23 +619,15 @@ void CX11Window::ApplyCenter(int width, int height, long frameLeft, long frameRi
 
 
 //
-//  DESC: Center a windowed window of the given client size on the screen.
-//        The window manager processes leaving full screen after the request,
-//        so its frame extents may be temporarily cleared; use the last
-//        windowed extents and correct the position once it is done.
+//  DESC: Center a windowed window of the given client size on the full
+//        screen. The window manager processes leaving full screen after the
+//        request, so its frame extents may be temporarily cleared; use the
+//        last windowed extents and correct the position once it is done.
+//        A startup request waits until the window is mapped and managed.
 //
 void CX11Window::CenterWindow(int width, int height)
 {
     if( (m_pDisplay == nullptr) || (m_window == 0) )
-        return;
-
-    m_centerWidth = width;
-    m_centerHeight = height;
-    m_centerPending = true;
-
-    // Wait until the window manager has left full screen so the move isn't
-    // applied to the full-screen window. UpdatePendingCenter finishes it.
-    if( m_fullscreen || IsFullScreen() )
         return;
 
     long frameLeft = 0;
@@ -662,40 +635,69 @@ void CX11Window::CenterWindow(int width, int height)
     long frameTop = 0;
     long frameBottom = 0;
     const bool found = ReadFrameExtents(frameLeft, frameRight, frameTop, frameBottom);
+    bool haveFrame = false;
 
     if( found && ((frameLeft != 0) || (frameRight != 0) || (frameTop != 0) || (frameBottom != 0)) )
     {
-        // Fresh frame extents from the window manager
+        // Fresh extents from the window manager
         m_frameLeft = frameLeft;
         m_frameRight = frameRight;
         m_frameTop = frameTop;
         m_frameBottom = frameBottom;
+        haveFrame = true;
     }
-    else
+    else if( (m_frameLeft != 0) || (m_frameRight != 0) || (m_frameTop != 0) || (m_frameBottom != 0) )
     {
-        // Reuse the last windowed extents while the window manager settles
+        // The window manager hasn't restored its windowed extents yet
         frameLeft = m_frameLeft;
         frameRight = m_frameRight;
         frameTop = m_frameTop;
         frameBottom = m_frameBottom;
+        haveFrame = true;
     }
 
-    ApplyCenter(width, height, frameLeft, frameRight, frameTop, frameBottom);
-    m_centerPending = false;
+    // Wait until the window manager has mapped the window and finished
+    // leaving full screen. Moving a full screen window is ignored or
+    // overwritten when the window manager restores its windowed geometry.
+    if( !m_mapped || IsFullScreenState() )
+    {
+        m_centerPending = true;
+        m_centerWidth = width;
+        m_centerHeight = height;
+    }
+    else if( haveFrame )
+    {
+        m_centerPending = false;
+        ApplyCenter(width, height, frameLeft, frameRight, frameTop, frameBottom);
+    }
+    else
+    {
+        // No extents yet; try again once the window is mapped and managed
+        m_centerPending = true;
+        m_centerWidth = width;
+        m_centerHeight = height;
+        ApplyCenter(width, height, frameLeft, frameRight, frameTop, frameBottom);
+    }
 }
 
 
 //
-//  DESC: Finish a center request that waited for the window manager to
-//        leave full screen and restore its frame extents
+//  DESC: Finish a center request that waited for the window manager to map
+//        the window and restore its frame extents
 //
 void CX11Window::UpdatePendingCenter()
 {
     if( !m_centerPending || (m_pDisplay == nullptr) || (m_window == 0) )
         return;
 
+    // Keep waiting until the window manager has mapped the window
+    XWindowAttributes attributes;
+    if( (XGetWindowAttributes(m_pDisplay, m_window, &attributes) == 0) ||
+        (attributes.map_state != IsViewable) )
+        return;
+
     // Keep waiting while the window is still full screen
-    if( m_fullscreen || IsFullScreen() )
+    if( IsFullScreenState() )
         return;
 
     long frameLeft = 0;

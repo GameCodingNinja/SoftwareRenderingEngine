@@ -450,7 +450,11 @@ CWaylandWindow::CWaylandWindow() :
     m_pPlasmaSurface(nullptr),
     m_configured(false),
     m_fullscreen(false),
-    m_compositorFullscreen(false),
+    m_configuredFullscreen(false),
+    m_pendingUnsetFullscreen(false),
+    m_configureSerial(0),
+    m_configureSerialValid(false),
+    m_shown(false),
     m_width(0),
     m_height(0),
     m_windowedWidth(0),
@@ -579,6 +583,7 @@ void CWaylandWindow::Create(int width, int height, const char* title)
     m_upFrameBuffer = std::make_unique<CWaylandFrameBuffer>(
         m_pDisplay, m_pShm, m_pSurface, m_width, m_height,
         CSettings::Instance().getVSync());
+    m_upFrameBuffer->SetPreCommitCallback([this]() { return AckPendingConfigure(); });
     m_upFrameBuffer->SetCommitCallback([this]() { OnSurfaceCommitted(); });
 
 }
@@ -731,6 +736,15 @@ void CWaylandWindow::Destroy()
     m_cursorHidden = false;
     m_pointerEnterSerial = 0;
     m_pDefaultCursor = nullptr;
+    m_configuredFullscreen = false;
+    m_pendingUnsetFullscreen = false;
+    m_configureSerial = 0;
+    m_configureSerialValid = false;
+    m_shown = false;
+    m_centerPending = false;
+    m_centerCommitPending = false;
+    m_centerWidth = 0;
+    m_centerHeight = 0;
 
 }
 
@@ -749,12 +763,33 @@ void CWaylandWindow::Show(bool visible)
 
     if( visible )
     {
+        // A full screen startup maps the windowed frame first so the
+        // compositor records the centered windowed geometry to restore
+        // later, then requests full screen and commits the full screen
+        // buffer before the frame is flushed
+        if( !m_shown && m_fullscreen )
+        {
+            if( m_upFrameBuffer != nullptr )
+                m_upFrameBuffer->FlipNoFlush();
+
+            xdg_toplevel_set_fullscreen(m_pToplevel, nullptr);
+            wl_display_roundtrip(m_pDisplay);
+
+            if( (m_upFrameBuffer != nullptr) &&
+                ((m_width != m_upFrameBuffer->getWidth()) ||
+                 (m_height != m_upFrameBuffer->getHeight())) )
+            {
+                m_upFrameBuffer->Resize(m_width, m_height);
+            }
+        }
+
         // Attach, commit, and flush to show
         if( m_upFrameBuffer != nullptr )
             m_upFrameBuffer->Flip();
 
         // Ensure the compositor processes the frame
         wl_display_roundtrip(m_pDisplay);
+        m_shown = true;
     }
     else
     {
@@ -987,12 +1022,23 @@ void CWaylandWindow::SetFullScreen(bool fullscreen)
 
     if( fullscreen )
     {
-        m_compositorFullscreen = true;
-        xdg_toplevel_set_fullscreen(m_pToplevel, nullptr);
+        m_centerPending = false;
+        m_centerCommitPending = false;
+
+        // Cancel a windowed request that hasn't reached the compositor yet
+        if( m_pendingUnsetFullscreen )
+            m_pendingUnsetFullscreen = false;
+        else if( m_shown )
+            xdg_toplevel_set_fullscreen(m_pToplevel, nullptr);
+        // A startup full screen request is sent by Show() after the first
+        // windowed commit so the compositor records the windowed geometry
     }
     else
     {
-        xdg_toplevel_unset_fullscreen(m_pToplevel);
+        // Send the request on the next poll, after a resize queued for this
+        // frame has taken effect, so the first committed windowed frame has
+        // the picked size instead of the full screen size
+        m_pendingUnsetFullscreen = true;
     }
 
     ApplyMouseCursor();
@@ -1013,7 +1059,7 @@ void CWaylandWindow::SetSize(int width, int height)
     // While leaving full screen the xdg configure brings the new size.
     // Resizing the surface before the compositor restores the window makes
     // it commit at the old full-screen position.
-    if( (m_upFrameBuffer != nullptr) && !m_fullscreen && !m_compositorFullscreen &&
+    if( (m_upFrameBuffer != nullptr) && !m_fullscreen && !m_configuredFullscreen &&
         ((width != m_upFrameBuffer->getWidth()) || (height != m_upFrameBuffer->getHeight())) )
     {
         m_width = width;
@@ -1031,47 +1077,70 @@ void CWaylandWindow::SetSize(int width, int height)
 
 
 //
-//  DESC: Set the plasma shell position for a windowed window of the given
-//        client size. Standard xdg-shell can't position a window; KDE's
-//        plasma shell protocol supplies absolute positioning, and other
-//        compositors keep their own placement.
+//  DESC: Move the window so its client area is centered on the output
 //
 void CWaylandWindow::ApplyCenter(int width, int height)
 {
-    if( (m_pPlasmaShell != nullptr) && (m_pSurface != nullptr) &&
-        (m_desktopWidth > 0) && (m_desktopHeight > 0) )
-    {
-        if( m_pPlasmaSurface == nullptr )
-            m_pPlasmaSurface = org_kde_plasma_shell_get_surface(m_pPlasmaShell, m_pSurface);
+    if( m_pPlasmaSurface == nullptr )
+        m_pPlasmaSurface = org_kde_plasma_shell_get_surface(m_pPlasmaShell, m_pSurface);
 
-        const int x = m_desktopX + ((m_desktopWidth - width) / 2);
-        const int y = m_desktopY + ((m_desktopHeight - height) / 2);
+    const int x = m_desktopX + ((m_desktopWidth - width) / 2);
+    const int y = m_desktopY + ((m_desktopHeight - height) / 2);
 
-        // The position takes effect on the surface's next commit, which the
-        // next presented frame makes
-        org_kde_plasma_surface_set_position(m_pPlasmaSurface, x, y);
-    }
+    // The position takes effect on the surface's next commit, which the
+    // next presented frame makes
+    org_kde_plasma_surface_set_position(m_pPlasmaSurface, x, y);
+
+}
+
+
+//
+//  DESC: Center once the compositor has left full screen, the client has
+//        committed the windowed frame, and the output size is known. Standard
+//        xdg-shell can't position a window; KDE's plasma shell protocol
+//        supplies absolute positioning, and other compositors keep their own
+//        placement.
+//
+void CWaylandWindow::UpdatePendingCenter()
+{
+    if( !m_centerPending )
+        return;
+
+    // Wait until the compositor has finished leaving full screen, the commit
+    // that acknowledges it has restored the windowed geometry, and the output
+    // mode gives the area to center on
+    if( m_fullscreen || m_configuredFullscreen || m_centerCommitPending ||
+        (m_pPlasmaShell == nullptr) || (m_pSurface == nullptr) ||
+        (m_desktopWidth <= 0) || (m_desktopHeight <= 0) )
+        return;
+
+    ApplyCenter(m_centerWidth, m_centerHeight);
+    m_centerPending = false;
+
 }
 
 
 //
 //  DESC: Center a windowed window of the given client size on the output.
-//        If the compositor hasn't left full screen yet, wait for it so the
-//        position isn't applied to the full-screen surface.
+//        A request made while leaving full screen waits for the compositor's
+//        windowed configure and commit before positioning.
 //
 void CWaylandWindow::CenterWindow(int width, int height)
 {
+    // The compositor restores the saved windowed geometry itself when
+    // leaving full screen; moving it here makes KWin's full screen effect
+    // shift the window before recentering
+    if( m_configuredFullscreen || m_pendingUnsetFullscreen )
+        return;
+
+    if( (m_pPlasmaShell == nullptr) || (m_pSurface == nullptr) )
+        return;
+
     m_centerWidth = width;
     m_centerHeight = height;
     m_centerPending = true;
+    UpdatePendingCenter();
 
-    // Wait until the compositor has left full screen and the commit that
-    // acknowledges it has restored the windowed geometry.
-    if( m_fullscreen || m_compositorFullscreen || m_centerCommitPending )
-        return;
-
-    ApplyCenter(width, height);
-    m_centerPending = false;
 }
 
 
@@ -1082,12 +1151,11 @@ void CWaylandWindow::CenterWindow(int width, int height)
 //
 void CWaylandWindow::OnSurfaceCommitted()
 {
-    if( m_centerCommitPending && m_centerPending &&
-        !m_fullscreen && !m_compositorFullscreen )
+    if( m_centerCommitPending && m_centerPending && !m_configureSerialValid &&
+        !m_fullscreen && !m_configuredFullscreen )
     {
         m_centerCommitPending = false;
-        ApplyCenter(m_centerWidth, m_centerHeight);
-        m_centerPending = false;
+        UpdatePendingCenter();
 
         // Apply the position in the same batch as the configure
         // acknowledgement so the restored window doesn't show at its old
@@ -1121,6 +1189,13 @@ void CWaylandWindow::PollEvents()
 {
     if( m_pDisplay == nullptr )
         return;
+
+    if( m_pendingUnsetFullscreen && (m_pToplevel != nullptr) )
+    {
+        m_pendingUnsetFullscreen = false;
+
+        xdg_toplevel_unset_fullscreen(m_pToplevel);
+    }
 
     // Flush outgoing requests
     wl_display_flush(m_pDisplay);
@@ -1232,11 +1307,36 @@ void CWaylandWindow::OnWmBasePing(struct xdg_wm_base* wmBase, uint32_t serial)
 
 
 //
-//  DESC: xdg_surface configure — acknowledge the configuration
+//  DESC: Acknowledge the latest configure once the committed buffer matches
+//        its size, so the compositor doesn't apply a state with an old buffer
+//        (which shifts the window into the top-left corner during a full
+//        screen change)
+//
+bool CWaylandWindow::AckPendingConfigure()
+{
+    if( !m_configureSerialValid || (m_pXdgSurface == nullptr) )
+        return true;
+
+    if( (m_upFrameBuffer != nullptr) &&
+        ((m_upFrameBuffer->getWidth() != m_width) ||
+         (m_upFrameBuffer->getHeight() != m_height)) )
+        return false;
+
+    xdg_surface_ack_configure(m_pXdgSurface, m_configureSerial);
+    m_configureSerialValid = false;
+    return true;
+
+}
+
+
+//
+//  DESC: xdg_surface configure — record the configuration
 //
 void CWaylandWindow::OnXdgSurfaceConfigure(struct xdg_surface* surface, uint32_t serial)
 {
-    xdg_surface_ack_configure(surface, serial);
+    (void)surface;
+    m_configureSerial = serial;
+    m_configureSerialValid = true;
     m_configured = true;
 
     // Push a resize event if the size changed
@@ -1283,13 +1383,9 @@ void CWaylandWindow::OnToplevelConfigure(struct xdg_toplevel* /*toplevel*/,
             compositorSized = true;
     }
 
-    // Leaving full screen: wait for the commit that acknowledges this
-    // configure before moving the windowed surface to the center
-    const bool wasFullscreen = m_compositorFullscreen;
-    m_compositorFullscreen = fullscreen || m_fullscreen;
-
-    if( wasFullscreen && !m_compositorFullscreen && m_centerPending )
-        m_centerCommitPending = true;
+    // Track the compositor's full screen state; the compositor restores
+    // the saved windowed geometry when leaving full screen
+    m_configuredFullscreen = fullscreen;
 
     // If width/height are 0, the compositor is letting us choose
     if( compositorSized && (width > 0) && (height > 0) )
@@ -1310,6 +1406,8 @@ void CWaylandWindow::OnToplevelConfigure(struct xdg_toplevel* /*toplevel*/,
         m_height = m_windowedHeight;
     }
 
+    UpdatePendingCenter();
+
 }
 
 
@@ -1320,6 +1418,7 @@ void CWaylandWindow::OnOutputGeometry(int32_t x, int32_t y)
 {
     m_desktopX = x;
     m_desktopY = y;
+    UpdatePendingCenter();
 
 }
 
@@ -1333,6 +1432,7 @@ void CWaylandWindow::OnOutputMode(uint32_t flags, int32_t width, int32_t height)
     {
         m_desktopWidth = width;
         m_desktopHeight = height;
+        UpdatePendingCenter();
     }
 
 }
