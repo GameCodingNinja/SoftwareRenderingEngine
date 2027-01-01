@@ -328,14 +328,12 @@ void CWaylandFrameBuffer::FlipImpl(bool flush)
     }
 
     wl_surface_commit(m_pSurface);
-
-    // Notify the window before flushing so any follow-up requests can be
-    // sent in the same batch as this commit
-    if( m_commitCallback )
-        m_commitCallback();
-
     if( flush )
         wl_display_flush(m_pDisplay);
+
+    // Notify the window that the committed state is on its way
+    if( m_commitCallback )
+        m_commitCallback();
 
     // Swap to the other buffer index
     m_backIndex = 1 - m_backIndex;

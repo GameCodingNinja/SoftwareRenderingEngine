@@ -1023,7 +1023,6 @@ void CWaylandWindow::SetFullScreen(bool fullscreen)
     if( fullscreen )
     {
         m_centerPending = false;
-        m_centerCommitPending = false;
 
         // Cancel a windowed request that hasn't reached the compositor yet
         if( m_pendingUnsetFullscreen )
@@ -1151,11 +1150,12 @@ void CWaylandWindow::CenterWindow(int width, int height)
 //
 void CWaylandWindow::OnSurfaceCommitted()
 {
-    if( m_centerCommitPending && m_centerPending && !m_configureSerialValid &&
+    if( m_centerCommitPending && m_centerPending &&
         !m_fullscreen && !m_configuredFullscreen )
     {
         m_centerCommitPending = false;
-        UpdatePendingCenter();
+        ApplyCenter(m_centerWidth, m_centerHeight);
+        m_centerPending = false;
 
         // Apply the position in the same batch as the configure
         // acknowledgement so the restored window doesn't show at its old
