@@ -68,6 +68,7 @@
                         <glyph id="background_2"/>
                     </spriteSheet>
                 </mesh>
+                <shader name="textDefault"/>
             </visual>
         </object>
 
@@ -544,7 +545,6 @@
             <visual>
                 <mesh genType="null"/>
                 <texture file=""/>
-                <shader name="textTintAlphaBlend"/>
             </visual>
             <collision filterCategoryBits="0x00000002" filterMaskBits="0x00000001" collisionSignal="true">
                 <!--<circle radius="120"/>-->

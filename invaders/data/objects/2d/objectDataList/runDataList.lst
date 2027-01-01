@@ -51,6 +51,7 @@
         <object name="background">
             <visual>
                 <texture count="3" file="data/textures/run/background_${NUM}.png"/>
+                <shader name="textDefault"/>
             </visual>
         </object>
 

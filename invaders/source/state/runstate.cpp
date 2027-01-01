@@ -133,7 +133,7 @@ namespace
     constexpr float SHIELD_OVERDRIVE_SCALE = 1.5f;
     constexpr float RAPID_FIRE_INTERVAL = 150.f;
     constexpr int MAX_MINI_BOSS_STREAK = 2;
-    constexpr bool GOD_MODE = true;
+    constexpr bool GOD_MODE = false;
 
     // Enemy damage and ids, ready for the enemy phases
     constexpr float MINI_BOSS_00_MINE_DAMAGE = 5.f;
