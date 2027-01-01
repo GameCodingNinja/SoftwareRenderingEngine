@@ -51,10 +51,8 @@
             "options": {
                 "cwd": "${workspaceRoot}/build"
             },
-            "problemMatcher": [],
-            "linux": {
-                "command": "cmake --build . --parallel 3"
-            }
+            "command": "cmake --build . --parallel 3",
+            "problemMatcher": []
         },
         {
             "label": "Release Build (Raspberry Pi)",
@@ -62,10 +60,8 @@
             "options": {
                 "cwd": "${workspaceRoot}"
             },
-            "problemMatcher": [],
-            "linux": {
-                "command": "cmake --build release --parallel 3"
-            }
+            "command": "cmake --build release --parallel 3",
+            "problemMatcher": []
         },
         {
             "label": "CMake Debug",
