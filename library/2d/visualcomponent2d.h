@@ -74,6 +74,9 @@ public:
     // Get the index count
     int getIndexCount() const;
 
+    // Set/clear a temporary shader override (nullptr restores the object data's shader)
+    void setShaderOverride( FragmentShaderFunc shader );
+
     // Get the shader function
     FragmentShaderFunc getShader() const;
 
@@ -98,6 +101,9 @@ protected:
 
     // Color
     CColor<float> m_color;
+
+    // Temporary shader override (nullptr = object data's shader)
+    FragmentShaderFunc m_shaderOverride;
 
     // VBO
     float * m_pVBO;

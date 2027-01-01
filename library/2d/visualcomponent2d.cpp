@@ -24,6 +24,7 @@ CVisualComponent2d::CVisualComponent2d( const CObjectData2D & objectData )
       m_uvOffset( sizeof(CPoint<float>) ),
       m_pTexture( m_visualData.getTexture() ),
       m_color( m_visualData.getColor() ),
+      m_shaderOverride( nullptr ),
       m_pVBO( m_visualData.getVBO() ),
       m_pIBO( m_visualData.getIBO() ),
       m_vertexCount( m_visualData.getVertexCount() ),
@@ -175,10 +176,22 @@ int CVisualComponent2d::getIndexCount() const
 
 
 //
+//  DESC: Set a temporary shader override (nullptr restores the object data's shader)
+//
+void CVisualComponent2d::setShaderOverride( FragmentShaderFunc shader )
+{
+    m_shaderOverride = shader;
+}
+
+
+//
 //  DESC: Get the shader function
 //
 FragmentShaderFunc CVisualComponent2d::getShader() const
 {
+    if( m_shaderOverride != nullptr )
+        return m_shaderOverride;
+
     return m_visualData.getShader();
 }
 
