@@ -564,7 +564,10 @@ sprite (capture manager results with `const auto &`).
 ## Input
 
 - Windows push key, mouse button, motion, and `EVENT_MOUSE_WHEEL` events (one
-  notch 1.0; +y up, +x right; wheel maps to no actions).
+  notch 1.0; +y up, +x right; wheel maps to no actions). `CWindowsWindow`
+  drops mouse motion events whose screen position is unchanged, since
+  `ClipCursor` emits those for cursor locking and they would otherwise switch
+  the active device back from the gamepad.
 - Cursor control: `CDevice::SetMouseVisible(bool)`, `SetMouseLocked(bool)`
   (windowed and full screen), `CanLockMouse()`; `IWindow` mirrors them.
   `CMenuMgr::update()` applies settings; no script bindings. X11 uses blank cursor and
@@ -573,8 +576,11 @@ sprite (capture manager results with `const auto &`).
   cursor-theme fallback, and `zwp_pointer_constraints_v1.confine_pointer`.
   Without pointer constraints, locking is a no-op and hiding only happens in
   full screen. Focus loss releases lock/shows default, focus regain reapplies;
-  `Show(false)`/`Destroy()` reset; same-state calls do nothing. Generated
-  Wayland protocols live in `system/`.
+  `Show(false)`/`Destroy()` reset; same-state calls do nothing. Leaving full
+  screen for windowed mode in the Windows, X11, and Wayland windows shows and
+  unlocks the cursor and clears the last-used device so the player can use the
+  mouse; the next mouse or gamepad input reapplies the normal cursor state.
+  Generated Wayland protocols live in `system/`.
 - `CGamepadMgr` uses no SDL: Linux evdev `/dev/input` + inotify; Windows XInput
   (empty slots checked once a second) + Raw Input for other pads. Pads use SDL
   joystick numbering and `gamecontrollerdb.txt` mappings (`platform:Linux`/

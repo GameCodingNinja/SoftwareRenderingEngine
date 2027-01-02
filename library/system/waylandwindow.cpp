@@ -28,6 +28,7 @@
 // Game lib dependencies
 #include <system/event.h>
 #include <system/eventqueue.h>
+#include <managers/actionmanager.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
 #include <utilities/settings.h>
@@ -1018,7 +1019,17 @@ void CWaylandWindow::SetFullScreen(bool fullscreen)
     if( m_pToplevel == nullptr || m_fullscreen == fullscreen )
         return;
 
+    const bool leavingFullScreen = m_fullscreen && !fullscreen;
     m_fullscreen = fullscreen;
+
+    if( leavingFullScreen )
+    {
+        // Windowed mode needs the mouse: show and unlock it until the player
+        // uses the mouse or gamepad again, which reapplies the menu cursor.
+        SetMouseLocked( false );
+        SetMouseVisible( true );
+        CActionMgr::Instance().resetLastUsedDevice();
+    }
 
     if( fullscreen )
     {
