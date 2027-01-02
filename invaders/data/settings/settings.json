@@ -7,7 +7,7 @@
         "projection": { "minZDist": 5, "maxZDist": 10000, "view_angle": 45 },
         "backbuffer": { "VSync": true },
         "gamepad": { "stickDeadZone": 0.1 },
-        "cursor": { "hideDuringGamePlay": false, "lockToWindow": false } },
+        "cursor": { "hideDuringGamePlay": true, "lockToWindow": true } },
 
     "sound": {
         "frequency": 44100,

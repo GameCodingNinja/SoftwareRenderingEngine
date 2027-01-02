@@ -976,7 +976,7 @@ void CWaylandWindow::ApplyMouseLock()
     if( m_pDisplay == nullptr )
         return;
 
-    const bool wantLocked = m_mouseLocked && m_focused && !m_fullscreen &&
+    const bool wantLocked = m_mouseLocked && m_focused &&
         (m_pPointerConstraints != nullptr) && (m_pSurface != nullptr) && (m_pPointer != nullptr);
 
     if( wantLocked && (m_pConfinedPointer == nullptr) )

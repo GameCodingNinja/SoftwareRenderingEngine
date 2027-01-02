@@ -3,6 +3,7 @@
 if(WIN32)
     add_executable(
         gametemplate WIN32
+        app.rc
         game/game.cpp
         game/main.cpp
         state/startupstate.cpp
@@ -18,6 +19,9 @@ endif()
 
 # List all the libraries to link against
 if(WIN32)
+    if(MSVC)
+        target_link_options(gametemplate PRIVATE /MANIFEST:NO)
+    endif()
     target_link_libraries(
         gametemplate
         library
@@ -26,7 +30,10 @@ if(WIN32)
         xinput9_1_0
         hid
         ole32
-        avrt )
+        avrt
+        d3d11
+        dxgi
+        dxguid )
 else()
     target_link_libraries(
         gametemplate

@@ -83,9 +83,6 @@ private:
     // Window handle
     HWND m_hWnd;
 
-    // Device context
-    HDC m_hDC;
-
     // Window class name
     std::string m_className;
 

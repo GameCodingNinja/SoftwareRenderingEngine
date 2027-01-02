@@ -173,6 +173,7 @@ private:
 
     // Previous cursor state applied by update()
     bool m_lastHideCursor;
+    bool m_lastLockCursor;
 
     // The camera the menus draw with. Not owned.
     CCamera * m_pCamera;

@@ -397,7 +397,7 @@ void CX11Window::ApplyMouseLock()
     if( (m_pDisplay == nullptr) || (m_window == 0) )
         return;
 
-    if( m_mouseLocked && m_focused && !m_fullscreen && !m_pointerGrabbed )
+    if( m_mouseLocked && m_focused && !m_pointerGrabbed )
     {
         const Cursor grabCursor = (m_mouseHidden && (m_blankCursor != 0)) ? m_blankCursor : None;
         const int result = XGrabPointer(
@@ -411,7 +411,7 @@ void CX11Window::ApplyMouseLock()
 
         XFlush(m_pDisplay);
     }
-    else if( (!m_mouseLocked || !m_focused || m_fullscreen) && m_pointerGrabbed )
+    else if( (!m_mouseLocked || !m_focused) && m_pointerGrabbed )
     {
         XUngrabPointer(m_pDisplay, CurrentTime);
         m_pointerGrabbed = false;

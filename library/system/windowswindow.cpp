@@ -18,6 +18,7 @@
 #include <system/eventqueue.h>
 #include <utilities/exceptionhandling.h>
 #include <utilities/genfunc.h>
+#include <utilities/settings.h>
 
 
 //
@@ -199,7 +200,6 @@ static EMouseButton MapMouseButton(UINT msg)
 //
 CWindowsWindow::CWindowsWindow() :
     m_hWnd(nullptr),
-    m_hDC(nullptr),
     m_className("SoftwareRenderWindow"),
     m_fullscreen(false),
     m_focused(false),
@@ -283,15 +283,10 @@ void CWindowsWindow::Create(int width, int height, const char* title)
             NGenFunc::FormatString("Failed to create window. GetLastError: %d", err));
     }
 
-    // Get the device context
-    m_hDC = GetDC(m_hWnd);
-    if( m_hDC == nullptr )
-        throw NExcept::CCriticalException("Windows Window Error!",
-            "Failed to get device context.");
-
-    // Create the framebuffer
+    // Create the framebuffer with VSync setting
     m_upFrameBuffer = std::make_unique<CWindowsFrameBuffer>(
-        m_hWnd, m_hDC, width, height);
+        m_hWnd, width, height,
+        CSettings::Instance().getVSync());
 
 }
 
@@ -302,12 +297,6 @@ void CWindowsWindow::Create(int width, int height, const char* title)
 void CWindowsWindow::Destroy()
 {
     m_upFrameBuffer.reset();
-
-    if( m_hDC != nullptr && m_hWnd != nullptr )
-    {
-        ReleaseDC(m_hWnd, m_hDC);
-        m_hDC = nullptr;
-    }
 
     if( m_hWnd != nullptr )
     {
@@ -419,7 +408,7 @@ void CWindowsWindow::ApplyMouseLock()
     if( m_hWnd == nullptr )
         return;
 
-    if( m_mouseLocked && m_focused && !m_fullscreen )
+    if( m_mouseLocked && m_focused )
     {
         RECT rect;
         if( GetClientRect(m_hWnd, &rect) )

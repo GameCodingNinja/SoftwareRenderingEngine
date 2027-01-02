@@ -48,7 +48,9 @@ Only change files in this repository.
 ## Build, Style, and Performance
 
 - CMake 3.25+ and C++26 (MSVC uses C++23 with `/std:c++latest`); Linux (X11
-  and Wayland) and Windows. A game's CMake builds `../angelscript/` (2.39.0,
+  and Wayland) and Windows. MSVC builds use the static runtime (`/MT`, `/MTd`
+  for Debug) so the game needs no VC++ redistributable. A game's CMake builds
+  `../angelscript/` (2.39.0,
   unmodified) with add-ons (`scriptstdstring`, `scriptstdstring_utils`,
   `scriptarray`, `scriptdictionary`, `scriptmath`, `-fno-strict-aliasing`) and
   Box2D 3.2.0 from `../box2d/` (static library only). Build with
@@ -564,8 +566,8 @@ sprite (capture manager results with `const auto &`).
 - Windows push key, mouse button, motion, and `EVENT_MOUSE_WHEEL` events (one
   notch 1.0; +y up, +x right; wheel maps to no actions).
 - Cursor control: `CDevice::SetMouseVisible(bool)`, `SetMouseLocked(bool)`
-  (windowed only), `CanLockMouse()`; `IWindow` mirrors them. `CMenuMgr::update()`
-  applies settings; no script bindings. X11 uses blank cursor and
+  (windowed and full screen), `CanLockMouse()`; `IWindow` mirrors them.
+  `CMenuMgr::update()` applies settings; no script bindings. X11 uses blank cursor and
   `XGrabPointer(confine_to=window)`; Windows uses `WM_SETCURSOR`/`SetCursor`
   and `ClipCursor`; Wayland uses `wl_pointer_set_cursor`, cursor-shape or
   cursor-theme fallback, and `zwp_pointer_constraints_v1.confine_pointer`.
@@ -622,6 +624,12 @@ display rect; `CSoftwareRender` derives `m_halfDisplay`/`m_displayOffset` from
 `settings.json`, `device.resolution` is the 2D design size (`getDeviceSize()`)
 and alone sets `m_nativeAspectRatio`; `display.resolution` is only the starting
 window size; resize/save must not change design size or aspect ratio.
+Windows presents software-rendered frames through a DXGI flip-model swap
+chain (`DXGI_SWAP_EFFECT_FLIP_DISCARD`, `Present(1, 0)` when VSync is enabled):
+rendering stays in software CPU buffers, and D3D11 is only used to upload the
+finished frame and present it. Each game links `d3d11`, `dxgi`, and `dxguid`,
+and embeds `source/app.rc`/`app.manifest` (Windows 10 `supportedOS`; MSVC uses
+`/MANIFEST:NO` to avoid a duplicate manifest).
 
 +Y is up in 2D/3D (screen mapping negates Y); UV y1 is texture top row, OBJ
 stores `1 - v`, data from Vulkan (Y down) negates Y. `CTriangleSlope::EST_LEFT`
@@ -715,5 +723,6 @@ via `Settings` and window size via `Device.changeResolution()`;
 Developer-only cursor flags under `device.cursor` in `settings.json`:
 `hideDuringGamePlay`, `lockToWindow` (default false), applied by
 `CMenuMgr::update()`; never saved, shown in settings menus, or cleared by save
-version resets; hiding limited to full screen when `CDevice::CanLockMouse()` is
-false.
+version resets. Hiding and locking are independent; locking runs during
+gameplay in windowed and full screen mode when `CDevice::CanLockMouse()` is
+true. Hiding is limited to full screen when `CDevice::CanLockMouse()` is false.
